@@ -32,7 +32,7 @@ const licensedForRace=f=>!f.lifeSkillsOnboarding||Number(f.lifeSkills?.minutes?.
 const onSite=(f,site)=>!f.traveling&&!f.onPlane&&!f.onTrain&&f.currentLocationId===site.id&&distance(f,site)<35;
 
 export function createNorthF1({world,northAccount,onVehicleCollision,emit=()=>{},remember=()=>{},startJourney,moveFly,needsAndActivities,payAndFinance,
- isUnavailable=()=>false,aviationAdmission,interceptMovement,bookEventHotel,releaseEventHotel,visitEventAttraction,lawfulPresence=()=>true,travelCost=()=>({affordable:true,closed:false,entryFee:0})}){
+ isUnavailable=()=>false,aviationAdmission,interceptMovement,bookEventHotel,releaseEventHotel,visitEventAttraction,airportTaxi,lawfulPresence=()=>true,travelCost=()=>({affordable:true,closed:false,entryFee:0})}){
  const raw=()=>world(),now=()=>Number(raw().simulationAgeSeconds||0);
  function account(id){
   const businesses=raw().businesses||={};
@@ -52,7 +52,7 @@ export function createNorthF1({world,northAccount,onVehicleCollision,emit=()=>{}
  }
  const charterService=createF1Charters({world,signature,admit:aviationAdmission,intercept:interceptMovement,account,
   onVehicleCollision,weatherClosed,movementBlocked:(from,to,margin)=>isNorthF1TrackClosed(raw())&&northF1MovementBlocked(from,to,margin),
-  bookHotel:bookEventHotel,releaseHotel:releaseEventHotel,visitAttraction:visitEventAttraction,attend});
+  bookHotel:bookEventHotel,releaseHotel:releaseEventHotel,visitAttraction:visitEventAttraction,airportTaxi,attend});
  function eligibleDriver(f){return Boolean(f&&healthy(f)&&[HANS,NORTH].includes(f.citizenshipCountryId)&&f.ageYears>=21&&f.ageYears<=68&&!occupied(f,now())&&!f.internationalWork&&!f.fruitFarmDuty&&(Number(f.energy??90)>12||f.f1Duty?.role==='driver')
   &&!f.publicServiceRole&&!f.publicServiceDuty&&!f.nationalServiceDuty&&!f.facilityEmployment&&!f.industrialFreightDuty);}
  function rating(f,id=''){

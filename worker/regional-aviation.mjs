@@ -131,8 +131,8 @@ export function createRegionalAviationSystem({world,startJourney,moveFly,aviatio
   f.countryFlightPlan={toId:destination.id,options,requestedAt:now(),...(hub!==from?{viaAirportId:hub.id}:{})};
   if(f.currentLocationId===hub.locationId&&!f.traveling)return book(f,destination.id,options);
   startJourney?.(f,{id:hub.locationId,action:hub!==from?'reaching Hansdrex airport for the Hawaii connection':'checking in for an international regional flight'});
-  if(!f.traveling)f.countryFlightPlan=null;
-  return Boolean(f.traveling);
+  if(!f.traveling&&!f.airportTaxiWait&&!f.taxiJobId)f.countryFlightPlan=null;
+  return Boolean(f.traveling||f.airportTaxiWait||f.taxiJobId);
  }
  function releaseRoom(f,t){const h=hotels()[t.hotelId];if(h?.rooms)delete h.rooms[f.id];}
  function cancel(f,t){if(!t.settled){account('regional-flight-escrow').cash-=t.cost;f.money=Number(f.money||0)+t.cost;f.expensesLifetime=Number(f.expensesLifetime||0)-t.cost;}releaseRoom(f,t);f.countryAirTrip=null;f.onPlane=false;f.action='regional trip refunded because flying weather is unsafe';data().cancellations++;}

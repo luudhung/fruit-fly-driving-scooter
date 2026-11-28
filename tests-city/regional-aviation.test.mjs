@@ -179,3 +179,9 @@ test('North City exchange charges two room nights and tuition, then counts physi
  assert.equal(air.snapshot().exchangeStudents,1);
  assert.equal(supply(t.s),originalCash);
 });
+
+test('a regional airport trip keeps its itinerary while physically waiting for a taxi',()=>{
+ const t=fixture('city'),f=t.s.flies[0];Object.assign(f,{currentLocationId:'hotel',x:120,z:130});
+ const air=createRegionalAviationSystem({world:()=>t.s,startJourney:(person,choice)=>{person.airportTaxiWait={destinationId:choice.id,requestedAt:t.s.simulationAgeSeconds,expiresAt:t.s.simulationAgeSeconds+14400};}});
+ const before=[f.money,f.savings,f.brain.id];assert.equal(air.request(f,'island'),true);assert.equal(f.traveling,undefined);assert.equal(f.airportTaxiWait.destinationId,'airport');assert.equal(f.countryFlightPlan.toId,'island');assert.equal(f.countryAirTrip,undefined);assert.deepEqual([f.money,f.savings,f.brain.id],before);
+});

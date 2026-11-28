@@ -1,6 +1,16 @@
 import {visitorRunwaySlot,visitorRunwayTiming,visitorFlightDuration,visitorStandReleaseSeconds,visitorTouchdownSeconds} from './visitor-aviation.mjs';
 
 const planningBudgets=new WeakMap();
+const APPROACH_LEAD=900;
+/** Aircraft already circling cannot wait behind the entire future booking
+ * calendar. Protect occupied stands, active/imminent approaches and their
+ * accepted departures; later bookings recheck before they start approaching. */
+export function urgentArrivalFlights(flights,now){
+ return flights.filter(f=>!f.aircraftGone&&!f.arrivalHold&&(f.landed||f.landedAt!=null||f.taxiHold||Number.isFinite(f.touchdownAt)||Number.isFinite(f.inboundAt)&&f.inboundAt<=now+APPROACH_LEAD));
+}
+export function arrivalNeedsReclearance(flight,now){
+ return Boolean(flight.hold&&!flight.arrivalHold&&!flight.aircraftGone&&!flight.landed&&flight.landedAt==null&&!Number.isFinite(flight.touchdownAt)&&Number.isFinite(flight.inboundAt)&&flight.inboundAt>now+3600&&now>=Number(flight.arrivalRecheckAt||0));
+}
 /** Runway searches are a queue, not work for every old tour in one city step.
  * A granted aircraft can finish one reservation's stand/runway trials; the
  * retry timestamp rotates the next step to aircraft not served this time. */
@@ -16,9 +26,13 @@ export function airportPlanningTurn(state,flight){
  const id=flight.id||[airport,flight.standId,flight.inboundAt].join('|');if(served.has(id))return true;
  if(Number(flight.airportPlanningRetryAt||0)>now)return false;
  const queues=state.airportPlanningQueues.airports,queue=queues[airport]||=[];
- let item=queue.find(item=>item.id===id);if(item)item.seenAt=now;else{item={id,seenAt:now};queue.push(item);}
- if(served.size>=2||queue[0]!==item)return false;
- queue.shift();served.add(id);flight.airportPlanningRetryAt=now+900;return true;
+ const airborne=Boolean(flight.arrivalHold);
+ let item=queue.find(item=>item.id===id);if(item){item.seenAt=now;item.airborne=airborne;}else{item={id,seenAt:now,airborne};queue.push(item);}
+ // A visible holding aircraft has already left its origin. New ticket/return
+ // bookings must not put hundreds of not-yet-dispatched flights ahead of it.
+ const first=queue.find(item=>item.airborne)||queue[0];
+ if(served.size>=2||first!==item)return false;
+ queue.splice(queue.indexOf(item),1);served.add(id);flight.airportPlanningRetryAt=now+900;return true;
 }
 
 /** A closed airport does not need a new takeoff reservation every 15 game
@@ -42,18 +56,22 @@ export function resumeAirportDeparture(state,flight,flights,readyAt){
 
 export function holdAirportArrival(flight,now,pose,reason='dispatch'){
  if(flight.landed||flight.aircraftGone||Number.isFinite(flight.touchdownAt))return false;
- if(pose&&!flight.arrivalHold)flight.hold={x:pose.x,y:pose.y,z:pose.z,at:now};
+ if(!flight.arrivalHold){
+  if(pose)flight.hold={x:pose.x,y:pose.y,z:pose.z,at:now};
+  flight.arrivalRecheckAt=now+3600;
+ }
  flight.arrivalHold||={since:now,reason};
  flight.inboundAt=now+900;flight.parkedAt=flight.inboundAt+visitorFlightDuration(flight);
  flight.outboundAt=null;flight.exitAt=null;
  delete flight.standReleasedAt;delete flight.expectedStandReleaseAt;
+ delete flight.landingPriorityAt;
  return true;
 }
 
 /** Protect actual approaches and every accepted departure clearance. A not-yet-started booking cannot keep a ready aircraft at a gate
  * for days; that booking rechecks its landing slot before starting approach. */
 export function airportOperatingFlights(flights,now){
- return flights.filter(f=>!f.aircraftGone).map(f=>({...f,inboundAt:!f.arrivalHold&&Number(f.inboundAt)<=now?f.inboundAt:null}));
+ return flights.filter(f=>!f.aircraftGone).map(f=>({...f,inboundAt:!f.arrivalHold&&Number(f.inboundAt)<=now+APPROACH_LEAD?f.inboundAt:null}));
 }
 export function prioritizeGroundDeparture(state,flight,flights,readyAt){
  const now=Number(state.simulationAgeSeconds||0);
@@ -72,10 +90,10 @@ export function prioritizeGroundDeparture(state,flight,flights,readyAt){
 }
 export function priorityArrivalConflict(flight,flights,now){
  if(flight.taxiHold||flight.landed||flight.landedAt!=null||Number.isFinite(flight.touchdownAt)||!Number.isFinite(flight.inboundAt)||flight.inboundAt>now)return false;
- const priority=flights.filter(f=>f!==flight&&!f.aircraftGone&&Number.isFinite(f.groundDeparturePriorityAt)&&!f.taxiHold);
+ const priority=flights.filter(f=>f!==flight&&(!flight.id||f.id!==flight.id)&&!f.aircraftGone&&!f.arrivalHold&&!f.taxiHold&&(Number.isFinite(f.groundDeparturePriorityAt)||Number.isFinite(f.landingPriorityAt)));
  if(!priority.length)return false;
  const timing=flight.motionVersion>=1?visitorRunwayTiming(flight,false):null;
- const at=visitorRunwaySlot(flight.inboundAt,visitorFlightDuration(flight,false),priority.map(f=>({...f,inboundAt:null})),flight.airportId||'city',flight.runwayId,timing);
+ const at=visitorRunwaySlot(flight.inboundAt,visitorFlightDuration(flight,false),priority.map(f=>({...f,inboundAt:Number.isFinite(f.landingPriorityAt)?f.inboundAt:null,outboundAt:Number.isFinite(f.groundDeparturePriorityAt)?f.outboundAt:null})),flight.airportId||'city',flight.runwayId,timing);
  return at>flight.inboundAt+1e-6;
 }
 

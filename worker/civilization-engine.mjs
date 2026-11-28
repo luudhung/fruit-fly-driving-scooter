@@ -543,10 +543,10 @@ const countries=createInternationalLife({...cityServices,neuralDrive,housingHome
 const northF1=createNorthF1({...cityServices,onVehicleCollision:(f,other,impact)=>roadLife.recordCollision(f,other,impact),isUnavailable:(id,f)=>urbanWorld.isUnavailable(id,f),northAccount:()=>countries.countryAccount('north-city'),lawfulPresence:(f,id)=>countries.lawfulPresence(f,id),aviationAdmission:(f,request)=>countries.aviationAdmission(f,request),travelCost:(f,id)=>countries.travelCost(f,id),
  interceptMovement:(f,from,to,options)=>countries.interceptMovement(f,from,to,options),
  bookEventHotel:(f,nights)=>cityVisitors.reserveEventRoom(f,nights),releaseEventHotel:f=>cityVisitors.releaseEventRoom(f),
- visitEventAttraction:(f,id,clock)=>cityVisitors.visitEventAttraction?.(f,id,clock)});
+ visitEventAttraction:(f,id,clock)=>cityVisitors.visitEventAttraction?.(f,id,clock),airportTaxi:(f,id)=>cityVisitors.requestAirportTaxi(f,id)});
 const sportsLuxury=createSportsLuxury({...cityServices,requestAirClearance:request=>countries.requestAirClearance(request),aviationAdmission:(f,request)=>countries.aviationAdmission(f,request)});
 const cityVisitors=createCityVisitors({...cityServices,brainRandom:brainRand,isUnavailable:(id,f)=>urbanWorld.isUnavailable(id,f),aviationAdmission:(f,request)=>countries.aviationAdmission(f,request),interceptMovement:(f,from,to,options)=>countries.interceptMovement(f,from,to,options),requestRegionalTrip:(f,to,options)=>regionalAviation.request(f,to,options),raceFlights:()=>[...northF1.charters(),...worldCup.charters()],requestRaceOffer:f=>northF1.offer(f),attendRace:f=>northF1.attend(f),advanceHeliTour:simulateHeliTour,createVisitor:(name,index)=>createFly(index,null,{id:`VIS-${String(index).padStart(6,'0')}`,name,visitor:true})});
-const worldCup=createWorldCup({...cityServices,aviationAdmission:(f,q)=>countries.aviationAdmission(f,q),interceptMovement:(f,a,b,o)=>countries.interceptMovement(f,a,b,o),lawfulPresence:(f,id)=>countries.lawfulPresence(f,id),bookEventHotel:(...a)=>cityVisitors.reserveEventRoom(...a),releaseEventHotel:f=>cityVisitors.releaseEventRoom(f),visitEventAttraction:(...a)=>cityVisitors.visitEventAttraction(...a)});
+const worldCup=createWorldCup({...cityServices,aviationAdmission:(f,q)=>countries.aviationAdmission(f,q),interceptMovement:(f,a,b,o)=>countries.interceptMovement(f,a,b,o),lawfulPresence:(f,id)=>countries.lawfulPresence(f,id),bookEventHotel:(...a)=>cityVisitors.reserveEventRoom(...a),releaseEventHotel:f=>cityVisitors.releaseEventRoom(f),visitEventAttraction:(...a)=>cityVisitors.visitEventAttraction(...a),airportTaxi:(f,id)=>cityVisitors.requestAirportTaxi(f,id)});
 const regionalAviation=createRegionalAviationSystem({...cityServices,weatherDanger,
  raceOffer:f=>northF1.offer(f),attendRace:f=>northF1.attend(f),
  schoolAccepting:id=>!urbanWorld.isUnavailable(id)&&(id==='school'||state.flies.some(f=>f.alive&&f.facilityEmployment?.buildingId===id)),
@@ -602,6 +602,7 @@ function specialActivity(f,clock){
   if(f.fireEngineDuty||f.onFireEngine||f.ambulanceDuty||f.onAmbulance)return urbanWorld.handleResident(f,clock);
   if(f.urbanTask&&urbanWorld.handleResident(f,clock))return true;
   if(nationalDefense.handleResident(f,clock))return true;
+  if((f.taxiJobId||f.airportTaxiWait||f.airportDepartureWalk||String(f.cityService||'').startsWith('TAXI-')||f.cityService==='AIRPORT-TAXI-SHIFT')&&cityVisitors.handleResident(f,clock))return true;
   if(regionalAviation.handleResident(f,clock))return true;
   if(countries.handleResident(f,clock))return true;
   if(worldCup.handleResident(f,clock))return true;
@@ -3126,6 +3127,7 @@ function startJourney(fly,chosen) {
     fly.sleeping=chosen.action==='sleeping'&&chosen.id===fly.homeId;
     fly.actionUntil=state.simulationAgeSeconds+brainRange(fly,1200,4200);return true;
   }
+  if(!chosen.skipAirportTaxi&&!fly.traveling&&(chosen.id==='airport'||fly.currentLocationId==='airport')&&(cityVisitors.requestAirportTaxi(fly,chosen.id)||fly.airportTaxiWait))return true;
   const dest=chosen.id===fly.homeId?{...location(fly.homeId),x:fly.homeX??location(fly.homeId).x,z:fly.homeZ??location(fly.homeId).z}:location(chosen.id);
   const p=legalDestinationPoint(dest),departure=fly.indoors?entrance(fly):{x:fly.x,z:fly.z};
   const traveler={...fly,...departure,indoors:false},preview=countries.planJourney(traveler,p,{mode:chosen.mode==='walk'?'walk':'car'});

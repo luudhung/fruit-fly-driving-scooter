@@ -1,5 +1,7 @@
 import {recoverAirportPassenger,rerouteAirportBoarding} from './airport-passenger-recovery.mjs';
-import {prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from './airport-ground-dispatch.mjs';
+import {provisionDutyMeal} from './duty-meals.mjs';
+import {reserveRoadParking} from './vehicle-parking.mjs';
+import {prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival,urgentArrivalFlights,arrivalNeedsReclearance} from './airport-ground-dispatch.mjs';
 import {airportTerminalForStand,airportTerminalById,AIRPORT_TAXI_BAYS} from './airport-campus.mjs';
 import {AIRPORT_DEPARTURE_ROAD,AIRPORT_DEPARTURE_DROPOFFS,airportDepartureDropoff,airportDepartureDrive} from './airport-departure-roads.mjs';
 import {upgradeAirportArrivalExits,visitorArrivalTerminalId,airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorDepartureCompleteAt,visitorBoardingPose,visitorBoardingMotion,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
@@ -15,7 +17,8 @@ import {HANSDREX_AIRLINE,hansdrexAirlineAccount,hansdrexAirlineSummary,chargeHan
 import {syncHospitalityHotels,hospitalityAccount,recordHospitalitySale,diningVenues,purchaseHospitalityMeal} from './hospitality-enterprises.mjs';
 import {AIRPORT_SECTORS, INBOUND_SECONDS, OUTBOUND_SECONDS, VISITOR_TOUCHDOWN_SECONDS,resolveVisitorTaxiStand, MIN_VISITOR_PASSENGERS, visitorAircraftPose, visitorArrivalPath,visitorArrivalCompleteAt,visitorStairsClearAt, visitorArrivalPose, visitorArrivalMotion, visitorRunwayReservation,visitorRunwaySlot,visitorStandReservation,legacyVisitorStand} from './visitor-aviation.mjs';
 
-const MAX_VISITORS=80,MAX_TAXIS=12,HOUR=3600,DAY=86400;
+const MAX_VISITORS=80,MAX_TAXIS=24,HOUR=3600,DAY=86400;
+const TAXI_SHIFT='AIRPORT-TAXI-SHIFT';
 const cap=(v,a=0,b=100)=>Math.max(a,Math.min(b,Number.isFinite(v)?v:a));
 const money=f=>Math.max(0,Number(f.money||0))+Math.max(0,Number(f.savings||0));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -43,7 +46,22 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
  }
  const residents=()=>raw().flies.filter(f=>f.alive);
  const actors=()=>[...residents(),...data().visitors.filter(v=>v.alive&&!v.departed)];
- const actor=id=>[...raw().flies,...data().visitors].find(f=>f.id===id);
+ let actorCache=null;
+ const actor=id=>{
+  const w=raw(),s=data();
+  if(!actorCache||actorCache.world!==w||actorCache.at!==now()||actorCache.residents!==w.flies.length||actorCache.visitors!==s.visitors.length){
+   actorCache={world:w,at:now(),residents:w.flies.length,visitors:s.visitors.length,known:new Map([...w.flies,...s.visitors].map(f=>[f.id,f])),external:null};
+  }
+  if(actorCache.known.has(id))return actorCache.known.get(id);
+  if(!actorCache.external){
+   const wanted=new Set([...s.taxiJobs.map(j=>j.passengerId),...(s.airportTaxiWalkers||[]),...(s.airportTaxiWaiters||[])]);
+   actorCache.external=new Map();
+   // Aviation display records deliberately omit guests. Resolve only actual
+   // active taxi passengers from the canonical event records, once per step.
+   for(const service of [w.northF1,w.worldCup])for(const event of [service?.event,...(service?.previousTours||[])])for(const flight of event?.charters||[])for(const guest of flight.guests||[])if(wanted.has(guest.id))actorCache.external.set(guest.id,guest);
+  }
+  return actorCache.external.get(id);
+ };
  function business(id){raw().businesses||={};return raw().businesses[id]||=( {cash:0,inventory:999,price:0,sector:'city-services'});}
  function transfer(f,cost,to){
   cost=Math.max(0,Number(cost||0));if(!Number.isFinite(cost)||money(f)+1e-7<cost)return false;
@@ -180,7 +198,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
  }
  function startWalk(f,destinationId,action){
   const l=location(destinationId);if(!l||isUnavailable(destinationId,f))return false;
-  if(startJourney){startJourney(f,{id:destinationId,action});const ok=f.traveling||f.currentLocationId===destinationId;if(ok&&f.kind==='visitor')f.visitorTransitDestination=destinationId;return ok;}
+  if(startJourney){startJourney(f,{id:destinationId,action,skipAirportTaxi:true});const ok=f.traveling||f.currentLocationId===destinationId;if(ok&&f.kind==='visitor')f.visitorTransitDestination=destinationId;return ok;}
   const route=pedestrianRoute(f,l);if(!route.length)return false;
   setRoute(f,route,destinationId,action);if(f.kind==='visitor')f.visitorTransitDestination=destinationId;return true;
  }
@@ -190,38 +208,159 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   f.travelStartedAt=now();f.travelLastDistance=dist(f,{x:f.targetX,z:f.targetZ});f.travelStuckTicks=0;f.actionUntil=0;
  }
  function taxiCandidates(){
-  return residents().filter(f=>!f.airportDepartureWalk&&!busy(f,now())&&!isWorkCommitted(f)&&f.ageYears>=18&&f.ageYears<76&&String(f.vehicle||'').includes('car')&&f.energy>40&&f.hunger<80&&f.health>50&&!f.traveling&&!f.airTrip)
-   .sort((a,b)=>(Number(a.traits?.thrift||0)-Number(b.traits?.thrift||0))||a.id.localeCompare(b.id)).slice(0,MAX_TAXIS);
+  return residents().filter(f=>!f.airportDepartureWalk&&(!f.airportTaxiDuty||f.airportTaxiDuty.phase==='ready')&&!busy(f.cityService===TAXI_SHIFT?{...f,cityService:null}:f,now())&&!isWorkCommitted(f)&&f.ageYears>=18&&f.ageYears<76&&String(f.vehicle||'').includes('car')&&f.energy>40&&f.hunger<80&&f.health>50&&!f.traveling&&!f.airTrip);
+ }
+ function releaseTaxiShift(f){
+  if(f.cityService===TAXI_SHIFT){f.cityService=null;if(['reporting','resting'].includes(f.airportTaxiDuty?.phase)){f.traveling=false;f.routeWaypoints=[];f.vx=f.vz=0;}f.actionUntil=0;}
+  if(f.airportTaxiDuty?.phase==='resting'){f.sleeping=false;f.recoveringEnergy=false;}
+  delete f.airportTaxiDuty;
+ }
+ function tickTaxiStaff(dt){
+  const s=data(),roster=s.airportTaxiRoster||=[],garage=location('garage');if(!garage)return;
+  const people=new Map(residents().map(f=>[f.id,f]));
+  s.airportTaxiRoster=roster.filter(member=>{const f=people.get(member.driverId);if(f?.alive&&f.ageYears<76&&String(f.vehicle||'').includes('car'))return true;if(f)releaseTaxiShift(f);return false;});
+  const demand=s.airportTraffic?.flights?.length||s.visitors.some(v=>!v.departed)||raw().northF1?.event||raw().worldCup?.event;
+  if(demand&&s.airportTaxiRoster.length<24&&now()>=Number(s.nextTaxiRecruitAt||0)){
+   const enrolled=new Set(s.airportTaxiRoster.map(m=>m.driverId));
+   const available=residents().filter(f=>!enrolled.has(f.id)&&f.ageYears>=21&&f.ageYears<70&&countryAt(f)===COUNTRY_IDS.hansdrex&&String(f.vehicle||'').includes('car')&&!busy(f,now())&&!isWorkCommitted(f)&&!f.traveling&&!f.publicServiceRole&&!f.nationalServiceRole&&!f.businessId&&!f.businessEmployeeOf&&!f.facilityEmployment&&f.health>50&&f.energy>25);
+   available.sort((a,b)=>Number(Boolean(a.jobId))-Number(Boolean(b.jobId))||Number(b.traits?.ambition||0)-Number(a.traits?.ambition||0)||dist(a,garage)-dist(b,garage));
+   for(const f of available.slice(0,Math.min(2,24-s.airportTaxiRoster.length))){
+    // Voluntary off-duty shifts use the same resident, brain and owned car.
+    const interest=.55+Number(f.traits?.ambition||.5)*.25+Number(f.traits?.thrift||.5)*.15;
+    if(random(f)>interest)continue;
+    s.airportTaxiRoster.push({driverId:f.id,joinedAt:now(),reportingUntil:now()+12*HOUR,shiftUntil:now()+8*HOUR,restUntil:0});
+    remember(f,'airport_taxi_shift_accepted',{until:now()+8*HOUR});
+   }
+   s.nextTaxiRecruitAt=now()+1200;
+  }
+  const index=createVehicleIndex(residents());
+  for(const member of s.airportTaxiRoster){
+   const f=people.get(member.driverId);if(!f)continue;
+   if(f.cityService&&String(f.cityService).startsWith('TAXI-'))continue;
+   if(busy(f.cityService===TAXI_SHIFT?{...f,cityService:null,...(f.airportTaxiDuty?.phase==='resting'?{sleeping:false}: {})}:f,now())||isWorkCommitted(f)||f.health<=50||f.energy<=10){releaseTaxiShift(f);continue;}
+   if(member.readyAt!=null&&now()>=member.shiftUntil||member.readyAt==null&&now()>=Number(member.reportingUntil??member.joinedAt+12*HOUR)){releaseTaxiShift(f);member.restUntil=now()+8*HOUR;member.shiftUntil=member.restUntil+8*HOUR;member.readyAt=null;member.reportingUntil=member.restUntil+12*HOUR;continue;}
+   if(now()<member.restUntil)continue;
+   if(!f.airportTaxiDuty){if(f.traveling)continue;f.airportTaxiDuty={phase:f.hunger<70&&f.energy>40?'ready':'reporting',shiftUntil:member.shiftUntil};}
+   const duty=f.airportTaxiDuty;f.cityService=TAXI_SHIFT;
+   if(duty.phase==='ready'&&f.hunger<70&&f.energy>40){if(member.readyAt==null){member.readyAt=now();member.shiftUntil=now()+8*HOUR;duty.shiftUntil=member.shiftUntil;}f.recoveringEnergy=false;f.action='available for a paid airport taxi fare';f.sleeping=false;continue;}
+   if(duty.phase!=='resting')duty.phase='reporting';
+   if(!f.traveling&&dist(f,entrance(garage))>6){
+    const from=f.indoors?entrance(f):{x:f.x,y:f.y??1.1,z:f.z},route=pedestrianRoute(from,entrance(garage));
+    if(!route.length){releaseTaxiShift(f);continue;}
+    if(f.indoors)Object.assign(f,{x:from.x,y:1.1,z:from.z});
+    setRoute(f,route,'garage','reporting physically for an airport taxi shift');
+   }
+   if(f.traveling)localMotion(f,dt,index);
+   if(f.traveling||dist(f,entrance(garage))>6)continue;
+   f.currentLocationId='garage';f.indoors=true;
+   if(f.hunger>45)provisionDutyMeal(raw(),f,COUNTRY_IDS.hansdrex,{budgetAccountId:'city-tourism',allowCafe:true});
+   if(f.energy<55&&f.hunger<80){duty.phase='resting';f.recoveringEnergy=true;f.sleeping=true;f.action='resting indoors';continue;}
+   f.recoveringEnergy=false;f.sleeping=false;duty.phase=f.hunger<80&&f.energy>=55?'ready':'reporting';
+   if(duty.phase==='ready'&&member.readyAt==null){member.readyAt=now();member.shiftUntil=now()+8*HOUR;duty.shiftUntil=member.shiftUntil;}
+   f.action=duty.phase==='ready'?'available for a paid airport taxi fare':'waiting for a funded finite meal before airport taxi duty';
+  }
  }
  function requestTaxi(passenger,destinationId){
-  const s=data(),dest=location(destinationId);if(!dest||isUnavailable(destinationId,passenger)||passenger.departed||busy(passenger,now()))return false;
+  const groundFlight=(destinationId==='airport'||passenger.currentLocationId==='airport')&&!passenger.onPlane&&!passenger.onTrain;
+  const eligible=groundFlight?{...passenger,countryAirTrip:null,countryFlightPlan:null}:passenger;
+  const s=data(),dest=location(destinationId);if(!dest||isUnavailable(destinationId,passenger)||passenger.departed||busy(eligible,now()))return false;
   if(passenger.airportDepartureWalk||s.taxiJobs.filter(j=>!['complete','cancelled'].includes(j.phase)).length>=MAX_TAXIS)return false;
   const pickupTerminal=airportGroundDepartureTerminalFor(passenger)||'T1';
-  const airportPickup=passenger.currentLocationId==='airport'&&!s.taxiJobs.some(j=>!['complete','cancelled'].includes(j.phase)&&j.pickup?.bayId===`${pickupTerminal}-PICKUP`);
+  const airportPickup=passenger.currentLocationId==='airport'&&!pickupApproachFull(`${pickupTerminal}-PICKUP`);
   const assigned=s.airportTraffic?.flights?.find(f=>f.passengerIds?.includes(passenger.id)&&!f.aircraftGone)?.terminalId;
-  const departureBay=destinationId==='airport'?AIRPORT_DEPARTURE_DROPOFFS.filter(b=>!s.taxiJobs.some(j=>!['complete','cancelled','exiting'].includes(j.phase)&&j.drop?.bayId===b.id)).sort((a,b)=>Number(b.terminalId===assigned)-Number(a.terminalId===assigned))[0]:null;
+  const departureBay=destinationId==='airport'?AIRPORT_DEPARTURE_DROPOFFS.filter(b=>!s.taxiJobs.some(j=>!['complete','cancelled','exiting'].includes(j.phase)&&j.drop?.bayId===b.id)).sort((a,b)=>Number(b.terminalId===assigned)-Number(a.terminalId===assigned)||Number(s.airportTaxiTerminalUse?.[a.terminalId]||0)-Number(s.airportTaxiTerminalUse?.[b.terminalId]||0))[0]:null;
   const airportDrop=destinationId==='airport'&&Boolean(departureBay);
   const bay=kind=>{const b=AIRPORT_TAXI_BAYS.find(b=>b.terminalId===pickupTerminal&&b.kind===kind);return b?{x:b.x,z:b.z,y:1.1,heading:Math.PI/2,bayId:b.id}:null;};
   if(passenger.currentLocationId==='airport'&&!airportPickup||destinationId==='airport'&&!airportDrop)return false;
-  const pickup=airportPickup?bay('pickup'):parkingPoint(passenger),drop=airportDrop?{x:departureBay.x,y:departureBay.y,z:departureBay.z,heading:departureBay.heading,bayId:departureBay.id,terminalId:departureBay.terminalId}:parkingPoint(dest);if(!pickup||!drop||dist(pickup,drop)<30)return false;
-  const drivers=taxiCandidates().sort((a,b)=>dist(a,pickup)-dist(b,pickup));
-  const driver=drivers.find(d=>pedestrianRoute(d.parkedCar||d,pickup,'car').length);if(!driver)return false;
+  const pickup=airportPickup?bay('pickup'):parkingPoint(passenger);let drop=airportDrop?{x:departureBay.x,y:departureBay.y,z:departureBay.z,heading:departureBay.heading,bayId:departureBay.id,terminalId:departureBay.terminalId}:parkingPoint(dest);if(!pickup||!drop||dist(pickup,drop)<30)return false;
+  const drivers=taxiCandidates().filter(d=>d.id!==passenger.id&&(!groundFlight||countryAt(d)===countryAt(passenger))).sort((a,b)=>dist(a,pickup)-dist(b,pickup));
+  const plans=drivers.slice(0,32).map(driver=>{const route=pedestrianRoute(driver.parkedCar||driver,pickup,'car');let length=dist(driver,driver.parkedCar||driver)*4.4;for(let i=1;i<route.length;i++)length+=dist(route[i-1],route[i]);return {driver,route,length};}).filter(p=>p.route.length).sort((a,b)=>a.length-b.length);
+  const selected=plans[0],driver=selected?.driver;if(!driver)return false;
+  if(!airportDrop){drop=reserveRoadParking(raw(),driver,dest);if(!drop)return false;}
   const groundRoad=pedestrianRoute(pickup,airportDrop?AIRPORT_DEPARTURE_ROAD.entry:drop,'car');
-  const road=airportDrop?[...groundRoad,...airportDepartureDrive(departureBay.terminalId)]:groundRoad,walk=pedestrianRoute(passenger,pickup);if(!groundRoad.length||!walk.length)return false;
+  const road=airportDrop?[...groundRoad,...airportDepartureDrive(departureBay.terminalId)]:groundRoad,walk=dist(passenger,pickup)<1.5?[{...pickup,mode:'walk'}]:pedestrianRoute(passenger,pickup);if(!groundRoad.length||!walk.length)return false;
   const fare=Math.round((3+dist(pickup,drop)*.025)*level()*100)/100;
   if(money(passenger)<fare+(international&&passenger.kind==='visitor'?passenger.visitorReservedBudget||190:30)||!transfer(passenger,fare,business('city-taxi-escrow')))return false;
-  const job={id:`TAXI-${s.nextTaxiId++}`,driverId:driver.id,passengerId:passenger.id,destinationId,pickup,drop,fare,phase:'pickup',createdAt:now(),deadline:now()+24*3600,paid:false,rideRoute:road,...(airportDrop?{departureTerminalId:departureBay.terminalId}: {})};
-  const approach=pedestrianRoute(driver.parkedCar||driver,pickup,'car');
+  const externalPassenger=!raw().flies.some(f=>f.id===passenger.id)&&!s.visitors.some(f=>f.id===passenger.id);
+  const job={id:`TAXI-${s.nextTaxiId++}`,driverId:driver.id,passengerId:passenger.id,destinationId,pickup,drop,fare,phase:'pickup',createdAt:now(),deadline:now()+24*3600,paid:false,rideRoute:road,...(externalPassenger?{externalPassenger:true}:{}),...(airportDrop?{departureTerminalId:departureBay.terminalId}: {})};
+  const approach=selected.route;
   // An idle owner walks to their own curb-parked car before driving to the pickup.
-  const access=driver.indoors?pedestrianRoute(entrance(driver),driver.parkedCar||driver):pedestrianRoute(driver,driver.parkedCar||driver);
+  const car=driver.parkedCar||driver,access=driver.indoors?pedestrianRoute(entrance(driver),car):dist(driver,car)<1.5?[{x:car.x,y:car.y??1.1,z:car.z,mode:'walk'}]:pedestrianRoute(driver,car);
   if(!access.length){business('city-taxi-escrow').cash-=fare;passenger.money+=fare;return false;}
   if(driver.indoors){const door=entrance(driver);driver.x=door.x;driver.z=door.z;driver.y=1.1;}
   if(passenger.indoors){const door=entrance(passenger);passenger.x=door.x;passenger.z=door.z;passenger.y=1.1;}
   setRoute(driver,[...access,...approach.map(p=>({...p,mode:'car'}))],passenger.currentLocationId,'collecting a taxi passenger');
-  driver.cityService=job.id;driver.taxiDriver=true;driver.roadDuty=false;driver.mobilityShopping=false;
+  driver.cityService=job.id;driver.taxiDriver=true;driver.roadDuty=false;driver.mobilityShopping=false;if(!airportDrop)driver.destinationParking={...drop,taxiJobId:job.id};
   setRoute(passenger,walk,passenger.currentLocationId,'walking to the taxi pickup');passenger.cityService=job.id;passenger.taxiJobId=job.id;passenger.taxiPassenger=false;
-  s.taxiJobs.push(job);emit('taxi_dispatch',`${driver.id} accepted ${passenger.id}'s ride to ${destinationId}.`,{taxiId:job.id,driverId:driver.id,passengerId:passenger.id,fare});
+  s.taxiJobs.push(job);if(airportDrop){s.airportTaxiTerminalUse||={};s.airportTaxiTerminalUse[departureBay.terminalId]=Number(s.airportTaxiTerminalUse[departureBay.terminalId]||0)+1;}if(actorCache)actorCache.external=null;
+  emit('taxi_dispatch',`${driver.id} accepted ${passenger.id}'s ride to ${destinationId}.`,{taxiId:job.id,driverId:driver.id,passengerId:passenger.id,fare});
   return job;
+ }
+ function pickupApproachFull(bayId){
+  return data().taxiJobs.some(j=>j.pickup?.bayId===bayId&&(j.phase==='pickup'||j.phase==='riding'&&actor(j.driverId)&&dist(actor(j.driverId),j.pickup)<8));
+ }
+ function airportTaxiFallback(person,destinationId,reason){
+  delete person.airportTaxiWait;
+  person.airportTaxiFallback={destinationId,at:now(),reason};
+  person.lastTransportDecision={...person.lastTransportDecision,at:now(),destinationId,mode:'public',reason};
+  if(raw().flies.includes(person)||data().visitors.includes(person))startWalk(person,destinationId,'using public transport after a bounded airport taxi wait');
+ }
+ function tickAirportTaxiQueue(dt){
+  const s=data(),waiting=s.airportTaxiWaiters||[],keep=[];let plans=0;
+  for(const id of waiting){
+   const person=actor(id),wait=person?.airportTaxiWait;
+   if(!person||!wait)continue;
+   if(!person.alive||person.departed){delete person.airportTaxiWait;continue;}
+   if(divertedTaxiActor(person)){delete person.airportTaxiWait;continue;}
+   if(wait.walkingToCurb&&person.traveling)localMotion(person,dt);
+   const destination=location(wait.destinationId),fare=destination?(3+dist(person,destination)*.025)*level():Infinity;
+   const reserve=person.kind==='visitor'?Math.max(30,Number(person.visitorReservedBudget||190)):30;
+   if(now()>=wait.expiresAt||!destination||countryAt(person)!==countryAt(destination)||money(person)<fare+reserve){
+    if(plans>=4){keep.push(id);continue;}
+    plans++;airportTaxiFallback(person,wait.destinationId,'the bounded taxi wait ended; the return fare stays reserved');continue;
+   }
+   if(plans>=4){keep.push(id);continue;}
+   const terminal=airportGroundDepartureTerminalFor(person)||'T1';
+   if(person.currentLocationId==='airport'&&pickupApproachFull(`${terminal}-PICKUP`)){keep.push(id);continue;}
+   if(wait.destinationId==='airport'&&AIRPORT_DEPARTURE_DROPOFFS.every(b=>s.taxiJobs.some(j=>!['complete','cancelled','exiting'].includes(j.phase)&&j.drop?.bayId===b.id))){keep.push(id);continue;}
+   plans++;
+   const job=requestTaxi(person,wait.destinationId);
+   if(job){delete person.airportTaxiWait;delete person.airportTaxiFallback;person.lastTransportDecision={...person.lastTransportDecision,at:now(),mode:'taxi',reason:'the next real driver and curb became available'};}
+   else keep.push(id);
+  }
+  s.airportTaxiWaiters=keep;
+ }
+ function requestAirportTaxi(person,destinationId){
+  if(!person.alive||person.departed||divertedTaxiActor({...person,...(!person.onPlane&&!person.onTrain&&(destinationId==='airport'||person.currentLocationId==='airport')?{countryAirTrip:null,countryFlightPlan:null}: {})})||person.airportDepartureWalk||person.taxiJobId)return false;
+  if(person.currentLocationId!=='airport'&&destinationId!=='airport')return false;
+  const dest=location(destinationId);if(!dest||countryAt(person)!==countryAt(dest))return false;
+  if(person.airportTaxiWait?.destinationId===destinationId)return false;
+  if(person.airportTaxiFallback?.destinationId===destinationId&&now()-person.airportTaxiFallback.at<6*HOUR)return false;
+  if(person.airportTaxiFallback)delete person.airportTaxiFallback;
+  const distance=dist(person,dest),fare=(3+distance*.025)*level(),reserve=person.kind==='visitor'?Math.max(30,Number(person.visitorReservedBudget||190)):30;
+  const score=cap(.92-Number(person.traits?.thrift??.5)*.18+Math.min(.06,Number(person.stress||0)/1000),.7,.96);
+  let choice=person.airportTaxiChoice;
+  if(!choice||choice.destinationId!==destinationId||choice.originId!==person.currentLocationId||now()-choice.at>=6*HOUR){
+   person.transportRngState=(Math.imul(Number(person.transportRngState??(Number(String(person.id).replace(/\D/g,''))+4817)),1664525)+1013904223)>>>0;
+   const draw=brainRandom?brainRandom(person):person.transportRngState/4294967296;
+   choice=person.airportTaxiChoice={destinationId,originId:person.currentLocationId,at:now(),preferred:draw<score};
+  }
+  const preferred=money(person)>=fare+reserve&&choice.preferred,s=data();
+  const job=preferred&&!s.airportTaxiWaiters?.length?requestTaxi(person,destinationId):false;
+  const realDriver=id=>{const f=actor(id);return Boolean(f?.alive&&String(f.vehicle||'').includes('car'));};
+  const realStaff=s.airportTaxiRoster?.some(m=>realDriver(m.driverId))||s.taxiJobs.some(j=>!['complete','cancelled'].includes(j.phase)&&realDriver(j.driverId))||taxiCandidates().length;
+  if(preferred&&!job&&realStaff&&(s.airportTaxiWaiters?.length||0)<96){
+   person.airportTaxiWait={destinationId,requestedAt:now(),expiresAt:now()+4*HOUR};person.traveling=false;person.routeWaypoints=[];person.vx=person.vz=0;
+   person.action='waiting in the airport taxi queue for a real driver';
+   if(person.currentLocationId==='airport'){
+    const terminal=airportGroundDepartureTerminalFor(person)||'T1',curb=AIRPORT_TAXI_BAYS.find(b=>b.terminalId===terminal&&b.kind==='pickup');
+    const walk=curb?pedestrianRoute(person,curb):[];
+    if(walk.length){setRoute(person,walk,'airport','walking to the airport taxi waiting curb');person.airportTaxiWait.walkingToCurb=true;}
+   }
+   s.airportTaxiWaiters||=[];if(!s.airportTaxiWaiters.includes(person.id))s.airportTaxiWaiters.push(person.id);if(actorCache)actorCache.external=null;
+  }
+  person.lastTransportDecision={at:now(),destinationId,mode:job?'taxi':person.airportTaxiWait?'taxi-wait':'public',airport:true,taxiPreference:score,reason:job?'airport luggage and an affordable direct ride':preferred?'waiting for an available physical driver; public transport remains available':'preserving the return fare and choosing public transport'};
+  remember(person,'transport_choice',person.lastTransportDecision);return job;
  }
  function localMotion(f,gameSeconds,headway){
   if(!f.traveling)return true;
@@ -253,7 +392,10 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   }
   if(f.routeIndex>=f.routeWaypoints.length){f.traveling=false;f.vx=f.vz=0;f.routeWaypoints=[];f.routeIndex=0;return true;}return false;
  }
- function divertedTaxiActor(f){return Boolean(f.countryAirTrip||f.countryFlightPlan||f.industrialFreightDuty||f.publicServiceDuty||f.socialTask||f.fireEngineDuty||f.ambulanceDuty||f.onFireEngine||f.onAmbulance||f.urbanTask||f.urbanFloodEscape||f.emergencyTask||f.civicDuty||f.privateFlight||f.onPrivateHelicopter||f.sportsSession||f.airTrip||f.onPlane||f.onTrain||f.heliPassenger||f.arrested||f.arrestedUntil>now());}
+ function divertedTaxiActor(f){
+  const groundFlight=!f.onPlane&&!f.onTrain&&(f.airportDepartureWalk||f.airportTaxiWait?.destinationId==='airport'||f.targetLocationId==='airport'||f.currentLocationId==='airport'||data().taxiJobs.some(j=>j.passengerId===f.id&&j.destinationId==='airport'&&!['complete','cancelled'].includes(j.phase)));
+  return Boolean(!groundFlight&&(f.countryAirTrip||f.countryFlightPlan)||f.industrialFreightDuty||f.publicServiceDuty||f.socialTask||f.fireEngineDuty||f.ambulanceDuty||f.onFireEngine||f.onAmbulance||f.urbanTask||f.urbanFloodEscape||f.emergencyTask||f.civicDuty||f.privateFlight||f.onPrivateHelicopter||f.sportsSession||f.airTrip||f.onPlane||f.onTrain||f.heliPassenger||f.arrested||f.arrestedUntil>now());
+ }
  function releaseTaxiPassenger(job,passenger,cancel){
   if(!passenger||job.passengerReleased)return;
   job.passengerReleased=true;
@@ -264,7 +406,11 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    const bay=airportDepartureDropoff(job.departureTerminalId);
    delete passenger.airportDepartureEntrance;passenger.currentLocationId=null;
    passenger.airportDepartureWalk={terminalId:bay.terminalId};
+   if(job.externalPassenger){const ids=data().airportTaxiWalkers||=[];if(!ids.includes(passenger.id))ids.push(passenger.id);}
    setRoute(passenger,bay.walk.map(p=>({...p,mode:'walk',airportDepartureWalk:true})),'airport','walking from the departure curb into the upstairs check-in hall');
+  }else if(job.externalPassenger){
+   passenger.currentLocationId=null;
+   passenger.airportTaxiDropoff={destinationId:job.destinationId,x:passenger.x,y:passenger.y??1.1,z:passenger.z,at:now(),cancelled:Boolean(cancel)};
   }else startWalk(passenger,job.destinationId,cancel?'continuing after a cancelled taxi':'walking from taxi drop-off');
   if(passenger.kind==='visitor')passenger.visitorTransitDestination=job.destinationId;
  }
@@ -303,18 +449,11 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    emit(cancel?'taxi_cancelled':'taxi_completed',`${job.id} ${cancel?'cancelled: '+reason:'dropped off its passenger upstairs and settled the fare once'}.`,{taxiId:job.id,reason,fare:job.fare});return;
   }
   if(driver){
+   if(driver.destinationParking?.taxiJobId===job.id)driver.destinationParking=null;
    if(driver.cityService===job.id)driver.cityService=null;driver.taxiDriver=false;
    if(driver.alive&&!divertedTaxiActor(driver)){driver.traveling=false;driver.routeWaypoints=[];driver.action='finished a taxi job';driver.actionUntil=now()+1200;driver.carPosition=null;driver.parkedCar=job.phase==='riding'?job.drop:(parkingPoint(driver)||driver.parkedCar);}
   }
-  if(passenger){
-   if(passenger.cityService===job.id)passenger.cityService=null;if(passenger.taxiJobId===job.id)passenger.taxiJobId=null;passenger.taxiPassenger=false;
-   if(passenger.alive&&!divertedTaxiActor(passenger)){
-    passenger.traveling=false;passenger.routeWaypoints=[];passenger.transitMode='walk';passenger.indoors=false;
-    // Continue from the actual curb; a rescue/evacuation owns its own route and position.
-    startWalk(passenger,job.destinationId,cancel?'continuing after a cancelled taxi':'walking from taxi drop-off');
-    if(passenger.kind==='visitor')passenger.visitorTransitDestination=job.destinationId;
-   }
-  }
+  releaseTaxiPassenger(job,passenger,cancel);
   job.phase=cancel?'cancelled':'complete';job.completedAt=now();
   if(cancel)s.taxiCancelled++;else s.taxiCompleted++;
   emit(cancel?'taxi_cancelled':'taxi_completed',`${job.id} ${cancel?'cancelled: '+reason:'dropped off its passenger and settled the fare once'}.`,{taxiId:job.id,reason,fare:job.fare});
@@ -343,12 +482,15 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
     if(!d.traveling&&dist(d,j.drop)<1.5)finishTaxi(j);
    }
   }
-  for(const f of [...residents(),...data().visitors])if(f.airportDepartureWalk){
+  const externalPassengers=[...data().taxiJobs.filter(j=>j.externalPassenger).map(j=>j.passengerId),...(data().airportTaxiWalkers||[])].map(actor).filter(Boolean);
+  for(const f of new Map([...residents(),...data().visitors,...externalPassengers].map(f=>[f.id,f])).values())if(f.airportDepartureWalk){
    if(!f.alive||divertedTaxiActor(f)){f.airportDepartureWalk=null;continue;}
    localMotion(f,dt);
    if(!f.traveling){const bay=airportDepartureDropoff(f.airportDepartureWalk.terminalId);f.airportDepartureEntrance={...bay.entrance,terminalId:bay.terminalId};f.airportDepartureWalk=null;f.currentLocationId=f.targetLocationId='airport';f.visitorTransitDestination=null;f.indoors=true;f.action='waiting in the upstairs departure check-in hall';}
   }
-  data().taxiJobs=data().taxiJobs.filter(j=>!['complete','cancelled'].includes(j.phase)||now()-j.completedAt<7200).slice(-24);
+  if(data().airportTaxiWalkers)data().airportTaxiWalkers=data().airportTaxiWalkers.filter(id=>actor(id)?.alive&&actor(id).airportDepartureWalk);
+  const jobs=data().taxiJobs,activeJobs=jobs.filter(j=>!['complete','cancelled'].includes(j.phase)),recent=jobs.filter(j=>['complete','cancelled'].includes(j.phase)&&now()-j.completedAt<7200).slice(-24);
+  data().taxiJobs=[...activeJobs,...recent];
  }
  function depart(v){
   if(v.departed||v.ambulanceDuty||v.onAmbulance)return;
@@ -364,6 +506,12 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   v.onPlane=false;v.airportFlightId=null;
  }
  function travelVisitor(v,id,action){
+  if(v.currentLocationId==='airport'||id==='airport'){
+   if(requestAirportTaxi(v,id)||v.airportTaxiWait)return;
+   startWalk(v,id,action);
+   if(v.lastTransportDecision)v.lastTransportDecision.mode=v.transitMode||'walk';
+   return;
+  }
   const target=location(id),distance=target?dist(v,target):0;
   const fare=(3+distance*.025)*level(),budget=money(v),thrift=Number(v.traits?.thrift??.5);
   const comfort=Number(v.traits?.sociability??v.traits?.sociable??.5)*.12+cap(v.stress,0,100)/400;
@@ -394,6 +542,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    emit('visitor_fatality',`${v.id} died during a visit; the room was released and the estate returned abroad.`,{visitorId:v.id,cause:v.causeOfDeath||'fatal injuries'});return;
   }
   if(v.visitorPhase==='inbound-flight'||v.visitorPhase==='airport-arrival')return;
+  if(v.airportTaxiWait)return;
   if(v.airportRecovery){
    recoverAirportPassenger(raw(),v,{airportId:departurePort(v).id});
    if(v.phase==='airport-ready'){v.visitorPhase='airport-wait';v.airportQueuedAt=now();delete v.airportRecovery;}
@@ -542,6 +691,8 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   s.lastCommunityEvent={...e,attendees:e.attendees.slice()};club.event=null;club.completed++;
  }
  function handleResident(f,clock){
+  if(f.airportTaxiWait){needsAndActivities?.(f,clock);payAndFinance?.(f,clock);return true;}
+  if(f.airportTaxiDuty&&f.cityService===TAXI_SHIFT){needsAndActivities?.(f,clock);payAndFinance?.(f,clock);return true;}
   if(f.airportDepartureWalk){needsAndActivities?.(f,clock);payAndFinance?.(f,clock);return true;}
   if(f.cityService&&String(f.cityService).startsWith('TAXI-')){
    const id=f.cityService,job=data().taxiJobs.find(j=>j.id===id&&!['complete','cancelled'].includes(j.phase)&&(j.driverId===f.id||j.passengerId===f.id));
@@ -632,14 +783,15 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
  function scheduleTurnaround(flight,otherFlights=airportFlights(flight.airportId||'city',flight),freshBooking=false){
   if(!freshBooking&&!airportPlanningTurn(raw(),flight)){holdAirportDeparture(flight,now(),'dispatch');return false;}
   const count=Number(flight.arrivingGuests||0),stairs=count?visitorStairsClearAt(flight,count,Number(raw().timeScale||120)):flight.parkedAt;
-  const departing=(flight.passengerIds||[]).length;
+  const assigned=(flight.passengerIds||[]).length,boarded=(flight.passengerIds||[]).some(id=>data().visitors.some(v=>v.id===id&&v.onPlane&&v.airportFlightId===flight.id));
+  const departing=flight.landingPriorityAt!=null&&!boarded?0:assigned;
   if(flight.departurePathVersion==null&&!(departing&&Number.isFinite(flight.boardingStartedAt)))flight.departurePathVersion=2;
   // Seats are a capacity, never a dispatch requirement. Empty arriving aircraft
   // must not reserve ten hypothetical upstairs check-in walks at the stand.
   flight.boardingStartedAt=flight.preboarding?flight.boardingStartedAt??now():departing?Math.max(now()+720,flight.parkedAt+1000,Number(stairs||flight.parkedAt)+600):Math.max(now()+120,flight.parkedAt+600,Number(stairs||flight.parkedAt)+120);
-  const earliest=departing?(flight.terminalId?visitorDepartureCompleteAt(flight,departing,Number(raw().timeScale||120))+600:flight.boardingStartedAt):Math.max(flight.parkedAt+1200,flight.boardingStartedAt+120);
+  const earliest=departing?(flight.terminalId?visitorDepartureCompleteAt(flight,departing,Number(raw().timeScale||120))+600:flight.boardingStartedAt):Math.max(flight.parkedAt+1200,flight.landingPriorityAt!=null?Number(stairs||flight.parkedAt)+120:flight.boardingStartedAt+120);
   flight.outboundAt=visitorRunwaySlot(earliest,visitorFlightDuration(flight,true),[...otherFlights,flight],flight.airportId||'city',flight.runwayId,flight.motionVersion>=1?visitorRunwayTiming(flight,true):null);
-  flight.boardAt=flight.terminalId?visitorDepartureCompleteAt(flight,departing,Number(raw().timeScale||120)):flight.outboundAt-420;flight.exitAt=flight.outboundAt+visitorFlightDuration(flight,true);
+  flight.boardAt=flight.terminalId?visitorDepartureCompleteAt(flight,assigned,Number(raw().timeScale||120)):flight.outboundAt-420;flight.exitAt=flight.outboundAt+visitorFlightDuration(flight,true);
   flight.expectedStandReleaseAt=flight.standReleasedAt=flight.outboundAt+visitorStandReleaseSeconds(flight);
   flight.turnaroundVersion=1;
  }
@@ -651,15 +803,15 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
  function reserveAircraft(flight,earliest){
   const freshBooking=flight.inboundAt==null;
   if(!freshBooking&&!airportPlanningTurn(raw(),flight))return false;
-  const airport=flight.airportId||'city',others=airportFlights(airport,flight);
+  const airport=flight.airportId||'city',all=airportFlights(airport,flight),urgent=Boolean(flight.arrivalHold),others=urgent?urgentArrivalFlights(all,now()):all;
   let stay=21600,terminalLock=flight.preparedTerminalId;
   for(let tries=0;tries<40;tries++){
    const reservation=visitorStandReservation(earliest,others,airport,stay,{...flight,preparedTerminalId:terminalLock,motionVersion:2});if(!reservation)return false;
-   const candidate={...flight,arrivalPathVersion:flight.arrivalPathVersion??(flight.inboundAt==null?2:1),motionVersion:2,inboundAt:reservation.at,parkedAt:reservation.at+reservation.duration,runwayId:reservation.runwayId,
+   const candidate={...flight,...(urgent?{landingPriorityAt:now()}:{}),arrivalPathVersion:flight.arrivalPathVersion??(flight.inboundAt==null?2:1),motionVersion:2,inboundAt:reservation.at,parkedAt:reservation.at+reservation.duration,runwayId:reservation.runwayId,
     standId:reservation.stand.id,arrivalStand:reservation.stand,terminalId:airport==='city'?airportTerminalForStand(reservation.stand).id:undefined,outboundAt:null,boardAt:null,exitAt:null};
    if(flight.preboarding&&airport==='city'){terminalLock||=candidate.terminalId;candidate.preparedTerminalId=terminalLock;}
    scheduleTurnaround(candidate,others,freshBooking);
-   if(flight.preboarding){const ready=visitorDepartureCompleteAt({...candidate,preboarding:false},candidate.passengerIds.length,Number(raw().timeScale||120));if(candidate.parkedAt<ready-600){earliest=Math.max(earliest,ready-600-reservation.duration);continue;}}
+   if(flight.preboarding&&!urgent){const ready=visitorDepartureCompleteAt({...candidate,preboarding:false},candidate.passengerIds.length,Number(raw().timeScale||120));if(candidate.parkedAt<ready-600){earliest=Math.max(earliest,ready-600-reservation.duration);continue;}}
    const actualStay=candidate.expectedStandReleaseAt-candidate.parkedAt;
    if(actualStay>stay){stay=actualStay;continue;}
    Object.assign(flight,candidate);delete flight.arrivalHold;return true;
@@ -676,6 +828,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    if(!f.unloaded&&(f.arrivalPassengerIds?.length||0)<MIN_VISITOR_PASSENGERS&&f.arrivingGuests>0&&!reserveManifest(f)){
     rescheduleArrival(f,time+900);continue;
    }
+   if(arrivalNeedsReclearance(f,time))holdAirportArrival(f,time,visitorAircraftPose(time,f));
    if(f.arrivalHold){
     holdAirportArrival(f,time);
     if(!closed)rescheduleArrival(f,time+900);
@@ -733,7 +886,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
     const ready=boarded?planned:Math.min(planned,Math.max(emptyAircraftDeadline(f),stairs));
     prioritizeGroundDeparture(raw(),f,airportFlights(f.airportId||'city',f),ready);
    }
-   if(f.boardAt==null||time<(f.terminalId?f.boardingStartedAt:f.boardAt))continue;
+   if(f.boardAt==null||time<(f.terminalId?f.boardingStartedAt:f.boardAt)&&(f.outboundAt==null||time<f.outboundAt))continue;
    const pose=visitorAircraftPose(time,f);
    for(const [index,id] of f.passengerIds.entries()){
     const visitor=s.visitors.find(v=>v.id===id&&v.alive&&!v.departed);
@@ -783,7 +936,9 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
  }
  function tick(gameSeconds,clock){
   init();const s=data(),dt=Math.max(0,Number(gameSeconds||0));
+  tickTaxiStaff(dt);
   tickTaxis(dt);
+  tickAirportTaxiQueue(dt);
   for(const v of s.visitors)tickVisitor(v,clock,dt);
   updateAirport();
   s.visitors=s.visitors.filter(v=>!v.departed);
@@ -808,5 +963,5 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    visitors:s.visitors.filter(v=>v.alive&&!v.departed).map(v=>({citizenshipCountryId:v.citizenshipCountryId,originCountryId:v.originCountryId,entryAirportId:v.entryAirportId,departureAirportId:v.departureAirportId,travelGoals:v.travelGoals,travelGoalsCompleted:v.travelGoalsCompleted,siteCountryVisits:v.siteCountryVisits,countryPresence:v.countryPresence,id:v.id,name:v.name,kind:'visitor',visitorPhase:v.visitorPhase,alive:true,ageYears:v.ageYears,generation:v.generation,sex:v.sex,x:v.x,y:v.y,z:v.z,vx:v.vx,vz:v.vz,money:v.money,savings:v.savings,action:v.action,traveling:v.traveling,indoors:v.indoors,sleeping:v.sleeping,onTrain:v.onTrain,onPlane:v.onPlane,transitMode:v.transitMode,metroLineId:v.metroLineId,heliPassenger:Boolean(v.heliPassenger),heliTourStartedAt:v.heliTourStartedAt,heliTourUntil:v.heliTourUntil,taxiPassenger:v.taxiPassenger,currentLocationId:v.currentLocationId,targetLocationId:v.targetLocationId,movementTrace:(v.movementTrace||[]).slice(-8),motion:v.airportMotion||(v.traveling&&!v.onTrain?{at:now(),speed:Number(v.motionSpeed||Math.hypot(v.vx,v.vz)||2.5),mode:v.transitMode,blocked:Number(v.trafficHoldUntil||0)>now(),points:(v.routeWaypoints||[]).slice(v.routeIndex||0,(v.routeIndex||0)+8).filter(p=>p.mode===v.transitMode).map(p=>({x:p.x,y:p.y??1.1,z:p.z}))}:null),health:v.health,hunger:v.hunger,energy:v.energy,stress:v.stress,happiness:v.happiness,excitement:v.excitement,loneliness:v.loneliness,children:[],parents:[],homeId:v.hotelId,hotelId:v.hotelId,departAt:v.departAt,brainId:v.brain.id})),
    photoCount:s.photoCount,photos:s.photos.slice(-16),communityEvent:s.club.event||s.lastCommunityEvent||null};
  }
- return {init,tick,handleResident,addChoices,snapshot,visitors:()=>data().visitors.filter(v=>v.alive&&!v.departed),spawnVisitor,reserveRoom,reserveEventRoom,releaseEventRoom,visitEventAttraction,requestTaxi,finishTaxi,takePhoto,depart,queueAircraft};
+  return {init,tick,handleResident,addChoices,snapshot,visitors:()=>data().visitors.filter(v=>v.alive&&!v.departed),spawnVisitor,reserveRoom,reserveEventRoom,releaseEventRoom,visitEventAttraction,requestTaxi,requestAirportTaxi,finishTaxi,takePhoto,depart,queueAircraft};
 }

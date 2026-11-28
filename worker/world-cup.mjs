@@ -3,7 +3,7 @@ import {SPORTS_VENUES,LOCATIONS,entrance} from './city-map.mjs';
 import {COUNTRY_IDS,countryAt} from './country-map.mjs';
 const DAY=86400,HOUR=3600,signature=id=>[...String(id)].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,113)/4294967296;
 export const WORLD_CUP_RULES={afterF1Days:2,cadenceDays:4,foreignFans:350,localFans:150,foreignPlayers:30,hostingFee:1000,ticket:100,matchSeconds:5400};
-export function createWorldCup({world,startJourney,moveFly,needsAndActivities=()=>{},payAndFinance=()=>{},isWorkCommitted=()=>false,aviationAdmission,interceptMovement,lawfulPresence=()=>true,bookEventHotel,releaseEventHotel,visitEventAttraction,emit=()=>{},remember=()=>{}}){
+export function createWorldCup({world,startJourney,moveFly,needsAndActivities=()=>{},payAndFinance=()=>{},isWorkCommitted=()=>false,aviationAdmission,interceptMovement,lawfulPresence=()=>true,bookEventHotel,releaseEventHotel,visitEventAttraction,airportTaxi,emit=()=>{},remember=()=>{}}){
  const now=()=>Number(world().simulationAgeSeconds||0),venue=SPORTS_VENUES.find(v=>v.id==='stadium'),gate={...entrance(venue),id:'stadium'};
  const account=id=>{world().businesses||={};return world().businesses[id]||={cash:0,inventory:0,sector:'football-events',countryId:COUNTRY_IDS.hansdrex};};
  const data=()=>world().worldCup||={version:1,nextAt:Number(world().northF1?.event?.startsAt??world().northF1?.nextAt??now()+3*DAY)+2*DAY,event:null,previousTours:[],history:[],matches:0,revenue:0,hostingRevenue:0,charterArrivals:0,charterDepartures:0,externalInflow:0,externalOutflow:0};
@@ -17,7 +17,7 @@ export function createWorldCup({world,startJourney,moveFly,needsAndActivities=()
   else {if(foreign?e.foreignFans.length>=350:e.localFans.length>=150)return false;const hansResident=f.kind!=='visitor'&&(f.residencyCountryId||f.citizenshipCountryId)===COUNTRY_IDS.hansdrex,fee=hansResident?0:WORLD_CUP_RULES.ticket;if(!pay(f,fee))return false;data().revenue+=fee;e.revenue+=fee;(foreign?e.foreignFans:e.localFans).push(f.id);}
   f.lastWorldCupTicket=e.id;remember(f,'world_cup_attended',{eventId:e.id,role:player?'foreign-player':'spectator'});return true;
  }
- const tours=createF1Charters({world,signature,eventKey:'worldCup',eventVenue:gate,foreignDemand:350,teamPlayers:30,admit:aviationAdmission,intercept:interceptMovement,account,bookHotel:bookEventHotel,releaseHotel:releaseEventHotel,visitAttraction:visitEventAttraction,attend,weatherClosed:()=>world().weather?.condition==='thunderstorm',movementBlocked:()=>false});
+ const tours=createF1Charters({world,signature,eventKey:'worldCup',eventVenue:gate,foreignDemand:350,teamPlayers:30,admit:aviationAdmission,intercept:interceptMovement,account,bookHotel:bookEventHotel,releaseHotel:releaseEventHotel,visitAttraction:visitEventAttraction,airportTaxi,attend,weatherClosed:()=>world().weather?.condition==='thunderstorm',movementBlocked:()=>false});
  function care(f,clock){if(f.worldCupCareAt===now())return;f.worldCupCareAt=now();needsAndActivities(f,clock);payAndFinance(f,clock);}
  function handleResident(f,clock){const duty=f.worldCupDuty;if(!duty)return false;const e=data().event;if(!available(f)||!e||e.id!==duty.eventId||now()>=e.endsAt){f.worldCupDuty=null;return false;}
   care(f,clock);if(f.traveling){moveFly?.(f);return true;}

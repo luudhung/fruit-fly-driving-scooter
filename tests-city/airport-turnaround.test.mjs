@@ -62,3 +62,19 @@ test('one returning guest checks in before its return ferry arrives while empty 
  assert.equal(f.boardingStartedAt,boardingStartedAt);assert.equal(f.outboundAt,outboundAt);
  t.tick(f.boardAt+1);assert.equal(restored.onPlane,true);t.tick(f.exitAt+1);assert.equal(restored.departed,true);assert.equal(t.state.cityVisitors.totalDepartures,1);
 });
+
+test('a saved airborne return ferry lands at an empty stand instead of waiting for a future check-in',async()=>{
+ const {holdAirportArrival}=await import('../worker/airport-ground-dispatch.mjs');
+ const t=fixture(),guest=t.system.spawnVisitor({budget:2000,staySeconds:999999});
+ assert.equal(t.system.queueAircraft(0,'city'),true);const f=t.state.cityVisitors.airportTraffic.flights[0];
+ Object.assign(guest,{visitorPhase:'boarding',airportFlightId:f.id,currentLocationId:'airport',x:AIRPORT.gate.x,y:1.1,z:AIRPORT.gate.z,traveling:false,indoors:false,onPlane:false});
+ Object.assign(f,{preboarding:true,passengerIds:[guest.id],boardingStartedAt:8*3600,departurePathVersion:2});
+ holdAirportArrival(f,0,{x:-1100,y:280,z:-640},'weather');
+ const identity=[guest.id,guest.brain.id,guest.money],checkin=f.boardingStartedAt;
+ t.tick(0);
+ assert.equal(f.arrivalHold,undefined);assert.ok(f.inboundAt<=3600);assert.ok(f.outboundAt<checkin);assert.ok(f.outboundAt-f.parkedAt<=7200);
+ assert.equal(f.boardingStartedAt,checkin);assert.deepEqual([guest.id,guest.brain.id,guest.money],identity);
+ const exitAt=f.exitAt;t.tick(exitAt+1);
+ assert.ok(!t.state.cityVisitors.airportTraffic.flights.some(p=>p.id===f.id),'departed empty equipment frees its stand even before a late check-in begins');
+ assert.equal(guest.departed,false);assert.equal(guest.onPlane,false);assert.deepEqual([guest.id,guest.brain.id,guest.money],identity);
+});
