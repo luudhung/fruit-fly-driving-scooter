@@ -17,7 +17,7 @@ import {districtRiverTopology,districtRiverRoads} from './district-rivers.mjs';
 import {HAWAII_ISLAND,NORTH_AIRPORT,NORTH_BUILDINGS,NORTH_LOCATIONS,NORTH_ROADS,NORTH_FARM,NORTH_LANDMARK,NORTH_RIVERSIDE_LINK,HAWAII_COTTAGES,HAWAII_APARTMENTS,HAWAII_ROADS,BORDER_CUSTOMS_DECKS,BORDER_CUSTOMS_BUILDINGS,countryAt,COUNTRY_IDS} from './country-map.mjs';
 // Shared authoritative geometry. The observer and simulation import this same map.
 // Departure-deck routes and upper-hall boarding need the matching local engine.
-export const MAP_VERSION = 43;
+export const MAP_VERSION = 44;
 export const SKYLINE_PLOTS = {
  toronto: {x:-11,z:43.5},
  empire: {x:106,z:-14.5},
@@ -661,6 +661,10 @@ function nearestCell(p,c,region) {
  return -1;
 }
 const routeCache=new Map();
+function rememberWalkRoute(key,path){
+ if(!routeCache.has(key)&&routeCache.size>=1200)routeCache.delete(routeCache.keys().next().value);
+ routeCache.set(key,path);
+}
 const vehicleRouter=createVehicleRouter({roads:()=>ROADS,clearSegment,underpasses:()=>UNDERPASSES,roadTravelY,navigationRevision:()=>urbanNavigationRevision});
 export function pedestrianRoute(start,dest,mode="walk") {
  if(mode==='car'||mode==='scooter')return vehicleRouter.route(start,dest,mode,Number.isInteger(start.motorwayLane)?{motorwayLane:start.motorwayLane}:{});
@@ -711,6 +715,7 @@ function localRoute(start,dest,mode,region){
  if(from<0||to<0)return [];
  const key=`${region.id}:${mode}:${from}:${to}`;
  let path=routeCache.get(key);
+ if(path===null)return [];
  if(!path){
   const dist=new Map([[from,0]]),parent=new Map(),heap=new Heap();
   heap.push([0,from]);let found=false;
@@ -728,11 +733,14 @@ function localRoute(start,dest,mode,region){
     heap.push([ng+Math.abs(q.x-b.x)/STEP+Math.abs(q.z-b.z)/STEP,j]);
    }
   }
-  if(!found)return [];
+  // A disconnected pair stays disconnected until navigation geometry changes.
+  // Remember the failure too: hundreds of guests retrying a blocked crossing
+  // otherwise flood the full lattice again on every short planning retry.
+  if(!found){rememberWalkRoute(key,null);return [];}
   path=[];for(let i=to;i!==undefined;i=parent.get(i))path.push(point(i,region));path.reverse();
   // Only remove collinear vertices, never cut across a corner or building.
   path=path.filter((p,i,all)=>i===0||i===all.length-1||(p.x-all[i-1].x)*(all[i+1].z-p.z)!==(p.z-all[i-1].z)*(all[i+1].x-p.x));
-  if(routeCache.size>1200)routeCache.clear();routeCache.set(key,path);
+  rememberWalkRoute(key,path);
  }
  return [a,...path,b].filter((p,i,all)=>!i||Math.hypot(p.x-all[i-1].x,p.z-all[i-1].z)>.05).map(p=>({...p,mode,stage:ROADS.some(r=>contains(r,p))?'crosswalk':'sidewalk'}));
 }

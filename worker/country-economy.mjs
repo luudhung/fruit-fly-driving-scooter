@@ -3,7 +3,7 @@ import {NORTH_FARM,COUNTRY_IDS,countryAt} from './country-map.mjs';
 import {signalBarrier,createVehicleIndex} from './traffic.mjs';
 import {motorwaySpeedMultiplier} from './motorway.mjs';
 import {districtProfile} from './district-economy.mjs';
-import {provisionDutyMeal,DUTY_CANTEENS} from './duty-meals.mjs';
+import {provisionDutyMeal,DUTY_CANTEENS,farmEmergencyRationsAvailable} from './duty-meals.mjs';
 const SEED_HUB='INDUSTRY-north-4',SEED_SELLER=`regional-warehouse-${SEED_HUB}`,HANS_GRAIN_HUB='industrial-raw-depot';
 const DAY=86400,FARM='farm:north-city',ESCROW='international-trade-escrow',CARRIER='north-farm-carrier';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),alive=f=>f?.alive&&!f.departed,clamp=n=>Math.max(0,Math.min(1,Number(n)||0));
@@ -84,7 +84,7 @@ export function createCountryEconomy({world,countryAccount,transfer,interceptMov
   if(busy(f)){f.countryFarmSampleAt=now();f.countryFarmAttending=false;return false;}
   if(!present(f,clock)){
    f.countryFarmSampleAt=now();f.countryFarmAttending=false;
-   const site=loc(f.internationalWork.locationId),scheduled=shiftOrCommuteLead(f,clock),mealTrip=Number(f.hunger||0)>=85&&(Number(data().stock.rice||0)+Number(data().stock.vegetables||0)>=1||Number(account('north-market').inventory||0)>=1),healthy=f.energy>20&&f.health>40&&Number(f.hunger||0)<85&&!f.illness&&!f.recoveringEnergy;
+   const site=loc(f.internationalWork.locationId),scheduled=shiftOrCommuteLead(f,clock),mealTrip=Number(f.hunger||0)>=85&&(Number(data().stock.rice||0)+Number(data().stock.vegetables||0)>=1||Number(account('north-market').inventory||0)>=1||farmEmergencyRationsAvailable(raw())),healthy=f.energy>20&&f.health>40&&Number(f.hunger||0)<85&&!f.illness&&!f.recoveringEnergy;
    // Keep paid rail journeys and their stairs intact. A personal ground outing
    // may yield to the next scheduled shift, but travel still uses real routes.
    if(scheduled&&(healthy||mealTrip&&f.energy>12&&f.health>40)&&!f.onTrain&&!f.onPlane&&!(f.traveling&&f.metroLineId)){

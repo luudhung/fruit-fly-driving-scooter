@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {compactCheckpointObserver} from '../worker/local-observer.mjs';
 import {LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS} from '../worker/local-host-state.mjs';
 import {projectLocalDocument,diffLocalDocument,applyLocalDelta} from '../worker/local-host-delta.mjs';
 
@@ -37,9 +38,9 @@ function fixture(options={}){
  };
  const self={};
  const deps={restoreState:s=>{state=structuredClone(s);state.restoredLocally=true;},getRawState:()=>state,
-  getState:()=>({simulationAgeSeconds:state.simulationAgeSeconds,flies:structuredClone(state.flies)}),
+  getState:()=>({...options.observer,simulationAgeSeconds:state.simulationAgeSeconds,flies:structuredClone(state.flies)}),
   tick:async({gameSeconds})=>{ticks.push(gameSeconds);if(options.holdCatchup&&ticks.length===1)await deferredTick;state.simulationAgeSeconds+=gameSeconds;},setNeuralSyncEnabled:()=>{},countries:{requestConflict:()=>({accepted:true})},
-  LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,
+  compactCheckpointObserver,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,
   saveLocalRecoveryDraft:async(api,record)=>{drafts.push(structuredClone({api,record}));return !options.failRecovery;},
   postMessage:message=>messages.push(structuredClone(message)),self,fetch,
   setInterval:(callback,ms)=>{intervals.push({callback,ms});return intervals.length;},
@@ -177,4 +178,16 @@ test('hiding during the startup catchup waits for the atomic step and releases w
  t.fireTimeout(20);await released;
  assert.equal(t.messages.at(-1).type,'released');assert.equal(t.remote.world.simulationAgeSeconds,10900);
  const calls=t.calls.length;t.intervals[0].callback();t.intervals[2].callback();await new Promise(resolve=>setImmediate(resolve));assert.equal(t.calls.length,calls);
+});
+
+
+test('a dense overseas observer falls back to current poses before exceeding the server upload limit, without trimming progress',async()=>{
+ const points=Array.from({length:96},(_,i)=>({x:i,y:1.1,z:i,at:10000+i}));
+ const people=Array.from({length:3500},(_,i)=>({id:'FOREIGN-'+i,x:50,y:1.1,z:50,money:500,motion:{at:10000,speed:1.8,mode:'walk',timed:true,points},routeWaypoints:points,routeIndex:0}));
+ const t=fixture({observer:{northF1:{foreignVisitors:people}}});await t.start();t.state.simulationAgeSeconds+=120;t.state.flies[0].money-=7;
+ assert.equal(await t.save(),true);const packet=t.packets[0].payload;
+ assert.ok(Buffer.byteLength(JSON.stringify(packet))<12*1024*1024);assert.equal(packet.observer.northF1.foreignVisitors.length,3500);
+ assert.equal(packet.observer.northF1.foreignVisitors[0].motion,undefined);assert.equal(packet.observer.northF1.foreignVisitors[0].x,50);
+ assert.equal(t.remote.actors['FLY-A'].money,143);assert.equal(t.remote.actors['FLY-A'].brain.id,'BRAIN-A');
+ assert.equal(people[0].motion.points.length,96,'the device renderer and full simulation retain their complete motion');
 });

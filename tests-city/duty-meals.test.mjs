@@ -24,3 +24,25 @@ test('a hungry farmer can cook a paid mixed meal from fractional produce without
  f.hunger=100;assert.equal(provisionDutyMeal(s,f,'north-city'),false);assert.equal(f.hunger,100);
  s.internationalEconomy.stock={rice:.2,vegetables:.3,seeds:46};assert.equal(provisionDutyMeal(s,f,'north-city'),false);assert.equal(s.businesses['treasury:north-city'].cash,46);
 });
+
+test('a food crisis can cook one paid surplus seed-grain meal only for an actual onsite North farmer while retaining twenty seeds',()=>{
+ const f={id:'FARMER',alive:true,x:NORTH_FARM.fields[0].x,z:NORTH_FARM.fields[0].z,currentLocationId:'NORTH-FARM-FIELD-0',hunger:100,thirst:80,money:12,internationalWork:{employerId:'farm:north-city',locationId:'NORTH-FARM-FIELD-0'}};
+ const s={simulationAgeSeconds:12,totalTransactions:0,treasury:{cash:100},businesses:{'treasury:north-city':{cash:50},'farm:north-city':{cash:20}},internationalEconomy:{stock:{rice:.065,vegetables:0,seeds:78}},flies:[f,...Array.from({length:7},(_,i)=>({id:'HUNGRY-'+i,alive:true,hunger:100}))]};
+ const before=s.treasury.cash+s.businesses['treasury:north-city'].cash+s.businesses['farm:north-city'].cash;
+ f.traveling=true;assert.equal(provisionDutyMeal(s,f,'north-city'),false);f.traveling=false;
+ f.currentLocationId='north-market';assert.equal(provisionDutyMeal(s,f,'north-city'),false);f.currentLocationId='NORTH-FARM-FIELD-0';
+ assert.equal(provisionDutyMeal(s,f,'north-city'),true);assert.equal(f.hunger,40);assert.equal(s.internationalEconomy.stock.seeds,77);assert.equal(s.internationalEconomy.stock.rice,.065);
+ assert.equal(s.businesses['treasury:north-city'].cash,46);assert.equal(s.businesses['farm:north-city'].cash,24);assert.equal(s.treasury.cash,100);assert.equal(f.money,12);assert.equal(f.lastDutyMeal.emergencySurplusGrain,true);
+ assert.equal(s.treasury.cash+s.businesses['treasury:north-city'].cash+s.businesses['farm:north-city'].cash,before);
+ assert.equal(provisionDutyMeal(s,f,'north-city'),false,'the same hunger level cannot consume another meal');
+ f.hunger=100;s.internationalEconomy.stock.seeds=20.5;assert.equal(provisionDutyMeal(s,f,'north-city'),false);assert.equal(s.internationalEconomy.stock.seeds,20.5);
+ s.internationalEconomy.stock.seeds=78;s.businesses['treasury:north-city'].cash=0;assert.equal(provisionDutyMeal(s,f,'north-city'),false);assert.equal(s.internationalEconomy.stock.seeds,78);
+});
+
+test('explicit employer-funded cafe catering consumes finite stock and company cash without charging either treasury',()=>{
+ const s={simulationAgeSeconds:12,totalTransactions:0,treasury:{cash:100},businesses:{'treasury:north-city':{cash:50},'city-tourism':{cash:20},cafe:{cash:10,inventory:2}}},f={alive:true,x:180,z:0,currentLocationId:'garage',hunger:100,thirst:80,money:0};
+ assert.equal(provisionDutyMeal(s,f,'hansdrex'),false,'default public canteens do not silently consume cafe stock');
+ assert.equal(provisionDutyMeal(s,f,'hansdrex',{budgetAccountId:'city-tourism',allowCafe:true}),true);
+ assert.equal(s.businesses.cafe.inventory,1);assert.equal(s.businesses.cafe.cash,14);assert.equal(s.businesses['city-tourism'].cash,16);assert.equal(s.treasury.cash,100);assert.equal(s.businesses['treasury:north-city'].cash,50);assert.equal(f.money,0);assert.equal(f.hunger,40);assert.equal(f.lastDutyMeal.payerAccountId,'city-tourism');
+ f.hunger=100;s.businesses['city-tourism'].cash=3;assert.equal(provisionDutyMeal(s,f,'hansdrex',{budgetAccountId:'city-tourism',allowCafe:true}),false);assert.equal(s.businesses.cafe.inventory,1);
+});

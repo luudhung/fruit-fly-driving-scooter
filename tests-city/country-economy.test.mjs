@@ -177,3 +177,21 @@ test('a regional licensed truck claims extra domestic builder food and physicall
  for(let i=0;i<1800&&!local.paid;i++){t.s.simulationAgeSeconds+=120;industry.tick(120,{hour:7});const truck=t.s.regionalFreight.trucks.find(truck=>truck.id===job.truckId);if(truck)moved=Math.max(moved,Math.hypot(truck.x-starts.get(truck.id).x,truck.z-starts.get(truck.id).z));if(!local.paid)assert.equal(t.s.businesses['civic-recovery'].inventory,0);}
  assert.equal(local.phase,'complete',JSON.stringify({local,job}));assert.ok(moved>100);assert.equal(t.s.businesses['civic-recovery'].inventory,60);assert.equal(foreign.paid,false);assert.ok(Math.abs(total(t.s)-before)<1e-6);
 });
+
+test('a starving farm crew physically reports for a paid surplus-grain meal, harvests a mature crop and delivers that finite food to a shop',()=>{
+ const t=fixture(),f=t.f;assert.equal(t.service.economy.applyJob(f),true);const site=LOCATIONS.find(l=>l.id===f.internationalWork.locationId),d=t.s.internationalEconomy;
+ for(let i=0;i<7;i++)t.s.flies.push({id:'CRISIS-'+i,alive:true,ageYears:30,x:0,z:-800,hunger:100,health:100,energy:100,money:0,savings:0});
+ Object.assign(f,{x:110,z:-730,currentLocationId:'north-market',hunger:100,traveling:false});
+ for(const id of ['market','grocery','north-market','north-restaurant']){t.s.businesses[id]||={cash:1000};t.s.businesses[id].inventory=0;}
+ d.stock={rice:.065,vegetables:0,seeds:78};d.crops=[{crop:'rice',seeds:1.2,remaining:11.4,plantedAt:-3*86400,readyAt:-86400}];d.nextDecisionAt=Infinity;
+ const before=total(t.s),identity=[f.id,f.brain];
+ assert.equal(t.service.economy.handleResident(f,{hour:8}),true);assert.equal(f.currentLocationId,site.id);assert.equal(f.hunger,100,'the journey itself creates no food');
+ assert.equal(t.service.economy.handleResident(f,{hour:8}),true);assert.equal(f.hunger,40);assert.equal(d.stock.seeds,77);assert.equal(f.lastDutyMeal.emergencySurplusGrain,true);assert.equal(d.harvested,0);
+ t.restore();const resumed=t.f,restored=t.s.internationalEconomy;assert.equal(resumed.id,identity[0]);assert.deepEqual(resumed.brain,identity[1]);assert.equal(restored.stock.seeds,77);
+ t.s.simulationAgeSeconds+=1800;t.service.economy.tick(1800,{hour:8});t.service.economy.handleResident(resumed,{hour:8});
+ assert.ok(restored.harvested>0);assert.ok(restored.stock.rice>=3);assert.ok(restored.crops[0].remaining<11.4);assert.ok(restored.stock.seeds>=77);assert.ok(Math.abs(total(t.s)-before)<1e-6);
+ const buyer=t.s.businesses['north-market'],inventory=buyer.inventory,order=t.service.economy.requestShipment({sellerId:'farm:north-city',buyerId:'north-market',sourceLocationId:'north-farm',destinationId:'north-market',product:'rice',quantity:3,unitPrice:2.5});
+ assert.ok(order);assert.equal(buyer.inventory,inventory,'ordering does not teleport food to the shop');
+ for(let i=0;i<700&&!order.paid;i++){t.s.simulationAgeSeconds+=120;t.service.economy.tick(120,{hour:8});t.service.economy.handleResident(resumed,{hour:8});}
+ assert.equal(order.phase,'complete');assert.equal(buyer.inventory,inventory+3);assert.ok(Math.abs(total(t.s)-before)<1e-6);assert.equal(t.s.flies.length,8);
+});

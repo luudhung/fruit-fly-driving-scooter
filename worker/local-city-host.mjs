@@ -3,6 +3,7 @@ import {LOCAL_HOST_HEARTBEAT_MS,LOCAL_HOST_CHECKPOINT_MS} from './local-host-sta
 import {projectLocalDocument,diffLocalDocument} from './local-host-delta.mjs';
 import {MAP_VERSION} from './city-map.mjs';
 import {saveLocalRecoveryDraft} from './local-host-recovery.mjs';
+import {compactCheckpointObserver} from './local-observer.mjs';
 setNeuralSyncEnabled(false);
 let api='',session=null,running=false,busy=false,selectedId=null,checkpointBusy=false,controlBusy=false,lastSave=0,lastTick=0,stopping=false;
 let baseline=null,pendingCheckpoint=null,latestPublished=null;
@@ -51,7 +52,12 @@ async function request(path,body,compressed=false){
 async function packCheckpoint(payload){
  const controller=new AbortController();let timeout;
  try{
-  const stream=new Blob([JSON.stringify(payload)]).stream().pipeThrough(new CompressionStream('gzip'),{signal:controller.signal});
+  let body=new Blob([JSON.stringify(payload)]);
+  if(body.size>12*1024*1024&&payload.observer){
+   payload={...payload,observer:compactCheckpointObserver(payload.observer,{positionsOnly:true})};body=new Blob([JSON.stringify(payload)]);
+  }
+  if(body.size>12*1024*1024){const error=Error('progress delta exceeds the save limit; the device world is retained');error.code='checkpoint_too_large';throw error;}
+  const stream=body.stream().pipeThrough(new CompressionStream('gzip'),{signal:controller.signal});
   // Race the whole preparation, not just fetch: an unresponsive compression
   // stream must not leave checkpointBusy locked while heartbeats stay healthy.
   return await Promise.race([new Response(stream).arrayBuffer(),new Promise((_,reject)=>{
@@ -68,7 +74,7 @@ async function save(release=false){
    if(!pendingCheckpoint){
     const document=structuredClone(projectLocalDocument(getRawState()));
     const sequence=owner.sequence+1;
-    const payload={token:owner.token,epoch:owner.epoch,sequence,baseSequence:owner.sequence,release,observer:latestPublished,acknowledgedCommands:[...processedCommands],patch:diffLocalDocument(baseline,document)};
+    const payload={token:owner.token,epoch:owner.epoch,sequence,baseSequence:owner.sequence,release,observer:compactCheckpointObserver(latestPublished),acknowledgedCommands:[...processedCommands],patch:diffLocalDocument(baseline,document)};
     const packed=await packCheckpoint(payload);
     if(session!==owner||!running&&!release)return false;
     pendingCheckpoint={document,sequence,packed,release};
