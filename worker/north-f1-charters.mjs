@@ -2,7 +2,7 @@ import {recoverAirportPassenger,rerouteAirportBoarding} from './airport-passenge
 import {advanceRoadsideRecovery,roadsideRecoveryView} from './roadside-recovery.mjs';
 import {prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from './airport-ground-dispatch.mjs';
 import {airportTerminalForStand,airportTerminalById} from './airport-campus.mjs';
-import {visitorDepartureCompleteAt,visitorDeparturePath,airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorBoardingPose,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
+import {upgradeAirportArrivalExits,visitorArrivalTerminalId,visitorDepartureCompleteAt,visitorDeparturePath,airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorBoardingPose,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
 import {BUILDINGS,LOCATIONS,clearSegment,entrance,pedestrianRoute,vehicleRoute} from './city-map.mjs';
 import {trafficActors,reserveRoadParking} from './vehicle-parking.mjs';
 import {createVehicleIndex,signalBarrier} from './traffic.mjs';
@@ -264,23 +264,31 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
   if(hotel?.rooms?.[f.id])hotel.rooms[f.id].checkedIn=true;
  }
  function atSite(f,id){return f.currentLocationId===id;}
- function visit(e,f,flight){
+ function visit(e,f,flight,index=0){
   if(advanceRoadsideRecovery(world(),f,headway))return;
   if(f.phase==='inbound'){
    if(!Number.isFinite(f.terminalAt)||now()<f.terminalAt)return;
    const port=airportById(flight.airportId);
    if(admit?.(f,{airportId:port.id,flightId:flight.id,toCountryId:port.countryId})?.allowed===false){f.phase='denied';return;}
    if(!f.legacyAirlineContract&&!chargeHansdrexFare(world(),f,'inbound',{reference:flight.id})){f.action='waiting for airline ticket payment';return;}
-   const arrivalGate=port.id==='city'&&Number(flight.arrivalPathVersion)>=2?airportTerminalById(flight.terminalId).gate:port.gate;
-   Object.assign(f,arrivalGate,{arrivalTerminalId:flight.terminalId,phase:'visiting',y:1.1,currentLocationId:port.locationId,traveling:false,motion:null,arrivedAt:now()});
+   const arrivalGate=port.id==='city'?airportTerminalById(visitorArrivalTerminalId(flight,index)).gate:port.gate;
+   Object.assign(f,arrivalGate,{arrivalTerminalId:visitorArrivalTerminalId(flight,index),phase:'visiting',y:1.1,currentLocationId:port.locationId,traveling:false,motion:null,arrivedAt:now()});
    const totals=stats();
    totals.charterArrivals++;totals.externalInflow+=f.initialCash;
    f.immigrationClearedAt=now();f.visitorReservedBudget=Math.max(200,Number(f.visitorReservedBudget||0));
    if(f.nights>0){
-    f.departAt=f.touringUntil+20*HOUR;f.visitorReservedBudget=330;
-    bookHotel?.(f,f.nights);
-    if(!f.hotelId)f.nights=0;
-    else totals.hotelBookings=Number(totals.hotelBookings||0)+1;
+    // A delayed flight does not consume a holiday while its passenger is still
+    // abroad. Retain a valid later itinerary, but give newly admitted guests
+    // their contracted nights starting from the actual immigration arrival.
+    const planned=Number(f.touringUntil),contractedEnd=now()+Math.max(1,Math.floor(f.nights))*DAY;
+    f.departAt=Math.max(Number.isFinite(planned)?planned+20*HOUR:0,contractedEnd);
+    f.touringUntil=Math.max(Number.isFinite(planned)?planned:now(),f.departAt-20*HOUR);f.visitorReservedBudget=330;
+    const reserved=bookHotel?.(f,f.nights);
+    if(reserved===false||!f.hotelId){
+     delete f.hotelId;delete f.eventHotelId;
+     f.nights=0;f.arrivalDayVisitUntil=now()+8*HOUR;
+     f.touringUntil=f.arrivalDayVisitUntil;f.departAt=now()+12*HOUR;
+    }else totals.hotelBookings=Number(totals.hotelBookings||0)+1;
    }
   }
   if(f.phase!=='visiting')return;
@@ -315,11 +323,11 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
    }
    if(now()<Math.min(e.endsAt,f.leaveRaceAt)&&e.status!=='cancelled')return;
   }
-  const raceTripAt=f.nights?e.startsAt-36*HOUR:f.terminalAt;
+  const raceTripAt=f.nights||f.arrivalDayVisitUntil?e.startsAt-36*HOUR:f.terminalAt;
   if(!f.watched&&e.status!=='cancelled'&&now()>=raceTripAt&&now()<Math.min(e.endsAt,f.leaveRaceAt)){
    if(!atSite(f,spectator.id))begin(e,f,spectator.id);return;
   }
-  if(f.nights&&now()<f.touringUntil){
+  if((f.nights||f.arrivalDayVisitUntil)&&now()<f.touringUntil){
    if(!f.checkedIn&&f.hotelId){
     if(!atSite(f,f.hotelId)){begin(e,f,f.hotelId);return;}
     f.checkedIn=true;f.nextSightAt=now()+HOUR;
@@ -427,6 +435,7 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
    if(flight.departed)continue;
    if(!Number.isFinite(flight.parkedAt))continue;
    stepPlane(e,flight);
+   if(flight.guests.some(f=>f.phase==='inbound'))upgradeAirportArrivalExits(flight,now(),flight.guests.length,scale());
    for(const [index,f] of flight.guests.entries()){
     if(recoverAirportPassenger(world(),f,flight))continue;
     if(f.phase==='inbound'){
@@ -440,7 +449,7 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
      f.motion=visitorArrivalMotion(now(),flight,index,scale());
      if(pose.phase!=='complete')continue;
     }
-    visit(e,f,flight);
+    visit(e,f,flight,index);
    }
    // Empty arriving equipment leaves promptly; its passengers keep their own
    // durable ground itineraries instead of reserving the stand for their holiday.

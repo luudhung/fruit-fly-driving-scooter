@@ -46,18 +46,43 @@ export function legacyVisitorStand(flight){
 }
 export function visitorAirport(flight){return airportById(flight.airportId||'city')||airportById('city');}
 export const visitorTerminalId=flight=>(flight.airportId||'city')==='city'?(flight.terminalId||'T1'):null;
+const ownArrivalExit=(flight,index)=>Number(flight.arrivalExitVersions?.[index]??flight.arrivalPathVersion??1)>=2;
+export const visitorArrivalTerminalId=(flight,index=0)=>(flight.airportId||'city')==='city'?(ownArrivalExit(flight,index)?visitorTerminalId(flight):'T1'):null;
 const flightStand=flight=>flight.arrivalStand||(flight.airportId&&flight.airportId!=='city'?visitorStands(flight.airportId):VISITOR_STANDS).find(p=>p.id===flight.standId);
 
 // A short, durable pedestrian itinerary, separate from the public street graph:
 // aircraft door -> portable stairs -> apron -> terminal -> immigration -> exit.
 const arrivalPaths=new WeakMap(),departurePaths=new WeakMap();
 function passengerPath(cache,flight,index,timeScale,compute,departure=false){
- const stand=flightStand(flight),key=[flight.airportId,flight.terminalId,stand?.id,stand?.x,stand?.z,flight.parkedAt,flight.disembarkAt,flight.arrivalPathVersion,departure?flight.boardingStartedAt:flight.disembarkAt??flight.parkedAt,timeScale,departure?JSON.stringify([flight.departurePathVersion,flight.preboarding,flight.boardingRerouteVersion,flight.departureEntrances||null,flight.departureGroundTerminals||null]):''].join('|');
+ const stand=flightStand(flight),key=[flight.airportId,flight.terminalId,stand?.id,stand?.x,stand?.z,flight.parkedAt,flight.disembarkAt,flight.arrivalPathVersion,JSON.stringify(flight.arrivalExitVersions||null),departure?flight.boardingStartedAt:flight.disembarkAt??flight.parkedAt,timeScale,departure?JSON.stringify([flight.departurePathVersion,flight.preboarding,flight.boardingRerouteVersion,flight.departureEntrances||null,flight.departureGroundTerminals||null]):''].join('|');
  let entry=cache.get(flight);if(entry?.key!==key){entry={key,paths:new Map()};cache.set(flight,entry);}
  if(!entry.paths.has(index)){if(entry.paths.size>=32)entry.paths.clear();entry.paths.set(index,compute(flight,index,timeScale));}
  return entry.paths.get(index);
 }
 export function visitorArrivalPath(flight,index=0,timeScale=120){return passengerPath(arrivalPaths,flight,index,timeScale,computeArrivalPath);}
+/** Repair old forced T2–T4→T1 arrivals without moving anyone already on that
+ * accepted transfer. Before the public-exit fork both paths are identical. */
+export function upgradeAirportArrivalExits(flight,now,count=MIN_VISITOR_PASSENGERS,timeScale=120){
+ if((flight.airportId||'city')!=='city'||visitorTerminalId(flight)==='T1'||Number(flight.arrivalPathVersion)>=2||!Number.isFinite(flight.parkedAt)||count<=0)return false;
+ // Still aboard: nobody can have entered the legacy shuttle route. Avoid
+ // constructing ten obsolete inter-terminal train itineraries just to drop
+ // them, especially when recovering a large saved arrivals backlog.
+ if(now<=Number(flight.disembarkAt??flight.parkedAt)+120){
+  flight.arrivalPathVersion=2;delete flight.arrivalExitVersions;
+  flight.arrivalCompleteAt=visitorArrivalCompleteAt(flight,count,timeScale);return true;
+ }
+ const versions={...(flight.arrivalExitVersions||{})};let changed=false;
+ for(let i=0;i<count;i++){
+  if(ownArrivalExit(flight,i))continue;
+  const fork=visitorArrivalPath(flight,i,timeScale).find(p=>p.stage==='public-exit');
+  if(fork&&now<=fork.at){versions[i]=2;changed=true;}
+ }
+ if(!changed)return false;
+ if(Array.from({length:count},(_,i)=>versions[i]>=2).every(Boolean)){flight.arrivalPathVersion=2;delete flight.arrivalExitVersions;}
+ else flight.arrivalExitVersions=versions;
+ flight.arrivalCompleteAt=visitorArrivalCompleteAt(flight,count,timeScale);
+ return true;
+}
 function computeArrivalPath(flight,index=0,timeScale=120) {
  const stand=flightStand(flight);
  if(!stand)return [];
@@ -89,12 +114,12 @@ function computeArrivalPath(flight,index=0,timeScale=120) {
   add(t.x+(gate.axis==='x'?t.w/2-3:0),1.1,t.z+(gate.axis==='z'?t.d/2-3:0),'immigration',0,{stage:'concourse'});
   const exit=gate.publicGate||airport.gate;
   add(exit.x,1.1,exit.z,'immigration',0,{stage:'public-exit'});
-  if(airport.id==='city'&&visitorTerminalId(flight)!=='T1'&&Number(flight.arrivalPathVersion||1)<2){
+  if(airport.id==='city'&&visitorTerminalId(flight)!=='T1'&&!ownArrivalExit(flight,index)){
    const transfer=airportTerminalTransfer(visitorTerminalId(flight),'T1',at,timeScale);
    for(const p of transfer.waypoints)path.push({...p,phase:'terminal-transfer'});
    at=transfer.arrivalAt;
   }
-  const finalGate=airport.id==='city'&&Number(flight.arrivalPathVersion||1)>=2?airportTerminalById(visitorTerminalId(flight)).gate:airport.gate;
+  const finalGate=airport.id==='city'?airportTerminalById(visitorArrivalTerminalId(flight,index)).gate:airport.gate;
   add(finalGate.x,1.1,finalGate.z,'complete');return path;
  };
  add(stand.x-1.4,3.4,stand.z+4,'disembarking');

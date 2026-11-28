@@ -2,7 +2,7 @@ import {recoverAirportPassenger,rerouteAirportBoarding} from './airport-passenge
 import {prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from './airport-ground-dispatch.mjs';
 import {airportTerminalForStand,airportTerminalById,AIRPORT_TAXI_BAYS} from './airport-campus.mjs';
 import {AIRPORT_DEPARTURE_ROAD,AIRPORT_DEPARTURE_DROPOFFS,airportDepartureDropoff,airportDepartureDrive} from './airport-departure-roads.mjs';
-import {airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorDepartureCompleteAt,visitorBoardingPose,visitorBoardingMotion,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
+import {upgradeAirportArrivalExits,visitorArrivalTerminalId,airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorDepartureCompleteAt,visitorBoardingPose,visitorBoardingMotion,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
 import {createHansdrexTourism} from './hansdrex-tourism.mjs';
 import {isNorthF1TrackClosed,northF1MovementBlocked} from './north-f1-closure.mjs';
 import {AIRPORT,LOCATIONS,BUILDINGS,entrance,pedestrianRoute,parkingPoint,clearSegment,onIsland} from './city-map.mjs';
@@ -670,6 +670,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   const s=data(),traffic=s.airportTraffic,time=now(),closed=airportClosed();
   const previous=Number(s.lastTickAt??time);
   for(const f of traffic.flights){
+   upgradeAirportArrivalExits(f,time,Number(f.arrivingGuests||0),Number(raw().timeScale||120));
    // Upgrade a scheduled legacy 1–3 guest service before it reaches the runway.
    // Existing people and completed arrivals are never regenerated.
    if(!f.unloaded&&(f.arrivalPassengerIds?.length||0)<MIN_VISITOR_PASSENGERS&&f.arrivingGuests>0&&!reserveManifest(f)){
@@ -722,7 +723,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
      routeWaypoints:pose.next?[{x:pose.next.x,y:pose.next.y,z:pose.next.z,mode:'walk'}]:[]});
     visitor.movementTrace=[...(visitor.movementTrace||[]),{x:visitor.x,y:visitor.y,z:visitor.z,t:time}].slice(-8);
     if(pose.onPlane)allOffPlane=false;
-    if(pose.phase==='complete')completeAirportArrival(visitor,Number(f.arrivalPathVersion)>=2?f.terminalId:null);
+    if(pose.phase==='complete')completeAirportArrival(visitor,visitorArrivalTerminalId(f,index));
    }
    if(!f.unloaded&&time>=f.parkedAt&&allOffPlane)f.unloaded=true;
    if(!closed&&!f.departureHold&&time>=f.parkedAt){
