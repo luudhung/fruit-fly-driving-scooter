@@ -234,7 +234,7 @@ function regionalOperations(start,after,airportId){
 function reservedOperations(flights,airportId){
  const primary=visitorRunways(airportId)[0]?.id,operations=[];
  for(const f of flights){
-  if((f.airportId||'city')!==airportId||f.aircraftGone)continue;
+  if((f.airportId||'city')!==airportId||f.aircraftGone||f.arrivalHold)continue;
   const runwayId=f.runwayId||primary;
   if(Number.isFinite(f.inboundAt)&&Number.isFinite(f.parkedAt)){
    const ground=f.motionVersion>=1?visitorRunwayTiming(f,false).ground.map(t=>f.inboundAt+t):groundWindow(f.inboundAt,INBOUND_SECONDS),clearing=airportId==='city'&&f.taxiHold?.runwayCleared;
@@ -251,20 +251,19 @@ function reservedOperations(flights,airportId){
 // The eastern and western runway pairs have independent end-around taxi exits.
 // Keep the conservative shared-ground gap within a pair; disjoint strips do not
 // close the opposite half of this four-runway airport.
-function sharedRunwayGround(airportId,a,b){
- if(airportId!=='city'||a===b)return true;
- const strips=visitorRunways(airportId),left=strips.find(r=>r.id===a),right=strips.find(r=>r.id===b);
- return !left||!right||Math.abs(left.x-right.x)<(left.w+right.w)/2+20;
-}
+// These strip coordinates are immutable. Do not clone/scan the runway registry
+// for every operation inside the slot-search loop: a restored event backlog
+// otherwise performs millions of tiny allocations in a single city step.
+const sharedGroundPeers=new Map(AIRPORT.runways.map(left=>[left.id,new Set(AIRPORT.runways.filter(right=>Math.abs(left.x-right.x)<(left.w+right.w)/2+20).map(r=>r.id))]));
 export function visitorRunwaySlot(earliest,duration,flights,airportId='city',runwayId=visitorRunways(airportId)[0]?.id,timing=null,reserved=null){
- let start=earliest;const fixed=reserved||reservedOperations(flights,airportId);
+ let start=earliest;const fixed=reserved||reservedOperations(flights,airportId),sharedGround=airportId==='city'?sharedGroundPeers.get(runwayId):null;
  for(let tries=0;tries<10000;tries++){
   const after=start+duration+SEPARATION,ground=timing?timing.ground.map(t=>start+t):groundWindow(start,duration);
   let next=start;
   for(const operations of [fixed,regionalOperations(start,after,airportId)])for(const op of operations){
    const runwayStart=timing?ground[0]:start,runwayEnd=timing?ground[1]:after,opStart=timing?op.ground[0]:op.start,opEnd=timing?op.ground[1]:op.end;
    if(op.runwayId===runwayId&&opStart<runwayEnd+SEPARATION&&opEnd+SEPARATION>runwayStart)next=Math.max(next,opEnd+SEPARATION-(runwayStart-start));
-   if(sharedRunwayGround(airportId,runwayId,op.runwayId)&&op.ground[0]<ground[1]+GROUND_SEPARATION&&op.ground[1]+GROUND_SEPARATION>ground[0])next=Math.max(next,op.ground[1]+GROUND_SEPARATION-(ground[0]-start));
+   if((!sharedGround||sharedGround.has(op.runwayId))&&op.ground[0]<ground[1]+GROUND_SEPARATION&&op.ground[1]+GROUND_SEPARATION>ground[0])next=Math.max(next,op.ground[1]+GROUND_SEPARATION-(ground[0]-start));
   }
   if(next<=start)return start;start=next;
  }
@@ -292,7 +291,7 @@ function terminalStandRanks(flights,airportId,at){
  return stand=>{const id=terminal(stand),size=capacity.get(id)||1;return[(occupied.get(id)||0)/size,(scheduled.get(id)||0)/size,uses.get(stand.id)||0];};
 }
 export function visitorStandReservation(earliest,flights,airportId='city',groundStay=21600,profile=null){
- const all=flights.filter(f=>(f.airportId||'city')===airportId&&!f.aircraftGone),operations=reservedOperations(all,airportId),runways=visitorRunways(airportId);
+ const all=flights.filter(f=>(f.airportId||'city')===airportId&&!f.aircraftGone&&!f.arrivalHold),operations=reservedOperations(all,airportId),runways=visitorRunways(airportId);
  const choices=[];
  for(const stand of visitorStands(airportId).filter(s=>!profile?.preparedTerminalId||airportId!=='city'||airportTerminalForStand(s).id===profile.preparedTerminalId)){
   // A stand's geometry does not change while searching later available times.
@@ -432,6 +431,7 @@ export function visitorAircraftPose(now, flight) {
  if(flight.aircraftGone||!Number.isFinite(flight.inboundAt)||!Number.isFinite(flight.parkedAt))return null;
  if(now<flight.inboundAt)return flight.hold?holdPose(now,flight):null;
  if(flight.exitAt!=null&&now>=flight.exitAt)return null;
+ if(flight.arrivalHold)return flight.hold?holdPose(now,flight):null;
  const stand=flightStand(flight);
  if(!stand)return null;
  const outbound=flight.outboundAt!=null&&now>=flight.outboundAt;

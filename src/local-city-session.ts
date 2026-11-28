@@ -1,4 +1,5 @@
-type SessionMessage={type:string;snapshot?:unknown;message?:string;savedAge?:number;lease?:{token:string;epoch:number}};
+type RecoveryStatus={unsaved:boolean;saved:boolean;age:number;savedAge:number};
+type SessionMessage={type:string;snapshot?:unknown;message?:string;savedAge?:number;mapVersion?:number;recovery?:RecoveryStatus|null;lease?:{token:string;epoch:number}};
 export class LocalCitySession{
  private worker:Worker|null=null;
  private retryAt=0;
@@ -9,9 +10,12 @@ export class LocalCitySession{
  syncing=true;
  lastSavedAt=0;
  lastSavedGameAge=0;
+ updateRequired:{mapVersion:number|null;reloadBlocked:boolean;recovery:RecoveryStatus|null}|null=null;
+ get preparing(){return this.starting||this.releasing;}
  private readonly onSnapshot:(snapshot:unknown)=>void;
  private readonly api:string;
- constructor(api:string,onSnapshot:(snapshot:unknown)=>void){this.api=api;this.onSnapshot=onSnapshot;}
+ private readonly reload:()=>void;
+ constructor(api:string,onSnapshot:(snapshot:unknown)=>void,reload=()=>location.reload()){this.api=api;this.onSnapshot=onSnapshot;this.reload=reload;}
  private resumeLease(){
   try{const value=JSON.parse(sessionStorage.getItem('fulllife:resume:'+this.api)||'null');return typeof value?.token==='string'&&Number.isSafeInteger(value.epoch)?value:null;}catch{return null;}
  }
@@ -19,7 +23,7 @@ export class LocalCitySession{
   try{const key='fulllife:resume:'+this.api;if(lease)sessionStorage.setItem(key,JSON.stringify(lease));else if(this.resumeLease()?.token===this.lease?.token)sessionStorage.removeItem(key);}catch{/* Storage may be disabled; normal lease expiry still works. */}
  }
  start(selectedId:string|null){
-  if(this.active||this.starting||this.releasing||Date.now()<this.retryAt||document.hidden)return;
+  if(this.updateRequired||this.active||this.starting||this.releasing||Date.now()<this.retryAt||document.hidden)return;
   if(!this.worker){
    this.worker=new Worker(new URL('../worker/local-city-host.mjs',import.meta.url),{type:'module'});
    this.worker.onmessage=({data}:{data:SessionMessage})=>{
@@ -31,6 +35,22 @@ export class LocalCitySession{
     if(['observer','fenced','unavailable','released'].includes(data.type)){
      if(data.type==='released'||data.type==='fenced')this.rememberLease(null);
      this.active=false;this.starting=false;this.releasing=false;this.lease=null;this.retryAt=Date.now()+10000;
+    }
+    if(data.type==='update-required'){
+     this.active=false;this.starting=false;this.releasing=false;
+     this.updateRequired={mapVersion:Number.isSafeInteger(data.mapVersion)?data.mapVersion!:null,reloadBlocked:false,recovery:data.recovery||null};
+     // A stale bundle cannot become a current simulator by repeatedly claiming
+     // the same incompatible map. Refresh once per advertised version, after
+     // retaining any unsaved owner document on this device.
+     if(data.recovery?.unsaved&&!data.recovery.saved){this.updateRequired.reloadBlocked=true;return;}
+     const version=this.updateRequired.mapVersion;
+     if(version===null){this.updateRequired.reloadBlocked=true;return;}
+     try{
+      const key='fulllife:update-reload:'+this.api;
+      if(sessionStorage.getItem(key)===String(version)){this.updateRequired.reloadBlocked=true;return;}
+      sessionStorage.setItem(key,String(version));
+     }catch{this.updateRequired.reloadBlocked=true;return;}
+     try{this.reload();}catch{this.updateRequired.reloadBlocked=true;}
     }
     if(data.type==='error')console.error('[local-city]',data.message);
    };

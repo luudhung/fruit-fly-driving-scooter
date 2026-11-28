@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 
-function fixture(){
+function fixture(options:{storageBlocked?:boolean}={}){
  const workers:Array<{sent:unknown[];onmessage:((event:{data:unknown})=>void)|null;onerror:((event:{message:string})=>void)|null;terminate:()=>void;postMessage:(data:unknown)=>void}>=[];
- const beacons:Array<{url:string;body:Blob}>=[],fallbacks:unknown[]=[],snapshots:unknown[]=[];
+ const beacons:Array<{url:string;body:Blob}>=[],fallbacks:unknown[]=[],snapshots:unknown[]=[],reloads:number[]=[];
  const document={hidden:false},storage=new Map<string,string>();let now=1000,beaconAccepted=true;
  class WorkerMock{
   sent:unknown[]=[];onmessage:((event:{data:unknown})=>void)|null=null;onerror:((event:{message:string})=>void)|null=null;
@@ -17,10 +17,10 @@ function fixture(){
   WorkerMock,document,{sendBeacon:(url:string,body:Blob)=>{beacons.push({url,body});return beaconAccepted;}},
   async(input:unknown,init:unknown)=>{fallbacks.push({input,init});return new Response('{}');},
   class extends Date{static now(){return now;}},{error:()=>{}},
-  {getItem:(key:string)=>storage.get(key)||null,setItem:(key:string,value:string)=>storage.set(key,value),removeItem:(key:string)=>storage.delete(key)},
+  {getItem:(key:string)=>{if(options.storageBlocked)throw Error('Storage blocked');return storage.get(key)||null;},setItem:(key:string,value:string)=>{if(options.storageBlocked)throw Error('Storage blocked');storage.set(key,value);},removeItem:(key:string)=>storage.delete(key)},
  );
- const session=new Class('https://city.test',(snapshot:unknown)=>snapshots.push(snapshot));
- return {session,workers,beacons,fallbacks,snapshots,document,storage,reload:()=>new Class('https://city.test',(snapshot:unknown)=>snapshots.push(snapshot)),setNow:(value:number)=>{now=value;},rejectBeacon:()=>{beaconAccepted=false;},
+ const session=new Class('https://city.test',(snapshot:unknown)=>snapshots.push(snapshot),()=>reloads.push(now));
+ return {session,workers,beacons,fallbacks,snapshots,reloads,document,storage,reload:()=>new Class('https://city.test',(snapshot:unknown)=>snapshots.push(snapshot),()=>reloads.push(now)),setNow:(value:number)=>{now=value;},rejectBeacon:()=>{beaconAccepted=false;},
   emit:(data:unknown)=>workers.at(-1)!.onmessage!({data})};
 }
 
@@ -30,6 +30,13 @@ test('a heartbeat contact never clears SAVE PENDING; only a durable progress rec
  t.emit({type:'contact'});assert.equal(t.session.syncing,true);assert.equal(t.session.lastSavedAt,0);
  t.setNow(6000);t.emit({type:'saved',savedAge:12000});
  assert.equal(t.session.syncing,false);assert.equal(t.session.lastSavedAt,6000);assert.equal(t.session.lastSavedGameAge,12000);
+});
+
+test('the large observer download is suppressed only while the device handoff or release is actually pending',()=>{
+ const t=fixture();assert.equal(t.session.preparing,false);t.session.start(null);assert.equal(t.session.preparing,true);
+ t.emit({type:'observer'});assert.equal(t.session.preparing,false,'a spectator must resume normal polling after another owner denies the claim');
+ t.setNow(12000);t.session.start(null);t.emit({type:'started',lease:{token:'A',epoch:1}});assert.equal(t.session.preparing,false);
+ t.session.release();assert.equal(t.session.preparing,true);t.emit({type:'released'});assert.equal(t.session.preparing,false);
 });
 
 test('hiding during the initial world download sends only the lease in a small leave beacon',async()=>{
@@ -71,4 +78,26 @@ test('hiding before the initial download completes stays inactive even when star
  const t=fixture();t.session.start(null);t.document.hidden=true;
  t.emit({type:'lease',lease:{token:'A',epoch:1}});t.emit({type:'started',lease:{token:'A',epoch:1}});
  assert.equal(t.session.active,false);assert.equal(t.beacons.length,1);
+});
+
+test('an advertised map upgrade reloads once and stops obsolete claims rather than polling forever',()=>{
+ const t=fixture();t.session.start(null);t.emit({type:'update-required',mapVersion:37});
+ assert.deepEqual(t.reloads,[1000]);assert.equal(t.session.active,false);assert.equal(t.session.updateRequired.reloadBlocked,false);
+ t.setNow(60000);t.session.start(null);assert.equal(t.workers[0].sent.length,1);
+ const reloaded=t.reload();reloaded.start(null);t.emit({type:'update-required',mapVersion:37});
+ assert.equal(reloaded.updateRequired.reloadBlocked,true);assert.equal(t.reloads.length,1,'a cached old bundle cannot cause an infinite reload loop');
+ const newer=t.reload();newer.start(null);t.emit({type:'update-required',mapVersion:38});assert.equal(t.reloads.length,2,'a later map may trigger its own single update');
+});
+
+test('unsaved progress blocks automatic reload unless the recovery document was durably retained on this device',()=>{
+ for(const saved of [false,true]){
+  const t=fixture();t.session.start(null);t.emit({type:'update-required',mapVersion:37,recovery:{unsaved:true,saved,age:11000,savedAge:10000}});
+  assert.equal(t.reloads.length,saved?1:0);assert.equal(t.session.updateRequired.reloadBlocked,!saved);
+  assert.equal(t.session.updateRequired.recovery.age,11000);
+ }
+});
+
+test('without session storage the update remains explicit and never risks an unbounded reload loop',()=>{
+ const t=fixture({storageBlocked:true});t.session.start(null);t.emit({type:'update-required',mapVersion:37});
+ assert.equal(t.reloads.length,0);assert.equal(t.session.updateRequired.reloadBlocked,true);
 });

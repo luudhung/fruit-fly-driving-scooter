@@ -2,9 +2,11 @@ import {restoreState,getRawState,getState,tick,setNeuralSyncEnabled,countries} f
 import {LOCAL_HOST_HEARTBEAT_MS,LOCAL_HOST_CHECKPOINT_MS} from './local-host-state.mjs';
 import {projectLocalDocument,diffLocalDocument} from './local-host-delta.mjs';
 import {MAP_VERSION} from './city-map.mjs';
+import {saveLocalRecoveryDraft} from './local-host-recovery.mjs';
 setNeuralSyncEnabled(false);
-let api='',session=null,running=false,busy=false,selectedId=null,checkpointBusy=false,controlBusy=false,lastSave=0,lastTick=0;
+let api='',session=null,running=false,busy=false,selectedId=null,checkpointBusy=false,controlBusy=false,lastSave=0,lastTick=0,stopping=false;
 let baseline=null,pendingCheckpoint=null,latestPublished=null;
+let recovery=null;
 // A heartbeat proves network reachability, not that the city is being saved.
 // Let a broken writer's lease expire so the cloud can resume its last good step.
 const SAVE_RENEWAL_GRACE_MS=Math.max(60000,LOCAL_HOST_CHECKPOINT_MS*12);
@@ -27,7 +29,21 @@ async function request(path,body,compressed=false){
    const token=response.headers.get('x-city-host-token'),epoch=Number(response.headers.get('x-city-host-epoch'));
    if(token&&Number.isSafeInteger(epoch))send('lease',{lease:{token,epoch}});
   }
-  if(response.status===409){session=null;running=false;baseline=null;pendingCheckpoint=null;send('fenced');throw Error('local session transferred');}
+  if(response.status===409){
+   const rejection=await response.json().catch(()=>null),reason=typeof rejection?.error==='string'?rejection.error:'local_session_replaced';
+   running=false;
+   if(session&&baseline){
+    // Finish the current atomic device step before retaining its latest state.
+    while(busy)await new Promise(resolve=>setTimeout(resolve,20));
+    const age=Number(getRawState().simulationAgeSeconds),savedAge=Number(baseline.world.simulationAgeSeconds);
+    if(age>savedAge)try{
+     const document=structuredClone(projectLocalDocument(getRawState()));
+     const saved=await saveLocalRecoveryDraft(api,{worldId:document.world.worldId,mapVersion:MAP_VERSION,epoch:session.epoch,sequence:session.sequence,savedAge,age,capturedAt:Date.now(),reason,document});
+     recovery={unsaved:true,saved,age,savedAge};
+    }catch{recovery={unsaved:true,saved:false,age,savedAge};}
+   }
+   session=null;baseline=null;pendingCheckpoint=null;send('fenced',{message:reason,recovery});throw Error(reason);
+  }
   if(!response.ok)throw Error('session HTTP '+response.status);
   return await response.json();
  }finally{clearTimeout(timeout);}
@@ -54,8 +70,10 @@ async function save(release=false){
     const sequence=owner.sequence+1;
     const payload={token:owner.token,epoch:owner.epoch,sequence,baseSequence:owner.sequence,release,observer:latestPublished,acknowledgedCommands:[...processedCommands],patch:diffLocalDocument(baseline,document)};
     const packed=await packCheckpoint(payload);
+    if(session!==owner||!running&&!release)return false;
     pendingCheckpoint={document,sequence,packed,release};
    }
+   if(session!==owner||!running&&!release)return false;
    const packet=pendingCheckpoint;
    const receipt=await request('/api/civilization/local/checkpoint',packet.packed,true);
    sent++;
@@ -77,14 +95,28 @@ async function save(release=false){
 }
 async function start(resume=null){
  if(controlBusy||session)return;
- controlBusy=true;
+ controlBusy=true;stopping=false;
  try{
   const result=await request('/api/civilization/local/claim',{clientId:crypto.randomUUID(),clientProtocol:3,clientMapVersion:MAP_VERSION,resume});
-  if(!result.granted){send('observer');return;}
+  if(!result.granted){
+   if(result.updateRequired){send('update-required',{mapVersion:result.mapVersion,clientMapVersion:MAP_VERSION,recovery});return;}
+   send('observer');return;
+  }
   session=result.lease;processedCommands.clear();pendingCheckpoint=null;
+  recovery=null;
   // Capture the agreed server base before restoration adds local runtime data.
   baseline=structuredClone(projectLocalDocument(result.state));
   restoreState(result.state);
+  // The server grants the durable lease before doing expensive city work. Its
+  // short, bounded clock handover runs here, on the viewer's device, while the
+  // agreed delta baseline stays at the exact saved state it sent.
+  const catchup=Math.min(15*Math.max(1,Number(getRawState().timeScale||120)),Math.max(0,Number(session.catchupGameSeconds)||0));
+  if(catchup&&!stopping){
+   busy=true;
+   try{await tick({gameSeconds:catchup,syncBrain:false,serialized:true,perceptionBudget:256});getRawState().updatedAt=new Date().toISOString();}
+   finally{busy=false;}
+  }
+  if(stopping)return;
   lastTick=performance.now();lastSave=Date.now();running=true;
   send('started',{lease:{token:session.token,epoch:session.epoch}});publish();
  }catch(error){
@@ -125,14 +157,14 @@ self.onmessage=async({data})=>{
  if(data.type==='start'){api=data.api;selectedId=data.selectedId||null;await start(data.resume);}
  if(data.type==='select'){selectedId=data.id;}
  if(data.type==='release'){
-  running=false;
-  while(busy||checkpointBusy)await new Promise(r=>setTimeout(r,20));
+  stopping=true;running=false;
+  while(busy||checkpointBusy||controlBusy)await new Promise(r=>setTimeout(r,20));
   const owner=session,complete=await save(true);
   if(!complete&&owner&&session===owner){
    await request('/api/civilization/local/leave',{token:owner.token,epoch:owner.epoch}).catch(()=>{});
    session=null;baseline=null;pendingCheckpoint=null;
   }
-  send('released',{saved:complete});
+  stopping=false;send('released',{saved:complete});
  }
  if(data.type==='snapshot')publish();
 };

@@ -70,7 +70,7 @@ function viewer(options:Record<string,any>={}){
  if(snapshot){connectionHealth.accepted(snapshot.simulationAgeSeconds,now);presentationClock.accept(snapshot.simulationAgeSeconds,now,120);}
  let lastLiveConnection=snapshot?{state:'authoritative',label:'1 ALIVE · CITY LIVE',title:'City status'}:null;
  const connection={dataset:{state:snapshot?'authoritative':'connecting'},title:'City status'},connectionLabel={textContent:''};
- const localCity={active:Boolean(options.localActive),syncing:Boolean(options.savePending),select:()=>{},start:()=>{}};
+ const localCity={active:Boolean(options.localActive),syncing:Boolean(options.savePending),preparing:Boolean(options.localPreparing),updateRequired:options.updateRequired||null,select:()=>{},start:()=>{}};
  const apiBase='https://city.test',document={hidden:false},navigator={onLine:true},events={textContent:''};
  const Date={now:()=>now,parse:deps.parseDate};const console={error:()=>{}};
  const residentDirectory={count:1,offline:()=>{offlineCalls++;}};
@@ -175,4 +175,23 @@ test('local hosting keeps its live badge and avoids census polling during a save
  assert.equal(v.connection.dataset.state,'authoritative');
  assert.match(v.connectionLabel.textContent,/RUNNING ON THIS DEVICE.*SAVE PENDING/);
  assert.doesNotMatch(v.connectionLabel.textContent,/OFFLINE|RETRYING|STALE/);
+});
+
+test('an incompatible viewer exposes its update state without repeating observer or claim requests',async()=>{
+ const v=viewer({initial:snapshot,updateRequired:{mapVersion:37,reloadBlocked:false,recovery:null},error:true});
+ await v.fetchSnapshot();v.refreshConnectionHealth();assert.equal(v.calls,0);assert.equal(v.snapshot,snapshot);
+ assert.equal(v.connectionLabel.textContent,'UPDATING CITY');assert.doesNotMatch(v.connectionLabel.textContent,/OFFLINE|RETRYING|STALE/);
+});
+
+test('an unsaved update blocked by local storage failure states that progress is still in this page',async()=>{
+ const v=viewer({initial:snapshot,updateRequired:{mapVersion:37,reloadBlocked:true,recovery:{unsaved:true,saved:false,age:11000,savedAge:10000}}});
+ await v.fetchSnapshot();v.refreshConnectionHealth();assert.equal(v.calls,0);
+ assert.equal(v.connectionLabel.textContent,'UPDATE REQUIRED · UNSAVED PROGRESS');assert.match(v.connection.title,/Automatic reload was stopped/);
+});
+
+test('a pending device handoff retains the confirmed scene without a duplicate large observer download',async()=>{
+ const v=viewer({initial:snapshot,localPreparing:true,error:true,healthReachable:true});
+ v.setNow(100000);await v.fetchSnapshot();v.refreshConnectionHealth();
+ assert.equal(v.calls,0);assert.equal(v.snapshot,snapshot);assert.equal(v.connectionLabel.textContent,'LOADING CITY ON THIS DEVICE');
+ assert.equal(v.connectionHealth.view(100000).failures,0,'an in-progress handoff is not a failed observer response');
 });

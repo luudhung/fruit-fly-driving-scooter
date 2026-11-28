@@ -509,10 +509,24 @@ const localCity=new LocalCitySession(apiBase,value=>{
 });
 let lastLiveConnection:{state:"authoritative"|"offline"|"connecting";label:string;title:string}|null=null;
 function refreshConnectionHealth(){
+ if(localCity.updateRequired){
+  const {reloadBlocked,recovery}=localCity.updateRequired;
+  setConnection('connecting',reloadBlocked?recovery?.unsaved&&!recovery.saved?'UPDATE REQUIRED · UNSAVED PROGRESS':'CITY UPDATE REQUIRED · RELOAD PAGE':'UPDATING CITY');
+  connection.title=recovery?.unsaved
+   ? recovery.saved?'Your unsaved city document was retained on this device before the code update. It is not automatically merged over the current server owner.'
+    :'Unsaved progress remains in this page because its recovery copy could not be saved. Automatic reload was stopped to avoid silently discarding it.'
+   :'This page uses an older city map. One automatic reload loads the current simulator; repeated reload loops are disabled.';
+  return;
+ }
  if(localCity.active){
   const alive=snapshot?.flies?.filter(f=>f.alive).length||0;
   setConnection('authoritative',`${alive} ALIVE · RUNNING ON THIS DEVICE${localCity.syncing?' · SAVE PENDING':''}`);
   connection.title='Simulation runs in a worker on this device. Durable progress saves every 5 real seconds.';
+  return;
+ }
+ if(localCity.preparing){
+  setConnection('connecting','LOADING CITY ON THIS DEVICE');
+  connection.title='Loading the latest durable city save into the device simulation. The last confirmed scene stays visible; observer polling resumes if this handoff is unavailable.';
   return;
  }
  const health=connectionHealth.view(Date.now(),navigator.onLine!==false);
@@ -894,9 +908,13 @@ function restoreCachedSnapshot(){
 }
 
 async function fetchSnapshotOnce() {
+  if(localCity.updateRequired){refreshConnectionHealth();return;}
   localCity.select(selectedFlyId);
   if(localCity.active)return;
   localCity.start(selectedFlyId);
+  // A claim already streams the complete living city. A simultaneous observer
+  // download doubles its server/browser allocation and is discarded on success.
+  if(localCity.preparing){refreshConnectionHealth();void probeCityHealth();return;}
   // The civilization keeps running without a viewer; hidden tabs do not poll/render it.
   if (document.hidden) return;
   refreshConnectionHealth();

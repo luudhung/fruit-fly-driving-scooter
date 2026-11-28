@@ -6,15 +6,17 @@ import {projectLocalDocument,diffLocalDocument,applyLocalDelta} from '../worker/
 
 function fixture(options={}){
  const initial={worldId:'CLIENT-TEST',mapVersion:36,simulationAgeSeconds:10000,timeScale:120,flies:[{id:'FLY-A',alive:true,x:1,y:1.1,z:2,health:95,money:150,brain:{id:'BRAIN-A',memory:{visits:[]}}}]};
- const lease={protocol:3,token:'test-owner',epoch:4,sequence:0};
- let state=structuredClone(initial),remote=structuredClone(projectLocalDocument(initial)),sequence=0,now=1000,receiptLost=false,heartbeatResolve,compressionCalls=0;
- const intervals=[],timeouts=[],messages=[],calls=[],packets=[];
+ const lease={protocol:3,token:'test-owner',epoch:4,sequence:0,...(options.catchupGameSeconds!=null?{catchupGameSeconds:options.catchupGameSeconds}:{})};
+ let state=structuredClone(initial),remote=structuredClone(projectLocalDocument(initial)),sequence=0,now=1000,receiptLost=false,heartbeatResolve,compressionCalls=0,tickResolve;
+ const intervals=[],timeouts=[],messages=[],calls=[],packets=[],drafts=[];
  const deferredHeartbeat=new Promise(resolve=>{heartbeatResolve=resolve;});
+ const deferredTick=new Promise(resolve=>{tickResolve=resolve;});const ticks=[];
  const fetch=async(url,init)=>{
   const path=new URL(url).pathname.split('/').at(-1);calls.push(path);
-  if(path==='claim'){assert.equal(JSON.parse(init.body).clientMapVersion,initial.mapVersion);return Response.json({granted:true,lease,state:structuredClone(initial)});}
+  if(path==='claim'){assert.equal(JSON.parse(init.body).clientMapVersion,initial.mapVersion);return Response.json(options.updateRequired?{granted:false,updateRequired:true,mapVersion:initial.mapVersion+1}:{granted:true,lease,state:structuredClone(initial)});}
   if(path==='heartbeat'){
    if(options.holdHeartbeat)await deferredHeartbeat;
+   if(options.unavailable)return Response.json({error:'temporarily_unavailable'},{status:503});
    return Response.json({ok:true,sequence,commands:[]});
   }
   if(path==='leave')return Response.json({ok:true});
@@ -22,6 +24,7 @@ function fixture(options={}){
   assert.equal(init.headers['content-type'],'application/x-city-delta+gzip');
   const bytes=Buffer.from(init.body),payload=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
   packets.push({bytes:Buffer.from(bytes),payload});
+  if(options.unavailable)return Response.json({error:'temporarily_unavailable'},{status:503});
   if(options.fenceCheckpoint)return Response.json({error:'local_session_replaced'},{status:409});
   if(options.rejectCheckpoint)return Response.json({error:'invalid_local_request'},{status:400});
   if(payload.sequence>sequence){
@@ -35,8 +38,9 @@ function fixture(options={}){
  const self={};
  const deps={restoreState:s=>{state=structuredClone(s);state.restoredLocally=true;},getRawState:()=>state,
   getState:()=>({simulationAgeSeconds:state.simulationAgeSeconds,flies:structuredClone(state.flies)}),
-  tick:async({gameSeconds})=>{state.simulationAgeSeconds+=gameSeconds;},setNeuralSyncEnabled:()=>{},countries:{requestConflict:()=>({accepted:true})},
+  tick:async({gameSeconds})=>{ticks.push(gameSeconds);if(options.holdCatchup&&ticks.length===1)await deferredTick;state.simulationAgeSeconds+=gameSeconds;},setNeuralSyncEnabled:()=>{},countries:{requestConflict:()=>({accepted:true})},
   LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,
+  saveLocalRecoveryDraft:async(api,record)=>{drafts.push(structuredClone({api,record}));return !options.failRecovery;},
   postMessage:message=>messages.push(structuredClone(message)),self,fetch,
   setInterval:(callback,ms)=>{intervals.push({callback,ms});return intervals.length;},
   setTimeout:(callback,ms)=>{timeouts.push({callback,ms,active:true});return timeouts.length;},clearTimeout:id=>{if(timeouts[id-1])timeouts[id-1].active=false;},performance:{now:()=>now},Date:class extends Date{static now(){return now;}},
@@ -45,7 +49,7 @@ function fixture(options={}){
  };
  const source=fs.readFileSync(new URL('../worker/local-city-host.mjs',import.meta.url),'utf8').replace(/^import[^\n]*\n/gm,'');
  const run=new Function(...Object.keys(deps),source+'\nreturn {save,heartbeat,advance};')(...Object.values(deps));
- return {...run,intervals,messages,calls,packets,get state(){return state;},get remote(){return remote;},setNow:value=>{now=value;},resolveHeartbeat:()=>heartbeatResolve(),fireTimeout:ms=>{const timer=timeouts.find(timer=>timer.active&&timer.ms===ms);assert.ok(timer,'expected active timeout');timer.active=false;timer.callback();},
+ return {...run,intervals,messages,calls,packets,drafts,ticks,get state(){return state;},get remote(){return remote;},setNow:value=>{now=value;},resolveTick:()=>tickResolve(),resolveHeartbeat:()=>heartbeatResolve(),fireTimeout:ms=>{const timer=timeouts.find(timer=>timer.active&&timer.ms===ms);assert.ok(timer,'expected active timeout');timer.active=false;timer.callback();},
   start:()=>self.onmessage({data:{type:'start',api:'https://city.test',selectedId:null}}),release:()=>self.onmessage({data:{type:'release'}})};
 }
 async function until(check){for(let i=0;i<100&&!check();i++)await new Promise(resolve=>setImmediate(resolve));assert.ok(check(),'asynchronous worker operation did not finish');}
@@ -118,4 +122,59 @@ test('a stalled gzip preparation times out, releases checkpointBusy and cannot o
  const t=fixture({holdCompressionOnce:true});await t.start();t.state.simulationAgeSeconds+=120;
  const stalled=t.save();await until(()=>t.calls.length===1);t.fireTimeout(55000);assert.equal(await stalled,false);assert.equal(t.packets.length,0);
  t.state.simulationAgeSeconds+=120;t.state.flies[0].x=45;assert.equal(await t.save(),true);assert.equal(t.remote.actors['FLY-A'].x,45);assert.deepEqual(t.packets.map(packet=>packet.payload.sequence),[1]);
+});
+
+test('an incompatible map claim requests current application code instead of silently becoming a permanent observer',async()=>{
+ const t=fixture({updateRequired:true});await t.start();
+ assert.equal(t.messages.some(message=>message.type==='observer'),false);
+ assert.deepEqual(t.messages.find(message=>message.type==='update-required'),{type:'update-required',mapVersion:37,clientMapVersion:36,recovery:null});
+ assert.equal(t.calls.length,1);assert.equal(t.drafts.length,0);
+});
+
+test('fencing preserves a bounded local recovery document before a later code update, without overwriting the live owner',async()=>{
+ const options={fenceCheckpoint:true},t=fixture(options);await t.start();
+ t.state.simulationAgeSeconds+=600;t.state.flies[0].x=45;t.state.flies[0].money=147;
+ assert.equal(await t.save(),false);
+ assert.equal(t.drafts.length,1);assert.equal(t.drafts[0].api,'https://city.test');
+ const record=t.drafts[0].record;assert.equal(record.age,10600);assert.equal(record.savedAge,10000);
+ assert.equal(record.document.actors['FLY-A'].brain.id,'BRAIN-A');assert.equal(record.document.actors['FLY-A'].x,45);
+ assert.equal(record.document.actors['FLY-A'].money,147);assert.equal(record.sequence,0);
+ assert.equal(t.remote.actors['FLY-A'].x,1,'fenced progress never replaces another owner on the server');
+ options.updateRequired=true;await t.start();
+ const update=t.messages.find(message=>message.type==='update-required');assert.deepEqual(update.recovery,{unsaved:true,saved:true,age:10600,savedAge:10000});
+});
+
+test('recovery storage failure is explicitly reported before an incompatible-map update',async()=>{
+ const options={fenceCheckpoint:true,failRecovery:true},t=fixture(options);await t.start();t.state.simulationAgeSeconds+=600;
+ await t.save();options.updateRequired=true;await t.start();
+ assert.deepEqual(t.messages.find(message=>message.type==='update-required').recovery,{unsaved:true,saved:false,age:10600,savedAge:10000});
+ assert.equal(t.state.simulationAgeSeconds,10600,'the in-memory state remains available when local storage is blocked');
+});
+
+test('temporary server unavailability keeps device simulation alive and retries the exact unacknowledged checkpoint',async()=>{
+ const options={unavailable:true},t=fixture(options);await t.start();t.state.simulationAgeSeconds+=600;t.state.flies[0].x=18;
+ assert.equal(await t.save(),false);await t.heartbeat();t.setNow(7000);await t.advance();
+ assert.ok(t.messages.some(message=>message.type==='snapshot'&&message.snapshot.simulationAgeSeconds>10600));
+ assert.equal(t.messages.some(message=>['fenced','unavailable','released'].includes(message.type)),false);
+ options.unavailable=false;assert.equal(await t.save(),true);
+ assert.deepEqual(t.packets[0].bytes,t.packets[1].bytes);assert.equal(t.remote.world.simulationAgeSeconds,t.state.simulationAgeSeconds);
+});
+
+test('a bounded server clock handover advances on the device after capturing the exact agreed delta base',async()=>{
+ for(const requested of [900,1e9]){
+  const t=fixture({catchupGameSeconds:requested});await t.start();
+  const catchup=Math.min(1800,requested);assert.deepEqual(t.ticks,[catchup]);assert.equal(t.state.simulationAgeSeconds,10000+catchup);
+  assert.equal(t.messages.find(message=>message.type==='snapshot').snapshot.simulationAgeSeconds,10000+catchup);
+  assert.equal(await t.save(),true);assert.equal(t.remote.world.simulationAgeSeconds,10000+catchup);
+  assert.equal(t.packets[0].payload.baseSequence,0);assert.equal(t.remote.actors['FLY-A'].brain.id,'BRAIN-A');
+ }
+});
+
+test('hiding during the startup catchup waits for the atomic step and releases without starting a hidden owner',async()=>{
+ const t=fixture({catchupGameSeconds:900,holdCatchup:true}),starting=t.start();await until(()=>t.ticks.length===1);
+ const released=t.release();t.resolveTick();await starting;
+ assert.equal(t.messages.some(message=>message.type==='started'),false);assert.equal(t.messages.some(message=>message.type==='snapshot'),false);
+ t.fireTimeout(20);await released;
+ assert.equal(t.messages.at(-1).type,'released');assert.equal(t.remote.world.simulationAgeSeconds,10900);
+ const calls=t.calls.length;t.intervals[0].callback();t.intervals[2].callback();await new Promise(resolve=>setImmediate(resolve));assert.equal(t.calls.length,calls);
 });

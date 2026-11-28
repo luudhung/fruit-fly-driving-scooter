@@ -1,9 +1,59 @@
 import {visitorRunwaySlot,visitorRunwayTiming,visitorFlightDuration,visitorStandReleaseSeconds,visitorTouchdownSeconds} from './visitor-aviation.mjs';
 
+const planningBudgets=new WeakMap();
+/** Runway searches are a queue, not work for every old tour in one city step.
+ * A granted aircraft can finish one reservation's stand/runway trials; the
+ * retry timestamp rotates the next step to aircraft not served this time. */
+export function airportPlanningTurn(state,flight){
+ const now=Number(state.simulationAgeSeconds||0),airport=flight.airportId||'city';
+ let budget=planningBudgets.get(state);
+ if(!budget||budget.at!==now){
+  const durable=state.airportPlanningQueues||={at:now,airports:{}},staleAfter=Math.max(900,Math.min(3600,(now-Number(durable.at||now))*2));
+  for(const id of Object.keys(durable.airports))durable.airports[id]=durable.airports[id].filter(item=>now-item.seenAt<=staleAfter);
+  durable.at=now;budget={at:now,airports:new Map()};planningBudgets.set(state,budget);
+ }
+ let served=budget.airports.get(airport);if(!served){served=new Set();budget.airports.set(airport,served);}
+ const id=flight.id||[airport,flight.standId,flight.inboundAt].join('|');if(served.has(id))return true;
+ if(Number(flight.airportPlanningRetryAt||0)>now)return false;
+ const queues=state.airportPlanningQueues.airports,queue=queues[airport]||=[];
+ let item=queue.find(item=>item.id===id);if(item)item.seenAt=now;else{item={id,seenAt:now};queue.push(item);}
+ if(served.size>=2||queue[0]!==item)return false;
+ queue.shift();served.add(id);flight.airportPlanningRetryAt=now+900;return true;
+}
+
+/** A closed airport does not need a new takeoff reservation every 15 game
+ * minutes. Keep the same aircraft and its physical stand until reopening. */
+export function holdAirportDeparture(flight,now,reason='weather'){
+ if(flight.aircraftGone||flight.tookOff)return false;
+ flight.departureHold||={since:now,reason};
+ flight.outboundAt=null;flight.exitAt=null;
+ delete flight.standReleasedAt;delete flight.expectedStandReleaseAt;delete flight.groundDeparturePriorityAt;
+ return true;
+}
+export function resumeAirportDeparture(state,flight,flights,readyAt){
+ const now=Number(state.simulationAgeSeconds||0);
+ if(!flight.departureHold||!Number.isFinite(readyAt)||readyAt>now||!airportPlanningTurn(state,flight))return false;
+ const timing=flight.motionVersion>=1?visitorRunwayTiming(flight,true):null;
+ const at=visitorRunwaySlot(now+120,visitorFlightDuration(flight,true),airportOperatingFlights(flights,now),flight.airportId||'city',flight.runwayId,timing);
+ flight.outboundAt=at;flight.exitAt=at+visitorFlightDuration(flight,true);
+ flight.expectedStandReleaseAt=flight.standReleasedAt=at+visitorStandReleaseSeconds(flight);
+ flight.groundDeparturePriorityAt=now;delete flight.departureHold;return true;
+}
+
+export function holdAirportArrival(flight,now,pose,reason='dispatch'){
+ if(flight.landed||flight.aircraftGone||Number.isFinite(flight.touchdownAt))return false;
+ if(pose&&!flight.arrivalHold)flight.hold={x:pose.x,y:pose.y,z:pose.z,at:now};
+ flight.arrivalHold||={since:now,reason};
+ flight.inboundAt=now+900;flight.parkedAt=flight.inboundAt+visitorFlightDuration(flight);
+ flight.outboundAt=null;flight.exitAt=null;
+ delete flight.standReleasedAt;delete flight.expectedStandReleaseAt;
+ return true;
+}
+
 /** Protect actual approaches and every accepted departure clearance. A not-yet-started booking cannot keep a ready aircraft at a gate
  * for days; that booking rechecks its landing slot before starting approach. */
 export function airportOperatingFlights(flights,now){
- return flights.filter(f=>!f.aircraftGone).map(f=>({...f,inboundAt:Number(f.inboundAt)<=now?f.inboundAt:null}));
+ return flights.filter(f=>!f.aircraftGone).map(f=>({...f,inboundAt:!f.arrivalHold&&Number(f.inboundAt)<=now?f.inboundAt:null}));
 }
 export function prioritizeGroundDeparture(state,flight,flights,readyAt){
  const now=Number(state.simulationAgeSeconds||0);

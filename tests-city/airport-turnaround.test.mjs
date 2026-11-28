@@ -37,6 +37,18 @@ test('a saved empty plane with an obsolete day-long timer obtains a real near-te
  t.tick(f.exitAt);assert.equal(t.state.cityVisitors.airportTraffic.departed,1);assert.equal(t.state.cityVisitors.airportTraffic.flights.length,0);
 });
 
+test('a storm parks rather than repeatedly rescheduling an empty aircraft, and reopening resumes its real departure',()=>{
+ const t=fixture();assert.equal(t.system.queueAircraft(0,'city'),true);let f=t.state.cityVisitors.airportTraffic.flights[0];
+ t.tick(f.parkedAt+1);const id=f.id,position=visitorAircraftPose(t.state.simulationAgeSeconds,f),planned=f.outboundAt;
+ t.state.weather.condition='thunderstorm';t.tick(planned+1);
+ assert.equal(f.departureHold.reason,'weather');assert.equal(f.outboundAt,null);
+ for(let n=0;n<5;n++){t.tick(t.state.simulationAgeSeconds+1800);assert.equal(f.outboundAt,null);assert.equal(visitorAircraftPose(t.state.simulationAgeSeconds,f).phase,'parked');}
+ t.restore();f=t.state.cityVisitors.airportTraffic.flights.find(p=>p.id===id);assert.ok(f.departureHold);
+ const held=visitorAircraftPose(t.state.simulationAgeSeconds,f);assert.deepEqual({x:held.x,y:held.y,z:held.z},{x:position.x,y:position.y,z:position.z});
+ t.state.weather.condition='clear';t.tick(t.state.simulationAgeSeconds+1800);assert.equal(f.departureHold,undefined);assert.ok(f.outboundAt>t.state.simulationAgeSeconds);
+ t.tick(f.outboundAt+120);assert.equal(visitorAircraftPose(t.state.simulationAgeSeconds,f).phase,'taxi-out');t.tick(f.exitAt+1);assert.equal(t.state.cityVisitors.airportTraffic.flights.some(p=>p.id===id),false);
+});
+
 test('one returning guest checks in before its return ferry arrives while empty equipment rotates without waiting',()=>{
  const t=fixture(),guest=t.system.spawnVisitor({budget:2000,staySeconds:999999});
  Object.assign(guest,{visitorPhase:'airport-wait',currentLocationId:'airport',targetLocationId:'airport',x:AIRPORT.gate.x,y:1.1,z:AIRPORT.gate.z,traveling:false,indoors:false,airportQueuedAt:0,departAt:0});

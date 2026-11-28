@@ -1,5 +1,5 @@
 import {recoverAirportPassenger,rerouteAirportBoarding} from './airport-passenger-recovery.mjs';
-import {prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline} from './airport-ground-dispatch.mjs';
+import {prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from './airport-ground-dispatch.mjs';
 import {airportTerminalForStand,airportTerminalById,AIRPORT_TAXI_BAYS} from './airport-campus.mjs';
 import {AIRPORT_DEPARTURE_ROAD,AIRPORT_DEPARTURE_DROPOFFS,airportDepartureDropoff,airportDepartureDrive} from './airport-departure-roads.mjs';
 import {airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorDepartureCompleteAt,visitorBoardingPose,visitorBoardingMotion,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
@@ -629,7 +629,8 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   if(except)except.runwayId=reservation.runwayId;
   return reservation.at;
  }
- function scheduleTurnaround(flight,otherFlights=airportFlights(flight.airportId||'city',flight)){
+ function scheduleTurnaround(flight,otherFlights=airportFlights(flight.airportId||'city',flight),freshBooking=false){
+  if(!freshBooking&&!airportPlanningTurn(raw(),flight)){holdAirportDeparture(flight,now(),'dispatch');return false;}
   const count=Number(flight.arrivingGuests||0),stairs=count?visitorStairsClearAt(flight,count,Number(raw().timeScale||120)):flight.parkedAt;
   const departing=(flight.passengerIds||[]).length;
   if(flight.departurePathVersion==null&&!(departing&&Number.isFinite(flight.boardingStartedAt)))flight.departurePathVersion=2;
@@ -648,6 +649,8 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   return true;
  }
  function reserveAircraft(flight,earliest){
+  const freshBooking=flight.inboundAt==null;
+  if(!freshBooking&&!airportPlanningTurn(raw(),flight))return false;
   const airport=flight.airportId||'city',others=airportFlights(airport,flight);
   let stay=21600,terminalLock=flight.preparedTerminalId;
   for(let tries=0;tries<40;tries++){
@@ -655,11 +658,11 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    const candidate={...flight,arrivalPathVersion:flight.arrivalPathVersion??(flight.inboundAt==null?2:1),motionVersion:2,inboundAt:reservation.at,parkedAt:reservation.at+reservation.duration,runwayId:reservation.runwayId,
     standId:reservation.stand.id,arrivalStand:reservation.stand,terminalId:airport==='city'?airportTerminalForStand(reservation.stand).id:undefined,outboundAt:null,boardAt:null,exitAt:null};
    if(flight.preboarding&&airport==='city'){terminalLock||=candidate.terminalId;candidate.preparedTerminalId=terminalLock;}
-   scheduleTurnaround(candidate,others);
+   scheduleTurnaround(candidate,others,freshBooking);
    if(flight.preboarding){const ready=visitorDepartureCompleteAt({...candidate,preboarding:false},candidate.passengerIds.length,Number(raw().timeScale||120));if(candidate.parkedAt<ready-600){earliest=Math.max(earliest,ready-600-reservation.duration);continue;}}
    const actualStay=candidate.expectedStandReleaseAt-candidate.parkedAt;
    if(actualStay>stay){stay=actualStay;continue;}
-   Object.assign(flight,candidate);return true;
+   Object.assign(flight,candidate);delete flight.arrivalHold;return true;
   }
   return false;
  }
@@ -672,24 +675,36 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    if(!f.unloaded&&(f.arrivalPassengerIds?.length||0)<MIN_VISITOR_PASSENGERS&&f.arrivingGuests>0&&!reserveManifest(f)){
     rescheduleArrival(f,time+900);continue;
    }
-   if(!f.unloaded&&!Number.isFinite(f.touchdownAt)&&time>=f.inboundAt&&previous<f.inboundAt+visitorTouchdownSeconds(f)&&(closed||priorityArrivalConflict(f,airportFlights(f.airportId||'city',f),time))){
+   if(f.arrivalHold){
+    holdAirportArrival(f,time);
+    if(!closed)rescheduleArrival(f,time+900);
+    continue;
+   }
+   if(!f.unloaded&&!Number.isFinite(f.touchdownAt)&&time>=f.inboundAt&&previous<f.inboundAt+visitorTouchdownSeconds(f)){
     const pose=visitorAircraftPose(Math.max(f.inboundAt,previous),f);
-    if(pose)f.hold={x:pose.x,y:pose.y,z:pose.z,at:time};
-    rescheduleArrival(f,time+900);continue;
+    if(closed){
+     holdAirportArrival(f,time,pose,'weather');continue;
+    }
+    if(priorityArrivalConflict(f,airportFlights(f.airportId||'city',f),time)){
+     holdAirportArrival(f,time,pose);rescheduleArrival(f,time+900);continue;
+    }
    }
    if(time>=f.inboundAt+visitorTouchdownSeconds(f))f.touchdownAt??=f.inboundAt+visitorTouchdownSeconds(f);
    const previousStand=f.arrivalStand;
-   if(resolveVisitorTaxiStand(f,airportFlights(f.airportId||'city',f),time)){rerouteAirportBoarding(raw(),f,previousStand,s.visitors);scheduleTurnaround(f,airportFlights(f.airportId||'city',f));}
+   if(resolveVisitorTaxiStand(f,airportFlights(f.airportId||'city',f),time)){
+    rerouteAirportBoarding(raw(),f,previousStand,s.visitors);
+    if(f.taxiHold)holdAirportDeparture(f,time,'taxi-stand');else scheduleTurnaround(f,airportFlights(f.airportId||'city',f));
+   }
    if(f.taxiHold)continue;
    // Saved empty aircraft keep their real parked pose, but get a fresh, finite
    // takeoff clearance instead of waiting out an obsolete full-manifest timer.
    // Never rewrite a passenger's accepted boarding walk or a taxiing departure.
-   if(!f.aircraftGone&&time>=f.parkedAt&&!f.passengerIds?.length&&f.turnaroundVersion!==1&&(f.outboundAt==null||time<f.outboundAt))scheduleTurnaround(f);
-   if(closed&&f.outboundAt!=null&&time>=f.outboundAt&&previous<f.outboundAt){
-    delete f.groundDeparturePriorityAt;
-    f.outboundAt=visitorRunwaySlot(time+900,visitorFlightDuration(f,true),airportFlights(f.airportId||'city',f),f.airportId||'city',f.runwayId,f.motionVersion>=1?visitorRunwayTiming(f,true):null);
-    f.exitAt=f.outboundAt+visitorFlightDuration(f,true);
-    f.expectedStandReleaseAt=f.standReleasedAt=f.outboundAt+visitorStandReleaseSeconds(f);
+   if(!f.departureHold&&!f.aircraftGone&&time>=f.parkedAt&&!f.passengerIds?.length&&f.turnaroundVersion!==1&&(f.outboundAt==null||time<f.outboundAt))scheduleTurnaround(f);
+   if(closed&&f.outboundAt!=null&&time>=f.outboundAt&&previous<f.outboundAt)holdAirportDeparture(f,time);
+   if(f.departureHold&&!f.taxiHold&&time>=f.parkedAt&&!closed){
+    const count=f.passengerIds?.length||0,stairs=visitorStairsClearAt(f,Number(f.arrivingGuests||0),Number(raw().timeScale||120))+120;
+    const ready=count?visitorDepartureCompleteAt(f,count,Number(raw().timeScale||120))+600:stairs;
+    resumeAirportDeparture(raw(),f,airportFlights(f.airportId||'city',f),Math.min(ready,emptyAircraftDeadline(f)));
    }
    if(!f.landedAt&&time>=f.parkedAt){f.landedAt=time;traffic.landed++;}
    let allOffPlane=true;
@@ -710,7 +725,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
     if(pose.phase==='complete')completeAirportArrival(visitor,Number(f.arrivalPathVersion)>=2?f.terminalId:null);
    }
    if(!f.unloaded&&time>=f.parkedAt&&allOffPlane)f.unloaded=true;
-   if(!closed&&time>=f.parkedAt){
+   if(!closed&&!f.departureHold&&time>=f.parkedAt){
     const count=f.passengerIds?.length||0,stairs=visitorStairsClearAt(f,Number(f.arrivingGuests||0),Number(raw().timeScale||120))+120;
     const planned=count?visitorDepartureCompleteAt(f,count,Number(raw().timeScale||120))+600:stairs;
     const boarded=(f.passengerIds||[]).some(id=>s.visitors.some(v=>v.id===id&&v.onPlane&&v.airportFlightId===f.id));
@@ -726,7 +741,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
      Object.assign(visitor,{airportFlightId:null,onPlane:false,visitorPhase:'departing'});
      continue;
     }
-    if(time>=f.outboundAt&&!visitor.onPlane){Object.assign(visitor,{airportFlightId:null,visitorPhase:'airport-recovery',phase:'stranded',airportRecovery:true,missedReturnFlightId:f.id,traveling:false,airportMotion:null,action:'returning for the next flight after the two-hour aircraft turnaround'});continue;}
+    if(f.outboundAt!=null&&time>=f.outboundAt&&!visitor.onPlane){Object.assign(visitor,{airportFlightId:null,visitorPhase:'airport-recovery',phase:'stranded',airportRecovery:true,missedReturnFlightId:f.id,traveling:false,airportMotion:null,action:'returning for the next flight after the two-hour aircraft turnaround'});continue;}
     const boarding=f.terminalId?visitorBoardingPose(time,f,index,Number(raw().timeScale||120)):null;
     if(boarding&&!boarding.onPlane){
      Object.assign(visitor,boarding,{onPlane:false,indoors:boarding.y>2,visitorPhase:'boarding',transitMode:'walk',traveling:true,currentLocationId:null,
@@ -735,9 +750,9 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
     if(!visitor.onPlane&&international&&!chargeHansdrexFare(raw(),visitor,'outbound',{reference:f.id})){
      Object.assign(visitor,{airportFlightId:null,visitorPhase:'airport-recovery',phase:'stranded',airportRecovery:true,missedReturnFlightId:f.id,action:'walking back for a funded replacement return ticket'});continue;
     }
-    if(time>=f.exitAt){depart(visitor);continue;}
+    if(f.exitAt!=null&&time>=f.exitAt){depart(visitor);continue;}
     visitor.onPlane=true;visitor.indoors=true;visitor.visitorPhase='return-flight';visitor.airportMotion=null;visitor.traveling=false;
-    visitor.transitMode='airplane';visitor.action=time<f.outboundAt?'boarded at the international stand':'flying out of Hansdrex';
+    visitor.transitMode='airplane';visitor.action=f.departureHold?'waiting aboard for airport reopening':time<f.outboundAt?'boarded at the international stand':'flying out of Hansdrex';
     if(pose)Object.assign(visitor,{x:pose.x,y:pose.y,z:pose.z});
    }
    if(f.exitAt!=null&&time>=f.exitAt){f.aircraftGone=true;if(!f.departureCounted){traffic.departed++;f.departureCounted=true;}}
@@ -748,6 +763,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    .sort((a,b)=>a.airportQueuedAt-b.airportQueuedAt);
   for(const f of traffic.flights){
    if(!f.unloaded||f.aircraftGone)continue;
+   if(f.departureHold)continue;
    if(f.outboundAt==null)scheduleTurnaround(f);
    if(time>=(f.terminalId?f.boardingStartedAt:f.outboundAt))continue;
    f.passengerIds||=[];

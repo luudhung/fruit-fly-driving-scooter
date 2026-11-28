@@ -1,6 +1,6 @@
 import {recoverAirportPassenger,rerouteAirportBoarding} from './airport-passenger-recovery.mjs';
 import {advanceRoadsideRecovery,roadsideRecoveryView} from './roadside-recovery.mjs';
-import {prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline} from './airport-ground-dispatch.mjs';
+import {prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from './airport-ground-dispatch.mjs';
 import {airportTerminalForStand,airportTerminalById} from './airport-campus.mjs';
 import {visitorDepartureCompleteAt,visitorDeparturePath,airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorBoardingPose,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
 import {BUILDINGS,LOCATIONS,clearSegment,entrance,pedestrianRoute,vehicleRoute} from './city-map.mjs';
@@ -171,6 +171,7 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
  }
  let arrivalDispatchAt=-Infinity;const arrivalDispatches=new Map();
  function schedule(e,flight,earliest,stay=1800){
+  if(!airportPlanningTurn(world(),flight))return false;
   const fresh=!Number.isFinite(flight.inboundAt)&&!Number.isFinite(flight.parkedAt);
   if(fresh){
    if(now()<Number(flight.arrivalBookingRetryAt||0))return false;
@@ -196,7 +197,7 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
    outbound(e,candidate,candidate.parkedAt+ground);
    const actualStay=candidate.standReleasedAt-candidate.parkedAt;
    if(actualStay>stay){stay=actualStay;continue;}
-   Object.assign(flight,candidate);delete flight.arrivalBookingRetryAt;return true;
+   Object.assign(flight,candidate);delete flight.arrivalHold;delete flight.arrivalBookingRetryAt;return true;
   }
   return unavailable();
  }
@@ -340,6 +341,7 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
   f.phase='airport-ready';f.action='waiting for the Hansdrex Airline return flight';releaseHotel?.(f);
  }
  function outbound(e,plane,earliest){
+  if(!airportPlanningTurn(world(),plane)){holdAirportDeparture(plane,now(),'dispatch');return false;}
   const at=visitorRunwaySlot(earliest,visitorFlightDuration(plane,true),traffic(e,plane.airportId,plane),plane.airportId,plane.runwayId,plane.motionVersion>=1?visitorRunwayTiming(plane,true):null);
   plane.outboundAt=at;plane.exitAt=at+visitorFlightDuration(plane,true);
   plane.expectedStandReleaseAt=plane.standReleasedAt=at+visitorStandReleaseSeconds(plane);
@@ -347,10 +349,19 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
  function stepPlane(e,plane){
   if(plane.aircraftGone||!Number.isFinite(plane.parkedAt))return;
   const previous=Number(plane.lastAirfieldAt??Math.min(now(),plane.inboundAt));plane.lastAirfieldAt=now();
-  if(!plane.landed&&!Number.isFinite(plane.touchdownAt)&&now()>=plane.inboundAt&&previous<plane.inboundAt+visitorTouchdownSeconds(plane)&&(weatherClosed()||priorityArrivalConflict(plane,traffic(e,plane.airportId,plane),now()))){
+  if(plane.arrivalHold){
+   holdAirportArrival(plane,now());
+   if(!weatherClosed())schedule(e,plane,now()+900,plane.kind==='positioning'?8*HOUR:1800);
+   return;
+  }
+  if(!plane.landed&&!Number.isFinite(plane.touchdownAt)&&now()>=plane.inboundAt&&previous<plane.inboundAt+visitorTouchdownSeconds(plane)){
    const pose=visitorAircraftPose(Math.max(plane.inboundAt,previous),plane);
-   if(pose)plane.hold={...pose,at:now()};
-   schedule(e,plane,now()+900,plane.kind==='positioning'?8*HOUR:1800);return;
+   if(weatherClosed()){
+    holdAirportArrival(plane,now(),pose,'weather');return;
+   }
+   if(priorityArrivalConflict(plane,traffic(e,plane.airportId,plane),now())){
+    holdAirportArrival(plane,now(),pose);schedule(e,plane,now()+900,plane.kind==='positioning'?8*HOUR:1800);return;
+   }
   }
   if(!plane.landed&&now()>=plane.inboundAt+visitorTouchdownSeconds(plane))plane.touchdownAt??=plane.inboundAt+visitorTouchdownSeconds(plane);
   const wasTaxiHeld=Boolean(plane.taxiHold),previousStand=plane.arrivalStand;
@@ -360,12 +371,20 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
    // A taxiway hold invalidated the old takeoff slot. Once a real bay opens,
    // rotate from its actual parking time rather than retaining days of mutually
    // postponed phantom reservations. A committed boarding path still wins.
-   const boarding=plane.boardingStartedAt!=null?visitorDepartureCompleteAt(plane,plane.boardingGuestIds?.length||plane.passengerIds?.length||0,scale())+600:0;
-   const earliest=(plane.airportId||'city')==='city'&&wasTaxiHeld&&!plane.taxiHold?Math.max(plane.parkedAt+1200,boarding):Math.max(plane.outboundAt,plane.parkedAt+1200);
-   outbound(e,plane,earliest);
+   if(plane.taxiHold)holdAirportDeparture(plane,now(),'taxi-stand');
+   else{
+    const boarding=plane.boardingStartedAt!=null?visitorDepartureCompleteAt(plane,plane.boardingGuestIds?.length||plane.passengerIds?.length||0,scale())+600:0;
+    const earliest=(plane.airportId||'city')==='city'&&wasTaxiHeld?Math.max(plane.parkedAt+1200,boarding):Math.max(plane.outboundAt,plane.parkedAt+1200);
+    outbound(e,plane,earliest);
+   }
   }
   if(!plane.landed&&!plane.taxiHold&&now()>=plane.parkedAt)plane.landed=true;
-  if(plane.landed&&!weatherClosed()){
+  if(plane.departureHold&&plane.landed&&!plane.taxiHold&&!weatherClosed()){
+   const count=plane.boardingGuestIds?.length||plane.passengerIds?.length||0;
+   const ready=plane.boardingStartedAt!=null?visitorDepartureCompleteAt(plane,count,scale())+600:visitorStairsClearAt(plane,plane.guests?.length||plane.arrivingGuests||0,scale())+120;
+   resumeAirportDeparture(world(),plane,traffic(e,plane.airportId,plane),Math.min(ready,emptyAircraftDeadline(plane)));
+  }
+  if(plane.landed&&!plane.departureHold&&!weatherClosed()){
    const count=plane.boardingGuestIds?.length||plane.passengerIds?.length||0;
    const planned=plane.boardingStartedAt!=null?visitorDepartureCompleteAt(plane,count,scale())+600:plane.kind==='positioning'?Infinity:visitorStairsClearAt(plane,plane.guests?.length||plane.arrivingGuests||0,scale())+120;
    const stairs=visitorStairsClearAt(plane,plane.kind==='positioning'?0:plane.guests?.length||plane.arrivingGuests||0,scale())+120;
@@ -373,7 +392,7 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
    prioritizeGroundDeparture(world(),plane,traffic(e,plane.airportId,plane),ready);
   }
   if(plane.outboundAt!=null&&now()>=plane.outboundAt&&!plane.tookOff){
-   if(weatherClosed()){delete plane.groundDeparturePriorityAt;outbound(e,plane,now()+900);}else plane.tookOff=true;
+   if(weatherClosed())holdAirportDeparture(plane,now());else plane.tookOff=true;
   }
   if(plane.tookOff&&now()>=plane.exitAt)plane.aircraftGone=true;
  }
@@ -425,7 +444,7 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
    }
    // Empty arriving equipment leaves promptly; its passengers keep their own
    // durable ground itineraries instead of reserving the stand for their holiday.
-   if(flight.landed&&flight.outboundAt==null){
+   if(flight.landed&&!flight.departureHold&&flight.outboundAt==null){
     const stairsClear=visitorStairsClearAt(flight,flight.guests.length,scale())||flight.parkedAt+900;
     outbound(e,flight,Math.max(flight.parkedAt+1200,stairsClear+120));
    }

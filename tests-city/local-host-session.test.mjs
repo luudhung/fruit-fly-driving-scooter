@@ -221,7 +221,8 @@ test('the same closing tab resumes immediately with clock catch-up, while other 
  const response=await t.post('claim',{clientProtocol:3,clientMapVersion:36,resume});
  const next=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
  assert.equal(next.granted,true);assert.notEqual(next.lease.token,first.lease.token);
- assert.ok(next.state.simulationAgeSeconds>=first.state.simulationAgeSeconds+600,'five real seconds are advanced through the actual engine before the new base is agreed');
+ assert.equal(next.state.simulationAgeSeconds,first.state.simulationAgeSeconds,'handoff keeps the exact agreed save without executing a potentially blocked city step');
+ assert.ok(next.lease.catchupGameSeconds>=600&&next.lease.catchupGameSeconds<720);assert.equal(t.ticks,0);
  assert.equal(next.state.flies.find(f=>f.id==='A').money,37);
  assert.equal((await t.post('heartbeat',resume)).status,409,'late old-tab writes are fenced');
  assert.equal(t.metadata.get('localHostLease').token,next.lease.token);
@@ -238,12 +239,13 @@ test('a hard reload with the same private credential resumes even when its leave
  assert.equal(t.metadata.get('localHostLease').token,next.lease.token);
 });
 
-test('claiming an expired session between alarms advances from its latest durable save rather than rewinding the clock',async()=>{
+test('claiming an expired session hands exact durable state and bounded real catch-up to its new device owner',async()=>{
  const t=fixture();await t.world.ready;const {lease,state}=await t.claim();state.simulationAgeSeconds+=120;
  assert.equal((await t.save({...lease,sequence:1,state})).status,200);
  t.world.localHost.expiresAt=Date.now()-1;t.world.lastWallClockMs=Date.now()-4000;
  const next=await t.claim();assert.equal(next.granted,true);
- assert.ok(next.state.simulationAgeSeconds>=state.simulationAgeSeconds+480);assert.equal(t.ticks,1);
+ assert.equal(next.state.simulationAgeSeconds,state.simulationAgeSeconds);assert.ok(next.lease.catchupGameSeconds>=480&&next.lease.catchupGameSeconds<600);assert.equal(t.ticks,0);
+ const caughtUp=structuredClone(next.state);caughtUp.simulationAgeSeconds+=next.lease.catchupGameSeconds;assert.equal((await t.save({...next.lease,sequence:1,state:caughtUp})).status,200,'the actual device catch-up fits the server-issued lease clock');
 });
 
 test('checkpoint clock tracks the captured simulation step, including upload latency, rather than resetting to receipt time',async()=>{
@@ -459,4 +461,15 @@ test('automatic death cleanup checkpoints a counted death and ancestor name with
  const current={worldId:'W',mapVersion:36,simulationAgeSeconds:100,timeScale:120,deaths:0,flies:[{id:'A',alive:true,x:0,z:0,health:90,brain:{id:'B'}}]},incoming={...current,historyCleanupVersion:1,simulationAgeSeconds:110,deaths:1,ancestors:{A:{name:'Ancestor',parents:[]}},flies:[{id:'C',alive:true,x:1,z:2,health:90,brain:{id:'C-BRAIN'}}]},lease={baseAge:100,startedAt:0};
  const merged=mergeLocalHostCheckpoint(current,incoming,lease,1000);assert.deepEqual(merged.flies.map(f=>f.id),['C']);assert.equal(merged.ancestors.A.name,'Ancestor');
  assert.throws(()=>mergeLocalHostCheckpoint(current,{...incoming,deaths:0},lease,1000),/missing living/);assert.throws(()=>mergeLocalHostCheckpoint(current,{...incoming,ancestors:{}},lease,1000),/missing living/);
+});
+
+
+test('a long-outage device claim is bounded and never invokes a failing background tick',async()=>{
+ const t=fixture();await t.world.ready;t.world.lastWallClockMs=Date.now()-86400000;
+ const before=t.state.simulationAgeSeconds,result=await t.claim();
+ assert.equal(result.granted,true);assert.equal(t.ticks,0);assert.equal(result.state.simulationAgeSeconds,before);assert.equal(result.lease.catchupGameSeconds,1800);
+ const state=structuredClone(result.state);state.simulationAgeSeconds+=1800;
+ assert.equal((await t.save({...result.lease,sequence:1,state})).status,200);
+ assert.equal(t.world.localJournalMeta.age,before+1800);
+ const cold=t.restart(36);await cold.ready;assert.equal(Delta.localDocumentState(cold.localDocument).simulationAgeSeconds,before+1800);
 });

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {prioritizeGroundDeparture,priorityArrivalConflict} from '../worker/airport-ground-dispatch.mjs';
+import {prioritizeGroundDeparture,priorityArrivalConflict,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from '../worker/airport-ground-dispatch.mjs';
 import {visitorStands,visitorAircraftPose} from '../worker/visitor-aviation.mjs';
 const now=100000,stand=visitorStands('city')[0];
 const plane=id=>({id,airportId:'city',sector:'west',direction:1,standId:stand.id,arrivalStand:stand,inboundAt:now-30000,parkedAt:now-20000,outboundAt:now+10*86400,exitAt:now+10*86400+1080});
@@ -39,4 +39,41 @@ test('an empty aircraft requests priority by two game-hours after touchdown desp
  const {emptyAircraftDeadline}=await import('../worker/airport-ground-dispatch.mjs');
  const f=plane('EMPTY-DEADLINE');f.touchdownAt=now-7200;f.parkedAt=now-600;
  assert.equal(emptyAircraftDeadline(f),now);const s={simulationAgeSeconds:now};assert.ok(prioritizeGroundDeparture(s,f,[],emptyAircraftDeadline(f)));assert.ok(f.outboundAt<=now+3600);
+});
+
+test('a large old-flight planning queue rotates fairly across 30-minute game steps and a cold restore',()=>{
+ let s={simulationAgeSeconds:now};const waiting=Array.from({length:12},(_,i)=>plane('QUEUED-'+i)),visited=new Set();
+ for(let sample=0;sample<8;sample++){
+  let grants=0;
+  for(const f of waiting)if(airportPlanningTurn(s,f)){grants++;visited.add(f.id);assert.equal(airportPlanningTurn(s,f),true,'one accepted reservation can finish its own stand trials');}
+  assert.ok(grants<=2,'all prior tours share two searches per airport, rather than two per tour');
+  s.simulationAgeSeconds+=1800;if(sample===2)s=structuredClone(s);
+ }
+ assert.equal(visited.size,waiting.length,'the oldest two flights cannot monopolize every sample');
+});
+
+test('weather departure holds retain the exact occupied stand, then reopen with bounded physical takeoffs',()=>{
+ const s={simulationAgeSeconds:now},planes=Array.from({length:6},(_,i)=>({...plane('WEATHER-'+i),arrivalStand:visitorStands('city')[i],standId:visitorStands('city')[i].id}));
+ const poses=planes.map(f=>visitorAircraftPose(now,f));
+ for(const f of planes){holdAirportDeparture(f,now);assert.equal(f.outboundAt,null);assert.equal(f.exitAt,null);}
+ for(let sample=0;sample<3;sample++){
+  const granted=planes.filter(f=>resumeAirportDeparture(s,f,planes.filter(other=>other!==f),now-1));assert.equal(granted.length,2);
+  for(const f of planes){const pose=visitorAircraftPose(now,f),original=poses[planes.indexOf(f)];assert.deepEqual({x:pose.x,y:pose.y,z:pose.z},{x:original.x,y:original.y,z:original.z});}
+  s.simulationAgeSeconds+=1800;
+ }
+ assert.ok(planes.every(f=>!f.departureHold&&Number.isFinite(f.outboundAt)&&f.exitAt>f.outboundAt));
+});
+
+test('an abandoned planning attempt cannot block the dispatch queue forever',()=>{
+ const s={simulationAgeSeconds:now},planes=Array.from({length:5},(_,i)=>plane('ABANDON-'+i));for(const f of planes)airportPlanningTurn(s,f);
+ s.simulationAgeSeconds+=1800;assert.equal(airportPlanningTurn(s,planes[4]),false);
+ s.simulationAgeSeconds+=3601;assert.equal(airportPlanningTurn(s,planes[4]),true);
+});
+
+test('a queued arrival keeps a real holding pose without reserving a runway or pretending to land',()=>{
+ const s={simulationAgeSeconds:now},f={...plane('HELD-ARRIVAL'),parkedAt:now+3000,inboundAt:now-100,landed:false};
+ const position=visitorAircraftPose(now,f);holdAirportArrival(f,now,position,'weather');
+ assert.equal(f.outboundAt,null);assert.equal(f.arrivalHold.reason,'weather');assert.equal(visitorAircraftPose(now,f).phase,'holding');
+ assert.deepEqual({x:visitorAircraftPose(now,f).x,y:visitorAircraftPose(now,f).y,z:visitorAircraftPose(now,f).z},{x:position.x,y:position.y,z:position.z});
+ s.simulationAgeSeconds+=1800;holdAirportArrival(f,s.simulationAgeSeconds);assert.ok(f.inboundAt>s.simulationAgeSeconds);assert.equal(visitorAircraftPose(s.simulationAgeSeconds,f).phase,'holding');
 });

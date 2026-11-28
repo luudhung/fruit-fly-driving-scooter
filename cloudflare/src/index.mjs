@@ -369,11 +369,17 @@ export class CivilizationWorld extends DurableObject {
         // including reloads where the leave beacon was lost. Other devices
         // cannot replace an active owner, even if they retry rapidly.
         if(resuming)this.localHost={...lease,expiresAt:now};
-        // Resume actual simulation time from the durable checkpoint BEFORE
-        // agreeing a new delta base. Otherwise a reload between alarms starts
-        // at an older clock (five real seconds are ten game minutes).
-        await this.advanceTo(now,'local_claim');
+        // Handoff must not run a whole server-side city decision pass. A slow
+        // background queue otherwise prevents the browser from taking over the
+        // very work it is meant to execute. Adopt the latest durable step and
+        // commands, then let the new owner perform the same bounded catch-up.
+        await this.materializeLocalDocument();
+        if(this.localHost){
+          for(const command of this.localHost.commands||[])countries.requestConflict(command);
+          this.localHost=null;await this.ctx.storage.delete('localHostLease');
+        }
         let raw=getRawState();
+        const catchupSeconds=Math.min(MAX_RECOVERY_SECONDS,Math.max(0,(now-this.lastWallClockMs)/1000));
         // Build the initial observer BEFORE agreeing the base. Active reads then
         // serve this record, so no observer normalizer mutates the shared base.
         const initialObserver=getState({observer:true,compactObserver:true});
@@ -383,7 +389,7 @@ export class CivilizationWorld extends DurableObject {
         raw.flies=raw.flies.filter(f=>f.alive||recentDead.includes(f));
         restoreState(raw);raw=getRawState();this.archiveDormant=true;
         const document=projectLocalDocument(localHostSnapshot(raw));
-        const next={protocol:3,mapVersion:raw.mapVersion,clientMapVersion:body.clientMapVersion,token:crypto.randomUUID(),epoch:++this.localEpoch,sequence:0,startedAt:now,baseAge:Number(raw.simulationAgeSeconds),expiresAt:now+LOCAL_HOST_TTL_MS,commands:[]};
+        const next={protocol:3,mapVersion:raw.mapVersion,clientMapVersion:body.clientMapVersion,token:crypto.randomUUID(),epoch:++this.localEpoch,sequence:0,startedAt:now-catchupSeconds*1000,catchupGameSeconds:catchupSeconds*Math.max(1,Number(raw.timeScale||120)),baseAge:Number(raw.simulationAgeSeconds),expiresAt:now+LOCAL_HOST_TTL_MS,commands:[]};
         const journalDocument=this.journalDocument(document);
         this.localDocument=document;this.localObserver=initialObserver;
         try{

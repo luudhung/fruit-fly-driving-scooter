@@ -76,11 +76,14 @@ test('guests clear immigration after parking and return on a plane through check
  tick(flight.boardAt);assert.equal(v.onPlane,true);assert.equal(v.departed,false);
  const oldDeparture=flight.outboundAt;
  state.weather.condition='thunderstorm';tick(oldDeparture);
- assert.ok(flight.outboundAt>oldDeparture);
+ assert.equal(flight.departureHold.reason,'weather');assert.equal(flight.outboundAt,null);
  assert.equal(v.onPlane,true);assert.equal(v.y,3);
  state.weather.condition='clear';
  state=JSON.parse(JSON.stringify(state));system=build();system.init();
  const restored=state.cityVisitors.visitors.find(v=>v.id===id);
+ flight=state.cityVisitors.airportTraffic.flights.find(f=>f.passengerIds.includes(id));
+ assert.ok(flight.departureHold);tick(state.simulationAgeSeconds+1200);
+ assert.equal(flight.departureHold,undefined);assert.ok(flight.outboundAt>state.simulationAgeSeconds,'reopening gives the same aircraft a real safe departure clearance');
  tick(flight.outboundAt+visitorRunwayTiming(flight,true).clear+1200);assert.equal(restored.onPlane,true);assert.ok(restored.y>10);
  tick(flight.exitAt);assert.equal(restored.departed,true);assert.equal(system.snapshot().totalDepartures,1);
  tick(flight.exitAt+120);assert.equal(system.snapshot().totalDepartures,1);
