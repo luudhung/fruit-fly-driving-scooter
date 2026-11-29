@@ -35,9 +35,9 @@ test('ground priority preserves an ordinary accepted future departure, including
  }
 });
 
-test('an empty aircraft requests priority by two game-hours after touchdown despite a distant booked departure',async()=>{
+test('an empty aircraft requests priority by one game-hour after parking despite a distant booked departure',async()=>{
  const {emptyAircraftDeadline}=await import('../worker/airport-ground-dispatch.mjs');
- const f=plane('EMPTY-DEADLINE');f.touchdownAt=now-7200;f.parkedAt=now-600;
+ const f=plane('EMPTY-DEADLINE');f.touchdownAt=now-7200;f.parkedAt=now-3600;
  assert.equal(emptyAircraftDeadline(f),now);const s={simulationAgeSeconds:now};assert.ok(prioritizeGroundDeparture(s,f,[],emptyAircraftDeadline(f)));assert.ok(f.outboundAt<=now+3600);
 });
 
@@ -76,4 +76,11 @@ test('a queued arrival keeps a real holding pose without reserving a runway or p
  assert.equal(f.outboundAt,null);assert.equal(f.arrivalHold.reason,'weather');assert.equal(visitorAircraftPose(now,f).phase,'holding');
  assert.deepEqual({x:visitorAircraftPose(now,f).x,y:visitorAircraftPose(now,f).y,z:visitorAircraftPose(now,f).z},{x:position.x,y:position.y,z:position.z});
  s.simulationAgeSeconds+=1800;holdAirportArrival(f,s.simulationAgeSeconds);assert.ok(f.inboundAt>s.simulationAgeSeconds);assert.equal(visitorAircraftPose(s.simulationAgeSeconds,f).phase,'holding');
+});
+
+test('a saved two-hour clearance is shortened at the new deadline even with less than an hour until its old departure',async()=>{
+ const {emptyAircraftDeadline}=await import('../worker/airport-ground-dispatch.mjs');
+ const f={...plane('OLD-TWO-HOUR'),parkedAt:now-3600,touchdownAt:now-12000,outboundAt:now+2400,exitAt:now+3480,groundDeparturePriorityAt:now-3600};
+ assert.equal(emptyAircraftDeadline(f),now);const before=visitorAircraftPose(now,f);assert.equal(prioritizeGroundDeparture({simulationAgeSeconds:now},f,[],now),true);
+ assert.ok(f.outboundAt>=now+120&&f.outboundAt<now+2400,'the next safe runway gap replaces the old two-hour clearance');assert.equal(f.groundDeparturePriorityVersion,2);assert.deepEqual(visitorAircraftPose(now,f),before);
 });

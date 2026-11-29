@@ -7,7 +7,7 @@ import {createVehicleIndex} from './traffic.mjs';
 import {createVehicleRouter} from './vehicle-network.mjs';
 import {COUNTRY_IDS,BORDER_CHECKPOINTS,borderDirection,countryAt} from './country-map.mjs';
 import {motorwaySpeedMultiplier} from './motorway.mjs';
-export const EMERGENCY_RULES={engines:3,ambulances:2,firefighters:9,paramedics:6,speed:22,crewPerEngine:3,crewPerAmbulance:2};
+export const EMERGENCY_RULES={engines:3,ambulances:2,firefighters:9,paramedics:6,reserveFirefighters:9,speed:22,crewPerEngine:3,crewPerAmbulance:2};
 const DAY=86400,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),loc=id=>LOCATIONS.find(l=>l.id===id);
 const essential=new Set(['doctor','school','police','military','power','power-evening','power-night','grid-dispatch','hospital-central','hospital-east']);
 const cap=(n,min=0,max=100)=>Math.max(min,Math.min(max,Number(n)||0));
@@ -62,9 +62,17 @@ export function createFireService({world,emit=()=>{},remember=()=>{},startJourne
   d.roster=d.roster.filter(id=>{const f=alive(id);return f&&(f.citizenshipCountryId||COUNTRY_IDS.hansdrex)===COUNTRY_IDS.hansdrex&&!f.publicServiceRole&&!f.internationalWork&&!f.facilityEmployment&&f.ageYears>=18&&f.ageYears<76&&['firefighter','paramedic'].includes(f.jobId);});
   for(const [role,target]of [['firefighter',EMERGENCY_RULES.firefighters],['paramedic',EMERGENCY_RULES.paramedics]]){
    for(const f of raw().flies||[])if(f.alive&&(f.citizenshipCountryId||COUNTRY_IDS.hansdrex)===COUNTRY_IDS.hansdrex&&!f.publicServiceRole&&!f.internationalWork&&!f.facilityEmployment&&f.jobId===role&&f.ageYears>=18&&f.ageYears<76&&!d.roster.includes(f.id))d.roster.push(f.id);
-   const current=()=>d.roster.filter(id=>alive(id)?.jobId===role).length;
-   const candidates=(raw().flies||[]).filter(f=>f.alive&&(f.citizenshipCountryId||COUNTRY_IDS.hansdrex)===COUNTRY_IDS.hansdrex&&countryAt(f)===COUNTRY_IDS.hansdrex&&f.ageYears>=21&&f.ageYears<66&&f.health>60&&!busy(f,now())&&!isWorkCommitted(f)&&!d.roster.includes(f.id)&&!f.publicServiceRole&&!f.internationalWork&&!f.facilityEmployment&&!essential.has(f.jobId)&&!f.businessId&&!f.businessEmployeeOf).sort((a,b)=>Number(Boolean(a.jobId))-Number(Boolean(b.jobId))||Number(b.professionSkills?.emergencyCare||b.professionSkills?.fireSafety||0)-Number(a.professionSkills?.emergencyCare||a.professionSkills?.fireSafety||0)||a.id.localeCompare(b.id));
-   for(const f of candidates){if(current()>=target)break;const index=current();f.jobId=role;f.jobTitle=role==='firefighter'?'firefighter':'paramedic';f.wage=4.8;f.preferredWorkStart=(index%3)*8;f.preferredWorkHours=8;f.emergencyStationId=role==='firefighter'?'firestation':index%2?'riverside-clinic':'hospital-central';f.professionSkills||={};f.professionSkills[role==='firefighter'?'fireSafety':'emergencyCare']=Math.max(.7,Number(f.professionSkills[role==='firefighter'?'fireSafety':'emergencyCare']||0));d.roster.push(f.id);remember(f,'emergency_service_job',{role,stationId:f.emergencyStationId});emit('emergency_hire',`${f.id} joined the public ${role==='firefighter'?'fire brigade':'ambulance service'}.`,{flyId:f.id,role});}
+   const members=()=>d.roster.map(alive).filter(f=>f?.jobId===role);
+   // A medical-leave employee keeps their career, but cannot count as active
+   // coverage. Bounded reserve posts prevent a sick roster from leaving all
+   // three physically parked engines without anybody able to operate them.
+   const fit=f=>f.health>40&&f.energy>12;
+   const current=()=>members().filter(fit).length;
+   const limit=target+(role==='firefighter'?EMERGENCY_RULES.reserveFirefighters:0);
+   const urgent=role==='firefighter'&&fires().some(f=>f.detected&&!f.containedAt);
+   const home=loc(role==='firefighter'?'firestation':'hospital-central');
+   const candidates=(raw().flies||[]).filter(f=>f.alive&&(f.citizenshipCountryId||COUNTRY_IDS.hansdrex)===COUNTRY_IDS.hansdrex&&countryAt(f)===COUNTRY_IDS.hansdrex&&f.ageYears>=21&&f.ageYears<66&&f.health>60&&f.energy>25&&!busy(f,now())&&!isWorkCommitted(f)&&!d.roster.includes(f.id)&&!f.publicServiceRole&&!f.internationalWork&&!f.facilityEmployment&&!essential.has(f.jobId)&&!f.businessId&&!f.businessEmployeeOf).sort((a,b)=>(urgent?dist(a,home)-dist(b,home):0)||Number(Boolean(a.jobId))-Number(Boolean(b.jobId))||Number(b.professionSkills?.emergencyCare||b.professionSkills?.fireSafety||0)-Number(a.professionSkills?.emergencyCare||a.professionSkills?.fireSafety||0)||a.id.localeCompare(b.id));
+   for(const f of candidates){if(current()>=target||members().length>=limit)break;const index=current();f.jobId=role;f.jobTitle=role==='firefighter'?'firefighter':'paramedic';f.wage=4.8;f.preferredWorkStart=(index%3)*8;f.preferredWorkHours=8;f.emergencyStationId=role==='firefighter'?'firestation':index%2?'riverside-clinic':'hospital-central';f.professionSkills||={};f.professionSkills[role==='firefighter'?'fireSafety':'emergencyCare']=Math.max(.7,Number(f.professionSkills[role==='firefighter'?'fireSafety':'emergencyCare']||0));d.roster.push(f.id);remember(f,'emergency_service_job',{role,stationId:f.emergencyStationId});emit('emergency_hire',`${f.id} joined the public ${role==='firefighter'?'fire brigade':'ambulance service'}.`,{flyId:f.id,role});}
   }
  }
  function onShift(f,hour){return ((hour-Number(f.preferredWorkStart||0)+24)%24)<8;}
@@ -296,7 +304,7 @@ export function createFireService({world,emit=()=>{},remember=()=>{},startJourne
   for(const e of fleet())tickVehicle(e,dt,clock,index);
  }
  function fallbackWalk(f,dt){if(!f.traveling)return;const p=f.routeWaypoints?.[f.routeIndex||0];if(!p){f.traveling=false;return;}const length=dist(f,p),step=Math.min(length,dt/120*2.5);if(length>.01){f.x+=(p.x-f.x)/length*step;f.z+=(p.z-f.z)/length*step;}if(length<=step+.05){f.routeIndex=(f.routeIndex||0)+1;if(f.routeIndex>=f.routeWaypoints.length){f.traveling=false;f.currentLocationId=f.targetLocationId;}}}
- function care(f,clock){const e=f.fireEngineDuty&&fleet().find(e=>e.id===f.fireEngineDuty.vehicleId);if(e&&!f.traveling&&!f.onFireEngine&&!f.onAmbulance&&(atGarage(f,e)||e.phase==='on-scene'&&dist(f,loc(`CIVIC-FIRE-${e.incidentId}`)||e)<12))provisionDutyMeal(raw(),f,countryFor(e));needsAndActivities(f,clock);payAndFinance(f,clock);}
+ function care(f,clock){const e=f.fireEngineDuty&&fleet().find(e=>e.id===f.fireEngineDuty.vehicleId);if(e&&!f.traveling&&!f.onFireEngine&&!f.onAmbulance&&(atGarage(f,e)||e.phase==='on-scene'&&dist(f,loc(`CIVIC-FIRE-${e.incidentId}`)||e)<12))provisionDutyMeal(raw(),f,countryFor(e),{allowCafe:true});needsAndActivities(f,clock);payAndFinance(f,clock);}
  // Report to the station before a call, rather than discovering at dispatch
  // time that the whole roster is scattered around the country on metro trips.
  function standby(f,clock){
@@ -308,7 +316,7 @@ export function createFireService({world,emit=()=>{},remember=()=>{},startJourne
   if(f.traveling&&f.targetLocationId!==id){f.traveling=false;f.routeWaypoints=[];f.vx=f.vz=0;}
   if(!f.traveling&&dist(f,home)<32){
    f.currentLocationId=id;f.indoors=true;f.action=`working as ${f.jobId}`;f.pendingAction=null;f.sleeping=false;
-   provisionDutyMeal(raw(),f,COUNTRY_IDS.hansdrex);care(f,clock);return true;
+   provisionDutyMeal(raw(),f,COUNTRY_IDS.hansdrex,{allowCafe:true});care(f,clock);return true;
   }
   if(!f.traveling&&now()>=Number(f.emergencyReportRetryAt||0)){
    f.emergencyReportRetryAt=now()+600;requestJourney(f,id,'reporting for emergency standby','walk');

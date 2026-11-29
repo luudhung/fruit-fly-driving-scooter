@@ -102,3 +102,25 @@ test('station canteen feeds a real reporting employee from finite paid stock and
  const before=money(t.s);assert.equal(t.service.handleResident(f,t.clock()),true);assert.equal(f.hunger,40);assert.equal(t.s.businesses.market.inventory,0);assert.equal(t.s.businesses.market.cash,4);assert.equal(money(t.s),before);
  t.s.simulationAgeSeconds=600;const e=t.service.dispatchFire(t.fire(),t.clock());assert.ok(e);t.step();assert.equal(e.phase,'pullout');
 });
+
+test('medically unavailable permanent staff keep their jobs while bounded fit reserve firefighters physically respond',()=>{
+ const t=setup(),sick=t.s.flies.filter(f=>f.jobId==='firefighter').map(f=>f.id);
+ for(const f of t.s.flies)f.hunger=100;
+ for(const id of sick)Object.assign(t.s.flies.find(f=>f.id===id),{health:30,energy:0});
+ const before=money(t.s),fire=t.fire();t.s.simulationAgeSeconds=3600;t.step();
+ const e=t.s.urbanWorld.fireService.engines.find(e=>e.incidentId===fire.id);assert.ok(e,'a filled but sick roster must not block recruiting fit reserve coverage');
+ assert.ok(e.crewIds.length>0);assert.ok(e.crewIds.every(id=>!sick.includes(id)));assert.ok(t.s.flies.filter(f=>f.jobId==='firefighter').length<=EMERGENCY_RULES.firefighters+EMERGENCY_RULES.reserveFirefighters);
+ for(const id of sick){const f=t.s.flies.find(f=>f.id===id);assert.equal(f.jobId,'firefighter');assert.equal(f.health,30);assert.equal(f.energy,0);}
+ let moved=false;for(let i=0;i<800&&e.phase!=='on-scene';i++){t.step();if(e.x!==830||e.z!==-208)moved=true;}
+ assert.ok(moved);assert.equal(e.phase,'on-scene');assert.ok(t.events.some(v=>v.type==='fire_engine_arrival'&&v.fireId===fire.id));assert.ok(t.s.flies.filter(f=>e.crewIds.includes(f.id)).every(f=>f.hunger===100),'an urgent fit crew does not invent food');assert.ok(Math.abs(money(t.s)-before)<1e-6);
+ t.restore();assert.ok(t.s.flies.filter(f=>f.jobId==='firefighter').length<=18,'restart cannot grow reserve posts forever');
+});
+
+test('station catering can buy one actual cafe meal when grocery stocks are empty, without feeding distant staff',()=>{
+ const t=setup(),staff=t.s.flies.filter(f=>f.jobId==='firefighter'),f=staff[0],remote=staff[1];
+ Object.assign(f,{hunger:100,preferredWorkStart:0});Object.assign(remote,{hunger:100,x:590,z:40,currentLocationId:'riverside-market',preferredWorkStart:0});
+ t.s.businesses.cafe={cash:0,inventory:1};const before=money(t.s);
+ t.service.handleResident(remote,t.clock());assert.equal(t.s.businesses.cafe.inventory,1);assert.equal(remote.hunger,100,'a remote commute cannot consume station catering');
+ t.service.handleResident(f,t.clock());assert.equal(t.s.businesses.cafe.inventory,0);assert.equal(t.s.businesses.cafe.cash,4);assert.equal(f.hunger,40);assert.equal(f.lastDutyMeal.vendorId,'cafe');assert.equal(money(t.s),before);
+ const hunger=f.hunger;t.service.handleResident(f,t.clock());assert.equal(f.hunger,hunger);assert.equal(t.s.businesses.cafe.cash,4);
+});

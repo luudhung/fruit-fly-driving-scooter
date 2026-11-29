@@ -3,13 +3,14 @@ import {AIRPORT_DEPARTURE_ROAD as ROAD,AIRPORT_DEPARTURE_DROPOFFS as BAYS} from 
 import {HANSDREX_AIRPORT} from '../worker/hansdrex-airport-map.mjs';
 import {ROADS,contains} from '../worker/city-map.mjs';
 import {batchStaticMeshes} from './static-box-batches.ts';
+import {createRoadMaterial} from './road-lighting.ts';
 type Point={x:number;y:number;z:number};
 type Sign=(text:string,width:number,height:number)=>THREE.Sprite;
 
 /** One fixed landside viaduct; all ramp heights match the actual taxi route. */
 export function buildAirportDepartureRoad(parent:THREE.Object3D,makeSign:Sign){
  const root=new THREE.Group();root.name='Airport floor 2 departure road';parent.add(root);
- const asphalt=new THREE.MeshStandardMaterial({color:0x30383c,roughness:.94}),concrete=new THREE.MeshStandardMaterial({color:0xb8c4c3,roughness:.82}),rail=new THREE.MeshStandardMaterial({color:0x58737b,roughness:.65}),white=new THREE.MeshBasicMaterial({color:0xf4f1dc}),yellow=new THREE.MeshBasicMaterial({color:0xe9c85d});
+ const asphalt=createRoadMaterial(0x242a2e),concrete=new THREE.MeshStandardMaterial({color:0xb8c4c3,roughness:.82}),rail=new THREE.MeshStandardMaterial({color:0x58737b,roughness:.65}),white=new THREE.MeshBasicMaterial({color:0xf4f1dc}),yellow=new THREE.MeshBasicMaterial({color:0xe9c85d});
  const box=(x:number,y:number,z:number,w:number,h:number,d:number,material:THREE.Material)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);root.add(mesh);return mesh;};
  const segment=(a:Point,b:Point,width:number,height:number,material:THREE.Material,offset=0,raise=0)=>{
   const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,horizontal=Math.hypot(dx,dz),length=Math.hypot(horizontal,dy);

@@ -51,7 +51,7 @@ export function resumeAirportDeparture(state,flight,flights,readyAt){
  const at=visitorRunwaySlot(now+120,visitorFlightDuration(flight,true),airportOperatingFlights(flights,now),flight.airportId||'city',flight.runwayId,timing);
  flight.outboundAt=at;flight.exitAt=at+visitorFlightDuration(flight,true);
  flight.expectedStandReleaseAt=flight.standReleasedAt=at+visitorStandReleaseSeconds(flight);
- flight.groundDeparturePriorityAt=now;delete flight.departureHold;return true;
+ flight.groundDeparturePriorityAt=now;flight.groundDeparturePriorityVersion=2;delete flight.departureHold;return true;
 }
 
 export function holdAirportArrival(flight,now,pose,reason='dispatch'){
@@ -75,18 +75,18 @@ export function airportOperatingFlights(flights,now){
 }
 export function prioritizeGroundDeparture(state,flight,flights,readyAt){
  const now=Number(state.simulationAgeSeconds||0);
- if(Number.isFinite(flight.groundDeparturePriorityAt))return false;
- if(flight.aircraftGone||flight.taxiHold||!Number.isFinite(flight.parkedAt)||flight.parkedAt>now||!Number.isFinite(readyAt)||readyAt>now||flight.outboundAt!=null&&flight.outboundAt<=now+3600)return false;
+ if(Number.isFinite(flight.groundDeparturePriorityAt)&&flight.groundDeparturePriorityVersion===2)return false;
+ if(flight.aircraftGone||flight.taxiHold||!Number.isFinite(flight.parkedAt)||flight.parkedAt>now||!Number.isFinite(readyAt)||readyAt>now||flight.outboundAt!=null&&flight.outboundAt<=now+120)return false;
  const budget=state.airportGroundDispatch||={at:now,counts:{}};if(budget.at!==now){budget.at=now;budget.counts={};}
  const airport=flight.airportId||'city';if(Number(budget.counts[airport]||0)>=2)return false;
  budget.counts[airport]=Number(budget.counts[airport]||0)+1;
  const timing=flight.motionVersion>=1?visitorRunwayTiming(flight,true):null;
  const at=visitorRunwaySlot(now+120,visitorFlightDuration(flight,true),airportOperatingFlights(flights,now),airport,flight.runwayId,timing);
  // Do not replace an already better clearance. The budget still bounds work.
- if(flight.outboundAt!=null&&at>=flight.outboundAt)return false;
+ if(flight.outboundAt!=null&&at>=flight.outboundAt){if(Number.isFinite(flight.groundDeparturePriorityAt))flight.groundDeparturePriorityVersion=2;return false;}
  flight.outboundAt=at;flight.exitAt=at+visitorFlightDuration(flight,true);
  flight.expectedStandReleaseAt=flight.standReleasedAt=at+visitorStandReleaseSeconds(flight);
- flight.groundDeparturePriorityAt=now;return true;
+ flight.groundDeparturePriorityAt=now;flight.groundDeparturePriorityVersion=2;return true;
 }
 export function priorityArrivalConflict(flight,flights,now){
  if(flight.taxiHold||flight.landed||flight.landedAt!=null||Number.isFinite(flight.touchdownAt)||!Number.isFinite(flight.inboundAt)||flight.inboundAt>now)return false;
@@ -98,6 +98,8 @@ export function priorityArrivalConflict(flight,flights,now){
 }
 
 export function emptyAircraftDeadline(flight){
- const touchdown=Number.isFinite(flight.touchdownAt)?flight.touchdownAt:Number.isFinite(flight.inboundAt)?flight.inboundAt+visitorTouchdownSeconds(flight):Infinity;
- return touchdown+7200;
+ // The gate clock starts when taxi-in finishes, rather than while the aircraft
+ // is still travelling across the apron. Seats sold never extend this clock.
+ const parked=Number.isFinite(flight.parkedAt)?flight.parkedAt:Number.isFinite(flight.touchdownAt)?flight.touchdownAt:Number.isFinite(flight.inboundAt)?flight.inboundAt+visitorTouchdownSeconds(flight):Infinity;
+ return parked+3600;
 }
