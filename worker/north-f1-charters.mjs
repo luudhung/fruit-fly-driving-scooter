@@ -1,6 +1,6 @@
 import {recoverAirportPassenger,rerouteAirportBoarding} from './airport-passenger-recovery.mjs';
 import {advanceRoadsideRecovery,roadsideRecoveryView} from './roadside-recovery.mjs';
-import {prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,urgentArrivalFlights,arrivalNeedsReclearance,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from './airport-ground-dispatch.mjs';
+import {planGateDeparture,prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,urgentArrivalFlights,arrivalNeedsReclearance,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from './airport-ground-dispatch.mjs';
 import {airportTerminalForStand,airportTerminalById} from './airport-campus.mjs';
 import {upgradeAirportArrivalExits,visitorArrivalTerminalId,visitorDepartureCompleteAt,visitorDeparturePath,airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorBoardingPose,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
 import {BUILDINGS,LOCATIONS,clearSegment,entrance,pedestrianRoute,vehicleRoute} from './city-map.mjs';
@@ -367,10 +367,8 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
  function outbound(e,plane,earliest,available=null){
   if(!airportPlanningTurn(world(),plane)){holdAirportDeparture(plane,now(),'dispatch');return false;}
   const stairs=visitorStairsClearAt(plane,plane.kind==='positioning'?0:plane.guests?.length||plane.arrivingGuests||0,scale())+120;
-  earliest=Math.max(now()+120,stairs,Math.min(earliest,emptyAircraftDeadline(plane)));
-  const at=visitorRunwaySlot(earliest,visitorFlightDuration(plane,true),available||traffic(e,plane.airportId,plane),plane.airportId,plane.runwayId,plane.motionVersion>=1?visitorRunwayTiming(plane,true):null);
-  plane.outboundAt=at;plane.exitAt=at+visitorFlightDuration(plane,true);
-  plane.expectedStandReleaseAt=plane.standReleasedAt=at+visitorStandReleaseSeconds(plane);
+  earliest=Math.max(now()+120,stairs,emptyAircraftDeadline(plane));
+  planGateDeparture(plane,earliest,available||traffic(e,plane.airportId,plane));
  }
  function stepPlane(e,plane){
   if(plane.aircraftGone||!Number.isFinite(plane.parkedAt))return;
@@ -411,11 +409,10 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
    const ready=plane.boardingStartedAt!=null?visitorDepartureCompleteAt(plane,count,scale())+600:visitorStairsClearAt(plane,plane.guests?.length||plane.arrivingGuests||0,scale())+120;
    resumeAirportDeparture(world(),plane,traffic(e,plane.airportId,plane),Math.min(ready,emptyAircraftDeadline(plane)));
   }
+  if(plane.landed&&!plane.departureHold&&!weatherClosed()&&plane.gateTurnaroundVersion!==3&&(plane.outboundAt==null||now()<plane.outboundAt))outbound(e,plane,emptyAircraftDeadline(plane));
   if(plane.landed&&!plane.departureHold&&!weatherClosed()){
-   const count=plane.boardingGuestIds?.length||plane.passengerIds?.length||0;
-   const planned=plane.boardingStartedAt!=null?visitorDepartureCompleteAt(plane,count,scale())+600:plane.kind==='positioning'?Infinity:visitorStairsClearAt(plane,plane.guests?.length||plane.arrivingGuests||0,scale())+120;
    const stairs=visitorStairsClearAt(plane,plane.kind==='positioning'?0:plane.guests?.length||plane.arrivingGuests||0,scale())+120;
-   const ready=Math.min(planned,Math.max(emptyAircraftDeadline(plane),stairs));
+   const ready=Math.max(emptyAircraftDeadline(plane),stairs);
    prioritizeGroundDeparture(world(),plane,traffic(e,plane.airportId,plane),ready);
   }
   if(plane.outboundAt!=null&&now()>=plane.outboundAt&&!plane.tookOff){
@@ -504,7 +501,7 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
    if(!plane.aircraftGone&&plane.boardingStartedAt!=null)for(const [index,id] of plane.boardingGuestIds.entries()){
     const f=flight.guests.find(f=>f.id===id);if(!f)continue;
     if(f.missedReturnFlightId===plane.id||!['airport-ready','boarding','return-flight'].includes(f.phase))continue;
-    if(plane.tookOff&&!plane.passengerIds?.includes(f.id)){f.phase='stranded';f.missedReturnFlightId=plane.id;f.onPlane=false;f.motion=null;f.action='returning to the terminal after the one-hour aircraft turnaround';continue;}
+    if(plane.tookOff&&!plane.passengerIds?.includes(f.id)){f.phase='stranded';f.missedReturnFlightId=plane.id;f.onPlane=false;f.motion=null;f.action='returning to the terminal after the thirty-minute aircraft turnaround';continue;}
     const pose=boardingPose(plane,index);if(!pose)continue;
     if(pose.onPlane&&!f.legacyAirlineContract&&!chargeHansdrexFare(world(),f,'outbound',{reference:plane.id})){
      f.phase='stranded';f.missedReturnFlightId=plane.id;f.onPlane=false;f.motion=null;f.action='waiting at the terminal: return ticket funds unavailable';continue;

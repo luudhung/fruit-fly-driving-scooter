@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEST_INFILL_HOMES,BUILDINGS,APARTMENTS,ROADS,WATER,DISTRICT_PROMENADES,METRO_LINES,contains,overlaps,entrance,blocked,pedestrianRoute,vehicleRoute,clearSegment,metroStationGeometry}from'../worker/city-map.mjs';
-import{WEST_HOUSING_BOUNDS,WEST_HOUSING_ROADS,planWestHousing}from'../worker/west-housing-map.mjs';
+import{WEST_HOUSING_BOUNDS,WEST_HOUSING_ROADS,planWestHousing,SPACEPORT_HOUSING_CLEARANCE}from'../worker/west-housing-map.mjs';
 import{SPACEPORT}from'../worker/spaceport-map.mjs';
 import{INDUSTRIAL_RESERVED}from'../worker/industry-map.mjs';
 import{COUNTRY_IDS,countryAt}from'../worker/country-map.mjs';
 import{districtAt}from'../worker/district-economy.mjs';
 import{apartmentHouseholdCapacity}from'../worker/housing-capacity.mjs';
-const protectedLand=[{...SPACEPORT,w:SPACEPORT.w+22,d:SPACEPORT.d+22},...INDUSTRIAL_RESERVED,...DISTRICT_PROMENADES];
+const protectedLand=[SPACEPORT_HOUSING_CLEARANCE,{...SPACEPORT,w:SPACEPORT.w+22,d:SPACEPORT.d+22},...INDUSTRIAL_RESERVED,...DISTRICT_PROMENADES];
 const walk=route=>{assert.ok(route.length>1,'home needs a physical route');for(let i=1;i<route.length;i++)assert.ok(clearSegment(route[i-1],route[i]),'walk must clear every solid and river');};
 
 test('West City fills remaining buildable parcels with real differently sized affordable apartment households',()=>{
- assert.ok(WEST_INFILL_HOMES.length>=175);assert.ok(new Set(WEST_INFILL_HOMES.map(h=>h.h)).size>=30);
+ assert.ok(WEST_INFILL_HOMES.length>=125);assert.ok(new Set(WEST_INFILL_HOMES.map(h=>h.h)).size>=30);
  assert.ok(Math.max(...WEST_INFILL_HOMES.map(h=>h.h))>=125);assert.ok(Math.min(...WEST_INFILL_HOMES.map(h=>h.h))<=36);
  for(const home of WEST_INFILL_HOMES){
   assert.equal(BUILDINGS.find(b=>b.id===home.id),home);assert.equal(APARTMENTS.find(b=>b.id===home.id),home);
@@ -19,7 +19,7 @@ test('West City fills remaining buildable parcels with real differently sized af
   assert.equal(home.capacity,apartmentHouseholdCapacity(home.h));assert.equal(home.capacityUnit,'households');assert.equal(home.rent,6);assert.equal(home.purchaseValue,1276);
   assert.equal(blocked(entrance(home)),false);assert.ok(home.capacity>=10&&home.capacity<=30);
  }
- assert.ok(WEST_INFILL_HOMES.reduce((n,h)=>n+h.capacity,0)>=3700);
+ assert.ok(WEST_INFILL_HOMES.reduce((n,h)=>n+h.capacity,0)>=2600);
 });
 
 test('infill preserves every protected use and leaves no further viable parcel in the completed West plan',()=>{
@@ -31,9 +31,9 @@ test('infill preserves every protected use and leaves no further viable parcel i
   for(const obstacle of [...WATER,...BUILDINGS])assert.equal(overlaps(road,obstacle),false,`${road.id} cuts ${obstacle.id}`);
  }
  const original=BUILDINGS.filter(b=>!b.id.startsWith('WEST-INFILL-')).map(b=>({...b})),before=structuredClone(original);
- const first=planWestHousing({buildings:original,roads:ROADS,water:WATER,reserved:protectedLand});assert.deepEqual(original,before);
+ const first=planWestHousing({buildings:original,roads:ROADS,water:WATER,reserved:protectedLand.filter(r=>r!==SPACEPORT_HOUSING_CLEARANCE)});assert.deepEqual(original,before);
  assert.deepEqual(first.homes.map(h=>[h.id,h.x,h.z,h.w,h.d,h.h]),WEST_INFILL_HOMES.map(h=>[h.id,h.x,h.z,h.w,h.d,h.h]));
- assert.equal(planWestHousing({buildings:BUILDINGS,roads:ROADS,water:WATER,reserved:protectedLand}).homes.length,0,'all remaining viable twelve-by-fourteen metre sites have already been allocated');
+ assert.equal(planWestHousing({buildings:BUILDINGS,roads:ROADS,water:WATER,reserved:protectedLand.filter(r=>r!==SPACEPORT_HOUSING_CLEARANCE)}).homes.length,0,'all remaining viable twelve-by-fourteen metre sites have already been allocated');
 });
 
 test('every West metro entrance stays clear and new homes walk to the real station and drive to the existing street network',()=>{

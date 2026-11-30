@@ -1,7 +1,7 @@
 import {recoverAirportPassenger,rerouteAirportBoarding} from './airport-passenger-recovery.mjs';
 import {provisionDutyMeal} from './duty-meals.mjs';
 import {reserveRoadParking} from './vehicle-parking.mjs';
-import {prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival,urgentArrivalFlights,arrivalNeedsReclearance} from './airport-ground-dispatch.mjs';
+import {planGateDeparture,prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival,urgentArrivalFlights,arrivalNeedsReclearance} from './airport-ground-dispatch.mjs';
 import {airportTerminalForStand,airportTerminalById,AIRPORT_TAXI_BAYS} from './airport-campus.mjs';
 import {AIRPORT_DEPARTURE_ROAD,AIRPORT_DEPARTURE_DROPOFFS,airportDepartureDropoff,airportDepartureDrive} from './airport-departure-roads.mjs';
 import {upgradeAirportArrivalExits,visitorArrivalTerminalId,airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorDepartureCompleteAt,visitorBoardingPose,visitorBoardingMotion,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
@@ -788,13 +788,12 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   if(flight.departurePathVersion==null&&!(departing&&Number.isFinite(flight.boardingStartedAt)))flight.departurePathVersion=2;
   // Seats are a capacity, never a dispatch requirement. Empty arriving aircraft
   // must not reserve ten hypothetical upstairs check-in walks at the stand.
-  flight.boardingStartedAt=flight.preboarding?flight.boardingStartedAt??now():departing?Math.max(now()+720,flight.parkedAt+1000,Number(stairs||flight.parkedAt)+600):Math.max(now()+120,flight.parkedAt+600,Number(stairs||flight.parkedAt)+120);
-  const planned=departing?(flight.terminalId?visitorDepartureCompleteAt(flight,departing,Number(raw().timeScale||120))+600:flight.boardingStartedAt):Math.max(flight.parkedAt+1200,flight.landingPriorityAt!=null?Number(stairs||flight.parkedAt)+120:flight.boardingStartedAt+120);
-  const earliest=Math.max(now()+120,Number(stairs||flight.parkedAt)+120,Math.min(planned,emptyAircraftDeadline(flight)));
-  flight.outboundAt=visitorRunwaySlot(earliest,visitorFlightDuration(flight,true),[...otherFlights,flight],flight.airportId||'city',flight.runwayId,flight.motionVersion>=1?visitorRunwayTiming(flight,true):null);
+  flight.boardingStartedAt=flight.boardingStartedAt??(flight.preboarding?flight.boardingStartedAt??now():departing?Math.max(now()+720,flight.parkedAt+1000,Number(stairs||flight.parkedAt)+600):Math.max(now()+120,flight.parkedAt+600,Number(stairs||flight.parkedAt)+120));
+  const earliest=Math.max(now()+120,Number(stairs||flight.parkedAt)+120,emptyAircraftDeadline(flight));
+  planGateDeparture(flight,earliest,[...otherFlights,flight]);
   flight.boardAt=flight.terminalId?visitorDepartureCompleteAt(flight,assigned,Number(raw().timeScale||120)):flight.outboundAt-420;flight.exitAt=flight.outboundAt+visitorFlightDuration(flight,true);
   flight.expectedStandReleaseAt=flight.standReleasedAt=flight.outboundAt+visitorStandReleaseSeconds(flight);
-  flight.turnaroundVersion=1;
+  flight.turnaroundVersion=1;flight.gateTurnaroundVersion=3;
  }
  function rescheduleArrival(flight,earliest){
   if(!reserveAircraft(flight,earliest))return false;
@@ -854,7 +853,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    // Saved empty aircraft keep their real parked pose, but get a fresh, finite
    // takeoff clearance instead of waiting out an obsolete full-manifest timer.
    // Never rewrite a passenger's accepted boarding walk or a taxiing departure.
-   if(!f.departureHold&&!f.aircraftGone&&time>=f.parkedAt&&!f.passengerIds?.length&&f.turnaroundVersion!==1&&(f.outboundAt==null||time<f.outboundAt))scheduleTurnaround(f);
+   if(!closed&&!f.departureHold&&!f.aircraftGone&&time>=f.parkedAt&&f.gateTurnaroundVersion!==3&&(f.outboundAt==null||time<f.outboundAt))scheduleTurnaround(f);
    if(closed&&f.outboundAt!=null&&time>=f.outboundAt&&previous<f.outboundAt)holdAirportDeparture(f,time);
    if(f.departureHold&&!f.taxiHold&&time>=f.parkedAt&&!closed){
     const count=f.passengerIds?.length||0,stairs=visitorStairsClearAt(f,Number(f.arrivingGuests||0),Number(raw().timeScale||120))+120;
@@ -881,9 +880,8 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    }
    if(!f.unloaded&&time>=f.parkedAt&&allOffPlane)f.unloaded=true;
    if(!closed&&!f.departureHold&&time>=f.parkedAt){
-    const count=f.passengerIds?.length||0,stairs=visitorStairsClearAt(f,Number(f.arrivingGuests||0),Number(raw().timeScale||120))+120;
-    const planned=count?visitorDepartureCompleteAt(f,count,Number(raw().timeScale||120))+600:stairs;
-    const ready=Math.min(planned,Math.max(emptyAircraftDeadline(f),stairs));
+    const stairs=visitorStairsClearAt(f,Number(f.arrivingGuests||0),Number(raw().timeScale||120))+120;
+    const ready=Math.max(emptyAircraftDeadline(f),stairs);
     prioritizeGroundDeparture(raw(),f,airportFlights(f.airportId||'city',f),ready);
    }
    if(f.boardAt==null||time<(f.terminalId?f.boardingStartedAt:f.boardAt)&&(f.outboundAt==null||time<f.outboundAt))continue;
@@ -895,7 +893,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
      Object.assign(visitor,{airportFlightId:null,onPlane:false,visitorPhase:'departing'});
      continue;
     }
-    if(f.outboundAt!=null&&time>=f.outboundAt&&!visitor.onPlane){Object.assign(visitor,{airportFlightId:null,visitorPhase:'airport-recovery',phase:'stranded',airportRecovery:true,missedReturnFlightId:f.id,traveling:false,airportMotion:null,action:'returning for the next flight after the one-hour aircraft turnaround'});continue;}
+    if(f.outboundAt!=null&&time>=f.outboundAt&&!visitor.onPlane){Object.assign(visitor,{airportFlightId:null,visitorPhase:'airport-recovery',phase:'stranded',airportRecovery:true,missedReturnFlightId:f.id,traveling:false,airportMotion:null,action:'returning for the next flight after the thirty-minute aircraft turnaround'});continue;}
     const boarding=f.terminalId?visitorBoardingPose(time,f,index,Number(raw().timeScale||120)):null;
     if(boarding&&!boarding.onPlane&&!visitor.onPlane){
      Object.assign(visitor,boarding,{onPlane:false,indoors:boarding.y>2,visitorPhase:'boarding',transitMode:'walk',traveling:true,currentLocationId:null,

@@ -1,3 +1,4 @@
+import {buildWestPedestrianPaths} from './west-pedestrian-paths.ts';
 import {regionalAircraftVisibleUntil} from '../worker/regional-empty-rotation.mjs';
 import {updateAviationBeacons} from './aviation-beacons.ts';
 import {buildFruitFarm} from './fruit-farm.ts';
@@ -1144,6 +1145,7 @@ function refreshStreetSurfaceLayout(){
 
 const roadSurfaceDrawsBefore=roadSurfaceRoot.children.length;
 batchStaticBoxes(roadSurfaceRoot);
+buildWestPedestrianPaths(cityRoot,streetLayout.sidewalks);
 buildUnderpasses(cityRoot);
 buildMotorway(cityRoot,makeCanvasSprite);
 

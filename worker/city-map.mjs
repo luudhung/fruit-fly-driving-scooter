@@ -1,3 +1,4 @@
+import {WEST_PEDESTRIAN_PATHS} from './west-pedestrian-paths.mjs';
 import {planWestHousing} from './west-housing-map.mjs';
 import {HANSDREX_AIRPORT} from './hansdrex-airport-map.mjs';
 import {northF1PointRestricted} from './north-f1-closure.mjs';
@@ -18,7 +19,7 @@ import {districtRiverTopology,districtRiverRoads} from './district-rivers.mjs';
 import {HAWAII_ISLAND,NORTH_AIRPORT,NORTH_BUILDINGS,NORTH_LOCATIONS,NORTH_ROADS,NORTH_FARM,NORTH_LANDMARK,NORTH_RIVERSIDE_LINK,HAWAII_COTTAGES,HAWAII_APARTMENTS,HAWAII_ROADS,BORDER_CUSTOMS_DECKS,BORDER_CUSTOMS_BUILDINGS,countryAt,COUNTRY_IDS} from './country-map.mjs';
 // Shared authoritative geometry. The observer and simulation import this same map.
 // Departure-deck routes and upper-hall boarding need the matching local engine.
-export const MAP_VERSION = 46;
+export const MAP_VERSION = 47;
 export const SKYLINE_PLOTS = {
  toronto: {x:-11,z:43.5},
  empire: {x:106,z:-14.5},
@@ -590,6 +591,7 @@ export const WALKWAYS=walks;
 let walkBins=new Map();
 function rebuildWalkways(){
  walks.length=0;
+ for(const path of WEST_PEDESTRIAN_PATHS)for(let i=1;i<path.points.length;i++)walks.push({a:path.points[i-1],b:path.points[i]});
  for(const r of ROADS){
   if(r.motorway)continue;
   if(r.w>r.d)for(const side of [-1,1])walks.push({a:{x:r.x-r.w/2,z:r.z+side*(r.d/2+1.4)},b:{x:r.x+r.w/2,z:r.z+side*(r.d/2+1.4)}});

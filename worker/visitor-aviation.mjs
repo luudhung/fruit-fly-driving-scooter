@@ -269,7 +269,7 @@ function reservedOperations(flights,airportId){
    if(clearing)ground[1]=Math.max(ground[1],f.taxiHold.at);
    operations.push({start:f.inboundAt,end:clearing?Math.min(f.parkedAt,f.taxiHold.at):f.parkedAt,runwayId,ground});
   }
-  if(!(airportId==='city'&&f.taxiHold)&&Number.isFinite(f.outboundAt)&&Number.isFinite(f.exitAt))operations.push({start:f.outboundAt,end:f.exitAt,runwayId,ground:f.motionVersion>=1?visitorRunwayTiming(f,true).ground.map(t=>f.outboundAt+t):groundWindow(f.outboundAt,OUTBOUND_SECONDS)});
+  if(!(airportId==='city'&&f.taxiHold)&&Number.isFinite(f.outboundAt)&&Number.isFinite(f.exitAt))operations.push({start:f.outboundAt,end:f.exitAt,runwayId,ground:f.motionVersion>=1||f.departureTaxiWaitSeconds!=null?visitorRunwayTiming(f,true).ground.map(t=>f.outboundAt+t):groundWindow(f.outboundAt,OUTBOUND_SECONDS)});
  }
  return operations;
 }
@@ -437,20 +437,27 @@ function flightPath(stand, flight, outbound) {
 
 const timedPaths=new WeakMap(),timedShapes=new Map();
 export function visitorRunwayTiming(flight,outbound=false){
- const stand=flightStand(flight)||visitorStands(flight.airportId||'city')[0],key=[outbound,flight.motionVersion,flight.airportId||'city',stand?.id,stand?.x,stand?.z,flight.runwayId,flight.sector,flight.direction,...(!outbound&&flight.hold?[flight.hold.at,flight.hold.x,flight.hold.y,flight.hold.z,flight.inboundAt]:[])].join('|');
+ const wait=outbound?Math.max(0,Number(flight.departureTaxiWaitSeconds||0)):0;
+ const stand=flightStand(flight)||visitorStands(flight.airportId||'city')[0],key=[outbound,flight.motionVersion,wait,flight.airportId||'city',stand?.id,stand?.x,stand?.z,flight.runwayId,flight.sector,flight.direction,...(!outbound&&flight.hold?[flight.hold.at,flight.hold.x,flight.hold.y,flight.hold.z,flight.inboundAt]:[])].join('|');
  const index=outbound?1:0;let cache=timedPaths.get(flight);if(cache?.[index]?.key===key)return cache[index].value;
  let value=timedShapes.get(key);
  if(!value){
   const raw=flightPath(stand,flight,outbound),path=aircraftPathTiming(raw.map(p=>p.slice(1)),i=>outbound?raw[i][0]<=460:raw[i-1][0]>=690,flight.motionVersion===1?{cruiseSpeed:22,accelerate:false}:{}),at=time=>path[raw.findIndex(p=>p[0]===time)][0];
   value={path,duration:path.at(-1)[0],touchdown:outbound?0:at(VISITOR_TOUCHDOWN_SECONDS),clear:outbound?at(625):at(690),release:outbound?at(140):0,runwayEnter:outbound?at(460):0,ground:outbound?[at(460),at(625)]:[at(VISITOR_TOUCHDOWN_SECONDS),at(690)]};
+  if(wait){
+   // Leave the gate on time, then hold after clearing it. The runway window
+   // shifts by exactly the reserved delay; passenger demand cannot extend parking.
+   const first=path[1],hold=[first[0]+wait,...first.slice(1)];
+   value={...value,path:[path[0],first,hold,...path.slice(2).map(p=>[p[0]+wait,...p.slice(1)])],duration:value.duration+wait,clear:value.clear+wait,runwayEnter:value.runwayEnter+wait,ground:value.ground.map(t=>t+wait)};
+  }
   if(timedShapes.size>=512)timedShapes.delete(timedShapes.keys().next().value);timedShapes.set(key,value);
  }
  if(!cache){cache=[];timedPaths.set(flight,cache);}cache[index]={key,value};return value;
 }
 export const visitorTouchdownSeconds=f=>f.motionVersion>=1?visitorRunwayTiming(f).touchdown:VISITOR_TOUCHDOWN_SECONDS;
 export const visitorRunwayClearSeconds=f=>f.motionVersion>=1?visitorRunwayTiming(f).clear:690;
-export const visitorStandReleaseSeconds=f=>f.motionVersion>=1?visitorRunwayTiming(f,true).release:140;
-export const visitorFlightDuration=(f,outbound=false)=>f.motionVersion>=1?visitorRunwayTiming(f,outbound).duration:outbound?OUTBOUND_SECONDS:INBOUND_SECONDS;
+export const visitorStandReleaseSeconds=f=>f.motionVersion>=1||f.departureTaxiWaitSeconds!=null?visitorRunwayTiming(f,true).release:140;
+export const visitorFlightDuration=(f,outbound=false)=>f.motionVersion>=1||outbound&&f.departureTaxiWaitSeconds!=null?visitorRunwayTiming(f,outbound).duration:outbound?OUTBOUND_SECONDS:INBOUND_SECONDS;
 
 export function visitorAircraftPose(now, flight) {
  if(flight.aircraftGone||!Number.isFinite(flight.inboundAt)||!Number.isFinite(flight.parkedAt))return null;
@@ -467,12 +474,13 @@ export function visitorAircraftPose(now, flight) {
   return {x:a.x+(b.x-a.x)*t,y:3,z:a.z+(b.z-a.z)*t,heading:Math.atan2(b.x-a.x,b.z-a.z),phase:'taxi-in'};
  }
  const elapsed=now-(outbound?flight.outboundAt:flight.inboundAt);
- const path=flight.motionVersion>=1?visitorRunwayTiming(flight,outbound).path:flightPath(stand,flight,outbound);
+ const timed=flight.motionVersion>=1||outbound&&flight.departureTaxiWaitSeconds!=null;
+ const path=timed?visitorRunwayTiming(flight,outbound).path:flightPath(stand,flight,outbound);
  const index=Math.min(path.length-2, Math.max(0,path.findIndex(p=>p[0]>elapsed)-1));
  const a=path[index],b=path[index+1],u=Math.min(1,Math.max(0,(elapsed-a[0])/(b[0]-a[0])));
  const mix=(x,y)=>x+(y-x)*u;
  const heading=Math.atan2(b[1]-a[1],b[3]-a[3]);
- const timing=flight.motionVersion>=1?visitorRunwayTiming(flight,outbound):null;
+ const timing=timed?visitorRunwayTiming(flight,outbound):null;
  const phase=outbound?(elapsed<(timing?.runwayEnter??460)?'taxi-out':elapsed<(timing?.clear??625)?'takeoff':'departing'):(elapsed<(timing?.touchdown??VISITOR_TOUCHDOWN_SECONDS)?'approach':elapsed<(timing?.clear??690)?'landing':'taxi-in');
- return {...(flight.motionVersion>=1?timedAircraftPose(path,elapsed):{x:mix(a[1],b[1]),y:mix(a[2],b[2]),z:mix(a[3],b[3]),heading}),phase};
+ return {...(timed?timedAircraftPose(path,elapsed):{x:mix(a[1],b[1]),y:mix(a[2],b[2]),z:mix(a[3],b[3]),heading}),phase};
 }

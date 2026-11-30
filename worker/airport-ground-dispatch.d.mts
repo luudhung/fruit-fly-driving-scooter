@@ -11,3 +11,5 @@ export function holdAirportArrival(flight:VisitorAircraft,now:number,pose:any,re
 
 export function urgentArrivalFlights(flights:VisitorAircraft[],now:number):VisitorAircraft[];
 export function arrivalNeedsReclearance(flight:VisitorAircraft,now:number):boolean;
+
+export function planGateDeparture(flight:VisitorAircraft,earliest:number,flights:VisitorAircraft[]):number;

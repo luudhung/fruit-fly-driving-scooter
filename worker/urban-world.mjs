@@ -3,6 +3,7 @@ import {HANSDREX_FRUIT_FARM} from './fruit-farm-map.mjs';
 import {accidentalFireCandidates,buildingFireProfile} from './fire-risk.mjs';
 import {MAIN_SCHOOL_CAMPUSES,relocateGatewaySchool} from './education-map.mjs';
 import {SPACEPORT} from './spaceport-map.mjs';
+import {SPACEPORT_HOUSING_CLEARANCE} from './west-housing-map.mjs';
 import {NORTH_F1_RESERVED,NORTH_F1_GARAGES,NORTH_F1_GRANDSTANDS} from './north-f1-map.mjs';
 import {BORDER_CUSTOMS_BUILDINGS,COUNTRY_IDS,NORTH_AIRPORT,NORTH_FARM,NORTH_MILITARY,NORTH_MATERIALS_YARD,NORTH_SPORTS_PARK,countryAt} from './country-map.mjs';
 import {hasCountryCommitment} from './country-commitments.mjs';
@@ -386,7 +387,7 @@ export function createUrbanWorld({world,random,emit,remember,startJourney,moveFl
   report('construction_contract',`${payerId||'City recovery fund'} commissioned ${kind} at ${buildingId}.`,{buildingId,projectId:project.id,budget:cost});return project;
  }
  function developmentContext(national=false){
-  const protectedLand=[cityGeometry.AIRPORT_PARK,cityGeometry.AIRPORT?.runway,cityGeometry.AIRPORT?.apron,cityGeometry.AIRPORT?.terminal,NORTH_AIRPORT.runway,NORTH_AIRPORT.apron,NORTH_FARM,HANSDREX_FRUIT_FARM,NORTH_SPORTS_PARK,NORTH_MILITARY,SPACEPORT,...NORTH_F1_RESERVED].filter(Boolean);
+  const protectedLand=[cityGeometry.AIRPORT_PARK,cityGeometry.AIRPORT?.runway,cityGeometry.AIRPORT?.apron,cityGeometry.AIRPORT?.terminal,NORTH_AIRPORT.runway,NORTH_AIRPORT.apron,NORTH_FARM,HANSDREX_FRUIT_FARM,NORTH_SPORTS_PARK,NORTH_MILITARY,SPACEPORT,SPACEPORT_HOUSING_CLEARANCE,...NORTH_F1_RESERVED].filter(Boolean);
   return {bounds:{minX:national?-cityGeometry.WORLD_HALF+20:480,maxX:cityGeometry.WORLD_HALF-20,minZ:-cityGeometry.WORLD_HALF+20,maxZ:450},roads:ROADS,buildings:BUILDINGS,water:WATER,parks:[PARK,...SPORTS_VENUES,...GOVERNMENT_RESERVED,...INDUSTRIAL_RESERVED,...protectedLand],reserved:u().roads.filter(r=>r.stage!=='operational'),underpasses:cityGeometry.UNDERPASSES||[]};
  }
  function develop(lot,ownerId){
@@ -758,5 +759,27 @@ export function createUrbanWorld({world,random,emit,remember,startJourney,moveFl
   apply();report('war_building_damage',`A projectile damaged ${buildingId}; ${countryId} is responsible for its recovery budget.`,{buildingId,projectileId,countryId,conflictId});return true;
  }
  function fundWarRepair(buildingId){ensure();const b=stateFor(buildingId);return b?.warRecovery?.active?submitProject(buildingId,{fundingAccountId:b.warRecovery.fundingAccountId}):null;}
- return {init,tick,handleResident,addChoices,snapshot,ignite,submitProject,applyWarDamage,fundWarRepair,grow,develop,developFacility,planNationalDevelopment,completedFacilities:()=>civicFacilities(raw()),serviceCapacity:clock=>facilityOperations.capacity(clock),isUnavailable,fireService};
+ function retireBuildings(ids){
+  if(!ids.length||!raw().urbanWorld)return;
+  ensure();const retired=new Set(ids),pins=new Set();
+  for(const p of u().projects.filter(p=>retired.has(p.buildingId))){
+   if(ongoing(p)){
+    const country=projectCountry(p),carriers=people().filter(f=>f.urbanTask?.id===p.id),carried=carriers.reduce((n,f)=>n+Number(f.urbanTask.materials||0),0),cached=Number(p.materialCache?.quantity||0);
+    p.salvageLots||=[];
+    for(const f of carriers){const quantity=Number(f.urbanTask.materials||0);if(quantity>0)p.salvageLots.push({x:f.x,z:f.z,quantity});f.urbanTask.materials=0;releaseTask(f,Boolean(f.onTrain||f.onPlane));}
+    const onsite=Math.max(0,Number(p.materialsDelivered||0)-Number(p.materialsUsed||0));
+    const b=u().buildings[p.buildingId];if(onsite>0&&b)p.salvageLots.push({x:b.x,z:b.z,quantity:onsite});
+    const uncollected=Math.max(0,Number(p.materialsOrdered||0)-Number(p.materialsDelivered||0)-carried-cached);
+    account(materialSupplier(country)).inventory=Number(account(materialSupplier(country)).inventory||0)+uncollected;
+    refundProject(p);p.stage='cancelled';p.cancelledAt=now();p.cancelReason='spaceport residential clearance';p.workerIds=[];
+   }
+   pins.add(`CIVIC-SITE-${p.id}`);
+  }
+  for(const fire of u().fires.filter(f=>retired.has(f.buildingId))){pins.add(`CIVIC-FIRE-${fire.id}`);for(const f of people())if(f.urbanTask?.id===fire.id)releaseTask(f,Boolean(f.onTrain||f.onPlane));}
+  u().fires=u().fires.filter(f=>!retired.has(f.buildingId));
+  for(const id of retired)delete u().buildings[id];
+  for(let i=LOCATIONS.length-1;i>=0;i--)if(pins.has(LOCATIONS[i].id))LOCATIONS.splice(i,1);
+  apply();
+ }
+ return {init,tick,handleResident,addChoices,snapshot,ignite,submitProject,applyWarDamage,fundWarRepair,retireBuildings,grow,develop,developFacility,planNationalDevelopment,completedFacilities:()=>civicFacilities(raw()),serviceCapacity:clock=>facilityOperations.capacity(clock),isUnavailable,fireService};
 }

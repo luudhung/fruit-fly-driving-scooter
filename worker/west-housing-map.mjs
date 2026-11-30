@@ -1,6 +1,8 @@
 // Append-only West City infill. Existing households and their original parcel
 // coordinates remain untouched; new homes use the normal apartment economy.
 export const WEST_HOUSING_BOUNDS={minX:-1054,maxX:-450,minZ:-540,maxZ:416};
+export const SPACEPORT_HOUSING_CLEARANCE={x:-752,z:-459,w:604,d:186};
+export const spaceportHousingRemoved=home=>String(home?.id||'').startsWith('WEST-INFILL-')&&overlaps(home,SPACEPORT_HOUSING_CLEARANCE);
 export const WEST_HOUSING_ROADS=[
  {id:'WEST-INFILL-OUTER-AVENUE',x:-1038,z:-98,w:9,d:876},
  {id:'WEST-INFILL-NORTH-STREET',x:-744,z:-536,w:588,d:9},
@@ -41,5 +43,5 @@ export function planWestHousing({buildings=[],roads=[],water=[],reserved=[]}={})
   if(occupied.blocked(home))continue;
   homes.push(home);occupied.add(home,4);
  }
- return {homes,roads:WEST_HOUSING_ROADS.map(r=>({...r}))};
+ return {homes:homes.filter(h=>!spaceportHousingRemoved(h)),roads:WEST_HOUSING_ROADS.map(r=>({...r}))};
 }

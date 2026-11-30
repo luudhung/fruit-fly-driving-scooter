@@ -35,9 +35,9 @@ test('ground priority preserves an ordinary accepted future departure, including
  }
 });
 
-test('an empty aircraft requests priority by one game-hour after parking despite a distant booked departure',async()=>{
+test('an empty aircraft requests priority by thirty game-minutes after parking despite a distant booked departure',async()=>{
  const {emptyAircraftDeadline}=await import('../worker/airport-ground-dispatch.mjs');
- const f=plane('EMPTY-DEADLINE');f.touchdownAt=now-7200;f.parkedAt=now-3600;
+ const f=plane('EMPTY-DEADLINE');f.touchdownAt=now-7200;f.parkedAt=now-1800;
  assert.equal(emptyAircraftDeadline(f),now);const s={simulationAgeSeconds:now};assert.ok(prioritizeGroundDeparture(s,f,[],emptyAircraftDeadline(f)));assert.ok(f.outboundAt<=now+3600);
 });
 
@@ -80,7 +80,17 @@ test('a queued arrival keeps a real holding pose without reserving a runway or p
 
 test('a saved two-hour clearance is shortened at the new deadline even with less than an hour until its old departure',async()=>{
  const {emptyAircraftDeadline}=await import('../worker/airport-ground-dispatch.mjs');
- const f={...plane('OLD-TWO-HOUR'),parkedAt:now-3600,touchdownAt:now-12000,outboundAt:now+2400,exitAt:now+3480,groundDeparturePriorityAt:now-3600};
+ const f={...plane('OLD-TWO-HOUR'),parkedAt:now-1800,touchdownAt:now-12000,outboundAt:now+2400,exitAt:now+3480,groundDeparturePriorityAt:now-3600};
  assert.equal(emptyAircraftDeadline(f),now);const before=visitorAircraftPose(now,f);assert.equal(prioritizeGroundDeparture({simulationAgeSeconds:now},f,[],now),true);
- assert.ok(f.outboundAt>=now+120&&f.outboundAt<now+2400,'the next safe runway gap replaces the old two-hour clearance');assert.equal(f.groundDeparturePriorityVersion,2);assert.deepEqual(visitorAircraftPose(now,f),before);
+ assert.ok(f.outboundAt>=now+120&&f.outboundAt<now+2400,'the next safe runway gap replaces the old two-hour clearance');assert.equal(f.groundDeparturePriorityVersion,3);assert.deepEqual(visitorAircraftPose(now,f),before);
+});
+
+test('a busy runway holds a departing aircraft on the taxiway after the exact gate deadline, keeping runway windows disjoint',async()=>{
+ const {planGateDeparture}=await import('../worker/airport-ground-dispatch.mjs');const {visitorRunwayTiming,visitorStandReleaseSeconds}=await import('../worker/visitor-aviation.mjs');
+ const f={...plane('GATE-30'),motionVersion:2,parkedAt:now-1800,outboundAt:null,exitAt:null},base=visitorRunwayTiming({...f,departureTaxiWaitSeconds:0},true);
+ const other={...plane('RUNWAY-BUSY'),motionVersion:2,outboundAt:now+base.runwayEnter-visitorRunwayTiming({...f},true).runwayEnter,exitAt:now+20000};
+ const slot=planGateDeparture(f,now,[other]);assert.ok(slot>now);assert.equal(f.outboundAt,now);assert.ok(f.departureTaxiWaitSeconds>0);assert.ok(f.standReleasedAt<f.outboundAt+visitorRunwayTiming(f,true).runwayEnter);
+ const release=visitorStandReleaseSeconds(f),a=visitorAircraftPose(now+release+1,f),b=visitorAircraftPose(now+release+Math.min(60,f.departureTaxiWaitSeconds/2),f);
+ assert.equal(a.phase,'taxi-out');assert.ok(Math.hypot(a.x-stand.x,a.z-stand.z)>5);assert.deepEqual({x:a.x,y:a.y,z:a.z},{x:b.x,y:b.y,z:b.z});
+ const actual=visitorRunwayTiming(f,true).ground.map(t=>now+t),occupied=visitorRunwayTiming(other,true).ground.map(t=>other.outboundAt+t);assert.ok(actual[0]>=occupied[1]+60||occupied[0]>=actual[1]+60);
 });

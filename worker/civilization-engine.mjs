@@ -1,4 +1,5 @@
 import {createWorldCup} from './world-cup.mjs';
+import {relocateSpaceportHousing} from './west-spaceport-relocation.mjs';
 import {cleanupPastWorld} from './expired-world-data.mjs';
 import {isNorthF1TrackClosed,northF1MovementBlocked} from './north-f1-closure.mjs';
 import {MAIN_SCHOOL_IDS} from './education-map.mjs';
@@ -346,7 +347,7 @@ function createHousehold(fly, inherited = null) {
 function availableApartmentBlock() {
   ensureHousingState();
   const available = state.housing.apartmentBlocks
-    .filter((b) => !b.luxury && apartmentHasVacancy(b))
+    .filter((b) => !b.luxury && !b.retiredResidential && apartmentHasVacancy(b))
     .sort((a, b) => occupiedHouseholdCount(a)-occupiedHouseholdCount(b));
   return available.length ? available[Math.floor(rand() * Math.min(8, available.length))] : null;
 }
@@ -1484,6 +1485,8 @@ function restoreState(persistedState) {
     }
   }
   migrateGroundHousesToSafeLots(previousMapVersion);
+  const spaceportRelocation=relocateSpaceportHousing(state,APARTMENTS,{entrance});
+  urbanWorld.retireBuildings(spaceportRelocation.retiredIds);
   normalizeHousingCapacities(state.housing,BUILDINGS);
   migrateResidentNavigation(previousMapVersion);
   state.mapVersion=MAP_VERSION;

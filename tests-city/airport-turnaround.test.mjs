@@ -17,18 +17,18 @@ test('empty rotating aircraft across all four terminals leave after stairs clear
  for(const f of flights){
   assert.equal(f.passengerIds.length,0);assert.equal(f.arrivalPassengerIds.length,10);
   assert.ok(f.outboundAt>=visitorStairsClearAt(f,10),'the aircraft cannot move while its arriving people use the stairs');
-  assert.ok(f.outboundAt-f.parkedAt<=3600,'empty aircraft leave within one hour of parking, including shared runway clearance');
+  assert.equal(f.outboundAt-f.parkedAt,1800,'empty aircraft start taxi-out exactly thirty minutes after parking');
   assert.ok(visitorAircraftPose(f.outboundAt+120,f).phase==='taxi-out');
   assert.equal(visitorAircraftPose(f.exitAt,f),null);assert.ok(visitorStandReleaseAt(f)<f.exitAt);
  }
  const ids=t.state.cityVisitors.visitors.map(p=>[p.id,p.brain.id,p.money,p.savings]);
  t.restore();assert.deepEqual(t.state.cityVisitors.visitors.map(p=>[p.id,p.brain.id,p.money,p.savings]),ids);
- for(const f of t.state.cityVisitors.airportTraffic.flights)assert.ok(f.outboundAt-f.parkedAt<=3600);
+ for(const f of t.state.cityVisitors.airportTraffic.flights)assert.ok(f.outboundAt-f.parkedAt<=1800);
 });
 
 test('a saved empty plane with an obsolete day-long timer obtains a real near-term departure without jumping off its stand',()=>{
  const t=fixture();assert.equal(t.system.queueAircraft(0,'city'),true);let f=t.state.cityVisitors.airportTraffic.flights[0];
- f.outboundAt=f.parkedAt+86400;f.exitAt=f.outboundAt+4000;f.expectedStandReleaseAt=f.standReleasedAt=f.outboundAt+1000;delete f.turnaroundVersion;
+ f.outboundAt=f.parkedAt+86400;f.exitAt=f.outboundAt+4000;f.expectedStandReleaseAt=f.standReleasedAt=f.outboundAt+1000;delete f.turnaroundVersion;delete f.gateTurnaroundVersion;
  const at=f.parkedAt+600;t.state.simulationAgeSeconds=at;t.restore();f=t.state.cityVisitors.airportTraffic.flights[0];
  const before=visitorAircraftPose(at,f);t.tick(at);const after=visitorAircraftPose(at,f);
  assert.deepEqual(after,before);assert.equal(after.phase,'parked');assert.ok(f.outboundAt>at&&f.outboundAt-at<3600);
@@ -72,16 +72,16 @@ test('a saved airborne return ferry lands at an empty stand instead of waiting f
  holdAirportArrival(f,0,{x:-1100,y:280,z:-640},'weather');
  const identity=[guest.id,guest.brain.id,guest.money],checkin=f.boardingStartedAt;
  t.tick(0);
- assert.equal(f.arrivalHold,undefined);assert.ok(f.inboundAt<=3600);assert.ok(f.outboundAt<checkin);assert.ok(f.outboundAt-f.parkedAt<=3720,'the one-hour gate deadline only yields to the next safe runway gap');
+ assert.equal(f.arrivalHold,undefined);assert.ok(f.inboundAt<=3600);assert.ok(f.outboundAt<checkin);assert.ok(f.outboundAt-f.parkedAt<=1920,'the thirty-minute gate deadline only yields to the next safe runway gap');
  assert.equal(f.boardingStartedAt,checkin);assert.deepEqual([guest.id,guest.brain.id,guest.money],identity);
  const exitAt=f.exitAt;t.tick(exitAt+1);
  assert.ok(!t.state.cityVisitors.airportTraffic.flights.some(p=>p.id===f.id),'departed empty equipment frees its stand even before a late check-in begins');
  assert.equal(guest.departed,false);assert.equal(guest.onPlane,false);assert.deepEqual([guest.id,guest.brain.id,guest.money],identity);
 });
 
-test('a partially boarded plane leaves at the one-hour gate deadline while late guests keep their identity and replacement trip',()=>{
+test('a partially boarded plane leaves at the thirty-minute gate deadline while late guests keep their identity and replacement trip',()=>{
  const t=fixture(),boarded=t.system.spawnVisitor({budget:2000,staySeconds:999999}),late=t.system.spawnVisitor({budget:2000,staySeconds:999999});
- assert.equal(t.system.queueAircraft(0,'city'),true);const f=t.state.cityVisitors.airportTraffic.flights[0],deadline=f.parkedAt+3600;
+ assert.equal(t.system.queueAircraft(0,'city'),true);const f=t.state.cityVisitors.airportTraffic.flights[0],deadline=f.parkedAt+1800;
  Object.assign(f,{preboarding:true,passengerIds:[boarded.id,late.id],boardingStartedAt:deadline+8*3600,outboundAt:deadline+2400,exitAt:deadline+2400+4000,groundDeparturePriorityAt:0});
  for(const g of [boarded,late])Object.assign(g,{visitorPhase:'boarding',airportFlightId:f.id,currentLocationId:'airport',x:AIRPORT.gate.x,y:1.1,z:AIRPORT.gate.z,traveling:false,indoors:false,onPlane:g===boarded});
  const brains=[boarded.brain.id,late.brain.id],lateCash=late.money;t.tick(deadline);

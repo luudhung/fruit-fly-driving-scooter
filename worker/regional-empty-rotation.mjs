@@ -17,9 +17,10 @@ function departureGeometry(id){
  if(geometry.size>=24)geometry.clear();geometry.set(geometryKey,best);return best;
 }
 function fit(f,operations){
- const g=departureGeometry(f.to),window=[g.timing[3][0],g.timing[4][0]],owner=key(f);let at=f.arrival+900;
+ const g=departureGeometry(f.to),window=[g.timing[3][0],g.timing[4][0]],owner=key(f);const gateAt=f.arrival+1800;let at=gateAt;
  for(let i=0;i<256;i++){let next=at;for(const op of operations){if(op.owner===owner||op.runwayId!==g.runwayId)continue;if(at+window[1]+GAP>op.start&&at+window[0]<op.end+GAP)next=Math.max(next,op.end+GAP-window[0]);}if(next===at)break;at=next;}
- return {...g,departure:at,exitAt:at+g.timing.at(-1)[0],start:at+window[0],end:at+window[1],owner};
+ const wait=at-gateAt,first=g.timing[1],timing=wait?[g.timing[0],first,[first[0]+wait,...first.slice(1)],...g.timing.slice(2).map(p=>[p[0]+wait,...p.slice(1)])]:g.timing;
+ return {...g,timing,departure:gateAt,exitAt:gateAt+timing.at(-1)[0],start:at+window[0],end:at+window[1],owner};
 }
 function daySchedule(id,day){
  const cacheKey=id+'|'+day+'|'+urbanGeometryRevision;if(days.has(cacheKey))return days.get(cacheKey);
@@ -41,5 +42,5 @@ export function regionalEmptyRotation(flight){
 export function regionalAircraftVisibleUntil(flight){return regionalEmptyRotation(flight).exitAt;}
 export function regionalEmptyPose(now,flight){
  const p=regionalEmptyRotation(flight);if(now<p.departure)return null;
- return {...timedAircraftPose(p.timing,now-p.departure),phase:now>=p.exitAt?'ferry-departed':now<p.departure+p.timing[4][0]?'ferry-taxi':'ferry-flight'};
+ return {...timedAircraftPose(p.timing,now-p.departure),phase:now>=p.exitAt?'ferry-departed':now<p.end?'ferry-taxi':'ferry-flight'};
 }
