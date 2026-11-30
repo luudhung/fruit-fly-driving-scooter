@@ -290,3 +290,19 @@ test('a custom building blueprint keeps its facade, roof colors and style across
  for(const key of ['x','z','w','d','h','kind','color','roofColor','facadeColor','style','roofStyle','seed'])assert.equal(record[key],original[key],key);
  assert.equal(record.health,100);assert.equal(record.stage,'operational');
 });
+
+test('a large saved repair backlog can employ all hundred real available builders instead of losing the division remainder',()=>{
+ const t=setup(),base=t.s.flies[0],buildings=BUILDINGS.filter(b=>b.kind==='block'&&countryAt(b)==='hansdrex').slice(0,37);
+ assert.equal(buildings.length,37);t.s.treasury.cash=1e7;t.s.flies=Array.from({length:120},(_,i)=>({...structuredClone(base),id:'FAIR-BUILDER-'+i}));
+ t.s.urbanWorld.nextFireAt=t.s.urbanWorld.nextGrowthAt=t.s.urbanWorld.development.nextReviewAt=1e12;
+ for(const [i,b]of buildings.entries()){
+  t.s.urbanWorld.buildings[b.id]={...b,stage:'construction',health:25,progress:0};
+  t.s.urbanWorld.projects.push({id:'LEGACY-BUILD-'+i,buildingId:b.id,countryId:'hansdrex',ownerId:null,kind:'rebuild',stage:'construction',progress:0,materialsRequired:20,materialsOrdered:20,materialsDelivered:20,materialsUsed:0,budget:50000,spent:40,workerIds:[],startedAt:i-2*86400,acceptedAt:i-2*86400,requestedAt:i-2*86400,crewArrivedAt:i-2*86400,roadIds:[],targetHeight:b.h,roadProgress:1,roadMaterialsRequired:0,funding:{type:'public',accountId:'treasury'}});
+  t.s.businesses['civic-escrow'].cash+=49960;
+ }
+ const before=supply(t.s);t.step();
+ const assigned=t.s.flies.filter(f=>f.urbanTask?.type==='build'),projects=t.s.urbanWorld.projects.filter(p=>p.id.startsWith('LEGACY-BUILD-'));
+ assert.equal(assigned.length,100);assert.equal(new Set(assigned.map(f=>f.id)).size,100);assert.equal(t.urban.snapshot().workforce.assigned,100);
+ assert.ok(projects.every(p=>p.workerIds.length>=2));assert.ok(projects.every(p=>p.workerIds.length<=p.constructionSchedule.targetCrew));assert.equal(projects.reduce((n,p)=>n+p.workerIds.length,0),100);
+ t.restore();t.step();assert.equal(t.s.flies.filter(f=>f.urbanTask?.type==='build').length,100);assert.ok(Math.abs(supply(t.s)-before)<1e-5);
+});

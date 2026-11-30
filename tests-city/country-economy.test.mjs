@@ -195,3 +195,53 @@ test('a starving farm crew physically reports for a paid surplus-grain meal, har
  for(let i=0;i<700&&!order.paid;i++){t.s.simulationAgeSeconds+=120;t.service.economy.tick(120,{hour:8});t.service.economy.handleResident(resumed,{hour:8});}
  assert.equal(order.phase,'complete');assert.equal(buyer.inventory,inventory+3);assert.ok(Math.abs(total(t.s)-before)<1e-6);assert.equal(t.s.flies.length,8);
 });
+
+test('ripe North crops break the sub-one-meal deadlock through actual onsite healthy harvest, then regrow and deliver food without external grain',()=>{
+ const t=fixture(),f=t.f;assert.equal(t.service.economy.applyJob(f),true);const d=t.s.internationalEconomy,site=LOCATIONS.find(l=>l.id===f.internationalWork.locationId);
+ for(const b of Object.values(t.s.businesses))if('inventory'in b&&!['agriculture'].includes(b.sector))b.inventory=0;
+ d.nextDecisionAt=Infinity;d.stock={rice:.228,vegetables:.753,seeds:20.242};d.crops=[{crop:'rice',seeds:1,remaining:10,plantedAt:-3*86400,readyAt:-86400}];
+ Object.assign(f,{x:site.x,z:site.z,currentLocationId:site.id,hunger:100,health:95,energy:90,illness:null});
+ const health=f.health,before=total(t.s),grain=d.stock.seeds;
+ assert.equal(t.service.economy.handleResident(f,{hour:8}),true,'a healthy hungry farmer can hold a real harvest duty at a mature field');assert.equal(f.hunger,100);assert.equal(d.harvested,0);assert.equal(d.stock.seeds,grain);
+ t.s.simulationAgeSeconds=1800;t.service.economy.tick(1800,{hour:8});t.service.economy.handleResident(f,{hour:8});
+ assert.ok(d.harvested>0);assert.equal(f.hunger,40);assert.equal(f.lastDutyMeal.vendorId,'farm:north-city');assert.equal(f.lastDutyMeal.emergencySurplusGrain,undefined);assert.ok(d.stock.seeds>grain,'only real harvested seed replenishes the reserve');
+ let cropsAfterMaturity=0;const initialHarvest=d.harvested;
+ for(let i=0;i<5*48;i++){
+  t.s.simulationAgeSeconds+=1800;const clock={hour:(8+(t.s.simulationAgeSeconds-1800)/3600)%24};
+  // Represent ordinary bodily hunger without adding food, health or energy.
+  const worker=t.f;worker.hunger=Math.min(100,worker.hunger+1);t.service.economy.tick(1800,clock);t.service.economy.handleResident(worker,clock);
+  if(t.s.simulationAgeSeconds>3*86400)cropsAfterMaturity=t.s.internationalEconomy.harvested-initialHarvest;
+  if(i===80)t.restore();
+ }
+ const r=t.s.internationalEconomy,resumed=t.f;assert.ok(cropsAfterMaturity>10,'later food is grown from retained finite seed after maturity, rather than a one-time warehouse ration');assert.equal(resumed.health,health);assert.ok(r.planted>0);assert.ok(r.harvested>30);assert.ok(Math.abs(total(t.s)-before)<1e-6);
+ const buyer=t.s.businesses['north-market'];buyer.inventory=0;const order=t.service.economy.requestShipment({sellerId:'farm:north-city',buyerId:'north-market',sourceLocationId:'north-farm',destinationId:'north-market',product:r.stock.rice>=3?'rice':'vegetables',quantity:3,unitPrice:2.5});assert.ok(order);assert.equal(buyer.inventory,0);
+ for(let i=0;i<700&&!order.paid;i++){t.s.simulationAgeSeconds+=120;t.service.economy.tick(120,{hour:8});t.service.economy.handleResident(resumed,{hour:8});}
+ assert.equal(order.phase,'complete');assert.equal(buyer.inventory,3);assert.equal(resumed.health,health);assert.ok(Math.abs(total(t.s)-before)<1e-6);
+});
+
+test('an empty main depot does not hide finite Europe grain from funded domestic construction catering',()=>{
+ const t=fixture(),d=t.s.internationalEconomy,construction=LOCATIONS.find(l=>l.id==='construction');
+ Object.assign(t.f,{x:construction.x,z:construction.z,hunger:100,urbanTask:{type:'build',phase:'canteen'}});d.stock.seeds=40;
+ t.s.industrialEconomy={rawStock:{grain:0}};t.s.regionalFreight={stocks:{'INDUSTRY-north-4':{grain:80},'INDUSTRY-europe-4':{grain:72}}};
+ const before=total(t.s),north=t.s.businesses['treasury:north-city'].cash;t.service.economy.tick(0,{hour:8});
+ const ration=d.orders.find(o=>o.buyerId==='civic-recovery');assert.ok(ration);assert.equal(ration.sourceLocationId,'INDUSTRY-europe-4');assert.equal(ration.sellerId,'regional-warehouse-INDUSTRY-europe-4');assert.equal(ration.sourceKey,'grain');assert.equal(ration.quantity,60);assert.equal(t.s.regionalFreight.stocks['INDUSTRY-europe-4'].grain,0,'remaining12can fund another domestic canteen, never duplicated');assert.equal(t.s.businesses['civic-recovery'].inventory,0);assert.equal(t.s.businesses['treasury:north-city'].cash,north);assert.ok(Math.abs(total(t.s)-before)<1e-6);
+ t.service.economy.freightProvider.settle(ration,true);assert.equal(t.s.regionalFreight.stocks['INDUSTRY-europe-4'].grain,60);assert.equal(t.s.businesses['civic-recovery'].inventory,0);assert.ok(Math.abs(total(t.s)-before)<1e-6);
+});
+
+test('a paid licensed carrier physically brings Europe warehouse grain to Hans construction when the main depot is empty',()=>{
+ const t=fixture(),countryAccount=id=>id==='hansdrex'?t.s.treasury:t.s.businesses[`treasury:${id}`]||={cash:100000,inventory:0};
+ const industry=createIndustrialEconomy({world:()=>t.s,countryAccount,freightProviders:()=>[t.service.economy.freightProvider],interceptMovement:()=>({allowed:true}),regionalDistribution:true});industry.init();
+ const d=t.s.internationalEconomy,site=LOCATIONS.find(l=>l.id==='construction');Object.assign(t.f,{x:site.x,z:site.z,hunger:100,urbanTask:{type:'build'}});d.stock.seeds=40;
+ t.s.industrialEconomy.rawStock.grain=0;t.s.industrialEconomy.nextRestockAt=Infinity;t.s.regionalFreight.nextDispatchAt=Infinity;t.s.regionalFreight.stocks['INDUSTRY-europe-4']={fabric:0,aggregate:0,grain:72};
+ const before=total(t.s);t.service.economy.tick(0,{hour:8});const order=d.orders.find(o=>o.buyerId==='civic-recovery');assert.ok(order);assert.equal(order.sourceLocationId,'INDUSTRY-europe-4');assert.equal(t.s.businesses['civic-recovery'].inventory,0);industry.tick(0,{hour:8});
+ const job=t.s.regionalFreight.jobs.find(j=>j.sourceOrderId===order.id);assert.ok(job);const starts=new Map(t.s.regionalFreight.trucks.map(p=>[p.id,{x:p.x,z:p.z}]));let moved=0;
+ for(let i=0;i<1800&&!order.paid;i++){t.s.simulationAgeSeconds+=120;industry.tick(120,{hour:8});const truck=t.s.regionalFreight.trucks.find(p=>p.id===job.truckId);if(truck)moved=Math.max(moved,Math.hypot(truck.x-starts.get(truck.id).x,truck.z-starts.get(truck.id).z));if(!order.paid)assert.equal(t.s.businesses['civic-recovery'].inventory,0);}
+ assert.equal(order.phase,'complete');assert.ok(moved>100);assert.equal(t.s.businesses['civic-recovery'].inventory,60);assert.equal(t.s.industrialEconomy.rawStock.grain,0);assert.ok(Math.abs(total(t.s)-before)<1e-6);
+});
+
+test('hungry emergency harvest labour cannot plant new seeds or operate a cargo truck before eating',()=>{
+ const t=fixture(),f=t.f;assert.ok(t.service.economy.applyJob(f));const d=t.s.internationalEconomy,site=LOCATIONS.find(l=>l.id===f.internationalWork.locationId);Object.assign(f,{x:site.x,z:site.z,currentLocationId:site.id,hunger:100});
+ for(const b of Object.values(t.s.businesses))if('inventory'in b)b.inventory=0;
+ t.s.businesses['treasury:north-city'].cash=0;d.nextDecisionAt=Infinity;d.stock={rice:0,vegetables:0,seeds:20};d.crops=[{crop:'rice',seeds:.01,remaining:.1,plantedAt:-86400,readyAt:0}];
+ t.s.simulationAgeSeconds=1800;t.service.economy.tick(1800,{hour:8});assert.equal(d.harvested,.1);assert.equal(d.planted,0);assert.equal(f.hunger,100);assert.equal(f.internationalFreightDuty,undefined);assert.ok(Math.abs(d.stock.seeds-20.01)<1e-9);
+});

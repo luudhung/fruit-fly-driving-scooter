@@ -1,8 +1,9 @@
+import {planWestHousing} from './west-housing-map.mjs';
 import {HANSDREX_AIRPORT} from './hansdrex-airport-map.mjs';
 import {northF1PointRestricted} from './north-f1-closure.mjs';
 import {buildHansdrexTourismMap} from './hansdrex-tourism-map.mjs';
 import {MAIN_SCHOOL_CAMPUSES} from './education-map.mjs';
-import {SPACEPORT_BUILDINGS,SPACEPORT_LOCATIONS,SPACEPORT_ROADS} from './spaceport-map.mjs';
+import {SPACEPORT,SPACEPORT_BUILDINGS,SPACEPORT_LOCATIONS,SPACEPORT_ROADS} from './spaceport-map.mjs';
 import {FRUIT_FARM_BUILDINGS,FRUIT_FARM_LOCATIONS,FRUIT_FARM_ROADS} from './fruit-farm-map.mjs';
 import {NORTH_F1_BUILDINGS,NORTH_F1_LOCATIONS,NORTH_F1_ACCESS_ROADS,onNorthF1Track} from './north-f1-map.mjs';
 import {airportMetroSupportBlocked,airportMetroStairBlocked} from './metro-airport-clearance.mjs';
@@ -17,7 +18,7 @@ import {districtRiverTopology,districtRiverRoads} from './district-rivers.mjs';
 import {HAWAII_ISLAND,NORTH_AIRPORT,NORTH_BUILDINGS,NORTH_LOCATIONS,NORTH_ROADS,NORTH_FARM,NORTH_LANDMARK,NORTH_RIVERSIDE_LINK,HAWAII_COTTAGES,HAWAII_APARTMENTS,HAWAII_ROADS,BORDER_CUSTOMS_DECKS,BORDER_CUSTOMS_BUILDINGS,countryAt,COUNTRY_IDS} from './country-map.mjs';
 // Shared authoritative geometry. The observer and simulation import this same map.
 // Departure-deck routes and upper-hall boarding need the matching local engine.
-export const MAP_VERSION = 45;
+export const MAP_VERSION = 46;
 export const SKYLINE_PLOTS = {
  toronto: {x:-11,z:43.5},
  empire: {x:106,z:-14.5},
@@ -481,6 +482,12 @@ for(const b of MAIN_SCHOOL_CAMPUSES){
  BUILDINGS.push({...b});
  LOCATIONS.push({id:b.id,name:b.name,type:'service',x:b.x,z:b.z});
 }
+// Infill only after every protected campus and service street has been appended.
+// Stable original properties keep their exact footprint, owners and household IDs.
+const westInfill=planWestHousing({buildings:BUILDINGS,roads:ROADS,water:WATER,
+ reserved:[{...SPACEPORT,w:SPACEPORT.w+22,d:SPACEPORT.d+22},...INDUSTRIAL_RESERVED,...DISTRICT_PROMENADES]});
+export const WEST_INFILL_HOMES=westInfill.homes;
+BUILDINGS.push(...WEST_INFILL_HOMES);APARTMENTS.push(...WEST_INFILL_HOMES);ROADS.push(...westInfill.roads);
 APARTMENTS.push(BUILDINGS.find(b=>b.id===NORTH_LANDMARK.id));
 for(const home of APARTMENTS){if(!home.luxury){const profile=districtProfile(home);home.baseRent=home.rent;home.rent=Math.round(home.rent*profile.housing*100)/100;home.purchaseValue=Math.round(home.purchaseValue*profile.property);}home.capacity=apartmentHouseholdCapacity(home.h);home.capacityUnit='households';}
 for(const home of HOUSE_LOTS){home.baseValue=Math.round(home.baseValue*districtProfile(home).property);home.capacity=1;home.capacityUnit='households';}
@@ -604,7 +611,7 @@ const NAV_REGIONS=[
  {id:'city',minX:-440,maxX:380,minZ:-560,maxZ:410},
  {id:'riverside',minX:480,maxX:WORLD_HALF-20,minZ:-WORLD_HALF+20,maxZ:450},
  {id:'airport',minX:-1130,maxX:380,minZ:-1130,maxZ:-540},
- {id:'west',minX:-1120,maxX:-380,minZ:-440,maxZ:460},
+ {id:'west',minX:-1120,maxX:-380,minZ:-550,maxZ:460},
  {id:'north-industry',minX:-850,maxX:-460,minZ:-1060,maxZ:-960},
 ].map(r=>({...r,nx:(r.maxX-r.minX)/STEP+1,nz:(r.maxZ-r.minZ)/STEP+1}));
 const HAWAII_NAV_REGION={id:'hawaii',minX:-170,maxX:370,minZ:570,maxZ:1010,nx:271,nz:221};

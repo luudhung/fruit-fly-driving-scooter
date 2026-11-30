@@ -4,7 +4,9 @@ import {signalBarrier,createVehicleIndex} from './traffic.mjs';
 import {motorwaySpeedMultiplier} from './motorway.mjs';
 import {districtProfile} from './district-economy.mjs';
 import {provisionDutyMeal,DUTY_CANTEENS,farmEmergencyRationsAvailable} from './duty-meals.mjs';
-const SEED_HUB='INDUSTRY-north-4',SEED_SELLER=`regional-warehouse-${SEED_HUB}`,HANS_GRAIN_HUB='industrial-raw-depot';
+const SEED_HUB='INDUSTRY-north-4',SEED_SELLER=`regional-warehouse-${SEED_HUB}`,HANS_GRAIN_HUB='industrial-raw-depot',GRAIN_HUBS=[HANS_GRAIN_HUB,SEED_HUB,'INDUSTRY-europe-4'];
+const warehouseId=id=>id===HANS_GRAIN_HUB?id:`regional-warehouse-${id}`;
+const warehouseHub=id=>GRAIN_HUBS.find(h=>warehouseId(h)===id);
 const DAY=86400,FARM='farm:north-city',ESCROW='international-trade-escrow',CARRIER='north-farm-carrier';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),alive=f=>f?.alive&&!f.departed,clamp=n=>Math.max(0,Math.min(1,Number(n)||0));
 const essential=new Set(['doctor','hospital-central','hospital-east','school','power','power-evening','power-night','grid-dispatch','firefighter','paramedic','transit','police','military','clinic','pharmacy','riverside-clinic','riverside-school','grid-dispatch','pilot','pilot-evening','heli-pilot-day','heli-pilot-evening','heli-ground','heli-ground-evening']);
@@ -66,7 +68,8 @@ export function createCountryEconomy({world,countryAccount,transfer,interceptMov
 
  function care(f,clock){if(f.countryCareAt===now())return;f.countryCareAt=now();needsAndActivities(f,clock);payAndFinance(f,clock);}
  function wage(f,seconds){const amount=Math.min(account(FARM).cash,Math.max(0,seconds)*Number(f.wage||4.2)/3600);if(amount<=0)return;account(FARM).cash-=amount;const tax=amount*.05;countryAccount(COUNTRY_IDS.north).cash+=tax;f.money=Number(f.money||0)+amount-tax;f.salaryLifetime=Number(f.salaryLifetime||0)+amount-tax;f.salaryEarnedToday=Number(f.salaryEarnedToday||0)+amount-tax;data().wagesPaid+=amount-tax;raw().totalTransactions=Number(raw().totalTransactions||0)+1;}
- function present(f,clock){return alive(f)&&f.internationalWork?.employerId===FARM&&!f.internationalFreightDuty&&!busy(f)&&onShift(clock,f)&&!f.traveling&&f.currentLocationId===f.internationalWork.locationId&&dist(f,loc(f.internationalWork.locationId))<20&&f.energy>20&&f.health>40&&Number(f.hunger||0)<85&&!f.illness;}
+ function ripeHarvest(){return data().crops.some(l=>l.readyAt<=now()&&l.remaining>0);}
+ function present(f,clock,harvestOnly=false){return alive(f)&&f.internationalWork?.employerId===FARM&&!f.internationalFreightDuty&&!busy(f)&&onShift(clock,f)&&!f.traveling&&f.currentLocationId===f.internationalWork.locationId&&dist(f,loc(f.internationalWork.locationId))<20&&f.energy>20&&f.health>40&&(Number(f.hunger||0)<85||harvestOnly&&ripeHarvest())&&!f.illness;}
  function addChoices(f,clock,add){
   if(!alive(f)||f.traveling||f.onPlane||f.onTrain||busy(f))return;
   if(f.internationalWork?.employerId===FARM){if(Number(f.hunger||0)>=85)add(f.internationalWork.locationId,'collecting a funded farm meal',180);if(onShift(clock,f))add(f.internationalWork.locationId,'working at the North farm',115);return;}
@@ -82,12 +85,12 @@ export function createCountryEconomy({world,countryAccount,transfer,interceptMov
   if(conflictingEmployment){if(f.jobId==='country-farm:north-city'){f.jobId=null;f.jobTitle=null;f.wage=0;}data().employees=data().employees.filter(id=>id!==f.id);f.internationalWork=null;return false;}
   if(!f.traveling&&f.currentLocationId===f.internationalWork.locationId)provisionDutyMeal(raw(),f,COUNTRY_IDS.north);
   if(busy(f)){f.countryFarmSampleAt=now();f.countryFarmAttending=false;return false;}
-  if(!present(f,clock)){
+  if(!present(f,clock,true)){
    f.countryFarmSampleAt=now();f.countryFarmAttending=false;
-   const site=loc(f.internationalWork.locationId),scheduled=shiftOrCommuteLead(f,clock),mealTrip=Number(f.hunger||0)>=85&&(Number(data().stock.rice||0)+Number(data().stock.vegetables||0)>=1||Number(account('north-market').inventory||0)>=1||farmEmergencyRationsAvailable(raw())),healthy=f.energy>20&&f.health>40&&Number(f.hunger||0)<85&&!f.illness&&!f.recoveringEnergy;
+   const site=loc(f.internationalWork.locationId),scheduled=shiftOrCommuteLead(f,clock),mealTrip=Number(f.hunger||0)>=85&&(Number(data().stock.rice||0)+Number(data().stock.vegetables||0)>=1||Number(account('north-market').inventory||0)>=1||farmEmergencyRationsAvailable(raw())||ripeHarvest()),healthy=f.energy>20&&f.health>40&&Number(f.hunger||0)<85&&!f.illness&&!f.recoveringEnergy;
    // Keep paid rail journeys and their stairs intact. A personal ground outing
    // may yield to the next scheduled shift, but travel still uses real routes.
-   if(scheduled&&(healthy||mealTrip&&f.energy>12&&f.health>40)&&!f.onTrain&&!f.onPlane&&!(f.traveling&&f.metroLineId)){
+   if(scheduled&&(healthy||mealTrip&&f.energy>20&&f.health>40&&!f.illness)&&!f.onTrain&&!f.onPlane&&!(f.traveling&&f.metroLineId)){
     if(!f.traveling||f.targetLocationId!==site.id)startJourney?.(f,{id:site.id,action:'commuting to the scheduled North farm shift',mode:dist(f,site)<220?'walk':undefined});
     if(f.traveling&&f.targetLocationId===site.id){moveFly?.(f);care(f,clock);return true;}
    }
@@ -95,12 +98,12 @@ export function createCountryEconomy({world,countryAccount,transfer,interceptMov
   }
   const elapsed=Math.min(1800,Math.max(0,now()-Number(f.countryFarmSampleAt??now())));if(f.countryFarmAttending)wage(f,elapsed);f.countryFarmSampleAt=now();f.countryFarmAttending=true;f.action='working at the North farm';f.actionUntil=now()+600;care(f,clock);return true;
  }
- function sourceStock(o){return o.sellerId===FARM?data().stock:o.sellerId===SEED_SELLER?(raw().regionalFreight?.stocks?.[SEED_HUB]||{}):o.sellerId===HANS_GRAIN_HUB?(raw().industrialEconomy?.rawStock||{}):account(o.sellerId);}
+ function sourceStock(o){return o.sellerId===FARM?data().stock:o.sellerId===HANS_GRAIN_HUB?(raw().industrialEconomy?.rawStock||{}):warehouseHub(o.sellerId)?(raw().regionalFreight?.stocks?.[warehouseHub(o.sellerId)]||{}):account(o.sellerId);}
  function requestShipment({sellerId,buyerId,sourceLocationId,destinationId,product='inventory',quantity=40,unitPrice=2.5,emergency=false}={}){
-  const d=data(),seller=raw().businesses?.[sellerId],buyer=raw().businesses?.[buyerId],source=sourceStock({sellerId}),key=sellerId===FARM?product:[SEED_SELLER,HANS_GRAIN_HUB].includes(sellerId)?'grain':'inventory',site=loc(destinationId),origin=loc(sourceLocationId);
+  const d=data(),seller=raw().businesses?.[sellerId],buyer=raw().businesses?.[buyerId],source=sourceStock({sellerId}),key=sellerId===FARM?product:warehouseHub(sellerId)?'grain':'inventory',site=loc(destinationId),origin=loc(sourceLocationId);
   const civicCanteen=DUTY_CANTEENS.find(c=>c.accountId===buyerId&&c.locationId===destinationId&&c.accountId.endsWith('civic-recovery'));
   const foreignPending=d.orders.find(o=>!o.paid&&o.buyerId===buyerId&&o.product.includes('grain rations')&&countryAt(loc(o.sourceLocationId))!==civicCanteen?.countryId);
-  const urgent=Boolean(emergency&&(!foreignPending||now()-Number(foreignPending.createdAt||0)>6*3600)&&product==='domestic grain rations'&&civicCanteen&&countryAt(origin)===civicCanteen.countryId&&countryAt(site)===civicCanteen.countryId&&sellerId===(civicCanteen.countryId===COUNTRY_IDS.north?SEED_SELLER:HANS_GRAIN_HUB)&&raw().flies.some(f=>alive(f)&&f.urbanTask?.type==='build'&&Number(f.hunger||0)>=85&&countryAt(f)===civicCanteen.countryId));
+  const urgent=Boolean(emergency&&(!foreignPending||now()-Number(foreignPending.createdAt||0)>6*3600)&&product==='domestic grain rations'&&civicCanteen&&countryAt(origin)===civicCanteen.countryId&&countryAt(site)===civicCanteen.countryId&&warehouseHub(sellerId)===sourceLocationId&&raw().flies.some(f=>alive(f)&&f.urbanTask?.type==='build'&&Number(f.hunger||0)>=85&&countryAt(f)===civicCanteen.countryId));
   if(!seller||!buyer||!origin||!site||d.orders.filter(o=>!o.paid).length>=(urgent?16:12)||d.orders.some(o=>!o.paid&&o.buyerId===buyerId&&(o.product===product||urgent&&o.sourceLocationId===sourceLocationId&&o.product.includes('grain rations'))))return null;
   const amount=Math.floor(Math.min(60,Math.max(0,quantity),Math.max(0,Number(source[key]||0)-(urgent&&sellerId===SEED_SELLER?20:0))));if(amount<1||!(unitPrice>0))return null;
   const fee=12+dist(origin,site)*.02,total=amount*unitPrice+fee;if(!transfer(buyer,account(ESCROW),total))return null;source[key]-=amount;
@@ -121,7 +124,10 @@ export function createCountryEconomy({world,countryAccount,transfer,interceptMov
    else batches.set(key,{...lot,plantingWindow:window,lastPlantedAt:lot.lastPlantedAt??lot.plantedAt});
   }d.crops=[...batches.values()];
  }
- function production(seconds,clock){const d=data(),elapsed=Math.min(1800,Math.max(0,now()-Number(d.lastProductionAt??now())));d.lastProductionAt=now();cropBatches(d);const staff=d.employees.map(actor).filter(f=>present(f,clock));if(!elapsed||!staff.length)return;let labour=staff.reduce((n,f)=>n+clamp(f.energy/100)*clamp(f.health/100),0)*elapsed/3600;for(const lot of d.crops.filter(l=>l.readyAt<=now()&&l.remaining>0)){const amount=Math.min(lot.remaining,labour*8,1600-d.stock[lot.crop]);if(amount<=0)continue;const retained=amount*.1;d.stock[lot.crop]+=amount-retained;d.stock.seeds+=retained;d.retainedSeed=Number(d.retainedSeed||0)+retained;lot.remaining-=amount;labour-=amount/8;d.harvested+=amount;}
+ function production(seconds,clock){const d=data(),elapsed=Math.min(1800,Math.max(0,now()-Number(d.lastProductionAt??now())));d.lastProductionAt=now();cropBatches(d);const staff=d.employees.map(actor).filter(f=>present(f,clock,true));if(!elapsed||!staff.length)return;let labour=staff.reduce((n,f)=>n+clamp(f.energy/100)*clamp(f.health/100),0)*elapsed/3600;for(const lot of d.crops.filter(l=>l.readyAt<=now()&&l.remaining>0)){const amount=Math.min(lot.remaining,labour*8,1600-d.stock[lot.crop]);if(amount<=0)continue;const retained=amount*.1;d.stock[lot.crop]+=amount-retained;d.stock.seeds+=retained;d.retainedSeed=Number(d.retainedSeed||0)+retained;lot.remaining-=amount;labour-=amount/8;d.harvested+=amount;}
+  // Hungry fit staff may collect an existing ripe crop to break the meal
+  // deadlock; their labour cannot plant or drive until they have actually eaten.
+  labour=Math.min(labour,staff.filter(f=>Number(f.hunger||0)<85).reduce((n,f)=>n+clamp(f.energy/100)*clamp(f.health/100),0)*elapsed/3600);
   if(labour>0&&d.stock.seeds>0){const crop=Math.floor(now()/DAY)%2?'rice':'vegetables',plantingWindow=Math.floor(now()/(6*3600)),lot=d.crops.find(l=>l.crop===crop&&l.plantingWindow===plantingWindow);
    if(lot||d.crops.length<32){const seeds=Math.min(d.stock.seeds,labour*4,80),readyAt=now()+(crop==='rice'?2:1)*DAY;d.stock.seeds-=seeds;if(lot){lot.seeds+=seeds;lot.remaining+=seeds*10;lot.lastPlantedAt=now();lot.readyAt=Math.max(lot.readyAt,readyAt);}else d.crops.push({crop,seeds,remaining:seeds*10,plantedAt:now(),lastPlantedAt:now(),plantingWindow,readyAt});d.planted+=seeds;}
   }
@@ -153,7 +159,7 @@ export function createCountryEconomy({world,countryAccount,transfer,interceptMov
     if(!crisis&&!hungryDuty.get(destination.countryId))continue;
     const buyerId=destination.accountId,buyer=raw().businesses?.[buyerId],site=loc(destination.locationId),status=raw().urbanWorld?.buildings?.[destination.locationId]?.stage;
     if(!buyer||!site||countryAt(site)!==destination.countryId||Number(buyer.inventory||0)>=30||status&&status!=='operational')continue;
-    const north=destination.countryId===COUNTRY_IDS.north,sourceLocationId=north?SEED_HUB:HANS_GRAIN_HUB,sellerId=north?SEED_SELLER:HANS_GRAIN_HUB;
+    const north=destination.countryId===COUNTRY_IDS.north,sourceLocationId=GRAIN_HUBS.filter(id=>countryAt(loc(id))===destination.countryId&&Number(sourceStock({sellerId:warehouseId(id)}).grain||0)>(north?20:0)).sort((a,b)=>dist(loc(a),site)-dist(loc(b),site))[0];if(!sourceLocationId)continue;const sellerId=warehouseId(sourceLocationId);
     if(![COUNTRY_IDS.north,COUNTRY_IDS.hansdrex].includes(destination.countryId)||countryAt(loc(sourceLocationId))!==destination.countryId)continue;
     const pending=d.orders.filter(o=>!o.paid),rations=pending.filter(o=>o.buyerId===buyerId&&o.product.includes('grain rations'));
     if(rations.some(o=>countryAt(loc(o.sourceLocationId))===destination.countryId))continue;

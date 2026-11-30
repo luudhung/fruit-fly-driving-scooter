@@ -10,20 +10,20 @@ function fixture(){
  let state={worldId:'WORLD-A',mapVersion:36,simulationAgeSeconds:10000,timeScale:120,flies:[
   {id:'A',alive:true,x:0,z:0,health:100,brain:{id:'B'}},
   {id:'D',alive:false,x:2,z:3,health:0,brain:{id:'ARCHIVED'}},
- ]},ticks=0,saves=0,loads=[],mappedSaves=0,mappedGate=null,failMapped=false;
+ ]},ticks=0,saves=0,loads=[],mappedSaves=0,mappedGate=null,failMapped=false,restores=0,normalizers=0,journalOptions=[];
  state.flies[1].brain.memory={episodes:[{at:9000,text:'Archived resident lifetime memory'}]};
  state.history=[{type:'death',residentId:'D',at:9000}];
  let source=fs.readFileSync(new URL('../cloudflare/src/index.mjs',import.meta.url),'utf8');
  source=source.replace(/^export \{FlyWire[^\n]*\n/m,'').replace(/^import[\s\S]*?from\s+["'][^"']+["'];\n/gm,'');
  source=source.slice(0,source.indexOf('\nexport default')).replace('export class CivilizationWorld','class CivilizationWorld');
  let savedBase=structuredClone(state),baseSavedAt=Date.now();
- const deps={...Delta,...Journal,MAP_VERSION:36,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
+ const deps={...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:36,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
  loadSnapshotHeader:async()=>({state:structuredClone({...savedBase,flies:[]}),lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}}),
  loadSnapshot:async(_storage,{mapResident}={})=>{loads.push(mapResident);const snapshot=structuredClone(savedBase);if(mapResident)snapshot.flies=snapshot.flies.map(mapResident).filter(Boolean);return {state:snapshot,lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}};},
  saveSnapshot:async()=>{saves++;return{};},exportSnapshot:()=>Journal.localHostExportStream(savedBase,Delta.projectLocalDocument(savedBase),'WORLD-A'),
  saveSnapshotMapped:async(_storage,document)=>{mappedSaves++;if(mappedGate)await mappedGate;if(failMapped){failMapped=false;throw Error('mapped publication failed');}const merged=await new Response(Journal.localHostExportStream(savedBase,document,'WORLD-A')).json();savedBase=merged.state;baseSavedAt=Date.now();return{chunks:1};},
  exportSnapshotMapped:(_storage,worldId,document)=>Journal.localHostExportStream(savedBase,document,worldId),freshState:()=>state,
- restoreState:s=>{state=s;},getRawState:()=>state,getState:()=>({}),snapshotLooksUsable:()=>true,setNeuralSyncEnabled:()=>{},
+ restoreState:s=>{restores++;state=s;},getRawState:()=>state,getState:()=>{normalizers++;return{simulationAgeSeconds:state?.simulationAgeSeconds};},snapshotLooksUsable:()=>true,setNeuralSyncEnabled:()=>{},
  countries:{requestConflict:command=>{if(!commands.some(c=>c.requestId===command.requestId))commands.push(command);return {accepted:true,requestId:command.requestId};}},getSimulationConfig:()=>({gameSecondsPerRealSecond:120}),neuralActors:()=>state.flies.filter(f=>f.alive),
  tick:async({gameSeconds})=>{ticks++;state.simulationAgeSeconds+=gameSeconds;},getNeuralAgents:()=>[],applyNeuralOutputs:()=>({}),markNeuralCycleFailed:()=>{},getNeuralStatus:()=>({})};
  const Class=new Function(...Object.keys(deps),source+'\nreturn CivilizationWorld;')(...Object.values(deps));
@@ -50,8 +50,8 @@ function fixture(){
   if(response.ok&&!metadata.retry)baseline=structuredClone(next);
   return response;
  };
- const restart=version=>{const nextDeps={...deps,MAP_VERSION:version,restoreState:s=>{state=s;state.mapVersion=version;}};const Next=new Function(...Object.keys(nextDeps),source+'\nreturn CivilizationWorld;')(...Object.values(nextDeps));return new Next(ctx,{NEURAL_ENABLED:'0'});};
- return {world,claim,post,save,restart,metadata,commands,loads,get savedBase(){return savedBase;},failNext:()=>{failTransaction=true;},failNextMapped:()=>{failMapped=true;},holdMapped(){let release;mappedGate=new Promise(r=>{release=r;});return release;},get mappedSaves(){return mappedSaves;},get state(){return state;},get ticks(){return ticks;},get saves(){return saves;}};
+ const restart=(version,{emptyEngine=false,mutateRestore=false}={})=>{if(emptyEngine)state=null;const nextDeps={...deps,MAP_VERSION:version,restoreState:s=>{restores++;state=s;state.mapVersion=version;if(mutateRestore){state.initializedServices=true;state.flies[0].brain.initializerMutation=true;}}};const Next=new Function(...Object.keys(nextDeps),source+'\nreturn CivilizationWorld;')(...Object.values(nextDeps));return new Next(ctx,{NEURAL_ENABLED:'0'});};
+ return {world,claim,post,save,restart,metadata,commands,loads,get journalOptions(){return journalOptions;},get restores(){return restores;},get normalizers(){return normalizers;},get savedBase(){return savedBase;},failNext:()=>{failTransaction=true;},failNextMapped:()=>{failMapped=true;},holdMapped(){let release;mappedGate=new Promise(r=>{release=r;});return release;},get mappedSaves(){return mappedSaves;},get state(){return state;},get ticks(){return ticks;},get saves(){return saves;}};
 }
 
 const assertArchiveRetained=t=>{
@@ -472,4 +472,61 @@ test('a long-outage device claim is bounded and never invokes a failing backgrou
  assert.equal((await t.save({...result.lease,sequence:1,state})).status,200);
  assert.equal(t.world.localJournalMeta.age,before+1800);
  const cold=t.restart(36);await cold.ready;assert.equal(Delta.localDocumentState(cold.localDocument).simulationAgeSeconds,before+1800);
+});
+
+async function saveOn(world,lease,baseline,next,sequence,{release=false}={}){
+ const patch=Delta.diffLocalDocument(baseline,next),body={token:lease.token,epoch:lease.epoch,sequence,baseSequence:sequence-1,patch,observer:{simulationAgeSeconds:next.world.simulationAgeSeconds,neural:{mode:'DEVICE'}},...(release?{release:true}:{})};
+ const packed=await new Response(new Blob([JSON.stringify(body)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+ return world.fetch(new Request('https://city/api/civilization/local/checkpoint',{method:'POST',headers:{'content-type':'application/x-city-delta+gzip'},body:packed}));
+}
+
+test('a cold active owner never clones or initializes an engine, and its first COW checkpoint keeps the exact accepted brain baseline',async()=>{
+ const t=fixture();await t.world.ready;t.state.flies[0].money=71;t.state.flies[0].brain.privateArray=Array.from({length:10000},(_,i)=>i/1000);
+ t.state.flies.push({id:'RECENT',alive:false,x:3,z:4,health:0,brain:{id:'RECENT-BRAIN',memory:{final:'keep this death receipt'}}});
+ const {lease,state}=await t.claim(),base=Delta.projectLocalDocument(state),restores=t.restores,normalizers=t.normalizers;
+ const cold=t.restart(36,{emptyEngine:true,mutateRestore:true});await cold.ready;
+ assert.equal(t.state,null,'no full mutable engine graph is retained beside the accepted owner document');assert.equal(t.restores,restores);
+ const accepted=cold.localDocument,brain=accepted.actors.A.brain;assert.equal(brain.initializerMutation,undefined);assert.equal(accepted.world.initializedServices,undefined);
+ for(const path of ['/health?view=brief','/health','/api/civilization/state?view=observer','/api/civilization/neural','/api/civilization/mortality','/api/civilization/events','/api/civilization/export?view=live'])assert.equal((await cold.fetch(new Request('https://city'+path))).status,200);
+ await cold.neuralCycleFailed({error:'old shard completion'});assert.equal(t.normalizers,normalizers);assert.equal(t.restores,restores);assert.equal(t.state,null);
+ assert.equal((await cold.fetch(new Request('https://city/api/civilization/local/claim',{method:'POST',body:JSON.stringify({clientProtocol:3,clientMapVersion:36})}))).status,200,'another writer is politely denied without hydrating');
+ const next=structuredClone(base);next.world.simulationAgeSeconds+=120;next.actors.A.money=67;
+ assert.equal((await saveOn(cold,lease,base,next,1)).status,200);assert.equal(cold.localHost.sequence,1);assert.equal(cold.localDocument.actors.A.money,67);assert.equal(cold.localDocument.actors.A.brain,brain,'COW reuses the unchanged large private brain array');assert.equal(accepted.actors.A.money,71);assert.equal(accepted.actors.A.brain.initializerMutation,undefined);
+ assert.equal(t.restores,restores);assert.equal(t.state,null);assert.equal((await saveOn(cold,lease,base,next,1)).status,200,'lost acknowledgement retry is idempotent');
+ const released=structuredClone(next);released.world.simulationAgeSeconds+=120;assert.equal((await saveOn(cold,lease,next,released,2,{release:true})).status,200);assert.equal(t.restores,restores,'release durability precedes engine materialization');
+ await cold.materializeLocalDocument();assert.equal(t.restores,restores+1);assert.equal(t.state.flies.find(f=>f.id==='A').money,67);assert.equal(t.state.flies.find(f=>f.id==='RECENT').brain.id,'RECENT-BRAIN');assert.equal(t.savedBase.flies.find(f=>f.id==='D').brain.id,'ARCHIVED');
+});
+
+test('a compatible same-tab cold reload rotates the lease directly and accepts its first checkpoint without service normalization',async()=>{
+ const t=fixture();await t.world.ready;const first=await t.claim(),restores=t.restores,normalizers=t.normalizers;
+ const cold=t.restart(36,{emptyEngine:true,mutateRestore:true});await cold.ready;
+ const response=await cold.fetch(new Request('https://city/api/civilization/local/claim',{method:'POST',body:JSON.stringify({clientProtocol:3,clientMapVersion:36,resume:{token:first.lease.token,epoch:first.lease.epoch}})}));
+ const next=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();assert.equal(next.granted,true);assert.notEqual(next.lease.token,first.lease.token);
+ assert.equal(t.restores,restores);assert.equal(t.normalizers,normalizers);assert.equal(t.state,null);assert.equal(next.state.initializedServices,undefined);assert.equal(next.state.flies[0].brain.initializerMutation,undefined);
+ const base=Delta.projectLocalDocument(next.state),changed=structuredClone(base);changed.world.simulationAgeSeconds+=120;changed.actors.A.money=59;
+ assert.equal((await saveOn(cold,next.lease,base,changed,1)).status,200);assert.equal(cold.localDocument.actors.A.money,59);assert.equal(t.restores,restores);
+});
+
+test('a failed same-tab cold handoff retains the previous accepted owner document and credentials for a safe retry',async()=>{
+ const t=fixture();await t.world.ready;const first=await t.claim();const cold=t.restart(36,{emptyEngine:true});await cold.ready;
+ const original=cold.localDocument,takeover=()=>cold.fetch(new Request('https://city/api/civilization/local/claim',{method:'POST',body:JSON.stringify({clientProtocol:3,clientMapVersion:36,resume:{token:first.lease.token,epoch:first.lease.epoch}})}));
+ t.failNext();await assert.rejects(takeover(),/disk unavailable/);assert.equal(cold.localDocument,original);assert.equal(cold.localHost.token,first.lease.token);assert.equal(t.metadata.get('localHostLease').token,first.lease.token);assert.equal(t.state,null);
+ const response=await takeover(),next=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();assert.equal(next.granted,true);assert.equal(next.state.flies[0].brain.id,'B');assert.equal(t.state,null);
+});
+
+test('a cold owner missing its observer projection serves safe health rather than normalizing or exposing private brain state',async()=>{
+ const t=fixture();await t.world.ready;const {lease,state}=await t.claim(),restores=t.restores,normalizers=t.normalizers;
+ const cold=t.restart(36,{emptyEngine:true,mutateRestore:true});await cold.ready;cold.localObserver=null;
+ const response=await cold.fetch(new Request('https://city/api/civilization/state?view=observer'));assert.equal(response.status,503);const body=await response.json();assert.equal(body.error,'local_observer_pending');assert.equal(body.flies,undefined);assert.equal(body.actors,undefined);
+ assert.equal((await cold.fetch(new Request('https://city/health?view=brief'))).status,200);assert.equal(t.restores,restores);assert.equal(t.normalizers,normalizers);assert.equal(t.state,null);
+ const base=Delta.projectLocalDocument(state),next=structuredClone(base);next.world.simulationAgeSeconds+=120;assert.equal((await saveOn(cold,lease,base,next,1)).status,200);
+ assert.equal((await cold.fetch(new Request('https://city/api/civilization/state?view=observer'))).status,200);assert.equal(t.state,null);
+});
+
+test('a map upgrade skips the obsolete owner observer graph but replays the exact acknowledged journal before service initialization',async()=>{
+ const t=fixture();await t.world.ready;const {lease,state}=await t.claim();state.simulationAgeSeconds+=120;state.flies[0].money=41;
+ assert.equal((await t.save({...lease,sequence:1,state})).status,200);const before=(await Journal.loadLocalHostJournal(t.world.ctx.storage,t.savedBase)).document;
+ const migrated=t.restart(37,{emptyEngine:true,mutateRestore:true});await migrated.ready;
+ assert.equal(t.journalOptions.at(-1).includeObserver,false,'an incompatible owner cannot use its large old renderer projection');assert.equal(t.state.mapVersion,37);assert.equal(t.state.flies[0].money,41);assert.equal(t.state.flies[0].brain.id,'B');assert.equal(t.state.flies[0].brain.initializerMutation,true);assert.equal(migrated.localDocument,null);assert.equal(migrated.localHost.leaving,true);
+ const after=(await Journal.loadLocalHostJournal(t.world.ctx.storage,t.savedBase)).document;assert.deepEqual(after,before,'initialization changes only the adopted engine, never acknowledged journal bytes');assert.equal(after.actors.A.brain.initializerMutation,undefined);
 });

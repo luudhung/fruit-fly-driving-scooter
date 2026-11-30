@@ -33,7 +33,7 @@ const available=(f,now,mealIntake=false)=>live(f)&&!hasCountryCommitment(f,now)&
 
 /** Durable civic work: only active incidents and projects cost simulation time. No server animation. */
 export function createUrbanWorld({world,random,emit,remember,startJourney,moveFly,needsAndActivities,payAndFinance,isWorkCommitted=()=>false}){
- let byId=new Map();
+ let byId=new Map(),siteCrewLimits=new Map();
  const people=()=>[...world().flies,...(world().cityVisitors?.visitors||[]).filter(v=>v.alive&&!v.departed)];
  const raw=()=>world(),now=()=>Number(raw().simulationAgeSeconds||0),u=()=>raw().urbanWorld;
  const fireService=createFireService({world,random,emit,remember,startJourney,moveFly,needsAndActivities,payAndFinance,isWorkCommitted,depots:[createNorthFireDepot({world})]});
@@ -169,6 +169,7 @@ export function createUrbanWorld({world,random,emit,remember,startJourney,moveFl
    task.materials=0;
   }
   f.urbanTask=null;
+  if(task.phase==='resting'){f.recoveringEnergy=false;f.sleeping=false;}
   if(keepJourney)return;
   f.actionUntil=0;f.traveling=false;f.routeWaypoints=[];f.vx=f.vz=0;
  }
@@ -180,15 +181,27 @@ export function createUrbanWorld({world,random,emit,remember,startJourney,moveFl
   const distance=target?Math.hypot(f.x-target.x,f.z-target.z):Infinity;
   return distance<9||(distance<55&&f.currentLocationId===targetId);
  }
+ function builderRecoveryTrip(f,p){
+  const task=f?.urbanTask;if(task?.type!=='build'||task.id!==p.id||['canteen','resting'].includes(task.phase)||f.traveling||f.onTrain||f.onPlane||f.health<25||f.energy>=30||hasCountryCommitment(f,now())||isWorkCommitted(f)||f.civicDuty||f.cityService||f.taxiJobId||f.taxiPassenger||f.fireEngineDuty||f.ambulanceDuty||f.sportsSession)return;
+  const canteen=materialDepot(projectCountry(p));
+  if(!present(f,task.targetId)&&!present(f,canteen))return;
+  // Preserve the same contract and any paid cargo. A real return to the
+  // depot for rest replaces dropping the tired worker and starting over.
+  task.resumePhase=task.phase||'onsite';task.phase='canteen';task.mealDeadlineAt=now()+DAY;task.routeFailures=0;task.nextRouteAt=0;
+  f.actionUntil=0;f.recoveringEnergy=false;f.sleeping=false;
+  startJourney(f,{id:canteen,action:'returning to the construction depot for rest'});
+ }
  function crewFor(fireOrProject,type,b,max){
   if(type==='fire'&&fireService.enabled()&&ownership(b)!==COUNTRY_IDS.hawaii)return;
   const ref=type==='fire'?fireOrProject.teamIds:fireOrProject.workerIds;
   const country=ownership(b),localOnly=type==='build'||country===COUNTRY_IDS.hawaii;
   for(let i=ref.length-1;i>=0;i--){
    const f=byId.get(ref[i]),task=f?.urbanTask;
-   if(type==='build'&&task?.id===fireOrProject.id&&present(f,task.targetId))provisionDutyMeal(raw(),f,country);
-   const mealIntake=type==='build'&&task?.phase==='canteen'&&now()<Number(task.mealDeadlineAt||0);
-   if(task?.id!==fireOrProject.id||!f?.alive||type==='build'&&f.fruitFarmDuty||hasCountryCommitment(f,now())||isWorkCommitted(f)||f.civicDuty||f.cityService||f.taxiJobId||f.taxiPassenger||f.privateFlight||f.onPrivateHelicopter||f.sportsSession||f.health<25||f.energy<18||f.hunger>86&&!mealIntake){
+   if(type==='build')builderRecoveryTrip(f,fireOrProject);
+   if(type==='build'&&task?.id===fireOrProject.id&&present(f,task.targetId))provisionDutyMeal(raw(),f,country,{allowCafe:true});
+   const mealIntake=type==='build'&&['canteen','resting'].includes(task?.phase)&&(present(f,materialDepot(country))||now()<Number(task.mealDeadlineAt||0));
+   const ownRest=type==='build'&&task?.phase==='resting'&&present(f,materialDepot(country));
+   if(task?.id!==fireOrProject.id||!f?.alive||type==='build'&&f.fruitFarmDuty||hasCountryCommitment(f,now())||isWorkCommitted(ownRest?{...f,recoveringEnergy:false}:f)||f.civicDuty||f.cityService||f.taxiJobId||f.taxiPassenger||f.privateFlight||f.onPrivateHelicopter||f.sportsSession||f.health<25||f.energy<18&&!mealIntake||f.hunger>86&&!mealIntake){
     if(task?.id===fireOrProject.id){releaseTask(f,hasCountryCommitment(f,now())||isWorkCommitted(f));}
     ref.splice(i,1);
    }
@@ -456,8 +469,15 @@ export function createUrbanWorld({world,random,emit,remember,startJourney,moveFl
   return p.constructionSchedule;
  }
  function rebalanceRecoveryCrews(){
-  const sites=u().projects.filter(p=>activeProject(p)&&p.stage!=='inspection'),share=Math.max(2,Math.floor(CONSTRUCTION_WORKFORCE_TARGET/Math.max(1,sites.length)));
-  for(const p of sites){const b=stateFor(p.buildingId);if(!b)continue;const limit=Math.min(projectSchedule(p,b).targetCrew,share);
+  const sites=u().projects.filter(p=>activeProject(p)&&p.stage!=='inspection').sort((a,b)=>Number(a.requestedAt??a.startedAt)-Number(b.requestedAt??b.startedAt)||a.id.localeCompare(b.id));
+  siteCrewLimits=new Map(sites.map(p=>[p.id,0]));let remaining=CONSTRUCTION_WORKFORCE_TARGET;
+  // Distribute the remainder as real posts too: flooring 100/37 to two
+  // silently stranded 26 available workers while every site needed help.
+  for(let round=0;round<MAX_SITE_CREW&&remaining>0;round++)for(const p of sites){
+   const b=stateFor(p.buildingId);if(!b)continue;const limit=siteCrewLimits.get(p.id),wanted=Math.min(MAX_SITE_CREW,projectSchedule(p,b).targetCrew);
+   if(limit<wanted&&remaining>0){siteCrewLimits.set(p.id,limit+1);remaining--;}
+  }
+  for(const p of sites){const limit=siteCrewLimits.get(p.id);
    if(p.workerIds.length<=limit)continue;
    const keep=[...(p.courierId&&p.workerIds.includes(p.courierId)?[p.courierId]:[]),...p.workerIds.filter(id=>id!==p.courierId)].slice(0,limit),ids=new Set(keep);
    for(const id of p.workerIds)if(!ids.has(id)){const f=byId.get(id);if(f?.urbanTask?.id===p.id)releaseTask(f);}
@@ -469,10 +489,10 @@ export function createUrbanWorld({world,random,emit,remember,startJourney,moveFl
   const b=stateFor(p.buildingId);if(!b)return;
   if(u().fires.some(f=>f.buildingId===b.id&&!f.containedAt)){p.pauseReason='active fire';return;}
   if(p.kind!=='new'&&!fundExistingRecovery(p)){p.pauseReason='awaiting national repair funds';return;}
-  const sites=u().projects.filter(q=>activeProject(q)&&q.stage!=='inspection').length,schedule=projectSchedule(p,b);
-  crewFor(p,'build',b,Math.min(schedule.targetCrew,MAX_SITE_CREW,Math.max(2,Math.floor(CONSTRUCTION_WORKFORCE_TARGET/Math.max(1,sites)))));
+  const schedule=projectSchedule(p,b);
+  crewFor(p,'build',b,siteCrewLimits.get(p.id)??Math.min(schedule.targetCrew,MAX_SITE_CREW));
   const country=projectCountry(p);
-  const onsite=p.workerIds.map(id=>byId.get(id)).filter(f=>!['collecting','canteen'].includes(f?.urbanTask?.phase)&&present(f,`CIVIC-SITE-${p.id}`));
+  const onsite=p.workerIds.map(id=>byId.get(id)).filter(f=>!['collecting','canteen','resting'].includes(f?.urbanTask?.phase)&&present(f,`CIVIC-SITE-${p.id}`));
   if(!onsite.length){p.pauseReason='waiting for workers to reach the site';return;}
   p.crewArrivedAt??=now();
   if(b.recovery?.projectId===p.id){b.recovery.crewAssignedAt=p.crewAssignedAt;b.recovery.crewArrivedAt=p.crewArrivedAt;b.recovery.status='under repair';}
@@ -652,7 +672,9 @@ export function createUrbanWorld({world,random,emit,remember,startJourney,moveFl
  function handleResident(f,clock){
   if(fireService.handleResident(f,clock))return true;
   if(facilityOperations.handleResident(f,clock))return true;
-  if(hasCountryCommitment(f,now())||isWorkCommitted(f)){if(f.urbanTask)releaseTask(f,true);return false;}
+  const restJob=f.urbanTask?.type==='build'&&f.urbanTask.phase==='resting'&&u().projects.find(p=>p.id===f.urbanTask.id);
+  const ownedRest=Boolean(restJob&&present(f,materialDepot(projectCountry(restJob))));
+  if(hasCountryCommitment(f,now())||isWorkCommitted(ownedRest?{...f,recoveringEnergy:false}:f)){if(f.urbanTask)releaseTask(f,true);return false;}
   if(f.urbanFloodEscape){
    const e=f.urbanFloodEscape,dx=e.x-f.x,dz=e.z-f.z,dist=Math.hypot(dx,dz),elapsed=Math.max(0,now()-e.lastAt);e.lastAt=now();
    const step=Math.min(dist,elapsed/120*1.4);if(dist>.1){f.x+=dx/dist*step;f.z+=dz/dist*step;}
@@ -670,12 +692,12 @@ export function createUrbanWorld({world,random,emit,remember,startJourney,moveFl
   }
   if(!f.urbanTask)return false;
   const task=f.urbanTask,job=task.type==='fire'?u().fires.find(v=>v.id===task.id&&!v.containedAt):u().projects.find(v=>v.id===task.id&&!['complete','cancelled'].includes(v.stage));
-  if(task.type==='build'&&job&&present(f,task.targetId))provisionDutyMeal(raw(),f,projectCountry(job));
-  const mealIntake=task.type==='build'&&task.phase==='canteen'&&now()<Number(task.mealDeadlineAt||0);
-  if(!job||job.recoveryPaused||!f.alive||f.health<20||f.energy<5||f.hunger>96&&!mealIntake||f.civicDuty||f.cityService||f.taxiJobId||f.taxiPassenger||f.privateFlight||f.onPrivateHelicopter||f.sportsSession){releaseTask(f);return false;}
+  if(task.type==='build'&&job&&present(f,task.targetId))provisionDutyMeal(raw(),f,projectCountry(job),{allowCafe:true});
+  const mealIntake=task.type==='build'&&['canteen','resting'].includes(task.phase)&&(ownedRest||job&&present(f,materialDepot(projectCountry(job)))||now()<Number(task.mealDeadlineAt||0));
+  if(!job||job.recoveryPaused||!f.alive||f.health<20||f.energy<5&&!(mealIntake&&job&&present(f,materialDepot(projectCountry(job))))||f.hunger>96&&!mealIntake||f.civicDuty||f.cityService||f.taxiJobId||f.taxiPassenger||f.privateFlight||f.onPrivateHelicopter||f.sportsSession){releaseTask(f);return false;}
   const depot=job.materialCache?.quantity>0?`CIVIC-CARGO-${job.id}`:job.materialDepotId||materialDepot(projectCountry(job));
   const canteen=materialDepot(projectCountry(job));
-  const destination=task.phase==='canteen'?canteen:task.phase==='collecting'?depot:task.targetId;
+  const destination=['canteen','resting'].includes(task.phase)?canteen:task.phase==='collecting'?depot:task.targetId;
   if(!present(f,destination)){
    const progress=task.travelProgress;
    if(!progress||progress.destination!==destination||Math.hypot(f.x-progress.x,f.z-progress.z)>.5){task.travelProgress={x:f.x,z:f.z,at:now(),destination};}
@@ -690,10 +712,15 @@ export function createUrbanWorld({world,random,emit,remember,startJourney,moveFl
    const site=LOCATIONS.find(l=>l.id===destination);
    startJourney(f,{id:destination,action:task.phase==='canteen'?'reporting to the construction canteen':task.phase==='collecting'?'collecting construction materials':task.phase==='delivering'?'delivering construction materials':'returning to the civic site',mode:site&&Math.hypot(f.x-site.x,f.z-site.z)<70?'walk':undefined});
   }
-  if(task.type==='build'&&task.phase==='canteen'&&present(f,canteen)){
-   provisionDutyMeal(raw(),f,projectCountry(job));
-   if(f.hunger<80){task.phase='onsite';task.routeFailures=0;task.nextRouteAt=0;startJourney(f,{id:task.targetId,action:'joining a construction crew'});}
-   else f.action='waiting for funded construction canteen stock';
+  if(task.type==='build'&&['canteen','resting'].includes(task.phase)&&present(f,canteen)){
+   provisionDutyMeal(raw(),f,projectCountry(job),{allowCafe:true});
+   if(f.energy<55){
+    task.phase='resting';f.indoors=true;f.recoveringEnergy=true;f.sleeping=true;f.action='resting indoors';
+    needsAndActivities(f,clock);payAndFinance(f,clock);return true;
+   }
+   f.recoveringEnergy=false;f.sleeping=false;
+   if(f.hunger<80){task.phase=task.resumePhase||'onsite';delete task.resumePhase;task.routeFailures=0;task.nextRouteAt=0;startJourney(f,{id:task.phase==='collecting'?depot:task.targetId,action:task.phase==='collecting'?'collecting construction materials':task.phase==='delivering'?'delivering construction materials':'joining a construction crew'});}
+   else{task.phase='canteen';f.action='waiting for funded construction canteen stock';}
   }
   if(task.type==='build'&&task.phase==='collecting'&&!f.traveling&&f.currentLocationId===depot){
    task.phase='delivering';task.routeFailures=0;task.nextRouteAt=0;task.materials=job.materialCache?.quantity>0?job.materialCache.quantity:job.materialsOrdered-job.materialsDelivered;job.materialCache=null;startJourney(f,{id:task.targetId,action:'delivering construction materials'});

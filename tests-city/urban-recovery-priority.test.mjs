@@ -11,7 +11,7 @@ function fixture(){
  const hooks={world:()=>state,random:()=>.5,emit:(type,text,payload)=>events.push({type,...payload}),remember:()=>{},startJourney:(f,chosen)=>{const l=LOCATIONS.find(l=>l.id===chosen.id);Object.assign(f,{x:l.x,z:l.z,traveling:false,currentLocationId:l.id,targetLocationId:l.id,routeWaypoints:[]});},moveFly:()=>{},needsAndActivities:()=>{},payAndFinance:()=>{}};
  let urban=createUrbanWorld(hooks);urban.init();
  state.urbanWorld.nextFireAt=state.urbanWorld.nextGrowthAt=1e12;
- return {get s(){return state;},get urban(){return urban;},home,events,
+ return {get s(){return state;},get urban(){return urban;},home,events,hooks,
   step(dt=600){for(const f of state.flies)if(f.urbanTask)urban.handleResident(f,{hour:12});state.simulationAgeSeconds+=dt;urban.tick(dt,{hour:12});},
   restore(){state=JSON.parse(JSON.stringify(state));urban=createUrbanWorld(hooks);urban.init();}};
 }
@@ -190,4 +190,30 @@ test('reconstruction releases orchard employees even between shifts so recovery 
  grower.urbanTask={type:'build',id:p.id,targetId:`CIVIC-SITE-${p.id}`,assignedAt:t.s.simulationAgeSeconds};p.workerIds=[grower.id];
  t.step();assert.equal(grower.urbanTask,null);assert.ok(!p.workerIds.includes(grower.id));assert.ok(p.workerIds.length>0);
  t.step();assert.equal(grower.urbanTask,null);assert.equal(grower.jobId,'hansdrex-fruit-grower');assert.ok(grower.fruitFarmDuty);
+});
+
+test('a tired builder eats a finite cafe meal, rests at the real depot across restore, and resumes the same paid repair',()=>{
+ const t=fixture(),b=t.home;
+ t.hooks.isWorkCommitted=f=>Boolean(f.recoveringEnergy);
+ t.hooks.needsAndActivities=f=>{if(f.indoors&&!f.traveling&&f.action==='resting indoors'&&f.recoveringEnergy)f.energy=Math.min(100,f.energy+.25);};
+ for(const f of t.s.flies)Object.assign(f,{hunger:100,energy:30});
+ t.s.businesses.cafe={cash:0,inventory:8,sector:'food'};
+ t.s.urbanWorld.buildings[b.id]={...b,stage:'damaged',health:40,progress:0,lastDamageAt:t.s.simulationAgeSeconds};t.restore();
+ const before=supply(t.s);t.step();t.step();const p=t.s.urbanWorld.projects.find(p=>p.buildingId===b.id),id=p.workerIds[0];
+ t.step();let worker=t.s.flies.find(f=>f.id===id);
+ assert.equal(worker.hunger,40);assert.equal(worker.lastDutyMeal.vendorId,'cafe');assert.equal(worker.urbanTask.phase,'resting');assert.equal(worker.currentLocationId,'construction');assert.equal(worker.indoors,true);assert.ok(worker.energy>30&&worker.energy<55);
+ assert.equal(p.progress,0);const paid=p.spent,materials=p.materialsOrdered,crew=[...p.workerIds];t.restore();
+ worker=t.s.flies.find(f=>f.id===id);const saved=t.s.urbanWorld.projects.find(candidate=>candidate.id===p.id);assert.deepEqual(saved.workerIds,crew);assert.equal(saved.spent,paid);assert.equal(saved.materialsOrdered,materials);
+ for(let i=0;i<160&&worker.urbanTask?.phase==='resting';i++)t.step(120);
+ assert.ok(worker.energy>=55);assert.ok(saved.workerIds.includes(id));assert.notEqual(worker.urbanTask.phase,'resting');assert.equal(worker.recoveringEnergy,false);
+ for(let i=0;i<30&&saved.progress===0;i++)t.step();assert.ok(saved.progress>0,'real delivered materials and paid labor must restart after physical recovery');assert.equal(t.s.businesses.cafe.cash,crew.length*4);assert.ok(Math.abs(supply(t.s)-before)<1e-6);
+});
+
+test('an already arrived hungry builder retains the same canteen assignment while a late finite supply is in transit',()=>{
+ const t=fixture(),b=t.home;for(const f of t.s.flies)f.hunger=100;
+ t.s.urbanWorld.buildings[b.id]={...b,stage:'damaged',health:40,progress:0,lastDamageAt:t.s.simulationAgeSeconds};
+ t.step();t.step();const p=t.s.urbanWorld.projects.find(p=>p.buildingId===b.id),id=p.workerIds[0],worker=t.s.flies.find(f=>f.id===id);assert.equal(worker.currentLocationId,'construction');
+ const assignedAt=worker.urbanTask.assignedAt;t.step(86400+120);t.step();
+ assert.equal(worker.urbanTask.id,p.id);assert.equal(worker.urbanTask.assignedAt,assignedAt);assert.equal(worker.hunger,100);assert.equal(p.progress,0);
+ t.s.businesses.cafe={cash:0,inventory:8};t.step();assert.equal(worker.hunger,40);assert.notEqual(worker.urbanTask.phase,'canteen');assert.ok(p.workerIds.includes(id));
 });

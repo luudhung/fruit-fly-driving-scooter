@@ -57,7 +57,7 @@ export class CivilizationWorld extends DurableObject {
     this.storageStats = null;
     this.nextAlarmAtMs = null;
     this.queue = Promise.resolve();
-    this.localHost=null;this.localEpoch=0;this.localDocument=null;this.localObserver=null;this.localJournalMeta=null;this.archiveDormant=false;
+    this.localHost=null;this.localEpoch=0;this.localDocument=null;this.localObserver=null;this.localJournalMeta=null;this.archiveDormant=false;this.engineHydrated=false;
     this.baseKnownIds=new Set();this.baseAliveIds=new Set();
     // Incident-only read access to the last accepted journal, without loading
     // the simulation. Never reset/import or replace a checkpoint to recover it.
@@ -86,7 +86,7 @@ export class CivilizationWorld extends DurableObject {
       // A new map release must preserve every already-acknowledged browser save.
       bootStage('reading save journal');
       this.localHost=await this.ctx.storage.get('localHostLease')||null;
-      const journal=await loadLocalHostJournal(this.ctx.storage,base,saved?.savedAtMs||0,(stage,extra)=>bootStage('journal '+stage,extra),{includeObserver:Boolean(this.localHost?.protocol===3&&this.localHost.expiresAt>Date.now())});
+      const journal=await loadLocalHostJournal(this.ctx.storage,base,saved?.savedAtMs||0,(stage,extra)=>bootStage('journal '+stage,extra),{includeObserver:Boolean(this.localHost?.protocol===3&&this.localHost.clientMapVersion===MAP_VERSION&&this.localHost.expiresAt>Date.now())});
       if(hasJournal&&(!journal||journal.stale)){
         saved=await loadSnapshot(this.ctx.storage,{mapResident,livingOnly:true});if(!saved||!snapshotLooksUsable(saved.state))throw Error('Invalid fallback civilization snapshot');
         base=saved.state;this.storageStats=saved.stats;this.lastWallClockMs=saved.lastWallClockMs;this.lastPersistMs=saved.savedAtMs;
@@ -107,12 +107,12 @@ export class CivilizationWorld extends DurableObject {
       if(journal&&!journal.stale){
         this.localJournalMeta=journal.meta;this.lastWallClockMs=journal.lastWallClockMs;
         if(compatibleOwner&&this.localHost.expiresAt>Date.now()){
-          // Service initialization mutates the engine copy; the accepted delta base
-          // must remain byte-for-byte compatible with its browser owner.
-          restoreState(structuredClone(journal.state));this.localDocument=journal.document;this.localObserver=journal.observer;
-        }else restoreState(journal.state);
+          // The browser owns this exact delta base. Cold owner reads and saves
+          // need no second engine graph or mutating service initialization.
+          this.localDocument=journal.document;this.localObserver=journal.observer;
+        }else this.restoreEngine(journal.state);
       }else{
-        restoreState(base);
+        this.restoreEngine(base);
         if(journal?.stale)await clearLocalHostJournal(this.ctx.storage);
       }
       if(this.localHost&&!compatibleOwner){
@@ -123,7 +123,7 @@ export class CivilizationWorld extends DurableObject {
         await this.ctx.storage.put('localHostLease',this.localHost);
       }
       await this.ensureAlarm();
-      bootStage('ready',{living:getRawState().flies.filter(f=>f.alive).length});
+      bootStage('ready',{living:(this.localDocument?Object.values(this.localDocument.actors):getRawState()?.flies||[]).filter(f=>f.alive).length});
     });
     if(env.NEURAL_ENABLED==='1'&&env.NEURAL_COORDINATOR){
       ctx.waitUntil(this.ready.then(()=>env.NEURAL_COORDINATOR.getByName(env.CIV_WORLD_ID||DEFAULT_WORLD_ID).ensureRunning()).catch(error=>console.error(JSON.stringify({event:'neural_start_failed',error:String(error)}))));
@@ -158,12 +158,40 @@ export class CivilizationWorld extends DurableObject {
     this.nextAlarmAtMs=current;return current;
   }
 
+  restoreEngine(state){restoreState(state);this.engineHydrated=true;}
+
+  currentState(){return this.localDocument?localDocumentState(this.localDocument):getRawState();}
+
+  neuralStatus(){
+    if(!this.localDocument)return getNeuralStatus();
+    const world=this.localDocument.world,bridge=world.neuralBridge||{};
+    const actors=[...Object.values(this.localDocument.actors),...(world.cityVisitors?.visitors||[])].filter(f=>f.alive&&!f.departed);
+    const freshFor=Math.max(120000,Number(bridge.intervalMs||1000)*3);
+    const connected=actors.filter(f=>f.brain?.fullConnectome?.connected&&f.brain.fullConnectome.fullConnectome&&Date.now()-Number(f.brain.fullConnectome.lastSyncAt||0)<=freshFor);
+    const steps=connected.map(f=>Number(f.brain.fullConnectome.neuralStepsTotal||0));
+    return {...bridge,connected:connected.length>0,registeredBrains:connected.length,livingBrains:actors.length,
+      residentBrains:actors.filter(f=>f.kind!=='visitor').length,visitorBrains:actors.filter(f=>f.kind==='visitor').length,
+      registeredResidentBrains:connected.filter(f=>f.kind!=='visitor').length,registeredVisitorBrains:connected.filter(f=>f.kind==='visitor').length,
+      allBrainsReady:actors.length>0&&connected.length===actors.length,minNeuralSteps:steps.length?Math.min(...steps):0,maxNeuralSteps:steps.length?Math.max(...steps):0,
+      mode:connected.length===actors.length&&actors.length?'FULL_CONNECTOME':connected.length?'WARMING_FULL_CONNECTOME':'AWAITING_FULL_CONNECTOME',
+      biologicalTimeScale:'Each neural step is 1 biological millisecond. CPU-budgeted batches do not run at biological real time.'};
+  }
+
+  mortalityView(){
+    if(!this.localDocument)return mortalityReport();
+    if(this.localObserver?.mortality)return this.localObserver.mortality;
+    const dead=Object.values(this.localDocument.actors).filter(f=>!f.alive&&!f.migratedOut),byCause={},riskAtDeath={dehydrated:0,hungry:0,severeStress:0,lowHealth:0};
+    for(const f of dead){const cause=f.causeOfDeath||'unrecorded';byCause[cause]=(byCause[cause]||0)+1;if(f.thirst>85)riskAtDeath.dehydrated++;if(f.hunger>85)riskAtDeath.hungry++;if(f.stress>92)riskAtDeath.severeStress++;if(f.health<25)riskAtDeath.lowHealth++;}
+    return {recordedDeaths:dead.length,byCause,riskAtDeath,note:'Risk indicators may overlap; they are not proven causes of historical deaths.'};
+  }
+
   async materializeLocalDocument(){
     if(this.localDocument){
-      const document=this.journalDocument(this.localDocument),locations=getRawState().locations;
+      const document=this.journalDocument(this.localDocument),locations=this.engineHydrated?getRawState()?.locations:undefined;
       // Historical brains are already durable in the framed base. Neither
       // owner expiry nor background cognition needs to load them back into RAM.
-      restoreState({...localDocumentState(document),locations});
+      this.localObserver=null;
+      this.restoreEngine({...localDocumentState(document),locations});
       this.localDocument=null;this.localObserver=null;
     }
     // Release acknowledges the journal first. Replay accepted commands only
@@ -173,7 +201,8 @@ export class CivilizationWorld extends DurableObject {
 
   journalDocument(document){
     // Preserve deaths since the last full base without copying historical brains.
-    const recentDead=getRawState().flies.filter(f=>!f.alive&&(this.baseAliveIds.has(f.id)||!this.baseKnownIds.has(f.id)));
+    const source=this.engineHydrated?getRawState()?.flies:Object.values(this.localDocument?.actors||{});
+    const recentDead=(source||[]).filter(f=>!f.alive&&(this.baseAliveIds.has(f.id)||!this.baseKnownIds.has(f.id)));
     return {world:document.world,actors:{...Object.fromEntries(recentDead.map(f=>[f.id,f])),...document.actors}};
   }
 
@@ -260,7 +289,7 @@ export class CivilizationWorld extends DurableObject {
     for(const id of Object.keys(document.actors))this.baseKnownIds.add(id);
     const living=state.flies.filter(f=>f.alive);
     this.baseAliveIds=new Set(living.map(f=>f.id));
-    restoreState({...state,flies:living});this.lastPersistMs=Date.now();
+    this.restoreEngine({...state,flies:living});this.lastPersistMs=Date.now();
     return true;
   }
 
@@ -313,15 +342,15 @@ export class CivilizationWorld extends DurableObject {
   }
   async neuralCycleFailed(details){
     await this.ready;
-    return this.withLock(async()=>{if(!this.localHost||this.localHost.expiresAt<=Date.now()){await this.materializeLocalDocument();markNeuralCycleFailed(details);}return getNeuralStatus();});
+    return this.withLock(async()=>{if(!this.localHost||this.localHost.expiresAt<=Date.now()){await this.materializeLocalDocument();markNeuralCycleFailed(details);}return this.neuralStatus();});
   }
 
   readObservation(url) {
     const nextAlarmAtMs=this.nextAlarmAtMs;
     const advance={...(this.lastAdvance||{}),snapshotAgeSeconds:Math.max(0,(Date.now()-this.lastWallClockMs)/1000)};
     if(url.pathname==='/api/civilization/neural'){
-      const status=getNeuralStatus(),freshFor=Math.max(120000,Number(status.intervalMs||1000)*3);
-      return json({...status,brains:neuralActors().map(f=>{
+      const status=this.neuralStatus(),freshFor=Math.max(120000,Number(status.intervalMs||1000)*3);
+      return json({...status,brains:(this.localDocument?[...Object.values(this.localDocument.actors),...(this.localDocument.world.cityVisitors?.visitors||[])].filter(f=>f.alive&&!f.departed):neuralActors()).map(f=>{
         const fc=f.brain?.fullConnectome;
         return {id:f.id,kind:f.kind||'resident',brainId:f.brain?.id,connected:Boolean(fc?.connected&&fc.fullConnectome&&Date.now()-Number(fc.lastSyncAt||0)<=freshFor),neurons:fc?.neurons||0,edges:fc?.edges||0,steps:fc?.neuralStepsTotal||0,spikesThisBatch:fc?.spikesThisBatch||0,lastSyncAt:fc?.lastSyncAt||0};
       })});
@@ -332,13 +361,17 @@ export class CivilizationWorld extends DurableObject {
         return json({ok:snapshotLooksUsable(state),worldId:this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID,
           simulationAgeSeconds:Number(state?.simulationAgeSeconds||0),snapshotAgeSeconds:advance.snapshotAgeSeconds,hosting:this.hostingStatus()});
       }
-      return json({ok:snapshotLooksUsable(state),service:'fruit-fly-civilization-cloudflare',runtime:'cloudflare-durable-object',worldId:this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID,simulationStatus:state?'SYNTHETIC_CIVILIZATION_LIVE':'STARTING',population:state?.flies?.filter(f=>f.alive).length||0,simulationAgeSeconds:Number(state?.simulationAgeSeconds||0),persistence:'DURABLE_OBJECT_SQLITE',alarmIntervalMs:this.alarmIntervalMs(),nextAlarmAtMs,sampledCatchup:advance,hosting:this.hostingStatus(),storage:this.storageStats,neural:getNeuralStatus()});
+      return json({ok:snapshotLooksUsable(state),service:'fruit-fly-civilization-cloudflare',runtime:'cloudflare-durable-object',worldId:this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID,simulationStatus:state?'SYNTHETIC_CIVILIZATION_LIVE':'STARTING',population:state?.flies?.filter(f=>f.alive).length||0,simulationAgeSeconds:Number(state?.simulationAgeSeconds||0),persistence:'DURABLE_OBJECT_SQLITE',alarmIntervalMs:this.alarmIntervalMs(),nextAlarmAtMs,sampledCatchup:advance,hosting:this.hostingStatus(),storage:this.storageStats,neural:this.neuralStatus()});
     }
     const observer=url.searchParams.get('view')==='observer';
     if(this.localDocument&&this.localObserver){
       const payload={...this.localObserver,runtime:{platform:'cloudflare-durable-object',persistence:'sqlite-delta-journal',alarmIntervalMs:this.alarmIntervalMs(),nextAlarmAtMs,sampledCatchup:advance}};
       return json(payload);
     }
+    // A legacy/corrupt owner may lack its public projection until the next
+    // checkpoint. Never hydrate/normalize its private accepted delta base just
+    // to answer a read, nor expose the raw private brain document as a fallback.
+    if(this.localDocument)return json({error:'local_observer_pending',worldId:this.localDocument.world.worldId,simulationAgeSeconds:this.localDocument.world.simulationAgeSeconds,hosting:this.hostingStatus()},503);
     const payload=getState({observer,compactObserver:observer&&url.searchParams.get('transport')==='compact',selectedId:url.searchParams.get('selected')});
     payload.runtime={platform:'cloudflare-durable-object',persistence:'sqlite-gzip-chunks',alarmIntervalMs:this.alarmIntervalMs(),nextAlarmAtMs,sampledCatchup:advance};
     return json(payload);
@@ -373,29 +406,41 @@ export class CivilizationWorld extends DurableObject {
         // background queue otherwise prevents the browser from taking over the
         // very work it is meant to execute. Adopt the latest durable step and
         // commands, then let the new owner perform the same bounded catch-up.
-        await this.materializeLocalDocument();
-        if(this.localHost){
-          for(const command of this.localHost.commands||[])countries.requestConflict(command);
-          this.localHost=null;await this.ctx.storage.delete('localHostLease');
+        // A compatible reload can rotate credentials directly over the accepted
+        // document. Pending commands use the ordinary adoption path, preserving
+        // their durable exactly-once receipts before issuing a new empty queue.
+        const reuse=Boolean(this.localDocument&&this.localObserver&&this.localDocument.world.mapVersion===MAP_VERSION&&!(lease?.commands?.length)&&!(this.localJournalMeta?.pendingCommands?.length));
+        let raw,initialObserver,document;
+        if(reuse){
+          raw=localDocumentState(this.localDocument);initialObserver=this.localObserver;
+          document=projectLocalDocument(localHostSnapshot(raw));
+        }else{
+          await this.materializeLocalDocument();
+          if(this.localHost){
+            for(const command of this.localHost.commands||[])countries.requestConflict(command);
+            this.localHost=null;await this.ctx.storage.delete('localHostLease');
+          }
+          raw=getRawState();
+          // Build the observer before agreeing the base: normalizers may mutate.
+          initialObserver=getState({observer:true,compactObserver:true});
+          const recentDead=raw.flies.filter(f=>!f.alive&&(this.baseAliveIds.has(f.id)||!this.baseKnownIds.has(f.id)));
+          const livingAndRecent=raw.flies.filter(f=>f.alive||recentDead.includes(f));
+          // The constructor already builds service indexes for the living world.
+          // Rebuild only when historical actors were actually evicted, rather
+          // than retaining two generations of working sets during every claim.
+          if(livingAndRecent.length!==raw.flies.length){raw.flies=livingAndRecent;this.restoreEngine(raw);raw=getRawState();}
+          document=projectLocalDocument(localHostSnapshot(raw));
         }
-        let raw=getRawState();
+        this.archiveDormant=true;
         const catchupSeconds=Math.min(MAX_RECOVERY_SECONDS,Math.max(0,(now-this.lastWallClockMs)/1000));
-        // Build the initial observer BEFORE agreeing the base. Active reads then
-        // serve this record, so no observer normalizer mutates the shared base.
-        const initialObserver=getState({observer:true,compactObserver:true});
-        const recentDead=raw.flies.filter(f=>!f.alive&&(this.baseAliveIds.has(f.id)||!this.baseKnownIds.has(f.id)));
-        // Historical deaths remain intact in SQLite. Drop their heavy in-memory
-        // models and rebuild all service maps before subsequent COW updates.
-        raw.flies=raw.flies.filter(f=>f.alive||recentDead.includes(f));
-        restoreState(raw);raw=getRawState();this.archiveDormant=true;
-        const document=projectLocalDocument(localHostSnapshot(raw));
         const next={protocol:3,mapVersion:raw.mapVersion,clientMapVersion:body.clientMapVersion,token:crypto.randomUUID(),epoch:++this.localEpoch,sequence:0,startedAt:now-catchupSeconds*1000,catchupGameSeconds:catchupSeconds*Math.max(1,Number(raw.timeScale||120)),baseAge:Number(raw.simulationAgeSeconds),expiresAt:now+LOCAL_HOST_TTL_MS,commands:[]};
+        const previousLocal=reuse?{document:this.localDocument,observer:this.localObserver,host:lease}:null;
         const journalDocument=this.journalDocument(document);
         this.localDocument=document;this.localObserver=initialObserver;
         try{
           this.localJournalMeta=await saveLocalHostBase(this.ctx.storage,journalDocument,next,{lastWallClockMs:this.lastWallClockMs,observer:initialObserver});
         }catch(error){
-          this.localDocument=null;this.localObserver=null;this.localHost=null;
+          this.localDocument=previousLocal?.document||null;this.localObserver=previousLocal?.observer||null;this.localHost=previousLocal?.host||null;
           throw error;
         }
         this.localDocument=document;this.localHost=next;this.localObserver=initialObserver;
@@ -516,7 +561,7 @@ export class CivilizationWorld extends DurableObject {
       }
 
       if (url.pathname === "/api/civilization/mortality") {
-        const report = mortalityReport();
+        const report = this.mortalityView();
         return json({
           worldId: this.env.CIV_WORLD_ID || DEFAULT_WORLD_ID,
           source: "durable civilization snapshot",
@@ -530,7 +575,7 @@ export class CivilizationWorld extends DurableObject {
       }
 
       if (url.pathname === "/api/civilization/events") {
-        const state = getRawState();
+        const state = this.currentState();
         const body = [
           `event: connected\ndata: ${JSON.stringify({ worldId: this.env.CIV_WORLD_ID || DEFAULT_WORLD_ID })}\n`,
           `event: recent-events\ndata: ${JSON.stringify({ events: state?.events?.slice(-40) || [] })}\n`,
@@ -552,8 +597,8 @@ export class CivilizationWorld extends DurableObject {
         if(this.localDocument||this.archiveDormant){
           // Re-read the durable accepted document so an asynchronous export is
           // isolated from later handoff/engine ticks and never drops archives.
-          const journal=await loadLocalHostJournal(this.ctx.storage,getRawState());
-          const document=journal&&!journal.stale?journal.document:this.journalDocument(projectLocalDocument(localHostSnapshot(getRawState())));
+          const journal=await loadLocalHostJournal(this.ctx.storage,this.currentState());
+          const document=journal&&!journal.stale?journal.document:this.journalDocument(projectLocalDocument(localHostSnapshot(this.currentState())));
           return new Response(await exportSnapshotMapped(this.ctx.storage,this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID,document),{headers:corsHeaders({'content-type':'application/json; charset=utf-8'})});
         }
         await this.persistIfDue(true);
@@ -573,7 +618,7 @@ export class CivilizationWorld extends DurableObject {
         if (!snapshotLooksUsable(body?.state)) {
           return json({ error: "invalid_snapshot" }, 400);
         }
-        restoreState(body.state);
+        this.restoreEngine(body.state);
         this.lastWallClockMs = Date.now();
         await this.persistIfDue(true);
         return json({

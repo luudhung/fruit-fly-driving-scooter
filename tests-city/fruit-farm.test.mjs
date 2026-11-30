@@ -34,3 +34,12 @@ test('the paid orchard can recruit lower-paid ordinary workers while retaining e
  t.step();assert.equal(t.s.flies[0].jobId,'hansdrex-fruit-grower');assert.equal(t.s.flies[0].wage,6);assert.equal(t.s.flies[0].fruitFarmDuty.previousJob,'grocery');
  assert.equal(t.s.flies[1].jobId,'doctor');assert.equal(t.s.flies[2].jobId,'school');assert.equal(t.s.flies[3].jobId,'office');assert.equal(t.farm.snapshot().workers,1);
 });
+
+test('shared ordinary work preferences cannot collapse the orchard three-shift duty rota after restore',()=>{
+ const t=fixture();for(let i=0;i<20;i++)t.step();const ids=t.s.fruitFarm.employees.slice();
+ for(const f of t.s.flies)if(f.fruitFarmDuty){f.preferredWorkStart=16;delete f.fruitFarmDuty.shiftStart;}
+ t.restore();assert.deepEqual(t.farm.snapshot().shifts.map(s=>s.workers),[8,8,8]);
+ for(const f of t.s.flies)if(f.fruitFarmDuty)f.preferredWorkStart=16;
+ const f=t.s.flies.find(f=>f.fruitFarmDuty?.shiftStart===0),site=LOCATIONS.find(l=>l.id==='HANSDREX-FRUIT-FIELD');Object.assign(f,{x:site.x,z:site.z,currentLocationId:site.id,traveling:false});
+ assert.equal(t.farm.handleResident(f,{hour:1}),true);assert.equal(f.fruitFarmAttending,true);assert.deepEqual(t.s.fruitFarm.employees,ids);assert.equal(t.farm.handleResident(f,{hour:17}),false);
+});
