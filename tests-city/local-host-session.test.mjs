@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {readJsonStream,jsonValueStream} from '../worker/json-stream.mjs';
 import * as Delta from '../worker/local-host-delta.mjs';
 import * as Journal from '../cloudflare/src/local-host-journal.mjs';
 import {LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint} from '../worker/local-host-state.mjs';
@@ -17,7 +18,7 @@ function fixture(){
  source=source.replace(/^export \{FlyWire[^\n]*\n/m,'').replace(/^import[\s\S]*?from\s+["'][^"']+["'];\n/gm,'');
  source=source.slice(0,source.indexOf('\nexport default')).replace('export class CivilizationWorld','class CivilizationWorld');
  let savedBase=structuredClone(state),baseSavedAt=Date.now();
- const deps={...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:36,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
+ const deps={readJsonStream,jsonValueStream,...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:36,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
  loadSnapshotHeader:async()=>({state:structuredClone({...savedBase,flies:[]}),lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}}),
  loadSnapshot:async(_storage,{mapResident}={})=>{loads.push(mapResident);const snapshot=structuredClone(savedBase);if(mapResident)snapshot.flies=snapshot.flies.map(mapResident).filter(Boolean);return {state:snapshot,lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}};},
  saveSnapshot:async()=>{saves++;return{};},exportSnapshot:()=>Journal.localHostExportStream(savedBase,Delta.projectLocalDocument(savedBase),'WORLD-A'),
@@ -454,7 +455,7 @@ test('queued commands survive a durable release and a cold restart before deferr
 test('a live export freezes only current identities without claiming ownership, loading archives or writing a checkpoint',async()=>{
  const t=fixture();await t.world.ready;const before=t.saves,reads=t.loads.length,ticks=t.ticks;
  const response=await t.world.fetch(new Request('https://city/api/civilization/export?view=live'));
- const body=await response.json();assert.equal(body.state.flies.length,1);assert.equal(body.state.flies[0].id,'A');assert.equal(t.saves,before);assert.equal(t.loads.length,reads);assert.equal(t.ticks,ticks);assert.equal(t.world.localHost,null);assertArchiveRetained(t);
+ const body=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();assert.equal(body.state.flies.length,1);assert.equal(body.state.flies[0].id,'A');assert.equal(t.saves,before);assert.equal(t.loads.length,reads);assert.equal(t.ticks,ticks);assert.equal(t.world.localHost,null);assertArchiveRetained(t);
 });
 
 test('automatic death cleanup checkpoints a counted death and ancestor name without resurrecting the omitted private actor',()=>{
@@ -529,4 +530,32 @@ test('a map upgrade skips the obsolete owner observer graph but replays the exac
  const migrated=t.restart(37,{emptyEngine:true,mutateRestore:true});await migrated.ready;
  assert.equal(t.journalOptions.at(-1).includeObserver,false,'an incompatible owner cannot use its large old renderer projection');assert.equal(t.state.mapVersion,37);assert.equal(t.state.flies[0].money,41);assert.equal(t.state.flies[0].brain.id,'B');assert.equal(t.state.flies[0].brain.initializerMutation,true);assert.equal(migrated.localDocument,null);assert.equal(migrated.localHost.leaving,true);
  const after=(await Journal.loadLocalHostJournal(t.world.ctx.storage,t.savedBase)).document;assert.deepEqual(after,before,'initialization changes only the adopted engine, never acknowledged journal bytes');assert.equal(after.actors.A.brain.initializerMutation,undefined);
+});
+
+test('large checkpoint decoding is serialized while heartbeats remain responsive and retries stay idempotent',async()=>{
+ const t=fixture();await t.world.ready;const {lease,state}=await t.claim(),base=Delta.projectLocalDocument(state),next=structuredClone(base);next.world.simulationAgeSeconds+=120;
+ const packet={token:lease.token,epoch:lease.epoch,sequence:1,baseSequence:0,patch:Delta.diffLocalDocument(base,next),observer:{simulationAgeSeconds:next.world.simulationAgeSeconds}};
+ const packed=new Uint8Array(await new Response(new Blob([JSON.stringify(packet)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+ let controller,started=false,secondReads=0;
+ const upload=body=>t.world.fetch(new Request('https://city/api/civilization/local/checkpoint',{method:'POST',duplex:'half',headers:{'content-type':'application/x-city-delta+gzip'},body}));
+ const slow=new ReadableStream({start(c){controller=c;},pull(){if(!started){started=true;controller.enqueue(packed.subarray(0,8));}}},{highWaterMark:0});
+ const first=upload(slow);
+ for(let i=0;i<30&&!started;i++)await new Promise(r=>setTimeout(r,1));assert.equal(started,true);
+ const retry=upload(new ReadableStream({pull(c){secondReads++;c.enqueue(packed);c.close();}},{highWaterMark:0}));
+ await new Promise(r=>setTimeout(r,10));assert.equal(secondReads,0,'only one compressed body may be decoded at a time');
+ assert.equal((await t.post('heartbeat',lease)).status,200,'network upload cannot block the lease heartbeat');
+ controller.enqueue(packed.subarray(8));controller.close();
+ assert.equal((await first).status,200);assert.equal((await retry).status,200);assert.equal(secondReads,1);assert.equal(t.world.localHost.sequence,1);
+ assert.equal(t.world.localDocument.world.simulationAgeSeconds,next.world.simulationAgeSeconds);
+ const failed=await upload(new Uint8Array([1,2,3]));assert.equal(failed.status,400);
+ const last=structuredClone(next);last.world.simulationAgeSeconds+=120;
+ assert.equal((await saveOn(t.world,lease,next,last,2)).status,200,'a rejected decode must release the upload queue');assert.equal(t.world.localHost.sequence,2);
+});
+
+test('a background live export captures its mutable engine before a later tick can change the streamed response',async()=>{
+ const t=fixture();await t.world.ready;const age=t.state.simulationAgeSeconds,money=73;t.state.flies[0].money=money;
+ const response=await t.world.fetch(new Request('https://city/api/civilization/export?view=live'));
+ assert.equal(response.headers.get('content-encoding'),'gzip');t.state.simulationAgeSeconds+=120;t.state.flies[0].money=2;
+ const exported=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+ assert.equal(exported.state.simulationAgeSeconds,age);assert.equal(exported.state.flies[0].money,money);assert.equal(exported.state.flies[0].brain.id,'B');
 });

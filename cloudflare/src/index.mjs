@@ -1,3 +1,4 @@
+import {readJsonStream,jsonValueStream} from '../../worker/json-stream.mjs';
 import {MAP_VERSION} from '../../worker/city-map.mjs';
 import {projectLocalDocument,applyLocalDelta,localDocumentState} from '../../worker/local-host-delta.mjs';
 import {loadLocalHostJournal,clearLocalHostJournal,saveLocalHostBase,appendLocalHostDelta,localHostExportStream} from './local-host-journal.mjs';
@@ -47,6 +48,10 @@ function json(body, status = 200, extraHeaders = {}) {
   });
 }
 
+function streamedJson(body) {
+  return new Response(jsonValueStream(body), {headers:corsHeaders({'content-type':'application/json; charset=utf-8'})});
+}
+
 export class CivilizationWorld extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -57,6 +62,7 @@ export class CivilizationWorld extends DurableObject {
     this.storageStats = null;
     this.nextAlarmAtMs = null;
     this.queue = Promise.resolve();
+    this.checkpointQueue = Promise.resolve();
     this.localHost=null;this.localEpoch=0;this.localDocument=null;this.localObserver=null;this.localJournalMeta=null;this.archiveDormant=false;this.engineHydrated=false;
     this.baseKnownIds=new Set();this.baseAliveIds=new Set();
     // Incident-only read access to the last accepted journal, without loading
@@ -366,7 +372,7 @@ export class CivilizationWorld extends DurableObject {
     const observer=url.searchParams.get('view')==='observer';
     if(this.localDocument&&this.localObserver){
       const payload={...this.localObserver,runtime:{platform:'cloudflare-durable-object',persistence:'sqlite-delta-journal',alarmIntervalMs:this.alarmIntervalMs(),nextAlarmAtMs,sampledCatchup:advance}};
-      return json(payload);
+      return streamedJson(payload);
     }
     // A legacy/corrupt owner may lack its public projection until the next
     // checkpoint. Never hydrate/normalize its private accepted delta base just
@@ -374,20 +380,27 @@ export class CivilizationWorld extends DurableObject {
     if(this.localDocument)return json({error:'local_observer_pending',worldId:this.localDocument.world.worldId,simulationAgeSeconds:this.localDocument.world.simulationAgeSeconds,hosting:this.hostingStatus()},503);
     const payload=getState({observer,compactObserver:observer&&url.searchParams.get('transport')==='compact',selectedId:url.searchParams.get('selected')});
     payload.runtime={platform:'cloudflare-durable-object',persistence:'sqlite-gzip-chunks',alarmIntervalMs:this.alarmIntervalMs(),nextAlarmAtMs,sampledCatchup:advance};
-    return json(payload);
+    return streamedJson(payload);
   }
 
-  async localSession(request,url){
+  async localSession(request,url,serialized=false){
     await this.ready;
+    if(url.pathname.endsWith('/checkpoint')&&!serialized){
+      // Keep one large decode and durable write in flight per world. Small
+      // heartbeats still run while its compressed upload is arriving.
+      const run=this.checkpointQueue.then(()=>this.localSession(request,url,true));
+      this.checkpointQueue=run.catch(()=>{});return run;
+    }
     const path=url.pathname,checkpoint=path.endsWith('/checkpoint');
     if(checkpoint&&request.headers.get('content-type')!=='application/x-city-delta+gzip')return json({error:'local_protocol_update_required'},409);
     let body;
     try{
-      // Delta uploads are bounded and decoded before entering the mutation queue.
+      // The upload queue bounds large decodes; stream into the object graph
+      // without retaining a second full UTF-16 JSON string alongside it.
       const stream=checkpoint?request.body.pipeThrough(new DecompressionStream('gzip')):request.body;
       let bytes=0;const limit=checkpoint?12*1024*1024:4096;
       const bounded=stream.pipeThrough(new TransformStream({transform(chunk,controller){bytes+=chunk.byteLength;if(bytes>limit)throw Error('local request too large');controller.enqueue(chunk);}}));
-      body=await new Response(bounded).json();
+      body=await readJsonStream(bounded);
     }catch(error){
       if(checkpoint){this.lastCheckpointError={at:Date.now(),error:String(error)};console.warn(JSON.stringify({event:'local_checkpoint_decode_rejected',...this.lastCheckpointError}));}
       return json({error:'invalid_local_request'},400);
@@ -592,7 +605,12 @@ export class CivilizationWorld extends DurableObject {
         if(url.searchParams.get('view')==='live'){
           const source=this.localDocument?localDocumentState(this.localDocument):getRawState();
           const current=localHostSnapshot(source);
-          return new Response(localHostCheckpointStream(current,{exportedAt:new Date().toISOString(),worldId:this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID}),{headers:corsHeaders({'content-type':'application/json; charset=utf-8'})});
+          const stream=localHostCheckpointStream(current,{exportedAt:new Date().toISOString(),worldId:this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID});
+          if(this.localDocument)return new Response(stream,{headers:corsHeaders({'content-type':'application/json; charset=utf-8'})});
+          // A background engine is mutable. Finish the bounded encoding while
+          // holding its mutation lock; retain only compressed bytes afterwards.
+          const packed=await new Response(stream.pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+          return new Response(packed,{encodeBody:'manual',headers:corsHeaders({'content-type':'application/json; charset=utf-8','content-encoding':'gzip'})});
         }
         if(this.localDocument||this.archiveDormant){
           // Re-read the durable accepted document so an asynchronous export is

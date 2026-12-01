@@ -130,7 +130,7 @@ test('mapped compaction upgrades legacy JSON and can create an empty or first cu
  await storage.put('snapshot:meta',{version:1,chunks:1,lastWallClockMs:1});
  await storage.put('snapshot:chunk:0',gzipSync(JSON.stringify(old)));
  const doc={world:{simulationAgeSeconds:20},actors:{A:{id:'A',alive:true,x:15,brain:{id:'BA'}}}};
- await saveSnapshotMapped(storage,doc,2);assert.equal(storage.entries.get('snapshot:meta').version,2);
+ await saveSnapshotMapped(storage,doc,2);assert.equal(storage.entries.get('snapshot:meta').version,3);
  assert.deepEqual((await loadSnapshot(storage)).state.flies,[old.flies[0],doc.actors.A]);
  const first=new SnapshotStorage();await saveSnapshotMapped(first,{world:{simulationAgeSeconds:0},actors:{}},3);
  assert.deepEqual((await loadSnapshot(first)).state,{simulationAgeSeconds:0,flies:[]});

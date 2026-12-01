@@ -2,19 +2,34 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {compactCheckpointObserver} from '../worker/local-observer.mjs';
-import {LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS} from '../worker/local-host-state.mjs';
+import {LOCAL_HOST_TTL_MS,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS} from '../worker/local-host-state.mjs';
 import {projectLocalDocument,diffLocalDocument,applyLocalDelta} from '../worker/local-host-delta.mjs';
+import {readJsonStream,jsonValueStream} from '../worker/json-stream.mjs';
 
 function fixture(options={}){
  const initial={worldId:'CLIENT-TEST',mapVersion:36,simulationAgeSeconds:10000,timeScale:120,flies:[{id:'FLY-A',alive:true,x:1,y:1.1,z:2,health:95,money:150,brain:{id:'BRAIN-A',memory:{visits:[]}}}]};
  const lease={protocol:3,token:'test-owner',epoch:4,sequence:0,...(options.catchupGameSeconds!=null?{catchupGameSeconds:options.catchupGameSeconds}:{})};
- let state=structuredClone(initial),remote=structuredClone(projectLocalDocument(initial)),sequence=0,now=1000,receiptLost=false,heartbeatResolve,compressionCalls=0,tickResolve;
+ let state=structuredClone(initial),remote=structuredClone(projectLocalDocument(initial)),sequence=0,now=1000,receiptLost=false,heartbeatResolve,compressionCalls=0,tickResolve,claimChunks=0;
  const intervals=[],timeouts=[],messages=[],calls=[],packets=[],drafts=[];
  const deferredHeartbeat=new Promise(resolve=>{heartbeatResolve=resolve;});
  const deferredTick=new Promise(resolve=>{tickResolve=resolve;});const ticks=[];
  const fetch=async(url,init)=>{
   const path=new URL(url).pathname.split('/').at(-1);calls.push(path);
-  if(path==='claim'){assert.equal(JSON.parse(init.body).clientMapVersion,initial.mapVersion);return Response.json(options.updateRequired?{granted:false,updateRequired:true,mapVersion:initial.mapVersion+1}:{granted:true,lease,state:structuredClone(initial)});}
+  if(path==='claim'){
+   assert.equal(JSON.parse(init.body).clientMapVersion,initial.mapVersion);
+   const result=options.updateRequired?{granted:false,updateRequired:true,mapVersion:initial.mapVersion+1}:{granted:true,lease,state:structuredClone(initial)};
+   if(!options.streamClaim)return Response.json(result);
+   const bytes=new TextEncoder().encode(JSON.stringify(result));let offset=0,control,aborted=false;
+   const stream=new ReadableStream({start(c){control=c;},async pull(c){
+    if(options.holdClaim&&offset>0)await new Promise(()=>{});
+    if(aborted)return;
+    const end=Math.min(bytes.length,offset+17);c.enqueue(bytes.slice(offset,end));offset=end;if(offset===bytes.length)c.close();
+   }});
+   init.signal.addEventListener('abort',()=>{aborted=true;control.error(Error('aborted claim transfer'));});
+   const response=new Response(stream,{headers:{'x-city-host-token':lease.token,'x-city-host-epoch':String(lease.epoch)}});
+   response.json=()=>{throw Error('claim must not allocate a complete Response.json body');};
+   return response;
+  }
   if(path==='heartbeat'){
    if(options.holdHeartbeat)await deferredHeartbeat;
    if(options.unavailable)return Response.json({error:'temporarily_unavailable'},{status:503});
@@ -40,7 +55,9 @@ function fixture(options={}){
  const deps={restoreState:s=>{state=structuredClone(s);state.restoredLocally=true;},getRawState:()=>state,
   getState:()=>({...options.observer,simulationAgeSeconds:state.simulationAgeSeconds,flies:structuredClone(state.flies)}),
   tick:async({gameSeconds})=>{ticks.push(gameSeconds);if(options.holdCatchup&&ticks.length===1)await deferredTick;state.simulationAgeSeconds+=gameSeconds;},setNeuralSyncEnabled:()=>{},countries:{requestConflict:()=>({accepted:true})},
-  compactCheckpointObserver,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,
+  compactCheckpointObserver,LOCAL_HOST_TTL_MS,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,jsonValueStream,
+  readJsonStream:(stream,options={})=>readJsonStream(stream,{...options,onChunk:(...args)=>{claimChunks++;options.onChunk?.(...args);}}),
+  JSON:{parse:JSON.parse,stringify(value){assert.ok(!value?.patch,'the full progress packet must be streamed instead of duplicated as one JSON string');return JSON.stringify(value);}},
   saveLocalRecoveryDraft:async(api,record)=>{drafts.push(structuredClone({api,record}));return !options.failRecovery;},
   postMessage:message=>messages.push(structuredClone(message)),self,fetch,
   setInterval:(callback,ms)=>{intervals.push({callback,ms});return intervals.length;},
@@ -50,7 +67,7 @@ function fixture(options={}){
  };
  const source=fs.readFileSync(new URL('../worker/local-city-host.mjs',import.meta.url),'utf8').replace(/^import[^\n]*\n/gm,'');
  const run=new Function(...Object.keys(deps),source+'\nreturn {save,heartbeat,advance};')(...Object.values(deps));
- return {...run,intervals,messages,calls,packets,drafts,ticks,get state(){return state;},get remote(){return remote;},setNow:value=>{now=value;},resolveTick:()=>tickResolve(),resolveHeartbeat:()=>heartbeatResolve(),fireTimeout:ms=>{const timer=timeouts.find(timer=>timer.active&&timer.ms===ms);assert.ok(timer,'expected active timeout');timer.active=false;timer.callback();},
+ return {...run,intervals,messages,calls,packets,drafts,ticks,get state(){return state;},get remote(){return remote;},get claimChunks(){return claimChunks;},setNow:value=>{now=value;},resolveTick:()=>tickResolve(),resolveHeartbeat:()=>heartbeatResolve(),fireTimeout:ms=>{const timer=timeouts.find(timer=>timer.active&&timer.ms===ms);assert.ok(timer,'expected active timeout');timer.active=false;timer.callback();},
   start:()=>self.onmessage({data:{type:'start',api:'https://city.test',selectedId:null}}),release:()=>self.onmessage({data:{type:'release'}})};
 }
 async function until(check){for(let i=0;i<100&&!check();i++)await new Promise(resolve=>setImmediate(resolve));assert.ok(check(),'asynchronous worker operation did not finish');}
@@ -190,4 +207,20 @@ test('a dense overseas observer falls back to current poses before exceeding the
  assert.equal(packet.observer.northF1.foreignVisitors[0].motion,undefined);assert.equal(packet.observer.northF1.foreignVisitors[0].x,50);
  assert.equal(t.remote.actors['FLY-A'].money,143);assert.equal(t.remote.actors['FLY-A'].brain.id,'BRAIN-A');
  assert.equal(people[0].motion.points.length,96,'the device renderer and full simulation retain their complete motion');
+});
+
+test('a fragmented claim streams into the exact agreed base before the first save without Response.json buffering',async()=>{
+ const t=fixture({streamClaim:true});await t.start();assert.ok(t.claimChunks>2);assert.equal(t.messages.find(m=>m.type==='lease').lease.token,'test-owner');assert.ok(t.messages.some(m=>m.type==='started'));
+ t.state.simulationAgeSeconds+=120;t.state.flies[0].money-=4;assert.equal(await t.save(),true);assert.equal(t.remote.actors['FLY-A'].money,146);assert.equal(t.remote.actors['FLY-A'].brain.id,'BRAIN-A');assert.equal(t.packets[0].payload.baseSequence,0);
+});
+
+test('a stalled claim body aborts its idle read while preserving its early resume credential for the page',async()=>{
+ const t=fixture({streamClaim:true,holdClaim:true}),starting=t.start();await until(()=>t.claimChunks>0);
+ assert.equal(t.messages.find(m=>m.type==='lease').lease.token,'test-owner');t.fireTimeout(55000);await starting;
+ assert.ok(t.messages.some(m=>m.type==='unavailable'));assert.equal(t.messages.some(m=>m.type==='started'),false);assert.equal(t.calls.includes('checkpoint'),false);assert.equal(t.state.flies[0].money,150);
+});
+
+test('a claim has a total transfer ceiling as well as its renewable idle timer',async()=>{
+ const t=fixture({streamClaim:true,holdClaim:true}),starting=t.start();await until(()=>t.claimChunks>0);t.fireTimeout(LOCAL_HOST_TTL_MS-30000);await starting;
+ assert.ok(t.messages.some(m=>m.type==='unavailable'));assert.equal(t.messages.some(m=>m.type==='started'),false);
 });

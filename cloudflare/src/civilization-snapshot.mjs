@@ -1,6 +1,5 @@
 import {ancestorNameRecord} from '../../worker/expired-world-data.mjs';
-import {readJsonLines} from '../../worker/json-lines.mjs';
-import {parseJsonFields} from '../../worker/json-fields.mjs';
+import {readJsonStream,jsonValueStream} from '../../worker/json-stream.mjs';
 const META_KEY = "snapshot:meta";
 const CHUNK_SIZE = 1_500_000;
 const MAX_CHUNKS = 128;
@@ -20,17 +19,18 @@ function streamFrom(iterator) {
   });
 }
 
-// Version 2 is still standard JSON. Line breaks allow a cold start to parse
-// one resident at a time instead of holding the entire JSON document in memory.
-function* snapshotJson(state) {
-  const {flies, ...world} = state;
-  const header = JSON.stringify(world);
-  yield encoder.encode(header.slice(0, -1) + '\n');
-  yield encoder.encode((header.length > 2 ? ',' : '') + '"flies":[\n');
-  for (const [index, fly] of flies.entries()) {
-    yield encoder.encode((index ? ',' : '') + JSON.stringify(fly) + '\n');
-  }
-  yield encoder.encode(']}\n');
+// V3 remains ordinary JSON. Every branch, including the world header and
+// event visitors, is encoded in bounded chunks. Resident records stay last.
+async function* objectPrefix(value){
+ let last;
+ for await(const part of jsonValueStream(value)){if(last)yield last;last=part;}
+ if(last?.byteLength)yield last.subarray(0,last.byteLength-1);
+}
+async function* snapshotJson(state){
+ const {flies,...world}=state;
+ yield* objectPrefix(world);yield encoder.encode((Object.keys(world).length?',':'')+'"flies":[');
+ let index=0;for(const fly of flies){if(index++)yield encoder.encode(',');yield* jsonValueStream(fly);}
+ yield encoder.encode(']}');
 }
 
 async function readStoredSnapshot(storage,{lazy=false}={}) {
@@ -52,47 +52,27 @@ async function readStoredSnapshot(storage,{lazy=false}={}) {
   return {meta, json: streamFrom(parts.values()).pipeThrough(new DecompressionStream("gzip"))};
 }
 
-async function readFramedJson(stream, mapResident = null, livingOnly = false) {
-  let state, opened = false, closed = false;
-  for await (const line of readJsonLines(stream)) {
-      if (closed) throw new Error("Unexpected data after civilization snapshot");
-      if (state === undefined) {
-        state = JSON.parse(line + '}');
-        state.flies = [];
-      } else if (!opened) {
-        if (line !== ',"flies":[' && line !== '"flies":[') throw new Error("Invalid resident list");
-        opened = true;
-      } else if (line === ']}') {
-        closed = true;
-      } else {
-        const record=line.startsWith(',')?line.slice(1):line;
-        // Saved residents put identity/liveness before their large private brain.
-        // Only skip an unambiguously top-level false flag; unusual legacy key
-        // orders fall back to the ordinary parser. Archive bytes stay untouched.
-        const flag=livingOnly?record.indexOf('"alive":false'):-1;
-        if(flag>=0&&flag<4096&&/^[{](?:"(?:[^"\\]|\\.)*":(?:"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null),)*$/.test(record.slice(0,flag))&&/^[,}]/.test(record.slice(flag+13)))continue;
-        const resident=JSON.parse(record);
-        if(livingOnly&&!resident.alive)continue;
-        const mapped=mapResident?mapResident(resident):resident;
-        if(mapped!=null)state.flies.push(mapped);
-      }
-  }
-  if (!closed) throw new Error("Incomplete civilization snapshot");
-  return state;
+async function readFramedJson(stream,mapResident=null,livingOnly=false){
+ let residents;
+ const state=await readJsonStream(stream,{
+  onContainer(path,value){if(path.length===1&&path[0]==='flies')residents=value;},
+  onValue(path,value){if(path.length===2&&path[0]==='flies'){
+   residents.pop();if(livingOnly&&!value.alive)return;
+   const mapped=mapResident?mapResident(value):value;if(mapped!=null)residents.push(mapped);
+  }},
+ });
+ if(!state||!Array.isArray(state.flies))throw Error('Invalid resident list');return state;
 }
 
-/** An accepted living journal is complete on its own. Read only the framed
+/** An accepted living journal is complete on its own. Read only the
  * base header to validate its generation; historical private brains stay in
  * storage until an explicit export/compaction streams them. */
 export async function loadSnapshotHeader(storage,{identityOnly=false}={}){
   const saved=await readStoredSnapshot(storage,{lazy:true});if(!saved)return null;
-  if(saved.meta.version!==2)return loadSnapshot(storage,{mapResident:f=>f.alive?f:null});
-  let state;
-  for await(const line of readJsonLines(saved.json)){
-    state=identityOnly?parseJsonFields(line+'}',['worldId','mapVersion','simulationAgeSeconds','timeScale']):JSON.parse(line+'}');
-    state.flies=[];break;
-  }
-  if(!state)throw Error('Missing civilization snapshot header');
+  if(![2,3].includes(saved.meta.version))return loadSnapshot(storage,{mapResident:f=>f.alive?f:null});
+  const state=await readJsonStream(saved.json,{keepRootKeys:identityOnly?['worldId','mapVersion','simulationAgeSeconds','timeScale']:null,stopBeforeRootKey:'flies'});
+  if(!state||typeof state!=='object')throw Error('Missing civilization snapshot header');
+  state.flies=[];
   return {state,lastWallClockMs:Number(saved.meta.lastWallClockMs||Date.now()),savedAtMs:Number(saved.meta.savedAtMs||0),stats:{chunks:saved.meta.chunks,compressedBytes:saved.meta.compressedBytes,historyCleanupVersion:saved.meta.historyCleanupVersion||0}};
 }
 
@@ -100,8 +80,7 @@ export async function loadSnapshot(storage, {mapResident=null,livingOnly=false}=
   const saved = await readStoredSnapshot(storage);
   if (!saved) return null;
   const {meta, json} = saved;
-  const state = meta.version === 2 ? await readFramedJson(json,mapResident,livingOnly) : await new Response(json).json();
-  if(meta.version!==2){if(livingOnly)state.flies=state.flies.filter(f=>f.alive);if(mapResident)state.flies=state.flies.map(mapResident).filter(f=>f!=null);}
+  const state=await readFramedJson(json,mapResident,livingOnly);
   return {
     state,
     lastWallClockMs: Number(meta.lastWallClockMs || Date.now()),
@@ -125,7 +104,7 @@ async function saveSnapshotStream(storage,json,world,lastWallClockMs){
       await transaction.put(chunkKey(index),compressed.slice(start,start+CHUNK_SIZE).buffer,{noCache:true});
     }
     for(let index=chunks;index<Number(oldMeta?.chunks||0);index++)await transaction.delete(chunkKey(index));
-    await transaction.put(META_KEY,{version:2,codec:"gzip-json",...stats,
+    await transaction.put(META_KEY,{version:3,codec:"gzip-json",...stats,
       simulationAgeSeconds:world.simulationAgeSeconds,lastWallClockMs,savedAtMs:Date.now()});
   });
   return stats;
@@ -135,28 +114,25 @@ export async function saveSnapshot(storage,state,lastWallClockMs){
   return saveSnapshotStream(storage,streamFrom(snapshotJson(state)),state,lastWallClockMs);
 }
 
-/** The v2 archive decoder retains only its header, one framed resident and the
- * decompression buffer. Consumers must not collect historical brain records. */
+/** Decode old and current archives without retaining historical brain records.
+ * Backpressure bounds the pending residents to one decompression chunk. */
 async function* storedResidentRecords(saved){
-  if(saved.meta.version!==2){
-    // Read compatibility for pre-framed checkpoints. Every newly written base
-    // is v2, including a mapped compaction of this legacy format.
-    const legacy=await new Response(saved.json).json();
-    for(const resident of legacy.flies)yield resident;
-    return;
+ let residents,queue=[],resume=null,wake=null,finished=false,failure=null,cancelled=false;
+ const notify=()=>{const ready=wake;wake=null;ready?.();};
+ const pending=readJsonStream(saved.json,{
+  keepRootKeys:['flies'],
+  onContainer(path,value){if(path.length===1&&path[0]==='flies')residents=value;},
+  onValue(path,value){if(path.length===2&&path[0]==='flies'){residents.pop();queue.push(value);}},
+  async afterChunk(){if(cancelled)throw Error('Archive consumer cancelled');if(queue.length){notify();await new Promise(resolve=>{resume=resolve;});}},
+ }).catch(error=>{if(!cancelled)failure=error;}).finally(()=>{finished=true;notify();});
+ try{
+  while(!finished||queue.length){
+   if(!queue.length){if(finished)break;await new Promise(resolve=>{wake=resolve;});continue;}
+   while(queue.length)yield queue.shift();
+   const next=resume;resume=null;next?.();
   }
-  let lineIndex=0,finished=false;
-  for await(const line of readJsonLines(saved.json)){
-      if(finished)throw Error('Unexpected archived snapshot data');
-      if(lineIndex===0){lineIndex++;continue;}
-      if(lineIndex===1){
-        if(line!==',"flies":['&&line!=='"flies":[')throw Error('Invalid resident list');
-        lineIndex++;continue;
-      }
-      if(line===']}'){finished=true;continue;}
-      yield JSON.parse(line.startsWith(',')?line.slice(1):line);
-  }
-  if(!finished)throw Error('Incomplete archived snapshot');
+  if(failure)throw failure;
+ }finally{cancelled=true;resume?.();await pending;}
 }
 
 export async function* archiveRecordStream(storage){
@@ -175,14 +151,13 @@ async function* mappedResidentRecords(saved,actors,cleanHistory=false,ancestors=
 }
 
 async function* mappedSnapshotJson(saved,document){
-  const {flies,...world}=document.world,header=JSON.stringify(world);
-  yield encoder.encode(header.slice(0,-1)+'\n');
-  yield encoder.encode((header.length>2?',':'')+'"flies":[\n');
-  let count=0;
-  for await(const resident of mappedResidentRecords(saved,document.actors,document.world.historyCleanupVersion===1,document.world.ancestors||{})){
-    yield encoder.encode((count++?',':'')+JSON.stringify(resident)+'\n');
-  }
-  yield encoder.encode(']}\n');
+ const {flies,...world}=document.world;
+ yield* objectPrefix(world);yield encoder.encode((Object.keys(world).length?',':'')+'"flies":[');
+ let count=0;
+ for await(const resident of mappedResidentRecords(saved,document.actors,document.world.historyCleanupVersion===1,document.world.ancestors||{})){
+  if(count++)yield encoder.encode(',');yield* jsonValueStream(resident);
+ }
+ yield encoder.encode(']}');
 }
 
 /** Compact a current live document over the archived base without hydrating

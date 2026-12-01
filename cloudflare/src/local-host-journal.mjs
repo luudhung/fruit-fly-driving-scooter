@@ -1,18 +1,11 @@
 import {cleanupPastWorld} from '../../worker/expired-world-data.mjs';
 import {projectLocalDocument,applyLocalDelta,localDocumentState} from '../../worker/local-host-delta.mjs';
 import {readLocalHostCheckpoint} from '../../worker/local-host-state.mjs';
+import {jsonValueStream,readJsonStream} from '../../worker/json-stream.mjs';
 const META='local-save:meta',CHUNK=1000000,MAX_ENTRIES=12,MAX_JOURNAL_BYTES=3000000;
-const encoder=new TextEncoder();
 const values=meta=>meta?[...(meta.overlayKeys||[]),...(meta.entries||[]).map(e=>e.key)]:[];
-const streamFrom=iterator=>new ReadableStream({pull(controller){const n=iterator.next();if(n.done)controller.close();else controller.enqueue(n.value);}});
 function overlayStream(document,observer){
- const state=localDocumentState(document),{flies,...world}=state;
- return streamFrom((function*(){
-  const head=JSON.stringify({observer:observer||null,state:world});
-  yield encoder.encode(head.slice(0,-2)+'\n,"flies":[\n');
-  for(const [i,f]of flies.entries())yield encoder.encode((i?',':'')+JSON.stringify(f)+'\n');
-  yield encoder.encode(']}}\n');
- })());
+ return jsonValueStream({observer:observer||null,state:localDocumentState(document)});
 }
 const gzip=stream=>new Response(stream.pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
 const unpack=buffer=>new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -42,7 +35,7 @@ export async function loadLocalHostJournal(storage,base,baseSavedAtMs=0,onStage=
  let document=projectLocalDocument(overlay.state),observer=overlay.observer||null,sequence=meta.overlaySequence;
  for(const entry of meta.entries){
   const packed=await storage.get(entry.key);if(!packed)throw Error('missing local save delta');
-  const delta=await new Response(unpack(packed)).json();
+  const delta=await readJsonStream(unpack(packed),{skipRootKeys:includeObserver?[]:['observer']});
   if(delta.baseSequence!==sequence||delta.sequence!==sequence+1)throw Error('non-contiguous local save journal');
   document=applyLocalDelta(document,delta.patch);sequence=delta.sequence;if(includeObserver)observer=delta.observer||observer;onStage('delta applied',{sequence});
  }
@@ -76,7 +69,7 @@ export async function appendLocalHostDelta(storage,document,body,lease,observer)
  const previous=await storage.get(META);
  if(!previous||previous.epoch!==body.epoch||previous.sequence!==body.baseSequence)throw Error('local save base changed');
  const entry={baseSequence:body.baseSequence,sequence:body.sequence,patch:body.patch,observer:observer||null};
- const bytes=await gzip(new Blob([JSON.stringify(entry)]).stream());
+ const bytes=await gzip(jsonValueStream(entry));
  const stateAtMs=Number.isFinite(body.stateAtMs)?Math.min(Date.now(),Math.max(Number(previous.lastWallClockMs||0),body.stateAtMs)):Date.now();
  if(previous.entries.length>=MAX_ENTRIES||previous.journalBytes+bytes.byteLength>MAX_JOURNAL_BYTES){
   return saveLocalHostBase(storage,document,lease,{observer,lastWallClockMs:stateAtMs,sequence:body.sequence,epoch:body.epoch,pendingCommands:body.releaseCommands||[]});
@@ -94,11 +87,6 @@ export async function appendLocalHostDelta(storage,document,body,lease,observer)
 }
 
 export function localHostExportStream(base,document,worldId){
- const next=mergedState(base,document),{flies,locations,...world}=next;
- return streamFrom((function*(){
-  const head=JSON.stringify({exportedAt:new Date().toISOString(),worldId,state:world});
-  yield encoder.encode(head.slice(0,-2)+',"flies":[');
-  for(const [i,f]of flies.entries())yield encoder.encode((i?',':'')+JSON.stringify(f));
-  yield encoder.encode(']}}');
- })());
+ const {locations,...state}=mergedState(base,document);
+ return jsonValueStream({exportedAt:new Date().toISOString(),worldId,state});
 }

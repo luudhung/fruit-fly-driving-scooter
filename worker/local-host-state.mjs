@@ -1,5 +1,4 @@
-import {readJsonLines} from './json-lines.mjs';
-import {parseJsonFields} from './json-fields.mjs';
+import {readJsonStream,jsonValueStream} from './json-stream.mjs';
 export const LOCAL_HOST_TTL_MS=120000;
 export const LOCAL_HOST_HEARTBEAT_MS=5000;
 export const LOCAL_HOST_CHECKPOINT_MS=5000;
@@ -31,40 +30,31 @@ export function mergeLocalHostCheckpoint(current,incoming,lease,now){
  return {...incoming,flies,locations:current.locations};
 }
 
-const encoder=new TextEncoder();
-function jsonLinesStream(lines){
- const iterator=lines[Symbol.iterator]();
- return new ReadableStream({pull(controller){const next=iterator.next();if(next.done)controller.close();else controller.enqueue(encoder.encode(next.value));}});
-}
-/** Encode one resident at a time; never allocate a second complete world JSON
- * string in the 128MB server isolate alongside its historical archive. */
+/** All transports remain ordinary JSON; large event guests and projections are
+ * encoded in bounded chunks too, rather than hidden inside one giant header. */
 export function localHostClaimStream(state,lease){
  const {flies,locations,...world}=state;
- return jsonLinesStream((function*(){
-  const head=JSON.stringify({granted:true,lease,state:world});
-  yield head.slice(0,-2)+'\n,"flies":[\n';
-  let count=0;
-  for(const f of flies)if(f.alive)yield (count++?',':'')+JSON.stringify(f)+'\n';
-  yield ']}}\n';
- })());
+ return jsonValueStream({granted:true,lease,state:{...world,flies:flies.filter(f=>f.alive)}});
 }
-/** JSON framing remains valid ordinary JSON. Strings capture a single atomic
- * worker step before asynchronous compression lets the next tick proceed. */
+/** The live document is immutable while it is owned by a device; export streams
+ * read that accepted step, without materializing a second complete JSON string. */
 export function localHostCheckpointStream(state,metadata){
- const {flies,locations,...world}=state;
- const head=JSON.stringify({...metadata,state:world});
- const lines=[head.slice(0,-2)+'\n',',"flies":[\n',...flies.map((f,i)=>(i?',':'')+JSON.stringify(f)+'\n'),']}}\n'];
- return jsonLinesStream(lines);
+ const {locations,...world}=state;
+ return jsonValueStream({...metadata,state:world});
 }
 export async function readLocalHostCheckpoint(stream,onProgress=()=>{},{includeObserver=true,onState=()=>{}}={}){
- let envelope,opened=false,closed=false;
- for await(const line of readJsonLines(stream)){
-  if(closed)throw Error('trailing checkpoint data');
-  if(!envelope){envelope=includeObserver?JSON.parse(line+'}}'):parseJsonFields(line+'}}',['state']);envelope.state.flies=[];onState(envelope.state);onProgress('header',{headerBytes:line.length});}
-  else if(!opened){if(line!==',"flies":[')throw Error('invalid resident frame');opened=true;}
-  else if(line===']}}')closed=true;
-  else {envelope.state.flies.push(JSON.parse(envelope.state.flies.length?line.slice(1):line));if(envelope.state.flies.length%100===0)onProgress('actors',{actors:envelope.state.flies.length});}
- }
- if(!closed)throw Error('incomplete local checkpoint');
- return envelope;
+ let header=false;
+ const envelope=await readJsonStream(stream,{
+  skipRootKeys:includeObserver?[]:['observer'],
+  onContainer(path,value,bytes){
+   if(path.length===2&&path[0]==='state'&&path[1]==='flies'){
+    header=true;onProgress('header',{headerBytes:bytes});
+   }
+  },
+  onValue(path,value,bytes){
+   if(path.length===3&&path[0]==='state'&&path[1]==='flies'&&(path[2]+1)%100===0)onProgress('actors',{actors:path[2]+1});
+  },
+ });
+ if(!envelope||!envelope.state||!Array.isArray(envelope.state.flies)||!header)throw Error('incomplete local checkpoint');
+ onState(envelope.state);return envelope;
 }

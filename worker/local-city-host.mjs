@@ -1,9 +1,10 @@
 import {restoreState,getRawState,getState,tick,setNeuralSyncEnabled,countries} from './civilization-engine.mjs';
-import {LOCAL_HOST_HEARTBEAT_MS,LOCAL_HOST_CHECKPOINT_MS} from './local-host-state.mjs';
+import {LOCAL_HOST_TTL_MS,LOCAL_HOST_HEARTBEAT_MS,LOCAL_HOST_CHECKPOINT_MS} from './local-host-state.mjs';
 import {projectLocalDocument,diffLocalDocument} from './local-host-delta.mjs';
 import {MAP_VERSION} from './city-map.mjs';
 import {saveLocalRecoveryDraft} from './local-host-recovery.mjs';
 import {compactCheckpointObserver} from './local-observer.mjs';
+import {readJsonStream,jsonValueStream} from './json-stream.mjs';
 setNeuralSyncEnabled(false);
 let api='',session=null,running=false,busy=false,selectedId=null,checkpointBusy=false,controlBusy=false,lastSave=0,lastTick=0,stopping=false;
 let baseline=null,pendingCheckpoint=null,latestPublished=null;
@@ -23,7 +24,14 @@ function applyCommands(commands=[]){
  while(processedCommands.size>128)processedCommands.delete(processedCommands.values().next().value);
 }
 async function request(path,body,compressed=false){
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),55000);
+ const controller=new AbortController(),claim=path.endsWith('/claim');
+ let timeout=setTimeout(()=>controller.abort(),55000);
+ // A large world on a mobile connection may legitimately take more than 55s.
+ // Bound stalled reads and total transfer time separately; real incoming bytes
+ // keep the idle timer alive. Finish before the durable lease expires, leaving
+ // thirty seconds for initialization and its first acknowledged save.
+ const maximum=claim?setTimeout(()=>controller.abort(),Math.max(55000,LOCAL_HOST_TTL_MS-30000)):null;
+ const progress=bytes=>{if(bytes>0){clearTimeout(timeout);timeout=setTimeout(()=>controller.abort(),55000);}};
  try{
   const response=await fetch(api+path,{method:'POST',cache:'no-store',headers:{'content-type':compressed?'application/x-city-delta+gzip':'application/json'},body:compressed?body:JSON.stringify(body),signal:controller.signal});
   if(path.endsWith('/claim')&&response.ok){
@@ -46,24 +54,34 @@ async function request(path,body,compressed=false){
    session=null;baseline=null;pendingCheckpoint=null;send('fenced',{message:reason,recovery});throw Error(reason);
   }
   if(!response.ok)throw Error('session HTTP '+response.status);
-  return await response.json();
- }finally{clearTimeout(timeout);}
+  return claim?await readJsonStream(response.body,{onChunk:progress}):await response.json();
+ }finally{clearTimeout(timeout);if(maximum!==null)clearTimeout(maximum);}
 }
-async function packCheckpoint(payload){
+async function packCheckpointAttempt(payload){
  const controller=new AbortController();let timeout;
  try{
-  let body=new Blob([JSON.stringify(payload)]);
-  if(body.size>12*1024*1024&&payload.observer){
-   payload={...payload,observer:compactCheckpointObserver(payload.observer,{positionsOnly:true})};body=new Blob([JSON.stringify(payload)]);
-  }
-  if(body.size>12*1024*1024){const error=Error('progress delta exceeds the save limit; the device world is retained');error.code='checkpoint_too_large';throw error;}
-  const stream=body.stream().pipeThrough(new CompressionStream('gzip'),{signal:controller.signal});
+  let bytes=0;
+  const counted=jsonValueStream(payload).pipeThrough(new TransformStream({transform(chunk,sink){
+   bytes+=chunk.byteLength;
+   if(bytes>12*1024*1024){const error=Error('progress delta exceeds the save limit; the device world is retained');error.code='checkpoint_too_large';throw error;}
+   sink.enqueue(chunk);
+  }}));
+  const stream=counted.pipeThrough(new CompressionStream('gzip'),{signal:controller.signal});
   // Race the whole preparation, not just fetch: an unresponsive compression
   // stream must not leave checkpointBusy locked while heartbeats stay healthy.
   return await Promise.race([new Response(stream).arrayBuffer(),new Promise((_,reject)=>{
    timeout=setTimeout(()=>{const error=Error('checkpoint compression timed out');controller.abort(error);reject(error);},CHECKPOINT_COMPRESSION_TIMEOUT_MS);
   })]);
  }finally{clearTimeout(timeout);}
+}
+async function packCheckpoint(payload){
+ try{return await packCheckpointAttempt(payload);}
+ catch(error){
+  if(error.code!=='checkpoint_too_large'||!payload.observer)throw error;
+  // Only shorten disposable observer prediction. The exact authoritative patch
+  // stays unchanged, including every identity, brain, balance and simulation step.
+  return packCheckpointAttempt({...payload,observer:compactCheckpointObserver(payload.observer,{positionsOnly:true})});
+ }
 }
 async function save(release=false){
  if(!session||!baseline||checkpointBusy)return false;

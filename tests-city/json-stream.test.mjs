@@ -1,0 +1,45 @@
+import test from'node:test';import assert from'node:assert/strict';
+import{jsonValueStream,readJsonStream}from'../worker/json-stream.mjs';
+import{localHostClaimStream,readLocalHostCheckpoint}from'../worker/local-host-state.mjs';
+const encoder=new TextEncoder();
+function pieces(text,width=7){const bytes=encoder.encode(text);return new ReadableStream({pull(c){if(!bytes.length)return c.close();const p=pieces.parts.get(c)||0;if(p>=bytes.length){pieces.parts.delete(c);c.close();return;}c.enqueue(bytes.slice(p,p+width));pieces.parts.set(c,p+width);}});}pieces.parts=new WeakMap();
+
+test('bounded ordinary JSON streams preserve nested values, Unicode, escapes, arrays and prototype-named own data',async()=>{
+ const input=JSON.parse('{"__proto__":{"ok":true},"constructor":"data","values":[null,true,false,0,-2.5,1e30,"🌈","quote\\\"\\n\\t","\\u0000"],"state":{"flies":[{"id":"R1","brain":{"id":"B1"}}]}}');
+ input.long='🌈"\\'.repeat(100000);input.skip=undefined;
+ const stream=jsonValueStream(input),reader=stream.getReader(),parts=[];let largest=0;
+ while(true){const n=await reader.read();if(n.done)break;parts.push(n.value);largest=Math.max(largest,n.value.byteLength);}
+ assert.ok(largest<=65536);const text=new TextDecoder().decode(Buffer.concat(parts));assert.deepEqual(JSON.parse(text),JSON.parse(JSON.stringify(input)));
+ assert.deepEqual(await readJsonStream(pieces(text,97)),JSON.parse(JSON.stringify(input)));assert.equal({}.ok,undefined);
+});
+
+test('legacy huge headers decode incrementally and can skip an observer graph before materializing it',async()=>{
+ const observer={foreignVisitors:Array.from({length:2000},(_,i)=>({id:'V'+i,photo:'x'.repeat(300)}))},state={worldId:'W',mapVersion:48,simulationAgeSeconds:100,northF1:{previousTours:[{charters:[{guests:[{id:'F1',brain:{id:'F1-BRAIN',memory:{note:'keep me'}}}]}]}]},flies:[{id:'R1',alive:true,health:90,x:2,z:3,money:67,brain:{id:'B1',weights:[1,2,3]}}]};
+ const {flies,...world}=state,header=JSON.stringify({observer,state:world});const text=header.slice(0,-2)+'\n,"flies":[\n'+JSON.stringify(flies[0])+'\n]}}\n';let chunks=0,progress=[];
+ const ignored=await readJsonStream(pieces(text,4096),{skipRootKeys:['observer'],onChunk(){chunks++;}});assert.equal(ignored.observer,undefined);assert.deepEqual(ignored.state,state);assert.ok(chunks>100);
+ const decoded=await readLocalHostCheckpoint(pieces(text,13),(stage,info)=>progress.push({stage,...info}),{includeObserver:false});assert.deepEqual(decoded.state,state);assert.equal(decoded.observer,undefined);assert.ok(progress.some(p=>p.stage==='header'));
+});
+
+test('new claim streams remain regular JSON and retain the exact living authoritative delta base',async()=>{
+ const state={worldId:'W',mapVersion:48,simulationAgeSeconds:50,locations:[{id:'private-dynamic'}],northF1:{event:{charters:[{guests:[{id:'G',money:40,brain:{id:'GB',weights:[1,2]}}]}]}},flies:[{id:'A',alive:true,money:55,brain:{id:'B'}},{id:'OLD',alive:false,brain:{id:'OLD-BRAIN'}}]};
+ const body=await new Response(localHostClaimStream(state,{token:'secret',epoch:3})).text();const ordinary=JSON.parse(body),incremental=await readLocalHostCheckpoint(pieces(body,11));assert.deepEqual(incremental,ordinary);assert.equal(ordinary.state.flies.length,1);assert.equal(ordinary.state.flies[0].brain.id,'B');assert.equal(ordinary.state.northF1.event.charters[0].guests[0].brain.id,'GB');assert.equal(ordinary.state.locations,undefined);
+});
+
+test('malformed/truncated JSON, trailing data and invalid escapes are rejected, including ignored projections',async()=>{
+ for(const text of ['{"x":1','{"x":1,}','[1,]','{"x":+1}','{"x":01}','{"x":true} {}','{"observer":{"x":"\\q"},"state":{}}','{"observer":"\\u00x0"}','[true false]','{"x":NaN}','"unclosed'])await assert.rejects(readJsonStream(pieces(text,1),{skipRootKeys:['observer']}));
+ for(const text of ['0','false','null','[]','{}','{"x":-0,"y":1e-4}'])assert.deepEqual(await readJsonStream(pieces(text,1)),JSON.parse(text));
+});
+
+test('streaming encoding honors JSON toJSON omission, array nulls and boxed primitive values',async()=>{
+ let calls=0;const value={omitted:{toJSON(){calls++;return undefined;}},list:[{toJSON(){return undefined;}},undefined],number:new Number(4),string:new String('hi'),boolean:new Boolean(false),custom:{toJSON(key){return {key};}}};
+ const text=await new Response(jsonValueStream(value)).text();assert.equal(calls,1);assert.deepEqual(JSON.parse(text),{list:[null,null],number:4,string:'hi',boolean:false,custom:{key:'custom'}});
+});
+
+test('selective header reads cancel before a large archive and streaming record consumers can detach completed records',async()=>{
+ const text='{"worldId":"W","mapVersion":48,"discard":{"large":"'+'x'.repeat(100000)+'"},"flies":[INVALID OLD PRIVATE ARCHIVE'+'y'.repeat(100000)+']}';let read=0,cancelled=false;
+ const b=encoder.encode(text),stream=new ReadableStream({pull(c){if(read>=b.length){c.close();return;}c.enqueue(b.slice(read,read+97));read+=97;},cancel(){cancelled=true;}});
+ const header=await readJsonStream(stream,{keepRootKeys:['worldId','mapVersion'],stopBeforeRootKey:'flies'});assert.deepEqual(header,{worldId:'W',mapVersion:48});assert.ok(cancelled);assert.ok(read<b.length+97);
+ const actors=Array.from({length:300},(_,i)=>({id:'R'+i,alive:i%2===0}));let array;
+ const decoded=await readJsonStream(jsonValueStream({flies:actors}),{onContainer(path,v){if(path.length===1&&path[0]==='flies')array=v;},onValue(path,v){if(path.length===2&&path[0]==='flies'&&!v.alive)array.pop();}});
+ assert.equal(decoded.flies.length,150);assert.deepEqual(decoded.flies,actors.filter(f=>f.alive));
+});
