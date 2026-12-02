@@ -1,3 +1,4 @@
+import {CITY_ACTOR_SCALE} from './city-actor-scale.ts';
 import {northF1MovementBlocked,northF1PointRestricted} from '../worker/north-f1-closure.mjs';
 import * as THREE from 'three';
 import {createVehicleIndex,type TrafficActor} from '../worker/traffic.mjs';
@@ -8,7 +9,7 @@ import {motorwaySpeedMultiplier,motorwayMedianBlocked} from '../worker/motorway.
 import {onNorthF1Track} from '../worker/north-f1-map.mjs';
 import {AIRPORT_DEPARTURE_ROAD,AIRPORT_DEPARTURE_DROPOFFS,airportDepartureRoadLevels} from '../worker/airport-departure-roads.mjs';
 
-export const CAR_HALF_WIDTH=.93,CAR_HALF_LENGTH=2.1;
+export const CAR_HALF_WIDTH=.93*CITY_ACTOR_SCALE,CAR_HALF_LENGTH=2.1*CITY_ACTOR_SCALE;
 /** East-facing curb space on the main-city approach, before the west-bank underpass. */
 export const PLAYER_CAR_PARKING=Object.freeze({x:342,z:3.25,heading:Math.PI/2,ground:.2});
 export type CarInput={throttle:number;steer:number;brake?:boolean};
@@ -157,8 +158,8 @@ export class PlayerCar{
   this.heading=heading;this.x=x;this.z=z;this.ground=ground;
  }
  driverPosition(){
-  const side=.38,forward=-.30*Math.cos(this.pitch)-1.45*Math.sin(this.pitch);
-  return {x:this.x+side*Math.cos(this.heading)+forward*Math.sin(this.heading),y:this.ground+1.45*Math.cos(this.pitch)-.30*Math.sin(this.pitch),z:this.z-side*Math.sin(this.heading)+forward*Math.cos(this.heading)};
+  const side=.38*CITY_ACTOR_SCALE,forward=(-.30*Math.cos(this.pitch)-1.45*Math.sin(this.pitch))*CITY_ACTOR_SCALE;
+  return {x:this.x+side*Math.cos(this.heading)+forward*Math.sin(this.heading),y:this.ground+(1.45*Math.cos(this.pitch)-.30*Math.sin(this.pitch))*CITY_ACTOR_SCALE,z:this.z-side*Math.sin(this.heading)+forward*Math.cos(this.heading)};
  }
  exitPosition(){return carExitPosition(this.x,this.z,this.ground,this.trackClosed);}
 }
@@ -203,7 +204,7 @@ export class PlayerCarVisual{
   boxes(0xc95143,[[-.65,.64,-2.085,.32,.16,.025],[.65,.64,-2.085,.32,.16,.025]]);
   this.wheel.position.set(.38,.98,.40);this.wheel.rotation.x=-.35;
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.12,.014,6,20),new THREE.MeshStandardMaterial({color:0x111719,roughness:.8}));
-  this.wheel.add(ring);this.root.add(this.wheel);this.root.name='viewer-personal-car';scene.add(this.root);
+  this.wheel.add(ring);this.root.add(this.wheel);this.root.name='viewer-personal-car';this.root.scale.setScalar(CITY_ACTOR_SCALE);scene.add(this.root);
  }
  sync(car:PlayerCar){this.root.position.set(car.x,car.ground,car.z);this.root.rotation.set(-car.pitch,car.heading,0,'YXZ');this.wheel.rotation.z=car.steering*.65;}
 }

@@ -1,3 +1,4 @@
+import {nextFreeQuotaResetAt,isFreeDurationQuotaError} from './free-quota.mjs';
 import {readJsonStream,jsonValueStream} from '../../worker/json-stream.mjs';
 import {MAP_VERSION} from '../../worker/city-map.mjs';
 import {projectLocalDocument,applyLocalDelta,localDocumentState} from '../../worker/local-host-delta.mjs';
@@ -21,7 +22,7 @@ import {
 } from "../../worker/civilization-engine.mjs";
 
 const DEFAULT_WORLD_ID = "WORLD-A";
-const DEFAULT_ALARM_INTERVAL_MS = 5_000;
+const DEFAULT_ALARM_INTERVAL_MS = 15_000;
 const DEFAULT_IDLE_MAX_STEPS = 90;
 const ACTIVE_PERSIST_INTERVAL_MS = 60_000;
 const MAX_RECOVERY_SECONDS = 15;
@@ -63,6 +64,7 @@ export class CivilizationWorld extends DurableObject {
     this.nextAlarmAtMs = null;
     this.queue = Promise.resolve();
     this.checkpointQueue = Promise.resolve();
+    this.lastHeartbeatPersistMs = 0;
     this.localHost=null;this.localEpoch=0;this.localDocument=null;this.localObserver=null;this.localJournalMeta=null;this.archiveDormant=false;this.engineHydrated=false;
     this.baseKnownIds=new Set();this.baseAliveIds=new Set();
     // Incident-only read access to the last accepted journal, without loading
@@ -477,7 +479,12 @@ export class CivilizationWorld extends DurableObject {
         const progressAt=Math.max(Number(lease.startedAt||0),Number(this.localJournalMeta?.savedAtMs||0));
         const stalled=!lease.leaving&&progressAt>0&&now-progressAt>LOCAL_HOST_TTL_MS*2;
         const renewed={...lease,...(stalled?{leaving:true}:{}),expiresAt:stalled?now:lease.leaving?lease.expiresAt:now+LOCAL_HOST_TTL_MS};
-        await this.ctx.storage.put('localHostLease',renewed);this.localHost=renewed;
+        // Every successful checkpoint already commits this same lease. Avoid
+        // spending another SQL row every five seconds just to duplicate it.
+        if(stalled||lease.leaving||now-progressAt>=30000&&now-this.lastHeartbeatPersistMs>=30000){
+          await this.ctx.storage.put('localHostLease',renewed);this.lastHeartbeatPersistMs=now;
+        }
+        this.localHost=renewed;
         if(stalled){this.lastCheckpointError={at:now,error:'browser_checkpoint_stalled'};return json({error:'local_checkpoint_stalled'},409);}
         return json({ok:true,expiresAt:renewed.expiresAt,sequence:renewed.sequence,commands:renewed.commands||[]});
       }
@@ -660,13 +667,36 @@ export class CivilizationWorld extends DurableObject {
   }
 }
 
+// Avoid hammering an account-wide hard limit. This is an in-isolate circuit
+// breaker only; every client also receives an explicit deadline for its retries.
+let freeQuotaUntil=0;
+function freeQuotaResponse(){
+  return json({error:'cloudflare_free_duration_exhausted',retryAt:freeQuotaUntil},503,{
+    'retry-after':String(Math.max(1,Math.ceil((freeQuotaUntil-Date.now())/1000))),
+    'x-city-retry-at':String(freeQuotaUntil),
+    'access-control-expose-headers':'retry-after,x-city-retry-at',
+  });
+}
 export default {
   scheduled(_event, env, ctx) {
-    ctx.waitUntil(env.CIVILIZATION.getByName(env.CIV_WORLD_ID || DEFAULT_WORLD_ID).watchdog());
+    if(Date.now()<freeQuotaUntil)return;
+    ctx.waitUntil(env.CIVILIZATION.getByName(env.CIV_WORLD_ID || DEFAULT_WORLD_ID).watchdog().catch(error=>{
+      if(!isFreeDurationQuotaError(error))throw error;
+      freeQuotaUntil=nextFreeQuotaResetAt();
+      console.warn(JSON.stringify({event:'city_free_duration_exhausted',retryAt:freeQuotaUntil}));
+    }));
   },
-  fetch(request, env) {
+  async fetch(request, env) {
+    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:corsHeaders()});
+    if(Date.now()<freeQuotaUntil)return freeQuotaResponse();
     const worldId = env.CIV_WORLD_ID || DEFAULT_WORLD_ID;
     const id = env.CIVILIZATION.idFromName(worldId);
-    return env.CIVILIZATION.get(id).fetch(request);
+    try{return await env.CIVILIZATION.get(id).fetch(request);}
+    catch(error){
+      if(!isFreeDurationQuotaError(error))throw error;
+      freeQuotaUntil=nextFreeQuotaResetAt();
+      console.warn(JSON.stringify({event:'city_free_duration_exhausted',retryAt:freeQuotaUntil}));
+      return freeQuotaResponse();
+    }
   },
 };

@@ -8,7 +8,7 @@ import {readJsonStream,jsonValueStream} from './json-stream.mjs';
 setNeuralSyncEnabled(false);
 let api='',session=null,running=false,busy=false,selectedId=null,checkpointBusy=false,controlBusy=false,lastSave=0,lastTick=0,stopping=false;
 let baseline=null,pendingCheckpoint=null,latestPublished=null;
-let recovery=null;
+let recovery=null,quotaRetryAt=0,draftBusy=false;
 // A heartbeat proves network reachability, not that the city is being saved.
 // Let a broken writer's lease expire so the cloud can resume its last good step.
 const SAVE_RENEWAL_GRACE_MS=Math.max(60000,LOCAL_HOST_CHECKPOINT_MS*12);
@@ -23,7 +23,21 @@ function applyCommands(commands=[]){
  }
  while(processedCommands.size>128)processedCommands.delete(processedCommands.values().next().value);
 }
+const quotaError=()=>Object.assign(Error('cloudflare_free_duration_exhausted'),{code:'cloudflare_free_duration_exhausted',retryAt:quotaRetryAt});
+async function retainQuotaDraft(){
+ if(!session||!baseline||draftBusy||busy)return false;
+ draftBusy=true;
+ const owner=session,age=Number(getRawState().simulationAgeSeconds),savedAge=Number(baseline.world.simulationAgeSeconds);
+ try{
+  const document=structuredClone(projectLocalDocument(getRawState()));
+  const saved=await saveLocalRecoveryDraft(api,{worldId:document.world.worldId,mapVersion:MAP_VERSION,epoch:owner.epoch,sequence:owner.sequence,savedAge,age,capturedAt:Date.now(),reason:'cloudflare_free_duration_exhausted',document});
+  if(session===owner){recovery={unsaved:age>savedAge,saved,age,savedAge};send('local-draft',{recovery});}
+  return saved;
+ }catch{if(session===owner){recovery={unsaved:age>savedAge,saved:false,age,savedAge};send('local-draft',{recovery});}return false;}
+ finally{draftBusy=false;}
+}
 async function request(path,body,compressed=false){
+ if(Date.now()<quotaRetryAt)throw quotaError();
  const controller=new AbortController(),claim=path.endsWith('/claim');
  let timeout=setTimeout(()=>controller.abort(),55000);
  // A large world on a mobile connection may legitimately take more than 55s.
@@ -37,6 +51,12 @@ async function request(path,body,compressed=false){
   if(path.endsWith('/claim')&&response.ok){
    const token=response.headers.get('x-city-host-token'),epoch=Number(response.headers.get('x-city-host-epoch'));
    if(token&&Number.isSafeInteger(epoch))send('lease',{lease:{token,epoch}});
+  }
+  if(response.status===503){
+   const rejection=await response.json().catch(()=>null);
+   if(rejection?.error==='cloudflare_free_duration_exhausted'&&Number.isFinite(Number(rejection.retryAt))&&Number(rejection.retryAt)>Date.now()){
+    quotaRetryAt=Number(rejection.retryAt);send('quota',{retryAt:quotaRetryAt});throw quotaError();
+   }
   }
   if(response.status===409){
    const rejection=await response.json().catch(()=>null),reason=typeof rejection?.error==='string'?rejection.error:'local_session_replaced';
@@ -85,6 +105,7 @@ async function packCheckpoint(payload){
 }
 async function save(release=false){
  if(!session||!baseline||checkpointBusy)return false;
+ if(Date.now()<quotaRetryAt){await retainQuotaDraft();return false;}
  checkpointBusy=true;
  const owner=session,retrying=Boolean(pendingCheckpoint);let sent=0;
  try{
@@ -103,7 +124,7 @@ async function save(release=false){
    sent++;
    if(session!==owner)return false;
    if(receipt.sequence!==packet.sequence)throw Error('checkpoint sequence was not acknowledged');
-   baseline=packet.document;owner.sequence=receipt.sequence;pendingCheckpoint=null;lastSave=Date.now();
+   baseline=packet.document;owner.sequence=receipt.sequence;pendingCheckpoint=null;lastSave=Date.now();quotaRetryAt=0;
    applyCommands(receipt.commands);
    send('saved',{savedAt:lastSave,savedAge:baseline.world.simulationAgeSeconds});
    if(packet.release){running=false;session=null;baseline=null;return true;}
@@ -114,7 +135,7 @@ async function save(release=false){
    if(!release&&(!retrying||sent>=2||baseline.world.simulationAgeSeconds>=getRawState().simulationAgeSeconds))return true;
   }while(session===owner);
   return false;
- }catch(error){console.warn('[local-city checkpoint]',String(error));send('sync-pending',{message:String(error)});return false;}
+ }catch(error){if(error.code==='cloudflare_free_duration_exhausted')await retainQuotaDraft();console.warn('[local-city checkpoint]',String(error));send('sync-pending',{message:String(error)});return false;}
  finally{checkpointBusy=false;}
 }
 async function start(resume=null){
@@ -126,7 +147,7 @@ async function start(resume=null){
    if(result.updateRequired){send('update-required',{mapVersion:result.mapVersion,clientMapVersion:MAP_VERSION,recovery});return;}
    send('observer');return;
   }
-  session=result.lease;processedCommands.clear();pendingCheckpoint=null;
+  session=result.lease;quotaRetryAt=0;processedCommands.clear();pendingCheckpoint=null;
   recovery=null;
   // Capture the agreed server base before restoration adds local runtime data.
   baseline=structuredClone(projectLocalDocument(result.state));
@@ -168,7 +189,7 @@ async function advance(){
  finally{busy=false;}
 }
 async function heartbeat(){
- if(!session||!running||controlBusy)return;
+ if(!session||!running||controlBusy||Date.now()<quotaRetryAt)return;
  if(Date.now()-lastSave>SAVE_RENEWAL_GRACE_MS){send('sync-pending',{message:'waiting for a durable checkpoint before renewing simulation ownership'});return;}
  controlBusy=true;
  try{

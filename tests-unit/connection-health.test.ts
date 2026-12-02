@@ -195,3 +195,12 @@ test('a pending device handoff retains the confirmed scene without a duplicate l
  assert.equal(v.calls,0);assert.equal(v.snapshot,snapshot);assert.equal(v.connectionLabel.textContent,'LOADING CITY ON THIS DEVICE');
  assert.equal(v.connectionHealth.view(100000).failures,0,'an in-progress handoff is not a failed observer response');
 });
+
+test('an exhausted Free service surfaces its reset time without decoding an invalid observer scene',async()=>{
+ let read=false;
+ await assert.rejects(requestCitySnapshot('https://city.test/state',{
+  fetcher:async()=>Response.json({error:'cloudflare_free_duration_exhausted',retryAt:100000},{status:503}),
+  read:async()=>{read=true;return {};},usable:()=>true,
+ }),error=>{const quota=error as Error&{code?:string;retryAt?:number};return quota.code==='cloudflare_free_duration_exhausted'&&quota.retryAt===100000;});
+ assert.equal(read,false);
+});

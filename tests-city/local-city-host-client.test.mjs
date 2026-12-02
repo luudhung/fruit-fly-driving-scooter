@@ -11,11 +11,13 @@ function fixture(options={}){
  const lease={protocol:3,token:'test-owner',epoch:4,sequence:0,...(options.catchupGameSeconds!=null?{catchupGameSeconds:options.catchupGameSeconds}:{})};
  let state=structuredClone(initial),remote=structuredClone(projectLocalDocument(initial)),sequence=0,now=1000,receiptLost=false,heartbeatResolve,compressionCalls=0,tickResolve,claimChunks=0;
  const intervals=[],timeouts=[],messages=[],calls=[],packets=[],drafts=[];
+ let recoveryResolve;const deferredRecovery=new Promise(resolve=>{recoveryResolve=resolve;});
  const deferredHeartbeat=new Promise(resolve=>{heartbeatResolve=resolve;});
  const deferredTick=new Promise(resolve=>{tickResolve=resolve;});const ticks=[];
  const fetch=async(url,init)=>{
   const path=new URL(url).pathname.split('/').at(-1);calls.push(path);
   if(path==='claim'){
+   if(options.quotaClaim)return Response.json({error:'cloudflare_free_duration_exhausted',retryAt:options.quotaClaim},{status:503});
    assert.equal(JSON.parse(init.body).clientMapVersion,initial.mapVersion);
    const result=options.updateRequired?{granted:false,updateRequired:true,mapVersion:initial.mapVersion+1}:{granted:true,lease,state:structuredClone(initial)};
    if(!options.streamClaim)return Response.json(result);
@@ -31,6 +33,7 @@ function fixture(options={}){
    return response;
   }
   if(path==='heartbeat'){
+   if(options.quotaUntil)return Response.json({error:'cloudflare_free_duration_exhausted',retryAt:options.quotaUntil},{status:503});
    if(options.holdHeartbeat)await deferredHeartbeat;
    if(options.unavailable)return Response.json({error:'temporarily_unavailable'},{status:503});
    return Response.json({ok:true,sequence,commands:[]});
@@ -40,6 +43,7 @@ function fixture(options={}){
   assert.equal(init.headers['content-type'],'application/x-city-delta+gzip');
   const bytes=Buffer.from(init.body),payload=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
   packets.push({bytes:Buffer.from(bytes),payload});
+  if(options.quotaUntil)return Response.json({error:'cloudflare_free_duration_exhausted',retryAt:options.quotaUntil},{status:503});
   if(options.unavailable)return Response.json({error:'temporarily_unavailable'},{status:503});
   if(options.fenceCheckpoint)return Response.json({error:'local_session_replaced'},{status:409});
   if(options.rejectCheckpoint)return Response.json({error:'invalid_local_request'},{status:400});
@@ -58,7 +62,7 @@ function fixture(options={}){
   compactCheckpointObserver,LOCAL_HOST_TTL_MS,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,jsonValueStream,
   readJsonStream:(stream,options={})=>readJsonStream(stream,{...options,onChunk:(...args)=>{claimChunks++;options.onChunk?.(...args);}}),
   JSON:{parse:JSON.parse,stringify(value){assert.ok(!value?.patch,'the full progress packet must be streamed instead of duplicated as one JSON string');return JSON.stringify(value);}},
-  saveLocalRecoveryDraft:async(api,record)=>{drafts.push(structuredClone({api,record}));return !options.failRecovery;},
+  saveLocalRecoveryDraft:async(api,record)=>{drafts.push(structuredClone({api,record}));if(options.holdRecovery)await deferredRecovery;return !options.failRecovery;},
   postMessage:message=>messages.push(structuredClone(message)),self,fetch,
   setInterval:(callback,ms)=>{intervals.push({callback,ms});return intervals.length;},
   setTimeout:(callback,ms)=>{timeouts.push({callback,ms,active:true});return timeouts.length;},clearTimeout:id=>{if(timeouts[id-1])timeouts[id-1].active=false;},performance:{now:()=>now},Date:class extends Date{static now(){return now;}},
@@ -67,7 +71,7 @@ function fixture(options={}){
  };
  const source=fs.readFileSync(new URL('../worker/local-city-host.mjs',import.meta.url),'utf8').replace(/^import[^\n]*\n/gm,'');
  const run=new Function(...Object.keys(deps),source+'\nreturn {save,heartbeat,advance};')(...Object.values(deps));
- return {...run,intervals,messages,calls,packets,drafts,ticks,get state(){return state;},get remote(){return remote;},get claimChunks(){return claimChunks;},setNow:value=>{now=value;},resolveTick:()=>tickResolve(),resolveHeartbeat:()=>heartbeatResolve(),fireTimeout:ms=>{const timer=timeouts.find(timer=>timer.active&&timer.ms===ms);assert.ok(timer,'expected active timeout');timer.active=false;timer.callback();},
+ return {...run,intervals,messages,calls,packets,drafts,ticks,get state(){return state;},get remote(){return remote;},get claimChunks(){return claimChunks;},setNow:value=>{now=value;},resolveRecovery:()=>recoveryResolve(),resolveTick:()=>tickResolve(),resolveHeartbeat:()=>heartbeatResolve(),fireTimeout:ms=>{const timer=timeouts.find(timer=>timer.active&&timer.ms===ms);assert.ok(timer,'expected active timeout');timer.active=false;timer.callback();},
   start:()=>self.onmessage({data:{type:'start',api:'https://city.test',selectedId:null}}),release:()=>self.onmessage({data:{type:'release'}})};
 }
 async function until(check){for(let i=0;i<100&&!check();i++)await new Promise(resolve=>setImmediate(resolve));assert.ok(check(),'asynchronous worker operation did not finish');}
@@ -223,4 +227,36 @@ test('a stalled claim body aborts its idle read while preserving its early resum
 test('a claim has a total transfer ceiling as well as its renewable idle timer',async()=>{
  const t=fixture({streamClaim:true,holdClaim:true}),starting=t.start();await until(()=>t.claimChunks>0);t.fireTimeout(LOCAL_HOST_TTL_MS-30000);await starting;
  assert.ok(t.messages.some(m=>m.type==='unavailable'));assert.equal(t.messages.some(m=>m.type==='started'),false);
+});
+
+test('daily quota blocks repeated network traffic while active device steps retain complete local recovery drafts',async()=>{
+ const options={quotaUntil:100000},t=fixture(options);await t.start();t.state.simulationAgeSeconds+=600;t.state.flies[0].money=141;
+ assert.equal(await t.save(),false);assert.equal(t.messages.find(m=>m.type==='quota').retryAt,100000);assert.equal(t.drafts.length,1);
+ const calls=t.calls.length;t.setNow(7000);await t.advance();await t.heartbeat();await t.save();
+ assert.equal(t.calls.length,calls,'no request may reach the exhausted service before reset');assert.equal(t.drafts.length,2);
+ assert.equal(t.drafts.at(-1).record.document.actors['FLY-A'].brain.id,'BRAIN-A');assert.equal(t.drafts.at(-1).record.document.actors['FLY-A'].money,141);
+ assert.ok(t.drafts.at(-1).record.age>10600);assert.equal(t.drafts.at(-1).record.savedAge,10000);assert.equal(t.remote.world.simulationAgeSeconds,10000);
+ assert.equal(t.messages.some(m=>m.type==='saved'),false,'device-only recovery is not a cloud receipt');
+ assert.equal(t.messages.some(m=>m.type==='fenced'||m.type==='released'),false);assert.ok(t.messages.some(m=>m.type==='snapshot'&&m.snapshot.simulationAgeSeconds>10600));
+ options.quotaUntil=0;t.setNow(100001);assert.equal(await t.save(),true);assert.ok(t.messages.some(m=>m.type==='saved'));assert.deepEqual(t.packets[0].bytes,t.packets[1].bytes,'the interrupted checkpoint retries verbatim after reset');
+});
+
+test('a quota-denied initial claim cannot spin repeated claim requests before its reset deadline',async()=>{
+ const options={quotaClaim:100000},t=fixture(options);await t.start();assert.equal(t.calls.length,1);assert.equal(t.messages.find(m=>m.type==='quota').retryAt,100000);
+ await t.start();t.setNow(99999);await t.start();assert.equal(t.calls.length,1);assert.equal(t.drafts.length,0);
+ options.quotaClaim=0;t.setNow(100001);await t.start();assert.equal(t.calls.length,2);assert.ok(t.messages.some(m=>m.type==='started'));
+});
+
+test('quota local-draft failures keep the live device document and report unsaved recovery rather than a cloud save',async()=>{
+ const t=fixture({quotaUntil:100000,failRecovery:true});await t.start();t.state.simulationAgeSeconds+=600;
+ await t.save();assert.deepEqual(t.messages.find(m=>m.type==='local-draft').recovery,{unsaved:true,saved:false,age:10600,savedAge:10000});
+ assert.equal(t.state.flies[0].brain.id,'BRAIN-A');assert.equal(t.messages.some(m=>m.type==='saved'),false);
+});
+
+test('quota snapshots hold one atomic recovery write in flight while later five-second attempts do not accumulate clones',async()=>{
+ const options={quotaUntil:100000,holdRecovery:false},t=fixture(options);await t.start();t.state.simulationAgeSeconds+=600;await t.save();
+ options.holdRecovery=true;t.state.flies[0].money=130;const saving=t.save();await until(()=>t.drafts.length===2);
+ t.state.flies[0].money=125;assert.equal(await t.save(),false);assert.equal(t.drafts.length,2);
+ assert.equal(t.drafts[1].record.document.actors['FLY-A'].money,130,'an in-flight database write owns its captured immutable step');
+ t.resolveRecovery();assert.equal(await saving,false);await t.save();assert.equal(t.drafts.length,3);assert.equal(t.drafts[2].record.document.actors['FLY-A'].money,125);
 });

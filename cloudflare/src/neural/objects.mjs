@@ -1,3 +1,4 @@
+import {NEURAL_DURATION_BUDGET_KEY,neuralDailyWallLimit,nextNeuralBudgetAt,reserveNeuralDuration,settleNeuralDuration} from './duration-budget.mjs';
 import {validateNeuralBatch} from '../../../worker/neural-batch-policy.mjs';
 import {DurableObject} from 'cloudflare:workers';
 import {parsePackedGraph,createNeuralState,runNeuralBatch,neuralSnapshotBytes} from './engine.mjs';
@@ -110,20 +111,37 @@ export class FlyWireNeuralCoordinator extends DurableObject{
   return Math.max(360000,writeBudgetInterval,Math.min(3600000,Number(this.env.NEURAL_INTERVAL_MS||360000)));
  }
  steps(){return Math.max(1,Math.min(256,Number(this.env.NEURAL_STEPS_PER_CYCLE||16)));}
+ durationLimit(){return neuralDailyWallLimit(this.env.NEURAL_DAILY_WALL_MS);}
+ durationJitter(){return 1500+[...String(this.env.CIV_WORLD_ID||'WORLD-A')].reduce((n,c)=>(n+c.charCodeAt(0))%4500,0);}
  async ensureRunning(){
-  const alarm=await this.ctx.storage.getAlarm(),pending=await this.ctx.storage.get('cycle');
-  if(!this.running&&(alarm==null||pending&&alarm>Date.now()+3000))await this.ctx.storage.setAlarm(Date.now()+1500);
+  const now=Date.now(),alarm=await this.ctx.storage.getAlarm();
+  const budget=await this.ctx.storage.get(NEURAL_DURATION_BUDGET_KEY),nextAllowedAt=nextNeuralBudgetAt(budget,now,this.durationLimit(),this.durationJitter());
+  if(nextAllowedAt>now){
+   // A persisted partial cycle is not permission to bypass its daily deferral.
+   if(!this.running&&(alarm==null||alarm<nextAllowedAt))await this.ctx.storage.setAlarm(nextAllowedAt);
+   return {scheduled:true,budgetDeferred:true,nextAllowedAt,intervalMs:this.interval(),stepsPerCycle:this.steps()};
+  }
+  const pending=await this.ctx.storage.get('cycle');
+  if(!this.running&&(alarm==null||pending&&alarm>now+3000))await this.ctx.storage.setAlarm(now+1500);
   return {scheduled:true,intervalMs:this.interval(),stepsPerCycle:this.steps()};
  }
  async alarm(){return this.withLock(async()=>{
   this.running=true;
-  // Keep a future alarm through failures and long cold starts, without any open browser.
-  await this.ctx.storage.setAlarm(Date.now()+this.interval());
-  let cycle=await this.ctx.storage.get('cycle');
+  let cycle=null,reservation=null;
   try{
+   const now=Date.now(),budget=await this.ctx.storage.get(NEURAL_DURATION_BUDGET_KEY),nextAllowedAt=nextNeuralBudgetAt(budget,now,this.durationLimit(),this.durationJitter());
+   if(nextAllowedAt>now){await this.ctx.storage.setAlarm(nextAllowedAt);return;}
    if((await this.world().localHostingStatus()).active){
     await this.ctx.storage.setAlarm(Date.now()+60000);return;
    }
+   // Persist the full allowance BEFORE any shard work. A terminated alarm cannot
+   // erase its cost; the next instance starts with the reservation still spent.
+   const reserved=reserveNeuralDuration(budget,Date.now(),crypto.randomUUID(),this.durationLimit());
+   if(!reserved){await this.ctx.storage.setAlarm(nextNeuralBudgetAt(budget,Date.now(),this.durationLimit(),this.durationJitter()));return;}
+   await this.ctx.storage.put(NEURAL_DURATION_BUDGET_KEY,reserved);reservation=reserved.reservation;
+   // Keep a future alarm through failures and long cold starts.
+   await this.ctx.storage.setAlarm(Date.now()+this.interval());
+   cycle=await this.ctx.storage.get('cycle');
    if(!cycle){
     const inputs=await this.world().getNeuralInputs();
     if(inputs.agents.length>MAX_AGENTS)throw Error('Living brain count exceeds free-budget bound');
@@ -154,6 +172,19 @@ export class FlyWireNeuralCoordinator extends DurableObject{
    console.error(JSON.stringify({event:'neural_cycle_error',error:String(error),cycleId:cycle?.id,cursor:cycle?.cursor}));
    await this.world().neuralCycleFailed({error:String(error),cycleId:cycle?.id||null}).catch(()=>{});
    await this.ctx.storage.setAlarm(Date.now()+60000);
-  }finally{this.running=false;}
+  }finally{
+   try{
+    if(reservation){
+     const stored=await this.ctx.storage.get(NEURAL_DURATION_BUDGET_KEY),settled=settleNeuralDuration(stored,reservation,Date.now());
+     await this.ctx.storage.put(NEURAL_DURATION_BUDGET_KEY,settled);
+     const nextAllowedAt=nextNeuralBudgetAt(settled,Date.now(),this.durationLimit(),this.durationJitter());
+     if(nextAllowedAt>Date.now())await this.ctx.storage.setAlarm(nextAllowedAt);
+    }
+   }catch(error){
+    // Storage failure leaves the precharged reservation intact. Do not clear it
+    // or restart the cycle to manufacture a fresh free allowance.
+    console.error(JSON.stringify({event:'neural_duration_budget_failed',error:String(error)}));
+   }finally{this.running=false;}
+  }
  });}
 }

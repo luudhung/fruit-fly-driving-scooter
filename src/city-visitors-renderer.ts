@@ -1,3 +1,4 @@
+import {CITY_ACTOR_SCALE,actorVisualY} from './city-actor-scale.ts';
 import * as THREE from 'three';
 
 type Point={x:number;y?:number;z:number};
@@ -20,12 +21,12 @@ export class CityVisitorsRenderer{
   let n=0;
   for(const job of this.data.taxiJobs||[]){
    if(n>=6)break;const p=this.positions.get(job.driverId)||{x:job.x??0,y:job.y,z:job.z??0};
-   this.dummy.position.set(p.x,(p.y??1.1)+.76,p.z);this.dummy.rotation.set(0,0,0);this.dummy.scale.set(1,1,1);this.dummy.updateMatrix();this.taxis.setMatrixAt(n++,this.dummy.matrix);
+   this.dummy.position.set(p.x,actorVisualY(p.y??1.1,.76),p.z);this.dummy.rotation.set(0,0,0);this.dummy.scale.setScalar(CITY_ACTOR_SCALE);this.dummy.updateMatrix();this.taxis.setMatrixAt(n++,this.dummy.matrix);
   }
   this.taxis.count=n;this.taxis.instanceMatrix.needsUpdate=true;n=0;
   for(const photo of this.data.photos||[]){
    const age=gameNow-photo.at;if(age<0||age>90||n>=16)continue;
-   const p=photo.camera;this.dummy.position.set(p.x,(p.y??1.1)+.9,p.z);this.dummy.scale.setScalar(Math.max(.05,1-age/90));this.dummy.updateMatrix();this.flashes.setMatrixAt(n++,this.dummy.matrix);
+   const p=photo.camera;this.dummy.position.set(p.x,actorVisualY(p.y??1.1,.9),p.z);this.dummy.scale.setScalar(CITY_ACTOR_SCALE*Math.max(.05,1-age/90));this.dummy.updateMatrix();this.flashes.setMatrixAt(n++,this.dummy.matrix);
   }
   this.flashes.count=n;this.flashes.instanceMatrix.needsUpdate=true;
  }

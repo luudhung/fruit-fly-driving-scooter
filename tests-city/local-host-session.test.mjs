@@ -299,7 +299,8 @@ test('gameplay commands accepted during hosting are delivered to the browser and
 test('the neural coordinator does no background brain work while a browser owns the city',async()=>{
  let source=fs.readFileSync(new URL('../cloudflare/src/neural/objects.mjs',import.meta.url),'utf8');
  source=source.slice(source.indexOf('export class FlyWireNeuralCoordinator')).replace('export class','class');
- const Class=new Function('DurableObject',source+';return FlyWireNeuralCoordinator;')(class{constructor(ctx,env){this.ctx=ctx;this.env=env;}});
+ const deps={DurableObject:class{constructor(ctx,env){this.ctx=ctx;this.env=env;}},...await import('../cloudflare/src/neural/duration-budget.mjs')};
+ const Class=new Function(...Object.keys(deps),source+';return FlyWireNeuralCoordinator;')(...Object.values(deps));
  let inputs=0,shards=0,nextAlarm=0;
  const cycle={id:'pending',agents:[{brain_id:'B1'}],cursor:0,completed:0,steps:16};
  const world={localHostingStatus:async()=>({active:true}),getNeuralInputs:async()=>{inputs++;return{agents:[]};}};
@@ -558,4 +559,13 @@ test('a background live export captures its mutable engine before a later tick c
  assert.equal(response.headers.get('content-encoding'),'gzip');t.state.simulationAgeSeconds+=120;t.state.flies[0].money=2;
  const exported=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
  assert.equal(exported.state.simulationAgeSeconds,age);assert.equal(exported.state.flies[0].money,money);assert.equal(exported.state.flies[0].brain.id,'B');
+});
+
+test('fresh durable checkpoints cover heartbeats without redundant SQL writes, while an unsaved lease still renews durably',async()=>{
+ const t=fixture();await t.world.ready;const {lease}=await t.claim();let writes=0;
+ const original=t.world.ctx.storage.put;t.world.ctx.storage.put=async(key,...args)=>{if(key==='localHostLease')writes++;return original(key,...args);};
+ await t.post('heartbeat',lease);await t.post('heartbeat',lease);assert.equal(writes,0,'the recent durable claim already covers ownership');
+ t.world.localHost.startedAt=Date.now()-31000;t.world.localJournalMeta.savedAtMs=Date.now()-31000;
+ assert.equal((await t.post('heartbeat',lease)).status,200);assert.equal(writes,1);assert.ok(t.metadata.get('localHostLease').expiresAt>Date.now()+100000);
+ await t.post('heartbeat',lease);assert.equal(writes,1,'fallback renewal is rate-limited without blocking contact');
 });

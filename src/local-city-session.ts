@@ -1,5 +1,5 @@
 type RecoveryStatus={unsaved:boolean;saved:boolean;age:number;savedAge:number};
-type SessionMessage={type:string;snapshot?:unknown;message?:string;savedAge?:number;mapVersion?:number;recovery?:RecoveryStatus|null;lease?:{token:string;epoch:number}};
+type SessionMessage={type:string;snapshot?:unknown;message?:string;savedAge?:number;mapVersion?:number;retryAt?:number;recovery?:RecoveryStatus|null;lease?:{token:string;epoch:number}};
 export class LocalCitySession{
  private worker:Worker|null=null;
  private retryAt=0;
@@ -10,6 +10,9 @@ export class LocalCitySession{
  syncing=true;
  lastSavedAt=0;
  lastSavedGameAge=0;
+ quotaUntil=0;
+ localRecovery:RecoveryStatus|null=null;
+ deferQuota(retryAt:number){if(Number.isFinite(retryAt)&&retryAt>Date.now()){this.quotaUntil=Math.max(this.quotaUntil,retryAt);this.retryAt=Math.max(this.retryAt,retryAt);this.starting=false;}}
  updateRequired:{mapVersion:number|null;reloadBlocked:boolean;recovery:RecoveryStatus|null}|null=null;
  get preparing(){return this.starting||this.releasing;}
  private readonly onSnapshot:(snapshot:unknown)=>void;
@@ -23,18 +26,20 @@ export class LocalCitySession{
   try{const key='fulllife:resume:'+this.api;if(lease)sessionStorage.setItem(key,JSON.stringify(lease));else if(this.resumeLease()?.token===this.lease?.token)sessionStorage.removeItem(key);}catch{/* Storage may be disabled; normal lease expiry still works. */}
  }
  start(selectedId:string|null){
-  if(this.updateRequired||this.active||this.starting||this.releasing||Date.now()<this.retryAt||document.hidden)return;
+  if(this.updateRequired||this.active||this.starting||this.releasing||Date.now()<Math.max(this.retryAt,this.quotaUntil)||document.hidden)return;
   if(!this.worker){
    this.worker=new Worker(new URL('../worker/local-city-host.mjs',import.meta.url),{type:'module'});
    this.worker.onmessage=({data}:{data:SessionMessage})=>{
     if(data.type==='lease'){this.lease=data.lease||null;this.rememberLease(this.lease);if(document.hidden)this.release();}
     if(data.type==='started'){this.lease=data.lease||null;this.rememberLease(this.lease);this.active=!this.releasing&&!document.hidden;this.starting=false;this.syncing=false;if(document.hidden)this.release();}
     if(data.type==='snapshot'&&this.active)this.onSnapshot(data.snapshot);
-    if(data.type==='saved'){this.syncing=false;this.lastSavedAt=Date.now();this.lastSavedGameAge=Number(data.savedAge||0);}
+    if(data.type==='quota'){this.deferQuota(Number(data.retryAt));this.syncing=true;}
+    if(data.type==='local-draft')this.localRecovery=data.recovery||null;
+    if(data.type==='saved'){if(this.retryAt===this.quotaUntil)this.retryAt=0;this.quotaUntil=0;this.localRecovery=null;this.syncing=false;this.lastSavedAt=Date.now();this.lastSavedGameAge=Number(data.savedAge||0);}
     if(data.type==='sync-pending')this.syncing=true;
     if(['observer','fenced','unavailable','released'].includes(data.type)){
      if(data.type==='released'||data.type==='fenced')this.rememberLease(null);
-     this.active=false;this.starting=false;this.releasing=false;this.lease=null;this.retryAt=Date.now()+10000;
+     this.active=false;this.starting=false;this.releasing=false;this.lease=null;this.retryAt=Math.max(this.quotaUntil,Date.now()+10000);
     }
     if(data.type==='update-required'){
      this.active=false;this.starting=false;this.releasing=false;
@@ -66,7 +71,7 @@ export class LocalCitySession{
  release(){
   if(!this.worker||this.releasing)return;
   this.releasing=true;
-  if(this.lease){
+  if(this.lease&&Date.now()>=this.quotaUntil){
    const body=new Blob([JSON.stringify(this.lease)],{type:'text/plain'});
    try{
     if(!navigator.sendBeacon(this.api+'/api/civilization/local/leave',body))void fetch(this.api+'/api/civilization/local/leave',{method:'POST',body,keepalive:true}).catch(()=>{});

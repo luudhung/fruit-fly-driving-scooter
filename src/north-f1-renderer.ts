@@ -1,3 +1,4 @@
+import {CITY_ACTOR_SCALE} from './city-actor-scale.ts';
 import {northF1ClosureActive,type NorthF1TrackClosure} from '../worker/north-f1-closure.mjs';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -271,7 +272,7 @@ export class NorthF1Renderer {
   const near=cx*cx+cz*cz<850*850;
   const active=this.data?.activeRace;
   let count=0,crew=0;
-  this.tmp.scale.setScalar(1);
+  this.tmp.scale.setScalar(CITY_ACTOR_SCALE);
   if(near&&active&&gameNow<active.endsAt){
    for(const car of active.cars){
     const sample=sampleF1Motion(car.motion,gameNow);
@@ -282,7 +283,7 @@ export class NorthF1Renderer {
     this.body.setMatrixAt(count,this.tmp.matrix);this.dark.setMatrixAt(count,this.tmp.matrix);
     this.body.setColorAt(count,this.color.setHex(car.color));
     if(sample.pitPhase==='changing tyres')for(const offset of [-1.28,1.28,-1.78]){
-     this.tmp.position.set(pose.x+Math.cos(pose.yaw)*offset,pose.y+.36,pose.z-Math.sin(pose.yaw)*offset);
+     this.tmp.position.set(pose.x+Math.cos(pose.yaw)*offset*CITY_ACTOR_SCALE,pose.y+.36*CITY_ACTOR_SCALE,pose.z-Math.sin(pose.yaw)*offset*CITY_ACTOR_SCALE);
      this.tmp.updateMatrix();this.pitCrews.setMatrixAt(crew++,this.tmp.matrix);
     }
     if(++count>=20)break;
@@ -297,7 +298,7 @@ export class NorthF1Renderer {
   this.crowdCount=audience;this.crowd.count=audience;this.tmp.rotation.set(0,0,0);
   for(let i=0;i<audience;i++){
    const seat=this.seats[i];
-   this.tmp.position.set(seat.x,seat.y,seat.z);this.tmp.rotation.y=seat.yaw;
+   this.tmp.position.set(seat.x,seat.y-.33*(1-CITY_ACTOR_SCALE),seat.z);this.tmp.rotation.y=seat.yaw;
    this.tmp.updateMatrix();this.crowd.setMatrixAt(i,this.tmp.matrix);
    this.color.setHSL((i*.6180339)%1,.42,.54+i%3*.09);this.crowd.setColorAt(i,this.color);
   }

@@ -101,3 +101,18 @@ test('without session storage the update remains explicit and never risks an unb
  const t=fixture({storageBlocked:true});t.session.start(null);t.emit({type:'update-required',mapVersion:37});
  assert.equal(t.reloads.length,0);assert.equal(t.session.updateRequired.reloadBlocked,true);
 });
+
+test('quota defers handoff and later census attempts without discarding an active worker or its recovery status',()=>{
+ const t=fixture();t.session.start(null);t.emit({type:'quota',retryAt:100000});t.emit({type:'unavailable'});
+ assert.equal(t.session.quotaUntil,100000);assert.equal(t.session.preparing,false);assert.equal(t.session.active,false);
+ t.setNow(99999);t.session.start(null);assert.equal(t.workers[0].sent.length,1);
+ t.setNow(100001);t.session.start(null);assert.equal(t.workers[0].sent.length,2);t.emit({type:'started',lease:{token:'A',epoch:1}});
+ t.emit({type:'quota',retryAt:200000});t.emit({type:'local-draft',recovery:{unsaved:true,saved:true,age:12000,savedAge:11000}});
+ assert.equal(t.session.active,true);assert.equal(t.session.syncing,true);assert.equal(t.session.localRecovery.saved,true);
+ t.emit({type:'saved',savedAge:12000});assert.equal(t.session.quotaUntil,0);assert.equal(t.session.localRecovery,null);assert.equal(t.session.syncing,false);
+});
+
+test('a quota-limited owner leaves locally without retrying a small network beacon',()=>{
+ const t=fixture();t.session.start(null);t.emit({type:'started',lease:{token:'A',epoch:1}});t.emit({type:'quota',retryAt:100000});
+ t.session.release();assert.equal(t.beacons.length,0);assert.equal((t.workers[0].sent.at(-1) as {type:string}).type,'release');
+});

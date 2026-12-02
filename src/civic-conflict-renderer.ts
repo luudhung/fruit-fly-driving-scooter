@@ -1,3 +1,4 @@
+import {CITY_ACTOR_SCALE,actorVisualY} from './city-actor-scale.ts';
 import * as THREE from 'three';
 import type {CivicSnapshot} from '../worker/civic-conflict.mjs';
 /** Symbolic props follow the same resident positions; the server alone decides civic outcomes. */
@@ -22,9 +23,9 @@ export class CivicConflictRenderer{
   for(const incident of this.data?.active||[])for(const member of incident.members){
    if(n>=24)break;active.add(member.id);if(!member.present)continue;
    const p=this.positions.get(member.id)||{x:member.x??incident.x??0,y:1.1,z:member.z??incident.z??0};
-   d.scale.set(1,1,1);d.rotation.set(0,0,0);d.position.set(p.x+.6,p.y+.65,p.z);d.updateMatrix();this.poles.setMatrixAt(n,d.matrix);
-   d.position.set(p.x+1,p.y+1.1,p.z);d.updateMatrix();this.banners.setMatrixAt(n,d.matrix);this.banners.setColorAt(n,incident.phase==='unrest'?this.colors.unrest:this.colors[member.role]);n++;
-   if(member.equipment){d.position.set(p.x-.55,p.y+.1,p.z);d.updateMatrix();this.equipment.setMatrixAt(e++,d.matrix);}
+   d.scale.setScalar(CITY_ACTOR_SCALE);d.rotation.set(0,0,0);d.position.set(p.x+.6*CITY_ACTOR_SCALE,actorVisualY(p.y,.65),p.z);d.updateMatrix();this.poles.setMatrixAt(n,d.matrix);
+   d.position.set(p.x+CITY_ACTOR_SCALE,actorVisualY(p.y,1.1),p.z);d.updateMatrix();this.banners.setMatrixAt(n,d.matrix);this.banners.setColorAt(n,incident.phase==='unrest'?this.colors.unrest:this.colors[member.role]);n++;
+   if(member.equipment){d.position.set(p.x-.55*CITY_ACTOR_SCALE,actorVisualY(p.y,.1),p.z);d.updateMatrix();this.equipment.setMatrixAt(e++,d.matrix);}
   }
   for(const id of this.positions.keys())if(!active.has(id))this.positions.delete(id);
   this.poles.count=this.banners.count=n;this.equipment.count=e;

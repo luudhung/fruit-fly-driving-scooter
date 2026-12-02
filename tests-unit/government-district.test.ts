@@ -1,3 +1,4 @@
+import {actorVisualY} from '../src/city-actor-scale.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -49,7 +50,7 @@ test('military equipment uses the same displayed member pose as the resident bod
  const renderer=new GovernmentDistrictRenderer(new THREE.Group()),pose={x:795,y:2,z:-590};
  renderer.sync(snapshot([{id:'ARMY-1',x:790,y:1.1,z:-590,armed:true},{id:'ARMY-2',x:792,y:1.1,z:-592,armed:true}]));
  renderer.setMemberPositionSource(id=>id==='ARMY-1'?pose:null);renderer.update(0);assert.equal(renderer.stats.armedMembers,1);
- const helmets=accessory(renderer,'Army member helmets'),m=new THREE.Matrix4();helmets.getMatrixAt(0,m);assert.ok(Math.abs(m.elements[12]-795)<.001);assert.ok(Math.abs(m.elements[13]-2.65)<.001);
+ const helmets=accessory(renderer,'Army member helmets'),m=new THREE.Matrix4();helmets.getMatrixAt(0,m);assert.ok(Math.abs(m.elements[12]-795)<.001);assert.ok(Math.abs(m.elements[13]-actorVisualY(2,.65))<.001);
  pose.x=798;renderer.update(1);helmets.getMatrixAt(0,m);assert.ok(Math.abs(m.elements[12]-798)<.001,'equipment follows frame interpolation, not stale snapshot positions');
  renderer.setMemberPositionSource(()=>null);renderer.update(2);assert.equal(renderer.stats.armedMembers,0);
 });

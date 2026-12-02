@@ -1,3 +1,4 @@
+import {CITY_ACTOR_SCALE,actorVisualY} from './city-actor-scale.ts';
 import {buildWestPedestrianPaths} from './west-pedestrian-paths.ts';
 import {regionalAircraftVisibleUntil} from '../worker/regional-empty-rotation.mjs';
 import {updateAviationBeacons} from './aviation-beacons.ts';
@@ -519,6 +520,18 @@ function refreshConnectionHealth(){
    :'This page uses an older city map. One automatic reload loads the current simulator; repeated reload loops are disabled.';
   return;
  }
+ if(Date.now()<localCity.quotaUntil){
+  const resume=new Date(localCity.quotaUntil).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  if(localCity.active){
+   const alive=snapshot?.flies?.filter(f=>f.alive).length||0;
+   setConnection('connecting',`${alive} ALIVE · DEVICE RUNNING · CLOUD PAUSED`);
+   connection.title=`Cloudflare Free daily duration is exhausted until ${resume}. This device continues simulating; latest private progress is ${localCity.localRecovery?.saved?'backed up on this device':'waiting for a local backup'}. It is not saved to the cloud yet.`;
+  }else{
+   setConnection('connecting',`CLOUD FREE LIMIT · RESUMES ${resume}`);
+   connection.title='Cloudflare Free has reached its daily compute duration limit. The last confirmed city view stays visible. Requests resume automatically after the provider resets its quota.';
+  }
+  return;
+ }
  if(localCity.active){
   const alive=snapshot?.flies?.filter(f=>f.alive).length||0;
   setConnection('authoritative',`${alive} ALIVE · RUNNING ON THIS DEVICE${localCity.syncing?' · SAVE PENDING':''}`);
@@ -885,7 +898,7 @@ function updateHeliTourState(flies:FlyState[]){
 
 let nextHealthProbeAt=0;
 async function probeCityHealth(){
-  if(document.hidden||navigator.onLine===false||Date.now()<nextHealthProbeAt)return;
+  if(document.hidden||navigator.onLine===false||Date.now()<nextHealthProbeAt||Date.now()<localCity.quotaUntil)return;
   nextHealthProbeAt=Date.now()+45_000;
   try{
     await requestCitySnapshot(`${apiBase}/health?view=brief`,{
@@ -894,7 +907,9 @@ async function probeCityHealth(){
     });
     connectionHealth.reachable(Date.now());
     refreshConnectionHealth();
-  }catch{
+  }catch(error){
+    const quota=error as {code?:string;retryAt?:number};
+    if(quota?.code==='cloudflare_free_duration_exhausted')localCity.deferQuota(Number(quota.retryAt));
     // A lightweight probe never turns a failed census into a live snapshot.
   }
 }
@@ -909,6 +924,7 @@ function restoreCachedSnapshot(){
 }
 
 async function fetchSnapshotOnce() {
+  if(Date.now()<localCity.quotaUntil){restoreCachedSnapshot();refreshConnectionHealth();return;}
   if(localCity.updateRequired){refreshConnectionHealth();return;}
   localCity.select(selectedFlyId);
   if(localCity.active)return;
@@ -928,6 +944,8 @@ async function fetchSnapshotOnce() {
       deadlineMs:OBSERVER_TIMEOUT_MS,
     });
   } catch (error) {
+    const quota=error as {code?:string;retryAt?:number};
+    if(quota?.code==='cloudflare_free_duration_exhausted')localCity.deferQuota(Number(quota.retryAt));
     connectionHealth.failed();
     console.error("[fulllife] civilization fetch failed", error);
     restoreCachedSnapshot();
@@ -1540,7 +1558,7 @@ const flyPickables=residentBodies.pickables;
 
 function createFlyVisual(id: string): FlyVisual {
   const group = new THREE.Group();
-  group.scale.setScalar(graphicsPreset === "low" ? 1.55 : graphicsPreset === "medium" ? 1.35 : 1.18);
+  group.scale.setScalar(CITY_ACTOR_SCALE * (graphicsPreset === "low" ? 1.55 : graphicsPreset === "medium" ? 1.35 : 1.18));
 
   const halo = new THREE.Mesh(
     new THREE.RingGeometry(0.62, 0.82, 10),
@@ -1589,7 +1607,7 @@ function syncFlyMeshes(flies: FlyState[]) {
       newVisuals++;
       visual = createFlyVisual(fly.id);
       visual.current.set(fly.x, fly.y, fly.z);
-      visual.group.position.copy(visual.current);
+      visual.group.position.copy(visual.current);visual.group.position.y=actorVisualY(visual.current.y);
       flyVisuals.set(fly.id, visual);
     }
     visual.target.set(fly.x, fly.y, fly.z);
@@ -1610,7 +1628,7 @@ function syncFlyMeshes(flies: FlyState[]) {
     if(fly.currentLocationId==="rooftop"&&!fly.traveling)visual.group.visible=true;
     const ageScale = fly.ageYears < 18 ? 0.62 + fly.ageYears / 45 : fly.ageYears > 80 ? 0.9 : 1;
     const visibilityScale = graphicsPreset === "low" ? 1.55 : graphicsPreset === "medium" ? 1.35 : 1.18;
-    visual.group.scale.setScalar(ageScale * visibilityScale);
+    visual.group.scale.setScalar(CITY_ACTOR_SCALE * ageScale * visibilityScale);
     (visual.halo.material as THREE.MeshBasicMaterial).opacity = .85;visual.halo.visible=selectedFlyId===fly.id;
     const emoji = flyStatusEmoji(fly);
     const showStatus = Boolean(emoji) && selectedFlyId===fly.id;
@@ -1949,12 +1967,12 @@ function animate(now = performance.now()) {
     if(visual.route.length&&visual.current.distanceTo(next)<.35)visual.route.shift();
     const vessel=latestFlyStates.get(id)?.militaryShipId&&militaryCrewShips.get(id);
     if(vessel){const aboard=militaryCrewPose(gameNow,vessel,id);visual.current.set(aboard.x,aboard.y,aboard.z);visual.target.copy(visual.current);}
-    visual.group.position.copy(visual.current);
+    visual.group.position.copy(visual.current);visual.group.position.y=actorVisualY(visual.current.y);
     visitorVisuals.updateActor(id,visual.current);
     civicVisuals.updateActor(id,visual.current);
     const viewingSelf=residentEyeSession.actorId===id;
     if(viewingSelf){visual.halo.visible=false;visual.status.visible=false;}
-    residentBodies.add(id,visual.current.x,visual.current.y,visual.current.z,visual.group.scale.x,visual.group.visible&&!viewingSelf);
+    residentBodies.add(id,visual.current.x,actorVisualY(visual.current.y),visual.current.z,visual.group.scale.x,visual.group.visible&&!viewingSelf);
   }
 
   residentBodies.finish();

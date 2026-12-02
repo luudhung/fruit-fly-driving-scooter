@@ -69,7 +69,13 @@ export async function requestCitySnapshot<T>(url: string, options: SnapshotReque
     const response = await (options.fetcher ?? fetch)(url, {
       signal: controller.signal, headers: { Accept: 'application/json' }, cache: 'no-store',
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (!response.ok) {
+      if(response.status===503){
+        const rejection=await response.json().catch(()=>null);
+        if(rejection?.error==='cloudflare_free_duration_exhausted'&&Number.isFinite(Number(rejection.retryAt)))throw Object.assign(new Error(rejection.error),{code:rejection.error,retryAt:Number(rejection.retryAt)});
+      }
+      throw new Error(`HTTP ${response.status}`);
+    }
     const payload = await options.read(response);
     if (!options.usable(payload)) throw new Error('invalid or empty civilization snapshot');
     return payload;

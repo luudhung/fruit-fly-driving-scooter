@@ -1,3 +1,4 @@
+import {CITY_ACTOR_SCALE} from './city-actor-scale.ts';
 import {CityMotion,CITY_ROUTE_PREDICTION_SECONDS} from './city-motion.ts';
 import {SceneViewBudget} from './view-budget.ts';
 import {REGIONAL_TRUCK_LIMIT} from '../worker/regional-freight.mjs';
@@ -58,7 +59,7 @@ export class IndustrialDistrictRenderer{
    if(!motion){motion=new CityMotion(CITY_ROUTE_PREDICTION_SECONDS);this.motions.set(t.id,motion);motion.accept(t,{at:t.at,speed:t.motionSpeed,mode:'car',points:t.routeWaypoints,blocked:t.motionSpeed<=0});}
    motion.advance(dt,gameNow,timeScale);
    const next={x:motion.targetX-motion.x,z:motion.targetZ-motion.z},heading=Math.hypot(next.x,next.z)>.05?Math.atan2(next.x,next.z):t.heading;
-   this.dummy.position.set(motion.x,motion.y-1.1,motion.z);this.dummy.rotation.set(0,heading,0);this.dummy.scale.set(1,1,1);this.dummy.updateMatrix();
+   this.dummy.position.set(motion.x,motion.y-1.1,motion.z);this.dummy.rotation.set(0,heading,0);this.dummy.scale.setScalar(CITY_ACTOR_SCALE);this.dummy.updateMatrix();
    for(const mesh of this.fleet)mesh.setMatrixAt(count,this.dummy.matrix);
    this.fleet[0]?.setColorAt(count,this.colors[(Number(t.id.split('-').at(-1))||0)%this.colors.length]);count++;
   }

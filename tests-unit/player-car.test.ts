@@ -1,3 +1,4 @@
+import {CITY_ACTOR_SCALE} from '../src/city-actor-scale.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PlayerCar,PLAYER_CAR_WORLD,playerCarClear,playerCarGround,PLAYER_CAR_PARKING,CAR_HALF_LENGTH,cityCarClear,cityCarGround,carExitPosition,type CarInput,type CarWorld} from '../src/player-car.ts';
@@ -46,7 +47,7 @@ test('swept substeps stop at a thin obstacle without position or rotation tunnel
 });
 test('the first-person seat remains inside the car and follows heading rather than camera look',()=>{
  const car=new PlayerCar(open);car.enter();const a=car.driverPosition();
- assert.ok(Math.hypot(a.x-car.x,a.z-car.z)<.5);assert.ok(Math.abs(a.y-car.ground-1.45)<.001);
+ assert.ok(Math.hypot(a.x-car.x,a.z-car.z)<.5);assert.ok(Math.abs(a.y-car.ground-1.45*CITY_ACTOR_SCALE)<.001);
  car.heading+=Math.PI;const b=car.driverPosition();assert.ok(Math.abs(a.x+b.x-2*car.x)<.001);assert.ok(Math.abs(a.z+b.z-2*car.z)<.001);
 });
 test('one second of driving agrees at 30, 60 and 120 frames per second, including curbs, ramps and poles',()=>{

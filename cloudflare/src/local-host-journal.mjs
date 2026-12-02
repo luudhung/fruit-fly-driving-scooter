@@ -2,7 +2,9 @@ import {cleanupPastWorld} from '../../worker/expired-world-data.mjs';
 import {projectLocalDocument,applyLocalDelta,localDocumentState} from '../../worker/local-host-delta.mjs';
 import {readLocalHostCheckpoint} from '../../worker/local-host-state.mjs';
 import {jsonValueStream,readJsonStream} from '../../worker/json-stream.mjs';
-const META='local-save:meta',CHUNK=1000000,MAX_ENTRIES=12,MAX_JOURNAL_BYTES=3000000;
+// Retain bounded deltas longer so five-second saves stay below Free SQL write
+// quotas; replay still decodes one entry at a time, never the whole journal.
+const META='local-save:meta',CHUNK=1000000,MAX_ENTRIES=32,MAX_JOURNAL_BYTES=12000000;
 const values=meta=>meta?[...(meta.overlayKeys||[]),...(meta.entries||[]).map(e=>e.key)]:[];
 function overlayStream(document,observer){
  return jsonValueStream({observer:observer||null,state:localDocumentState(document)});
@@ -27,14 +29,17 @@ export async function loadLocalHostJournal(storage,base,baseSavedAtMs=0,onStage=
  // acknowledged newer overlay instead of rejecting every subsequent cold boot.
  if(meta.mapVersion<base.mapVersion)throw Error('incompatible local save journal');
  const parts=[];
- for(const key of meta.overlayKeys){const b=await storage.get(key);if(!b)throw Error('missing local save overlay');parts.push(b);}
+ for(const key of meta.overlayKeys){const b=await storage.get(key,{noCache:true});if(!b)throw Error('missing local save overlay');parts.push(b);}
  onStage('overlay read',{compressedBytes:parts.reduce((n,p)=>n+p.byteLength,0)});
- const overlay=await readLocalHostCheckpoint(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip')),onStage,{includeObserver});
+ let overlay=await readLocalHostCheckpoint(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip')),onStage,{includeObserver});
  if(overlay.state.worldId!==meta.worldId||overlay.state.mapVersion!==meta.mapVersion)throw Error('local save overlay schema mismatch');
  onStage('overlay parsed',{actors:overlay.state.flies.length});
  let document=projectLocalDocument(overlay.state),observer=overlay.observer||null,sequence=meta.overlaySequence;
+ // Replayed COW branches must be collectible, including the original overlay.
+ // Otherwise its full old visitor graph stays pinned beside every newer step.
+ overlay=null;parts.length=0;
  for(const entry of meta.entries){
-  const packed=await storage.get(entry.key);if(!packed)throw Error('missing local save delta');
+  const packed=await storage.get(entry.key,{noCache:true});if(!packed)throw Error('missing local save delta');
   const delta=await readJsonStream(unpack(packed),{skipRootKeys:includeObserver?[]:['observer']});
   if(delta.baseSequence!==sequence||delta.sequence!==sequence+1)throw Error('non-contiguous local save journal');
   document=applyLocalDelta(document,delta.patch);sequence=delta.sequence;if(includeObserver)observer=delta.observer||observer;onStage('delta applied',{sequence});
@@ -58,7 +63,7 @@ export async function saveLocalHostBase(storage,document,lease,{observer=null,la
   overlayKeys,overlaySequence:sequence,entries:[],sequence,age:document.world.simulationAgeSeconds,lastWallClockMs,savedAtMs,journalBytes:0,pendingCommands};
  await storage.transaction(async tx=>{
   const old=await tx.get(META);
-  for(const [i,key]of overlayKeys.entries())await tx.put(key,bytes.slice(i*CHUNK,(i+1)*CHUNK).buffer);
+  for(const [i,key]of overlayKeys.entries())await tx.put(key,bytes.slice(i*CHUNK,(i+1)*CHUNK).buffer,{noCache:true});
   await tx.put(META,meta);
   if(lease)await tx.put('localHostLease',lease);else await tx.delete('localHostLease');
   for(const key of values(old))await tx.delete(key);
@@ -80,7 +85,7 @@ export async function appendLocalHostDelta(storage,document,body,lease,observer)
  await storage.transaction(async tx=>{
   const actual=await tx.get(META);
   if(!actual||actual.generation!==previous.generation||actual.sequence!==body.baseSequence)throw Error('local save commit lost its base');
-  await tx.put(key,bytes);await tx.put(META,meta);
+  await tx.put(key,bytes,{noCache:true});await tx.put(META,meta);
   if(lease)await tx.put('localHostLease',lease);else await tx.delete('localHostLease');
  });
  return meta;

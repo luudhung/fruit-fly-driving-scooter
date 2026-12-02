@@ -1,3 +1,4 @@
+import {CITY_ACTOR_SCALE,actorVisualY} from './city-actor-scale.ts';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GOVERNMENT_BUILDINGS,MILITARY_AIRFIELD,MILITARY_NAVAL_BASE,MILITARY_GATES,MILITARY_PERIMETER_WALLS,militaryAircraftPose,type MilitaryAircraft} from '../worker/government-map.mjs';
@@ -189,13 +190,13 @@ export class GovernmentDistrictRenderer{
    const record=this.military?.ships?.find(s=>s.id===id);ship.visible=Boolean(record&&record.owned!==false);if(!ship.visible)continue;
    const pose=militaryShipPose(gameNow,record!);ship.position.set(pose.x,pose.y,pose.z);ship.rotation.y=pose.heading;this.stats.ships++;
   }
-  const d=this.dummy;let members=0;d.scale.set(1,1,1);d.rotation.set(0,0,0);
+  const d=this.dummy;let members=0;d.scale.setScalar(CITY_ACTOR_SCALE);d.rotation.set(0,0,0);
   for(const member of this.members){
    if(members>=50)break;if(!member.armed||member.indoors||member.onPlane||member.onTrain)continue;
    const p=this.memberPosition?this.memberPosition(member.id):member;if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.z)||p.y!==undefined&&!Number.isFinite(p.y))continue;
    const x=p.x!,y=p.y??1.1,z=p.z!;
-   d.position.set(x,y+.65,z);d.updateMatrix();this.helmets.setMatrixAt(members,d.matrix);
-   d.position.set(x+.48,y+.05,z+.05);d.rotation.x=-.3;d.updateMatrix();this.rifles.setMatrixAt(members++,d.matrix);d.rotation.x=0;
+   d.position.set(x,actorVisualY(y,.65),z);d.updateMatrix();this.helmets.setMatrixAt(members,d.matrix);
+   d.position.set(x+.48*CITY_ACTOR_SCALE,actorVisualY(y,.05),z+.05*CITY_ACTOR_SCALE);d.rotation.x=-.3;d.updateMatrix();this.rifles.setMatrixAt(members++,d.matrix);d.rotation.x=0;
   }
   this.helmets.count=this.rifles.count=members;this.stats.armedMembers=members;
   let shots=0;for(const shot of this.military?.shots||[]){

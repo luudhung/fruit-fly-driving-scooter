@@ -34,7 +34,7 @@ test('rolling living overlays bound journal rows and preserve the exact latest s
  for(let sequence=1;sequence<=40;sequence++){
   const next=change(doc,sequence),patch=diffLocalDocument(doc,next);
   await appendLocalHostDelta(db,next,{epoch:4,sequence,baseSequence:sequence-1,patch},{...lease,sequence},{simulationAgeSeconds:next.world.simulationAgeSeconds});doc=next;
-  assert.ok(db.map.size<=18,'old generations and deltas must be reclaimed');
+  assert.ok(db.map.size<=38,'old generations and deltas must be reclaimed');
  }
  const cold=await loadLocalHostJournal(db,s);assert.deepEqual(cold.document,doc);assert.equal(cold.meta.sequence,40);assert.equal(cold.state.totalTransactions,40);
  await clearLocalHostJournal(db);assert.equal(await db.get('local-save:meta'),undefined);assert.equal([...db.map.keys()].filter(k=>k.startsWith('local-save:')).length,0);
@@ -43,17 +43,17 @@ test('rolling living overlays bound journal rows and preserve the exact latest s
 test('capture time survives both delta writes and rolling compaction independently of receipt time',async()=>{
  const db=storage(),s=base(),lease=owner(),at=Date.now()-10000;let doc=aliveDoc(s);
  await saveLocalHostBase(db,doc,lease,{lastWallClockMs:at});
- for(let sequence=1;sequence<=13;sequence++){
+ for(let sequence=1;sequence<=33;sequence++){
   const next=change(doc,sequence),stateAtMs=at+sequence*100;
   await appendLocalHostDelta(db,next,{epoch:4,sequence,baseSequence:sequence-1,stateAtMs,patch:diffLocalDocument(doc,next)},{...lease,sequence},null);
   const cold=await loadLocalHostJournal(db,s);assert.equal(cold.lastWallClockMs,stateAtMs);assert.ok(cold.savedAtMs>=at+10000);doc=next;
  }
- assert.equal((await loadLocalHostJournal(db,s)).meta.entries.length,0,'the thirteenth write exercised compaction');
+ assert.equal((await loadLocalHostJournal(db,s)).meta.entries.length,0,'the thirty-third write exercised compaction');
 });
 test('a final release checkpoint compacts with its actual sequence and clears ownership atomically',async()=>{
  const db=storage(),s=base(),lease=owner();let doc=aliveDoc(s);await saveLocalHostBase(db,doc,lease);
- for(let sequence=1;sequence<=13;sequence++){const next=change(doc,sequence);await appendLocalHostDelta(db,next,{epoch:4,sequence,baseSequence:sequence-1,patch:diffLocalDocument(doc,next)},sequence===13?null:{...lease,sequence},null);doc=next;}
- assert.equal(await db.get('localHostLease'),undefined);const cold=await loadLocalHostJournal(db,s);assert.equal(cold.meta.sequence,13);assert.equal(cold.document.actors.A.money,76);
+ for(let sequence=1;sequence<=33;sequence++){const next=change(doc,sequence);await appendLocalHostDelta(db,next,{epoch:4,sequence,baseSequence:sequence-1,patch:diffLocalDocument(doc,next)},sequence===33?null:{...lease,sequence},null);doc=next;}
+ assert.equal(await db.get('localHostLease'),undefined);const cold=await loadLocalHostJournal(db,s);assert.equal(cold.meta.sequence,33);assert.equal(cold.document.actors.A.money,116);
 });
 
 test('header-only cold resume retains current money, deaths and births while archival compaction preserves every historical brain',async()=>{

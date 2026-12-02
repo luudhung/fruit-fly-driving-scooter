@@ -38,12 +38,13 @@
   ],
   "vars": {
     "CIV_WORLD_ID": "WORLD-A",
-    "CIV_ALARM_INTERVAL_MS": "5000",
+    "CIV_ALARM_INTERVAL_MS": "15000",
     "CIV_IDLE_MAX_STEPS": "12",
     "NEURAL_ENABLED": "1",
     "NEURAL_ASSET_ORIGIN": "https://fruit-fly-driving-scooter.vercel.app",
     "NEURAL_INTERVAL_MS": "360000",
-    "NEURAL_STEPS_PER_CYCLE": "16"
+    "NEURAL_STEPS_PER_CYCLE": "16",
+    "NEURAL_DAILY_WALL_MS": "3600000"
   },
   "observability": {
     "enabled": true,

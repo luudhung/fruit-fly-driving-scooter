@@ -1,3 +1,4 @@
+import {CITY_ACTOR_SCALE,actorVisualY} from './city-actor-scale.ts';
 import {CityMotion,CITY_ROUTE_PREDICTION_SECONDS,type MotionPlan} from './city-motion.ts';
 import {SceneViewBudget,selectViewBudget} from './view-budget.ts';
 import {signalBarrier,createVehicleIndex,type TrafficActor} from '../worker/traffic.mjs';
@@ -120,7 +121,7 @@ export class PersonalCars{
   }
   if(!driving&&!this.uploadDirty)return;
   if(this.indexAge>=.05){this.headway=createVehicleIndex(this.actors);this.indexAge=0;}
-  const signalSeconds=gameSeconds/timeScale,d=this.dummy;let index=0,cabins=0,wheels=0;d.scale.set(1,1,1);
+  const signalSeconds=gameSeconds/timeScale,d=this.dummy;let index=0,cabins=0,wheels=0;d.scale.setScalar(CITY_ACTOR_SCALE);
   for(const [id,car]of this.cars){
    if(car.hasMotion&&car.motion){car.motion.advance(dt,gameSeconds,timeScale,(from,to)=>this.headway({...from,id},to));car.targetX=car.motion.x;car.targetY=car.motion.y;car.targetZ=car.motion.z;car.route.length=0;}
    const next=car.route[0]||car,tx=car.route.length?next.x:car.targetX,ty=car.route.length?(next.y??car.targetY):car.targetY,tz=car.route.length?next.z:car.targetZ;
@@ -137,10 +138,10 @@ export class PersonalCars{
    if(car.driving&&length*safeFraction>.001)car.heading=Math.atan2(dx,dz);else if(!car.driving)car.heading=car.targetHeading;
    car.actor.vehicleHeading=car.heading;
    const distance=this.view.distanceSquared(car);
-   d.rotation.set(-car.pitch,car.heading,0,'YXZ');d.position.set(car.x,car.y-.31,car.z);d.updateMatrix();this.body.setMatrixAt(index,d.matrix);
+   d.rotation.set(-car.pitch,car.heading,0,'YXZ');d.position.set(car.x,actorVisualY(car.y,-.31),car.z);d.updateMatrix();this.body.setMatrixAt(index,d.matrix);
    if(this.colorsDirty)this.body.setColorAt(index,car.color);index++;
-   if(distance<=260*260){d.position.y=car.y+.24;d.updateMatrix();this.cabin.setMatrixAt(cabins++,d.matrix);}
-   if(distance<=95*95){const sin=Math.sin(car.heading),cos=Math.cos(car.heading);for(const x of [-.9,.9])for(const z of [-1,1]){d.position.set(car.x+x*cos+z*sin,car.y-.61+z*Math.sin(car.pitch),car.z-x*sin+z*cos);d.updateMatrix();this.wheels.setMatrixAt(wheels++,d.matrix);}}
+   if(distance<=260*260){d.position.y=actorVisualY(car.y,.24);d.updateMatrix();this.cabin.setMatrixAt(cabins++,d.matrix);}
+   if(distance<=95*95){const sin=Math.sin(car.heading),cos=Math.cos(car.heading);for(const x of [-.9*CITY_ACTOR_SCALE,.9*CITY_ACTOR_SCALE])for(const z of [-CITY_ACTOR_SCALE,CITY_ACTOR_SCALE]){d.position.set(car.x+x*cos+z*sin,actorVisualY(car.y,-.61)+z*Math.sin(car.pitch),car.z-x*sin+z*cos);d.updateMatrix();this.wheels.setMatrixAt(wheels++,d.matrix);}}
   }
   this.body.count=index;this.cabin.count=cabins;this.wheels.count=wheels;
   this.body.visible=index>0;this.cabin.visible=cabins>0;this.wheels.visible=wheels>0;

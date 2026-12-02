@@ -1,3 +1,4 @@
+import {CITY_ACTOR_SCALE} from './city-actor-scale.ts';
 import * as THREE from 'three';
 import {CityMotion,CITY_ROUTE_PREDICTION_SECONDS} from './city-motion.ts';
 import type {FireServiceSnapshot,EmergencyVehicle} from '../worker/fire-service.mjs';
@@ -52,14 +53,14 @@ export class FireServiceRenderer{
   }
   for(const id of this.vehicles.keys())if(!active.has(id))this.vehicles.delete(id);
  }
- private place(mesh:THREE.InstancedMesh,i:number,x:number,y:number,z:number,yaw:number,scale:[number,number,number],wheel=false){const d=this.dummy;d.position.set(x,y,z);d.rotation.set(0,yaw,wheel?Math.PI/2:0);d.scale.set(...scale);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);}
+ private place(mesh:THREE.InstancedMesh,i:number,x:number,y:number,z:number,yaw:number,scale:[number,number,number],wheel=false){const d=this.dummy;d.position.set(x,y,z);d.rotation.set(0,yaw,wheel?Math.PI/2:0);d.scale.set(scale[0]*CITY_ACTOR_SCALE,scale[1]*CITY_ACTOR_SCALE,scale[2]*CITY_ACTOR_SCALE);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);}
  update(dt:number,gameNow:number,timeScale=120){
   this.elapsed+=Math.min(.1,Math.max(0,dt));let n=0,w=0,t=0,r=0,b=0,q=0;
   for(const v of this.vehicles.values()){
    const e=v.data;if(v.hasMotion){const oldX=v.motion.x,oldZ=v.motion.z;v.motion.advance(dt,gameNow,timeScale);const dx=v.motion.x-oldX,dz=v.motion.z-oldZ;if(Math.hypot(dx,dz)>.001)v.heading=Math.atan2(dx,dz);v.x=v.motion.x;v.y=v.motion.y;v.z=v.motion.z;}
    else{const blend=Math.min(1,dt*7);v.x+=(e.x-v.x)*blend;v.y+=(e.y-v.y)*blend;v.z+=(e.z-v.z)*blend;v.heading=e.heading;}
    const fire=e.kind==='fire',yaw=v.heading,sin=Math.sin(yaw),cos=Math.cos(yaw),y=v.y-1.1;
-   const p=(localX:number,localY:number,localZ:number)=>[v.x+localX*cos+localZ*sin,y+localY,v.z-localX*sin+localZ*cos] as [number,number,number];
+   const p=(localX:number,localY:number,localZ:number)=>[v.x+(localX*cos+localZ*sin)*CITY_ACTOR_SCALE,y+localY*CITY_ACTOR_SCALE,v.z+(-localX*sin+localZ*cos)*CITY_ACTOR_SCALE] as [number,number,number];
    this.place(this.body,n,...p(0,1.2,fire?-.7:-.25),yaw,[2.35,fire?1.5:1.9,fire?4.5:4.4]);
    this.place(this.cabin,n,...p(0,1.25,fire?2.2:2),yaw,[2.35,1.85,1.7]);
    const color=new THREE.Color(fire?0xc6332d:0xece9dc);this.body.setColorAt(n,color);this.cabin.setColorAt(n,color);
