@@ -1,6 +1,6 @@
 import {recoverAirportPassenger,rerouteAirportBoarding} from './airport-passenger-recovery.mjs';
 import {advanceRoadsideRecovery,roadsideRecoveryView} from './roadside-recovery.mjs';
-import {planGateDeparture,prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,urgentArrivalFlights,arrivalNeedsReclearance,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from './airport-ground-dispatch.mjs';
+import {GATE_TURNAROUND_VERSION,planGateDeparture,prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,urgentArrivalFlights,arrivalNeedsReclearance,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from './airport-ground-dispatch.mjs';
 import {airportTerminalForStand,airportTerminalById} from './airport-campus.mjs';
 import {upgradeAirportArrivalExits,visitorArrivalTerminalId,visitorDepartureCompleteAt,visitorDeparturePath,airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorBoardingPose,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
 import {BUILDINGS,LOCATIONS,clearSegment,entrance,pedestrianRoute,vehicleRoute} from './city-map.mjs';
@@ -365,7 +365,9 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
   f.phase='airport-ready';f.action='waiting for the Hansdrex Airline return flight';releaseHotel?.(f);
  }
  function outbound(e,plane,earliest,available=null){
-  if(!airportPlanningTurn(world(),plane)){holdAirportDeparture(plane,now(),'dispatch');return false;}
+  // A deferred replan is not an airfield closure. Retain a previously
+  // accepted taxi/takeoff clearance while this aircraft waits for its turn.
+  if(!airportPlanningTurn(world(),plane))return false;
   const stairs=visitorStairsClearAt(plane,plane.kind==='positioning'?0:plane.guests?.length||plane.arrivingGuests||0,scale())+120;
   earliest=Math.max(now()+120,stairs,emptyAircraftDeadline(plane));
   planGateDeparture(plane,earliest,available||traffic(e,plane.airportId,plane));
@@ -409,7 +411,7 @@ export function createF1Charters({world,signature,admit,intercept,weatherClosed,
    const ready=plane.boardingStartedAt!=null?visitorDepartureCompleteAt(plane,count,scale())+600:visitorStairsClearAt(plane,plane.guests?.length||plane.arrivingGuests||0,scale())+120;
    resumeAirportDeparture(world(),plane,traffic(e,plane.airportId,plane),Math.min(ready,emptyAircraftDeadline(plane)));
   }
-  if(plane.landed&&!plane.departureHold&&!weatherClosed()&&plane.gateTurnaroundVersion!==3&&(plane.outboundAt==null||now()<plane.outboundAt))outbound(e,plane,emptyAircraftDeadline(plane));
+  if(plane.landed&&!plane.departureHold&&!weatherClosed()&&plane.gateTurnaroundVersion!==GATE_TURNAROUND_VERSION&&(plane.outboundAt==null||now()<plane.outboundAt))outbound(e,plane,emptyAircraftDeadline(plane));
   if(plane.landed&&!plane.departureHold&&!weatherClosed()){
    const stairs=visitorStairsClearAt(plane,plane.kind==='positioning'?0:plane.guests?.length||plane.arrivingGuests||0,scale())+120;
    const ready=Math.max(emptyAircraftDeadline(plane),stairs);

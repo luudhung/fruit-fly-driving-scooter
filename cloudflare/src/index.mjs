@@ -306,9 +306,15 @@ export class CivilizationWorld extends DurableObject {
     return this.withLock(async () => {
       await this.ready;
       try {
+        if(this.localHost&&this.localHost.expiresAt>Date.now())return;
         if(await this.compactHistoryIfDue())return;
+        // Loading/restoring, a city decision pass and a full gzip save used to
+        // consume one alarm's 30-second CPU budget together. Finish an overdue
+        // durable save in its own work unit before advancing another city step.
+        if(Date.now()-this.lastPersistMs>=ACTIVE_PERSIST_INTERVAL_MS){
+          await this.persistIfDue(true);return;
+        }
         await this.advanceTo(Date.now(), "alarm");
-        await this.persistIfDue(false);
       } catch (error) {
         console.error(JSON.stringify({event: "city_alarm_failed", error: String(error)}));
       } finally {

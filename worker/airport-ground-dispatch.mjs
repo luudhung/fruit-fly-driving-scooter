@@ -1,5 +1,6 @@
 import {visitorRunwaySlot,visitorRunwayTiming,visitorFlightDuration,visitorStandReleaseSeconds,visitorTouchdownSeconds} from './visitor-aviation.mjs';
 
+export const GATE_TURNAROUND_VERSION=4;
 const planningBudgets=new WeakMap();
 const APPROACH_LEAD=900;
 /** Aircraft already circling cannot wait behind the entire future booking
@@ -26,11 +27,11 @@ export function airportPlanningTurn(state,flight){
  const id=flight.id||[airport,flight.standId,flight.inboundAt].join('|');if(served.has(id))return true;
  if(Number(flight.airportPlanningRetryAt||0)>now)return false;
  const queues=state.airportPlanningQueues.airports,queue=queues[airport]||=[];
- const airborne=Boolean(flight.arrivalHold);
- let item=queue.find(item=>item.id===id);if(item){item.seenAt=now;item.airborne=airborne;}else{item={id,seenAt:now,airborne};queue.push(item);}
+ const airborne=Boolean(flight.arrivalHold),departing=!flight.aircraftGone&&!flight.taxiHold&&Number.isFinite(flight.parkedAt)&&flight.parkedAt<=now&&emptyAircraftDeadline(flight)<=now;
+ let item=queue.find(item=>item.id===id);if(item){item.seenAt=now;item.airborne=airborne;item.departing=departing;}else{item={id,seenAt:now,airborne,departing};queue.push(item);}
  // A visible holding aircraft has already left its origin. New ticket/return
  // bookings must not put hundreds of not-yet-dispatched flights ahead of it.
- const first=queue.find(item=>item.airborne)||queue[0];
+ const first=queue.find(item=>item.airborne||item.departing)||queue[0];
  if(served.size>=2||first!==item)return false;
  queue.splice(queue.indexOf(item),1);served.add(id);flight.airportPlanningRetryAt=now+900;return true;
 }
@@ -47,11 +48,8 @@ export function holdAirportDeparture(flight,now,reason='weather'){
 export function resumeAirportDeparture(state,flight,flights,readyAt){
  const now=Number(state.simulationAgeSeconds||0);
  if(!flight.departureHold||!Number.isFinite(readyAt)||readyAt>now||!airportPlanningTurn(state,flight))return false;
- const timing=flight.motionVersion>=1?visitorRunwayTiming(flight,true):null;
- const at=visitorRunwaySlot(now+120,visitorFlightDuration(flight,true),airportOperatingFlights(flights,now),flight.airportId||'city',flight.runwayId,timing);
- flight.outboundAt=at;flight.exitAt=at+visitorFlightDuration(flight,true);
- flight.expectedStandReleaseAt=flight.standReleasedAt=at+visitorStandReleaseSeconds(flight);
- flight.groundDeparturePriorityAt=now;flight.groundDeparturePriorityVersion=3;delete flight.departureHold;return true;
+ planGateDeparture(flight,now+120,airportOperatingFlights(flights,now));
+ flight.groundDeparturePriorityAt=now;flight.groundDeparturePriorityVersion=GATE_TURNAROUND_VERSION;delete flight.departureHold;return true;
 }
 
 export function holdAirportArrival(flight,now,pose,reason='dispatch'){
@@ -75,18 +73,15 @@ export function airportOperatingFlights(flights,now){
 }
 export function prioritizeGroundDeparture(state,flight,flights,readyAt){
  const now=Number(state.simulationAgeSeconds||0);
- if(Number.isFinite(flight.groundDeparturePriorityAt)&&flight.groundDeparturePriorityVersion===3)return false;
+ if(Number.isFinite(flight.groundDeparturePriorityAt)&&flight.groundDeparturePriorityVersion===GATE_TURNAROUND_VERSION)return false;
  if(flight.aircraftGone||flight.taxiHold||!Number.isFinite(flight.parkedAt)||flight.parkedAt>now||!Number.isFinite(readyAt)||readyAt>now||flight.outboundAt!=null&&flight.outboundAt<=now+120)return false;
  const budget=state.airportGroundDispatch||={at:now,counts:{}};if(budget.at!==now){budget.at=now;budget.counts={};}
  const airport=flight.airportId||'city';if(Number(budget.counts[airport]||0)>=2)return false;
  budget.counts[airport]=Number(budget.counts[airport]||0)+1;
- const timing=flight.motionVersion>=1?visitorRunwayTiming(flight,true):null;
- const at=visitorRunwaySlot(now+120,visitorFlightDuration(flight,true),airportOperatingFlights(flights,now),airport,flight.runwayId,timing);
- // Do not replace an already better clearance. The budget still bounds work.
- if(flight.outboundAt!=null&&at>=flight.outboundAt){if(Number.isFinite(flight.groundDeparturePriorityAt))flight.groundDeparturePriorityVersion=3;return false;}
- flight.outboundAt=at;flight.exitAt=at+visitorFlightDuration(flight,true);
- flight.expectedStandReleaseAt=flight.standReleasedAt=at+visitorStandReleaseSeconds(flight);
- flight.groundDeparturePriorityAt=now;flight.groundDeparturePriorityVersion=3;return true;
+ // The clearance reserves runway time, while the aircraft leaves its gate
+ // immediately. Its wait belongs after pushback on the taxiway, never at the stand.
+ planGateDeparture(flight,now+120,airportOperatingFlights(flights,now));
+ flight.groundDeparturePriorityAt=now;flight.groundDeparturePriorityVersion=GATE_TURNAROUND_VERSION;return true;
 }
 export function priorityArrivalConflict(flight,flights,now){
  if(flight.taxiHold||flight.landed||flight.landedAt!=null||Number.isFinite(flight.touchdownAt)||!Number.isFinite(flight.inboundAt)||flight.inboundAt>now)return false;
@@ -112,6 +107,6 @@ export function planGateDeparture(flight,earliest,flights){
  flight.departureTaxiWaitSeconds=Math.max(0,slot-earliest);flight.outboundAt=earliest;
  flight.exitAt=earliest+visitorFlightDuration(flight,true);
  flight.expectedStandReleaseAt=flight.standReleasedAt=earliest+visitorStandReleaseSeconds(flight);
- flight.gateTurnaroundVersion=3;
+ flight.gateTurnaroundVersion=GATE_TURNAROUND_VERSION;
  return slot;
 }

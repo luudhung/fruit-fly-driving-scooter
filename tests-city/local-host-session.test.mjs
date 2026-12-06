@@ -569,3 +569,15 @@ test('fresh durable checkpoints cover heartbeats without redundant SQL writes, w
  assert.equal((await t.post('heartbeat',lease)).status,200);assert.equal(writes,1);assert.ok(t.metadata.get('localHostLease').expiresAt>Date.now()+100000);
  await t.post('heartbeat',lease);assert.equal(writes,1,'fallback renewal is rate-limited without blocking contact');
 });
+
+
+test('background gzip publication and city decisions occupy separate CPU work units after a cold restore',async()=>{
+ const t=fixture();await t.world.ready;const id=t.state.flies[0].brain.id,at=t.state.simulationAgeSeconds;
+ t.world.lastPersistMs=0;t.world.lastWallClockMs=Date.now()-4000;
+ await t.world.alarm();assert.equal(t.ticks,0,'an overdue save cannot also perform the expensive population pass');
+ assert.equal(t.world.localJournalMeta.age,at);assert.ok(t.world.lastPersistMs>0);
+ t.world.lastWallClockMs=Date.now()-4000;await t.world.alarm();
+ assert.equal(t.ticks,1);assert.ok(t.state.simulationAgeSeconds>at);assert.equal(t.world.localJournalMeta.age,at,'the tick does not immediately gzip the entire city in the same event');
+ const progressed=t.state.simulationAgeSeconds;t.world.lastPersistMs=0;await t.world.alarm();
+ assert.equal(t.ticks,1);assert.equal(t.world.localJournalMeta.age,progressed);assert.equal(t.state.flies[0].brain.id,id);assertArchiveRetained(t);
+});

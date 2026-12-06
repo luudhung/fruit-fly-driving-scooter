@@ -1,7 +1,7 @@
 import {recoverAirportPassenger,rerouteAirportBoarding} from './airport-passenger-recovery.mjs';
 import {provisionDutyMeal} from './duty-meals.mjs';
 import {reserveRoadParking} from './vehicle-parking.mjs';
-import {planGateDeparture,prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival,urgentArrivalFlights,arrivalNeedsReclearance} from './airport-ground-dispatch.mjs';
+import {GATE_TURNAROUND_VERSION,planGateDeparture,prioritizeGroundDeparture,priorityArrivalConflict,emptyAircraftDeadline,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival,urgentArrivalFlights,arrivalNeedsReclearance} from './airport-ground-dispatch.mjs';
 import {airportTerminalForStand,airportTerminalById,AIRPORT_TAXI_BAYS} from './airport-campus.mjs';
 import {AIRPORT_DEPARTURE_ROAD,AIRPORT_DEPARTURE_DROPOFFS,airportDepartureDropoff,airportDepartureDrive} from './airport-departure-roads.mjs';
 import {upgradeAirportArrivalExits,visitorArrivalTerminalId,airportDepartureEntranceFor,airportGroundDepartureTerminalFor,captureAirportDepartureEntrance,visitorDepartureCompleteAt,visitorBoardingPose,visitorBoardingMotion,visitorFlightDuration,visitorRunwayTiming,visitorTouchdownSeconds,visitorStandReleaseSeconds} from './visitor-aviation.mjs';
@@ -781,7 +781,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   return reservation.at;
  }
  function scheduleTurnaround(flight,otherFlights=airportFlights(flight.airportId||'city',flight),freshBooking=false){
-  if(!freshBooking&&!airportPlanningTurn(raw(),flight)){holdAirportDeparture(flight,now(),'dispatch');return false;}
+  if(!freshBooking&&!airportPlanningTurn(raw(),flight)){if(!Number.isFinite(flight.outboundAt))holdAirportDeparture(flight,now(),'dispatch');return false;}
   const count=Number(flight.arrivingGuests||0),stairs=count?visitorStairsClearAt(flight,count,Number(raw().timeScale||120)):flight.parkedAt;
   const assigned=(flight.passengerIds||[]).length,boarded=(flight.passengerIds||[]).some(id=>data().visitors.some(v=>v.id===id&&v.onPlane&&v.airportFlightId===flight.id));
   const departing=flight.landingPriorityAt!=null&&!boarded?0:assigned;
@@ -793,7 +793,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   planGateDeparture(flight,earliest,[...otherFlights,flight]);
   flight.boardAt=flight.terminalId?visitorDepartureCompleteAt(flight,assigned,Number(raw().timeScale||120)):flight.outboundAt-420;flight.exitAt=flight.outboundAt+visitorFlightDuration(flight,true);
   flight.expectedStandReleaseAt=flight.standReleasedAt=flight.outboundAt+visitorStandReleaseSeconds(flight);
-  flight.turnaroundVersion=1;flight.gateTurnaroundVersion=3;
+  flight.turnaroundVersion=1;flight.gateTurnaroundVersion=GATE_TURNAROUND_VERSION;
  }
  function rescheduleArrival(flight,earliest){
   if(!reserveAircraft(flight,earliest))return false;
@@ -853,7 +853,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    // Saved empty aircraft keep their real parked pose, but get a fresh, finite
    // takeoff clearance instead of waiting out an obsolete full-manifest timer.
    // Never rewrite a passenger's accepted boarding walk or a taxiing departure.
-   if(!closed&&!f.departureHold&&!f.aircraftGone&&time>=f.parkedAt&&f.gateTurnaroundVersion!==3&&(f.outboundAt==null||time<f.outboundAt))scheduleTurnaround(f);
+   if(!closed&&!f.departureHold&&!f.aircraftGone&&time>=f.parkedAt&&f.gateTurnaroundVersion!==GATE_TURNAROUND_VERSION&&(f.outboundAt==null||time<f.outboundAt))scheduleTurnaround(f);
    if(closed&&f.outboundAt!=null&&time>=f.outboundAt&&previous<f.outboundAt)holdAirportDeparture(f,time);
    if(f.departureHold&&!f.taxiHold&&time>=f.parkedAt&&!closed){
     const count=f.passengerIds?.length||0,stairs=visitorStairsClearAt(f,Number(f.arrivingGuests||0),Number(raw().timeScale||120))+120;
@@ -958,7 +958,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    externalInflow:s.externalInflow,externalOutflow:s.externalOutflow,visitorFatalities:Number(s.visitorFatalities||0),hotelRooms:Object.values(s.hotels).map(h=>({id:h.id,capacity:h.capacity,occupied:Object.keys(h.rooms).length})),
    taxiCompleted:s.taxiCompleted,taxiRevenue:s.taxiRevenue,taxiCancelled:s.taxiCancelled,
    taxiJobs:s.taxiJobs.filter(j=>!['complete','cancelled'].includes(j.phase)).map(j=>({id:j.id,driverId:j.driverId,passengerId:j.passengerId,destinationId:j.destinationId,phase:j.phase,fare:j.fare,x:actor(j.driverId)?.x,y:actor(j.driverId)?.y,z:actor(j.driverId)?.z})),
-   visitors:s.visitors.filter(v=>v.alive&&!v.departed).map(v=>({citizenshipCountryId:v.citizenshipCountryId,originCountryId:v.originCountryId,entryAirportId:v.entryAirportId,departureAirportId:v.departureAirportId,travelGoals:v.travelGoals,travelGoalsCompleted:v.travelGoalsCompleted,siteCountryVisits:v.siteCountryVisits,countryPresence:v.countryPresence,id:v.id,name:v.name,kind:'visitor',visitorPhase:v.visitorPhase,alive:true,ageYears:v.ageYears,generation:v.generation,sex:v.sex,x:v.x,y:v.y,z:v.z,vx:v.vx,vz:v.vz,money:v.money,savings:v.savings,action:v.action,traveling:v.traveling,indoors:v.indoors,sleeping:v.sleeping,onTrain:v.onTrain,onPlane:v.onPlane,transitMode:v.transitMode,metroLineId:v.metroLineId,heliPassenger:Boolean(v.heliPassenger),heliTourStartedAt:v.heliTourStartedAt,heliTourUntil:v.heliTourUntil,taxiPassenger:v.taxiPassenger,currentLocationId:v.currentLocationId,targetLocationId:v.targetLocationId,movementTrace:(v.movementTrace||[]).slice(-8),motion:v.airportMotion||(v.traveling&&!v.onTrain?{at:now(),speed:Number(v.motionSpeed||Math.hypot(v.vx,v.vz)||2.5),mode:v.transitMode,blocked:Number(v.trafficHoldUntil||0)>now(),points:(v.routeWaypoints||[]).slice(v.routeIndex||0,(v.routeIndex||0)+8).filter(p=>p.mode===v.transitMode).map(p=>({x:p.x,y:p.y??1.1,z:p.z}))}:null),health:v.health,hunger:v.hunger,energy:v.energy,stress:v.stress,happiness:v.happiness,excitement:v.excitement,loneliness:v.loneliness,children:[],parents:[],homeId:v.hotelId,hotelId:v.hotelId,departAt:v.departAt,brainId:v.brain.id})),
+   visitors:s.visitors.filter(v=>v.alive&&!v.departed).map(v=>({citizenshipCountryId:v.citizenshipCountryId,originCountryId:v.originCountryId,entryAirportId:v.entryAirportId,departureAirportId:v.departureAirportId,travelGoals:v.travelGoals,travelGoalsCompleted:v.travelGoalsCompleted,siteCountryVisits:v.siteCountryVisits,countryPresence:v.countryPresence,id:v.id,name:v.name,kind:'visitor',arrivalFlightId:v.arrivalFlightId,airportFlightId:v.airportFlightId,visitorPhase:v.visitorPhase,alive:true,ageYears:v.ageYears,generation:v.generation,sex:v.sex,x:v.x,y:v.y,z:v.z,vx:v.vx,vz:v.vz,money:v.money,savings:v.savings,action:v.action,traveling:v.traveling,indoors:v.indoors,sleeping:v.sleeping,onTrain:v.onTrain,onPlane:v.onPlane,transitMode:v.transitMode,metroLineId:v.metroLineId,heliPassenger:Boolean(v.heliPassenger),heliTourStartedAt:v.heliTourStartedAt,heliTourUntil:v.heliTourUntil,taxiPassenger:v.taxiPassenger,currentLocationId:v.currentLocationId,targetLocationId:v.targetLocationId,movementTrace:(v.movementTrace||[]).slice(-8),motion:v.airportMotion||(v.traveling&&!v.onTrain?{at:now(),speed:Number(v.motionSpeed||Math.hypot(v.vx,v.vz)||2.5),mode:v.transitMode,blocked:Number(v.trafficHoldUntil||0)>now(),points:(v.routeWaypoints||[]).slice(v.routeIndex||0,(v.routeIndex||0)+8).filter(p=>p.mode===v.transitMode).map(p=>({x:p.x,y:p.y??1.1,z:p.z}))}:null),health:v.health,hunger:v.hunger,energy:v.energy,stress:v.stress,happiness:v.happiness,excitement:v.excitement,loneliness:v.loneliness,children:[],parents:[],homeId:v.hotelId,hotelId:v.hotelId,departAt:v.departAt,brainId:v.brain.id})),
    photoCount:s.photoCount,photos:s.photos.slice(-16),communityEvent:s.club.event||s.lastCommunityEvent||null};
  }
   return {init,tick,handleResident,addChoices,snapshot,visitors:()=>data().visitors.filter(v=>v.alive&&!v.departed),spawnVisitor,reserveRoom,reserveEventRoom,releaseEventRoom,visitEventAttraction,requestTaxi,requestAirportTaxi,finishTaxi,takePhoto,depart,queueAircraft};

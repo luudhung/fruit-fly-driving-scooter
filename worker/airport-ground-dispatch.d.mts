@@ -1,3 +1,4 @@
+export const GATE_TURNAROUND_VERSION:number;
 import type {VisitorAircraft} from './visitor-aviation.mjs';
 export function airportOperatingFlights(flights:VisitorAircraft[],now:number):VisitorAircraft[];
 export function prioritizeGroundDeparture(state:any,flight:VisitorAircraft,flights:VisitorAircraft[],readyAt:number):boolean;

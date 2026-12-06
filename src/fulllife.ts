@@ -64,7 +64,7 @@ import {CitySky,skyLight,citySkyPalette,cityFogRange,sunDirection} from "./city-
 import {INTERSECTIONS} from "../worker/traffic.mjs";
 import {PersonalCars,type RoadIncident} from "./personal-cars.ts";
 import {showResidentBody} from './actor-transport.ts';
-import {selectResidentView} from './airport-arrival-view.ts';
+import {selectResidentView,airportPassengerPosition,isAirportPedestrian} from './airport-arrival-view.ts';
 import {readCitySnapshot} from "./read-city-snapshot.ts";
 import {ConnectionHealth,OBSERVER_TIMEOUT_MS,requestCitySnapshot} from "./connection-health.ts";
 import {CityClock,CITY_VIEW_PREDICTION_SECONDS} from "./city-clock.ts";
@@ -1550,6 +1550,9 @@ function flyStatusEmoji(fly: FlyState) {
 
 const MAX_RENDERED_FLIES = 180;
 const residentView=new SceneViewBudget({enterDistance:360,leaveDistance:410,frustumMargin:18,retainedMargin:35});
+// Airport passengers stay visible across the apron from wide city/airport views.
+// They share the existing 180 low-poly bodies, without loading more residents.
+const airportPassengerView=new SceneViewBudget({enterDistance:1300,leaveDistance:1380,frustumMargin:18,retainedMargin:35});
 let nextResidentViewAt=0;
 const flyVisuals = new Map<string, FlyVisual>();
 governmentVisuals.setMemberPositionSource(id=>{const v=flyVisuals.get(id);return v?.group.visible?v.current:null;});
@@ -1588,14 +1591,14 @@ function createFlyVisual(id: string): FlyVisual {
 
 function syncFlyMeshes(flies: FlyState[]) {
   const active = new Set<string>();
-  residentView.setCamera(camera);
+  residentView.setCamera(camera);airportPassengerView.setCamera(camera);
   const retained=new Set(flyVisuals.keys());
   const crewClock=presentationClock.read(performance.now());
   const visible=selectResidentView(flies,residentView,fly=>{
     if(!showResidentBody(fly))return null;
     const vessel=fly.militaryShipId&&militaryCrewShips.get(fly.id);
-    return vessel?militaryCrewPose(crewClock,vessel,fly.id):flyVisuals.get(fly.id)?.current||fly;
-  },retained,MAX_RENDERED_FLIES);
+    return vessel?militaryCrewPose(crewClock,vessel,fly.id):airportPassengerPosition(fly,crewClock)||flyVisuals.get(fly.id)?.current||fly;
+  },retained,MAX_RENDERED_FLIES,airportPassengerView);
   let newVisuals=0;
   for (const fly of visible) {
     if (!fly.alive) continue;
@@ -1603,7 +1606,7 @@ function syncFlyMeshes(flies: FlyState[]) {
     active.add(fly.id);
     let visual = flyVisuals.get(fly.id);
     if (!visual) {
-      if(newVisuals>=10)continue;
+      if(newVisuals>=(isAirportPedestrian(fly)?32:10))continue;
       newVisuals++;
       visual = createFlyVisual(fly.id);
       visual.current.set(fly.x, fly.y, fly.z);
@@ -1615,6 +1618,7 @@ function syncFlyMeshes(flies: FlyState[]) {
     visual.stationary=Boolean(fly.sleeping||!fly.traveling&&!fly.motion?.timed);
     visual.hasMotion=Boolean(fly.motion&&!visual.stationary);
     if(fly.motion)visual.motion.accept(fly,fly.motion);
+    if(visual.hasMotion&&visual.motion.timed){visual.motion.advance(0,crewClock,snapshot?.timeScale||120);visual.current.set(visual.motion.x,visual.motion.y,visual.motion.z);visual.target.copy(visual.current);}
     const trace=(fly.movementTrace||[]).filter(p=>p.t>visual!.lastTraceTime);
     for(const p of visual.hasMotion?[]:trace){
       const last=visual.route.at(-1)||visual.current;

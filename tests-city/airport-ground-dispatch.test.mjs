@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {prioritizeGroundDeparture,priorityArrivalConflict,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from '../worker/airport-ground-dispatch.mjs';
-import {visitorStands,visitorAircraftPose} from '../worker/visitor-aviation.mjs';
+import {GATE_TURNAROUND_VERSION,prioritizeGroundDeparture,priorityArrivalConflict,airportPlanningTurn,holdAirportDeparture,resumeAirportDeparture,holdAirportArrival} from '../worker/airport-ground-dispatch.mjs';
+import {visitorRunwayTiming,visitorStands,visitorAircraftPose} from '../worker/visitor-aviation.mjs';
+const departureWindow=f=>f.motionVersion>=1||f.departureTaxiWaitSeconds!=null?visitorRunwayTiming(f,true).ground.map(t=>f.outboundAt+t):[f.outboundAt,f.outboundAt+460];
 const now=100000,stand=visitorStands('city')[0];
 const plane=id=>({id,airportId:'city',sector:'west',direction:1,standId:stand.id,arrivalStand:stand,inboundAt:now-30000,parkedAt:now-20000,outboundAt:now+10*86400,exitAt:now+10*86400+1080});
 
@@ -13,8 +14,8 @@ test('a ready loaded ground aircraft is not held for days by unstarted future bo
 
 test('ground priority is budgeted to two clearances per airport/sample and protects an active approach',()=>{
  const s={simulationAgeSeconds:now},active={...plane('ACTIVE'),inboundAt:now-200,parkedAt:now+820,outboundAt:null,exitAt:null},all=Array.from({length:5},(_,i)=>({...plane('GROUND-'+i),arrivalStand:visitorStands('city')[i],standId:visitorStands('city')[i].id}));
- assert.equal(prioritizeGroundDeparture(s,all[0],[active,...all.slice(1)],now-100),true);assert.ok(all[0].outboundAt>=active.parkedAt+120);
- assert.equal(prioritizeGroundDeparture(s,all[1],[active,all[0],...all.slice(2)],now-100),true);assert.notEqual(all[0].outboundAt,all[1].outboundAt);
+ assert.equal(prioritizeGroundDeparture(s,all[0],[active,...all.slice(1)],now-100),true);assert.equal(all[0].outboundAt,now+120);assert.ok(departureWindow(all[0])[0]>=active.parkedAt+120);
+ assert.equal(prioritizeGroundDeparture(s,all[1],[active,all[0],...all.slice(2)],now-100),true);assert.notEqual(departureWindow(all[0])[0],departureWindow(all[1])[0]);
  assert.equal(prioritizeGroundDeparture(s,all[2],[active,...all.filter(f=>f!==all[2])],now-100),false);
  s.simulationAgeSeconds+=120;assert.equal(prioritizeGroundDeparture(s,all[2],[active,...all.filter(f=>f!==all[2])],now-100),true);
 });
@@ -30,7 +31,7 @@ test('ground priority preserves an ordinary accepted future departure, including
  for(const gap of [2260,10000]){
   const s={simulationAgeSeconds:now},a=plane('PRIORITY'),b={...plane('ORDINARY'),outboundAt:now+gap,exitAt:now+gap+1080};
   assert.ok(prioritizeGroundDeparture(s,a,[b],now-1000));
-  const first=[a.outboundAt,a.exitAt],second=[b.outboundAt,b.exitAt];
+  const first=departureWindow(a),second=departureWindow(b);
   assert.ok(first[1]+120<=second[0]||second[1]+120<=first[0],'accepted ordinary and priority runway windows remain disjoint');
  }
 });
@@ -82,7 +83,7 @@ test('a saved two-hour clearance is shortened at the new deadline even with less
  const {emptyAircraftDeadline}=await import('../worker/airport-ground-dispatch.mjs');
  const f={...plane('OLD-TWO-HOUR'),parkedAt:now-1800,touchdownAt:now-12000,outboundAt:now+2400,exitAt:now+3480,groundDeparturePriorityAt:now-3600};
  assert.equal(emptyAircraftDeadline(f),now);const before=visitorAircraftPose(now,f);assert.equal(prioritizeGroundDeparture({simulationAgeSeconds:now},f,[],now),true);
- assert.ok(f.outboundAt>=now+120&&f.outboundAt<now+2400,'the next safe runway gap replaces the old two-hour clearance');assert.equal(f.groundDeparturePriorityVersion,3);assert.deepEqual(visitorAircraftPose(now,f),before);
+ assert.ok(f.outboundAt>=now+120&&f.outboundAt<now+2400,'the next safe runway gap replaces the old two-hour clearance');assert.equal(f.groundDeparturePriorityVersion,GATE_TURNAROUND_VERSION);assert.deepEqual(visitorAircraftPose(now,f),before);
 });
 
 test('a busy runway holds a departing aircraft on the taxiway after the exact gate deadline, keeping runway windows disjoint',async()=>{
@@ -93,4 +94,21 @@ test('a busy runway holds a departing aircraft on the taxiway after the exact ga
  const release=visitorStandReleaseSeconds(f),a=visitorAircraftPose(now+release+1,f),b=visitorAircraftPose(now+release+Math.min(60,f.departureTaxiWaitSeconds/2),f);
  assert.equal(a.phase,'taxi-out');assert.ok(Math.hypot(a.x-stand.x,a.z-stand.z)>5);assert.deepEqual({x:a.x,y:a.y,z:a.z},{x:b.x,y:b.y,z:b.z});
  const actual=visitorRunwayTiming(f,true).ground.map(t=>now+t),occupied=visitorRunwayTiming(other,true).ground.map(t=>other.outboundAt+t);assert.ok(actual[0]>=occupied[1]+60||occupied[0]>=actual[1]+60);
+});
+
+test('an ongoing stream of holding arrivals cannot starve overdue ground departures after restoration',()=>{
+ let s={simulationAgeSeconds:now};const departures=Array.from({length:6},(_,i)=>({...plane('OLD-GATE-'+i),outboundAt:null,exitAt:null,departureHold:{since:now-86400,reason:'weather'}})),cleared=new Set();
+ for(let sample=0;sample<5;sample++){
+  for(let i=0;i<2;i++)airportPlanningTurn(s,{...plane('APPROACH-'+sample+'-'+i),arrivalHold:{since:s.simulationAgeSeconds},parkedAt:s.simulationAgeSeconds+1000});
+  for(const f of departures)if(!cleared.has(f.id)&&resumeAirportDeparture(s,f,departures.filter(other=>other!==f),now-1))cleared.add(f.id);
+  if(sample===1)s=structuredClone(s);s.simulationAgeSeconds+=900;
+ }
+ assert.equal(cleared.size,departures.length,'old stand occupants get their turns ahead of newly appended arrivals');
+});
+
+test('a saved priority-v3 runway wait is repaired into taxiway waiting without changing its occupied stand',()=>{
+ const s={simulationAgeSeconds:now},f={...plane('LEGACY-PRIORITY'),motionVersion:2,parkedAt:now-1800,groundDeparturePriorityAt:now-86400,groundDeparturePriorityVersion:3,gateTurnaroundVersion:3};
+ const before=visitorAircraftPose(now,f);assert.equal(prioritizeGroundDeparture(s,f,[],now),true);
+ assert.equal(f.outboundAt,now+120);assert.equal(f.gateTurnaroundVersion,GATE_TURNAROUND_VERSION);assert.deepEqual(visitorAircraftPose(now,f),before);
+ const deadline=f.outboundAt;assert.equal(prioritizeGroundDeparture(s,f,[],now),false);assert.equal(f.outboundAt,deadline,'the repaired taxi start cannot slide on repeated samples');
 });

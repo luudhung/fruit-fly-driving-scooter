@@ -66,3 +66,11 @@ test('a T4 arrival and upstairs return retain the full timed itinerary beyond si
   const end=motion.points.at(-1)!;m.accept({...end},{...motion,at:motion.at+120});m.advance(.02,end.at!+1);assert.deepEqual(position(m),{x:end.x,y:end.y??1.1,z:end.z});
  }
 });
+
+test('a culled airport passenger is selected at the current timed position when the camera returns, never at the old aircraft door',async()=>{
+ const {airportPassengerPosition}=await import('../src/airport-arrival-view.ts');
+ const actor={id:'COLD-APRON',kind:'visitor',visitorPhase:'airport-arrival',onPlane:false,indoors:true,motion:{mode:'walk',timed:true,points:[{at:0,x:0,y:3,z:0},{at:500,x:0,y:1.1,z:-200},{at:1000,x:0,y:1.1,z:-600}]}};
+ const saved=JSON.stringify(actor),late=airportPassengerPosition(actor,875)!;assert.deepEqual(late,{x:0,y:1.1,z:-500});
+ const created=new CityMotion();created.accept({x:0,y:3,z:0}, {...actor.motion,at:0,speed:1.8});created.advance(0,875);assert.deepEqual(position(created),late);
+ assert.deepEqual(airportPassengerPosition(actor,1200),{x:0,y:1.1,z:-600});assert.equal(JSON.stringify(actor),saved);
+});
