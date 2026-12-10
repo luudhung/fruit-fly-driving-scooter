@@ -483,7 +483,7 @@ async function saveOn(world,lease,baseline,next,sequence,{release=false}={}){
  return world.fetch(new Request('https://city/api/civilization/local/checkpoint',{method:'POST',headers:{'content-type':'application/x-city-delta+gzip'},body:packed}));
 }
 
-test('a cold active owner never clones or initializes an engine, and its first COW checkpoint keeps the exact accepted brain baseline',async()=>{
+test('a cold active owner never clones or initializes an engine, and its first journal checkpoint keeps the exact accepted brain baseline',async()=>{
  const t=fixture();await t.world.ready;t.state.flies[0].money=71;t.state.flies[0].brain.privateArray=Array.from({length:10000},(_,i)=>i/1000);
  t.state.flies.push({id:'RECENT',alive:false,x:3,z:4,health:0,brain:{id:'RECENT-BRAIN',memory:{final:'keep this death receipt'}}});
  const {lease,state}=await t.claim(),base=Delta.projectLocalDocument(state),restores=t.restores,normalizers=t.normalizers;
@@ -494,7 +494,7 @@ test('a cold active owner never clones or initializes an engine, and its first C
  await cold.neuralCycleFailed({error:'old shard completion'});assert.equal(t.normalizers,normalizers);assert.equal(t.restores,restores);assert.equal(t.state,null);
  assert.equal((await cold.fetch(new Request('https://city/api/civilization/local/claim',{method:'POST',body:JSON.stringify({clientProtocol:3,clientMapVersion:36})}))).status,200,'another writer is politely denied without hydrating');
  const next=structuredClone(base);next.world.simulationAgeSeconds+=120;next.actors.A.money=67;
- assert.equal((await saveOn(cold,lease,base,next,1)).status,200);assert.equal(cold.localHost.sequence,1);assert.equal(cold.localDocument.actors.A.money,67);assert.equal(cold.localDocument.actors.A.brain,brain,'COW reuses the unchanged large private brain array');assert.equal(accepted.actors.A.money,71);assert.equal(accepted.actors.A.brain.initializerMutation,undefined);
+ assert.equal((await saveOn(cold,lease,base,next,1)).status,200);assert.equal(cold.localHost.sequence,1);assert.equal(cold.localDocument.actors.A.money,67);assert.equal(cold.localDocument.actors.A.brain,brain,'durable publication reuses the unchanged large private brain array');assert.equal(accepted.actors.A.money,67);assert.equal(accepted.actors.A.brain.initializerMutation,undefined);
  assert.equal(t.restores,restores);assert.equal(t.state,null);assert.equal((await saveOn(cold,lease,base,next,1)).status,200,'lost acknowledgement retry is idempotent');
  const released=structuredClone(next);released.world.simulationAgeSeconds+=120;assert.equal((await saveOn(cold,lease,next,released,2,{release:true})).status,200);assert.equal(t.restores,restores,'release durability precedes engine materialization');
  await cold.materializeLocalDocument();assert.equal(t.restores,restores+1);assert.equal(t.state.flies.find(f=>f.id==='A').money,67);assert.equal(t.state.flies.find(f=>f.id==='RECENT').brain.id,'RECENT-BRAIN');assert.equal(t.savedBase.flies.find(f=>f.id==='D').brain.id,'ARCHIVED');
@@ -588,4 +588,18 @@ test('dictionary guest reports decode before checkpoint publication and survive 
  const visitors=Array.from({length:60},(_,i)=>({id:'GUEST-'+i,alive:true,x:i,y:1.1,z:2,money:200,health:95})),observer={simulationAgeSeconds:next.simulationAgeSeconds,flies:[{id:'A',alive:true,x:0,z:0}],northF1:{foreignVisitors:visitors}};
  const response=await t.save({...claim.lease,sequence:1,state:next,observer:encodeCheckpointObserver(observer)});assert.equal(response.status,200);assert.deepEqual(decodeCheckpointObserver(t.world.localObserver),observer);assert.equal(t.world.localDocument.actors.A.brain.id,'B');
  const restarted=t.restart(36,{emptyEngine:true});await restarted.ready;assert.deepEqual(decodeCheckpointObserver(restarted.localObserver),observer);assert.equal(restarted.localDocument.actors.A.brain.id,'B');assert.equal(t.savedBase.flies.find(f=>f.id==='D').brain.id,'ARCHIVED');
+});
+
+
+test('a failed durable append leaves the private baseline unchanged before the same upload retries',async()=>{
+ const t=fixture();await t.world.ready;const {lease,state}=await t.claim(),base=Delta.projectLocalDocument(state),next=structuredClone(base),accepted=t.world.localDocument,brain=accepted.actors.A.brain;next.world.simulationAgeSeconds+=120;next.actors.A.health=89;t.failNext();
+ assert.equal((await saveOn(t.world,lease,base,next,1)).status,422);assert.equal(t.world.localDocument,accepted);assert.equal(accepted.actors.A.health,100);assert.equal(t.world.localHost.sequence,0);
+ assert.equal((await saveOn(t.world,lease,base,next,1)).status,200);assert.equal(t.world.localDocument.actors.A.health,89);assert.equal(t.world.localDocument.actors.A.brain,brain);
+});
+
+
+test('a journal-owned live export keeps its captured private step after a later durable update',async()=>{
+ const t=fixture();await t.world.ready;const {lease,state}=await t.claim(),base=Delta.projectLocalDocument(state),next=structuredClone(base),age=state.simulationAgeSeconds;next.world.simulationAgeSeconds+=120;next.actors.A.health=88;
+ const response=await t.world.fetch(new Request('https://city/api/civilization/export?view=live'));assert.equal(response.headers.get('content-encoding'),'gzip');assert.equal((await saveOn(t.world,lease,base,next,1)).status,200);
+ const captured=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();assert.equal(captured.state.simulationAgeSeconds,age);assert.equal(captured.state.flies[0].health,100);assert.equal(t.world.localDocument.actors.A.health,88);
 });

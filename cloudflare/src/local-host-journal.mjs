@@ -1,5 +1,5 @@
 import {cleanupPastWorld} from '../../worker/expired-world-data.mjs';
-import {projectLocalDocument,applyLocalDelta,localDocumentState} from '../../worker/local-host-delta.mjs';
+import {projectLocalDocument,viewLocalDelta,commitLocalDelta,localDocumentState} from '../../worker/local-host-delta.mjs';
 import {readLocalHostCheckpoint} from '../../worker/local-host-state.mjs';
 import {jsonValueStream,readJsonStream} from '../../worker/json-stream.mjs';
 // Retain bounded deltas longer so five-second saves stay below Free SQL write
@@ -42,7 +42,7 @@ export async function loadLocalHostJournal(storage,base,baseSavedAtMs=0,onStage=
   const packed=await storage.get(entry.key,{noCache:true});if(!packed)throw Error('missing local save delta');
   const delta=await readJsonStream(unpack(packed),{skipRootKeys:includeObserver?[]:['observer']});
   if(delta.baseSequence!==sequence||delta.sequence!==sequence+1)throw Error('non-contiguous local save journal');
-  document=applyLocalDelta(document,delta.patch);sequence=delta.sequence;if(includeObserver)observer=delta.observer||observer;onStage('delta applied',{sequence});
+  viewLocalDelta(document,delta.patch);document=commitLocalDelta(document,delta.patch);sequence=delta.sequence;if(includeObserver)observer=delta.observer||observer;onStage('delta applied',{sequence});
  }
  if(sequence!==meta.sequence||Number(document.world.simulationAgeSeconds)!==Number(meta.age))throw Error('local save journal metadata mismatch');
  // Every accepted delta is relative to the exact saved overlay. Pruning first

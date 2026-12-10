@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectLocalDocument,diffLocalDocument,applyLocalDelta,localDocumentState} from '../worker/local-host-delta.mjs';
+import {projectLocalDocument,diffLocalDocument,applyLocalDelta,unaliasLocalDocument,viewLocalDelta,commitLocalDelta,localDocumentState} from '../worker/local-host-delta.mjs';
 const state=()=>({worldId:'W',mapVersion:36,simulationAgeSeconds:100,timeScale:120,locations:[{id:'never-transfer'}],flies:[{id:'A',alive:true,x:0,z:0,health:100,money:10,brain:{id:'B',weights:Array.from({length:20000},(_,i)=>i/20000),dynamic:{reward:0}}}]});
 test('five-second changes preserve private brain arrays and send only changed fields',()=>{
  const a=projectLocalDocument(state()),b=structuredClone(a);b.world.simulationAgeSeconds+=600;b.actors.A.x=7;b.actors.A.money=12;b.actors.A.brain.dynamic.reward=.3;
@@ -59,4 +59,21 @@ test('preexisting arrays above the indexed length cap retain legacy replacement 
 test('sliding dense route windows choose the smaller exact representation without resending a private brain',()=>{
  const a=projectLocalDocument(state());a.actors.A.routeWaypoints=Array.from({length:480},(_,i)=>({x:i*1.37,y:1.1,z:i*.77,at:10000+i*120}));const b=structuredClone(a);b.actors.A.routeWaypoints=b.actors.A.routeWaypoints.slice(1);b.actors.A.routeWaypoints.push({x:800,y:2,z:900,at:200000});
  const patch=diffLocalDocument(a,b),text=JSON.stringify(patch),next=applyLocalDelta(a,JSON.parse(text));assert.deepEqual(next,b);assert.ok(text.length<JSON.stringify(b.actors.A.routeWaypoints).length+150);assert.equal(next.actors.A.brain,a.actors.A.brain);assert.equal(a.actors.A.routeWaypoints[0].x,0);
+});
+
+
+test('a lazy private delta serializes exactly while the agreed document changes only after durable publication',()=>{
+ const a=projectLocalDocument(state()),before=structuredClone(a),b=structuredClone(a);b.world.simulationAgeSeconds+=600;b.world.rows=[{id:'one',points:[1,2]}];b.actors.A.health=88;b.actors.A.brain.dynamic.reward=2;delete b.actors.A.money;b.actors.C={id:'C',alive:true,x:1,z:2,health:100,brain:{id:'BC'}};
+ const patch=diffLocalDocument(a,b),view=viewLocalDelta(a,patch);assert.deepEqual(JSON.parse(JSON.stringify(view)),b);assert.deepEqual(a,before);assert.equal(Object.hasOwn(view.actors,'missing'),false);assert.equal(Object.hasOwn(view.actors.A,'money'),false);assert.throws(()=>{view.world.simulationAgeSeconds=3;},/read-only/);
+ const weights=a.actors.A.brain.weights;assert.equal(commitLocalDelta(a,patch),a);assert.deepEqual(a,b);assert.equal(a.actors.A.brain.weights,weights);
+});
+test('lazy validation rejects an invalid late node or overlapping edits before touching any earlier private field',()=>{
+ const a=projectLocalDocument(state()),before=structuredClone(a);
+ for(const patch of [[1,[['world',[1,[['simulationAgeSeconds',[0,200]]],[]]],['actors',[1,[['__proto__',[0,{}]]],[]]]],[]],[1,[['world',[1,[['simulationAgeSeconds',[0,200]]],['simulationAgeSeconds']]]],[]]])assert.throws(()=>viewLocalDelta(a,patch));assert.deepEqual(a,before);
+});
+
+
+test('an engine handoff separates shared references exactly as ordinary JSON before later in-place publication',()=>{
+ const shared={position:{x:1,z:2},brain:{id:'B',weights:[1,2,3]}};const a=unaliasLocalDocument({world:{first:shared,second:shared},actors:{}}),b=JSON.parse(JSON.stringify(a));assert.notEqual(a.world.first,a.world.second);assert.notEqual(a.world.first.position,a.world.second.position);
+ b.world.first.position.x=8;const p=diffLocalDocument(a,b);viewLocalDelta(a,p);commitLocalDelta(a,p);assert.deepEqual(a,b);assert.equal(a.world.second.position.x,1);assert.deepEqual(a.world.second.brain.weights,[1,2,3]);
 });

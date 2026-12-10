@@ -2,7 +2,7 @@ import {nextFreeQuotaResetAt,isFreeDurationQuotaError} from './free-quota.mjs';
 import {validateCheckpointObserver,checkpointObserverForStream} from '../../worker/local-observer.mjs';
 import {readJsonStream,jsonValueStream} from '../../worker/json-stream.mjs';
 import {MAP_VERSION} from '../../worker/city-map.mjs';
-import {projectLocalDocument,applyLocalDelta,localDocumentState} from '../../worker/local-host-delta.mjs';
+import {projectLocalDocument,unaliasLocalDocument,viewLocalDelta,commitLocalDelta,localDocumentState} from '../../worker/local-host-delta.mjs';
 import {loadLocalHostJournal,clearLocalHostJournal,saveLocalHostBase,appendLocalHostDelta,localHostExportStream} from './local-host-journal.mjs';
 import {LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream} from '../../worker/local-host-state.mjs';
 export {FlyWireBrainShard,FlyWireNeuralCoordinator} from "./neural/objects.mjs";
@@ -464,7 +464,7 @@ export class CivilizationWorld extends DurableObject {
           // Rebuild only when historical actors were actually evicted, rather
           // than retaining two generations of working sets during every claim.
           if(livingAndRecent.length!==raw.flies.length){raw.flies=livingAndRecent;this.restoreEngine(raw);raw=getRawState();}
-          document=projectLocalDocument(localHostSnapshot(raw));
+          document=unaliasLocalDocument(projectLocalDocument(localHostSnapshot(raw)));
         }
         this.archiveDormant=true;
         const catchupSeconds=Math.min(MAX_RECOVERY_SECONDS,Math.max(0,(now-this.lastWallClockMs)/1000));
@@ -518,7 +518,7 @@ export class CivilizationWorld extends DurableObject {
         if(body.sequence<=lease.sequence)return json({ok:true,duplicate:true,sequence:lease.sequence,commands:lease.commands||[]});
         if(body.baseSequence!==lease.sequence||body.sequence!==lease.sequence+1)return json({error:'local_save_base_changed'},409);
         try{
-          const nextDocument=applyLocalDelta(this.localDocument,body.patch);
+          const nextDocument=viewLocalDelta(this.localDocument,body.patch);
           // Validation reads canonical documents without mutating their agreed base.
           mergeLocalHostCheckpoint(localDocumentState(this.localDocument),localDocumentState(nextDocument),lease,now);
           const acknowledged=new Set(Array.isArray(body.acknowledgedCommands)?body.acknowledgedCommands:[]);
@@ -533,7 +533,7 @@ export class CivilizationWorld extends DurableObject {
           const stateAtMs=Math.min(now,lease.startedAt+Math.max(0,Number(nextDocument.world.simulationAgeSeconds)-lease.baseAge)/Math.max(1,Number(this.localDocument.world.timeScale||120))*1000);
           const journalBody={...body,stateAtMs,...(body.release?{releaseCommands:updated.commands}:{})};
           const meta=await appendLocalHostDelta(this.ctx.storage,document,journalBody,body.release?null:updated,observer);
-          this.localDocument=nextDocument;this.localObserver=observer;this.localJournalMeta=meta;
+          this.localDocument=commitLocalDelta(this.localDocument,body.patch);this.localObserver=observer;this.localJournalMeta=meta;
           this.lastWallClockMs=meta.lastWallClockMs;this.lastCheckpointError=null;
           this.localHost=body.release?null:updated;
           // A release is already durable and fenced. Do not hydrate the large
@@ -633,8 +633,8 @@ export class CivilizationWorld extends DurableObject {
           const source=this.localDocument?localDocumentState(this.localDocument):getRawState();
           const current=localHostSnapshot(source);
           const stream=localHostCheckpointStream(current,{exportedAt:new Date().toISOString(),worldId:this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID});
-          if(this.localDocument)return new Response(stream,{headers:corsHeaders({'content-type':'application/json; charset=utf-8'})});
-          // A background engine is mutable. Finish the bounded encoding while
+          // Both the engine and journal-owned document can be updated in place
+          // after a durable commit. Finish bounded encoding while
           // holding its mutation lock; retain only compressed bytes afterwards.
           const packed=await new Response(stream.pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
           return new Response(packed,{encodeBody:'manual',headers:corsHeaders({'content-type':'application/json; charset=utf-8','content-encoding':'gzip'})});

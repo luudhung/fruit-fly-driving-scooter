@@ -53,6 +53,54 @@ function difference(a,b){
  return equal(a,b)?null:[0,b];
 }
 export function diffLocalDocument(previous,next){return difference(previous,next);}
+/** Match ordinary JSON ownership when an engine hands off shared references.
+ * Subsequent network patches are already unaliased JSON. No values are removed. */
+export function unaliasLocalDocument(document){
+ const seen=new WeakSet(),ancestors=new WeakSet();
+ function visit(value){if(!value||typeof value!=='object')return value;if(ancestors.has(value))throw Error('cyclic city document');if(seen.has(value))value=structuredClone(value);seen.add(value);ancestors.add(value);
+  for(const key of Object.keys(value)){const child=value[key],next=visit(child);if(next!==child)value[key]=next;}ancestors.delete(value);return value;}
+ return visit(document);
+}
+/** Validate without duplicating every changed actor's large property table.
+ * The lazy view is read-only until the journal commit has completed. */
+export function viewLocalDelta(document,patch){
+ let nodes=0;
+ function validate(value,p,depth=0){
+  if(++nodes>500000||depth>64)throw Error('delta exceeds structural bounds');if(p===null)return;
+  if(!Array.isArray(p))throw Error('invalid delta node');if(p[0]===0&&p.length===2)return;
+  if(p[0]===2){
+   if(p.length!==3||!Array.isArray(value)||!Number.isSafeInteger(p[1])||p[1]<0||p[1]>500000||!Array.isArray(p[2]))throw Error('invalid array delta');
+   if(p[2].length>500000-nodes)throw Error('delta exceeds structural bounds');
+   const indices=new Set();let extensions=0;
+   for(const entry of p[2]){if(!Array.isArray(entry)||entry.length!==2||!Number.isSafeInteger(entry[0])||entry[0]<0||entry[0]>=p[1]||indices.has(entry[0]))throw Error('invalid array index');indices.add(entry[0]);if(entry[0]>=value.length){if(!Array.isArray(entry[1])||entry[1][0]!==0||entry[1].length!==2)throw Error('invalid array extension');extensions++;}validate(value[entry[0]],entry[1],depth+1);}
+   if(extensions!==Math.max(0,p[1]-value.length))throw Error('incomplete array extension');return;
+  }
+  if(p[0]!==1||p.length!==3||!Array.isArray(p[1])||!Array.isArray(p[2])||!object(value))throw Error('invalid object delta');
+  const changed=new Set(),deleted=new Set();for(const key of p[2]){if(typeof key!=='string'||deleted.has(key))throw Error('invalid delta key');safe(key);deleted.add(key);}
+  for(const entry of p[1]){if(!Array.isArray(entry)||entry.length!==2||typeof entry[0]!=='string'||changed.has(entry[0])||deleted.has(entry[0]))throw Error('invalid delta entry');safe(entry[0]);changed.add(entry[0]);validate(value[entry[0]],entry[1],depth+1);}
+ }
+ function view(value,p){
+  if(p===null)return value;if(p[0]===0)return p[1];
+  const array=p[0]===2,entries=array?p[2]:p[1],target=array?new Array(p[1]):{};
+  const child=key=>entries.findLast(e=>e[0]===key);
+  return new Proxy(target,{
+   get(_t,key,receiver){if(array&&key==='length')return p[1];if(typeof key!=='string')return Reflect.get(target,key,receiver);const index=array?/^(0|[1-9][0-9]*)$/.test(key)?Number(key):null:key;if(index===null)return Reflect.get(target,key,receiver);const entry=child(index);if(entry)return view(value[index],entry[1]);if(!array&&p[2].includes(key))return undefined;return array&&index>=p[1]?undefined:value[index];},
+   ownKeys(){if(array)return [...Array.from({length:p[1]},(_,i)=>String(i)),'length'];return [...new Set([...Object.keys(value).filter(k=>!p[2].includes(k)),...entries.map(e=>e[0])])];},
+   getOwnPropertyDescriptor(_t,key){if(array&&key==='length')return Reflect.getOwnPropertyDescriptor(target,key);const present=array?/^(0|[1-9][0-9]*)$/.test(String(key))&&Number(key)<p[1]:Boolean(child(key))||own(value,key)&&!p[2].includes(key);return present?{configurable:true,enumerable:true}:undefined;},
+   set(){throw Error('read-only delta view');},deleteProperty(){throw Error('read-only delta view');},
+  });
+ }
+ validate(document,patch);const result=view(document,patch);
+ if(!object(result)||!object(result.world)||!object(result.actors))throw Error('invalid city document');
+ for(const [id,f]of Object.entries(result.actors))if(!object(f)||id!==f.id)throw Error('invalid actor dictionary');
+ return result;
+}
+/** Call only after viewLocalDelta validates and durable append succeeds. No
+ * old private document is modified while an upload can still be rejected. */
+export function commitLocalDelta(document,patch){
+ function apply(value,p){if(p===null)return value;if(p[0]===0)return p[1];if(p[0]===2){for(const [i,child]of p[2])value[i]=apply(value[i],child);value.length=p[1];}else{for(const key of p[2])delete value[key];for(const [key,child]of p[1])value[key]=apply(value[key],child);}return value;}
+ return apply(document,patch);
+}
 /** Copy only changed branches, preserving large immutable private brain arrays. */
 export function applyLocalDelta(document,patch){
  let nodes=0;
