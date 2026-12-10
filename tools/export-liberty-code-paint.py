@@ -90,12 +90,13 @@ def native_projector():
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('input');p.add_argument('exterior');p.add_argument('output');p.add_argument('--tile');args=p.parse_args();root=Path(args.output);root.mkdir(parents=True,exist_ok=True);shutil.copy2(Path(args.exterior)/'source-bounds.json',root/'source-bounds.json');e=m.Exporter(SimpleNamespace(input=args.input,output=str(root),tile_size=256,texture_size=256,texture_cache='work/liberty-optimized',exterior_only=True));e.prepare();names={a:e.b.id_name(b) for a,b in e.materialblocks.items()};cached={};triangles=0;materials=set();objects=0;tile_reports=[];glb=m.GLB('');parking=0
- forbidden=re.compile(r'sign|bill|wall|roof|window|wire|pipe|door|pothole|damage|gravel|works|glue|curb|kerb|grass|support|underside|rdunder|barrier|drain|cable|girder|fence|strut|arch|pillar|pilar',re.I)
+ forbidden=re.compile(r'arrow|sign|bill|wall|roof|window|wire|pipe|door|pothole|damage|gravel|works|glue|curb|kerb|grass|support|underside|rdunder|barrier|drain|cable|girder|fence|strut|arch|pillar|pilar',re.I)
  project=native_projector()
  for tile,rows in sorted(e.groups.items()):
   if args.tile and tile!=args.tile:continue
   points=[];colors=[];tile_objects=0;point_count=0
   for obj in rows:
+   if re.search(r'arrow|decal|roadmark|road_mark|olay|overlay|glue',obj['name'],re.I):continue
    mesh=e.meshblocks[obj['mesh']];e.scope(obj['mesh']);count=e.b.read(mesh,'totcol');mats=e.block_array(e.b.read(mesh,'mat'),'<u8',count).tolist() if count else [];eligible=[]
    for i,address in enumerate(mats):
     name=names.get(address,'');kind=e.semantic(obj['name'],name)
