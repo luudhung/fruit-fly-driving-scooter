@@ -1,3 +1,4 @@
+import {decodeCheckpointObserver,encodeCheckpointObserver} from '../worker/local-observer.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,7 +19,7 @@ function fixture(){
  source=source.replace(/^export \{FlyWire[^\n]*\n/m,'').replace(/^import[\s\S]*?from\s+["'][^"']+["'];\n/gm,'');
  source=source.slice(0,source.indexOf('\nexport default')).replace('export class CivilizationWorld','class CivilizationWorld');
  let savedBase=structuredClone(state),baseSavedAt=Date.now();
- const deps={readJsonStream,jsonValueStream,...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:36,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
+ const deps={decodeCheckpointObserver,readJsonStream,jsonValueStream,...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:36,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
  loadSnapshotHeader:async()=>({state:structuredClone({...savedBase,flies:[]}),lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}}),
  loadSnapshot:async(_storage,{mapResident}={})=>{loads.push(mapResident);const snapshot=structuredClone(savedBase);if(mapResident)snapshot.flies=snapshot.flies.map(mapResident).filter(Boolean);return {state:snapshot,lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}};},
  saveSnapshot:async()=>{saves++;return{};},exportSnapshot:()=>Journal.localHostExportStream(savedBase,Delta.projectLocalDocument(savedBase),'WORLD-A'),
@@ -580,4 +581,11 @@ test('background gzip publication and city decisions occupy separate CPU work un
  assert.equal(t.ticks,1);assert.ok(t.state.simulationAgeSeconds>at);assert.equal(t.world.localJournalMeta.age,at,'the tick does not immediately gzip the entire city in the same event');
  const progressed=t.state.simulationAgeSeconds;t.world.lastPersistMs=0;await t.world.alarm();
  assert.equal(t.ticks,1);assert.equal(t.world.localJournalMeta.age,progressed);assert.equal(t.state.flies[0].brain.id,id);assertArchiveRetained(t);
+});
+
+test('dictionary guest reports decode before checkpoint publication and survive durable replay without changing resident brains',async()=>{
+ const t=fixture();await t.world.ready;const claim=await t.claim(),next=structuredClone(claim.state);next.simulationAgeSeconds+=120;
+ const visitors=Array.from({length:60},(_,i)=>({id:'GUEST-'+i,alive:true,x:i,y:1.1,z:2,money:200,health:95})),observer={simulationAgeSeconds:next.simulationAgeSeconds,flies:[{id:'A',alive:true,x:0,z:0}],northF1:{foreignVisitors:visitors}};
+ const response=await t.save({...claim.lease,sequence:1,state:next,observer:encodeCheckpointObserver(observer)});assert.equal(response.status,200);assert.deepEqual(t.world.localObserver,observer);assert.equal(t.world.localDocument.actors.A.brain.id,'B');
+ const restarted=t.restart(36,{emptyEngine:true});await restarted.ready;assert.deepEqual(restarted.localObserver,observer);assert.equal(restarted.localDocument.actors.A.brain.id,'B');assert.equal(t.savedBase.flies.find(f=>f.id==='D').brain.id,'ARCHIVED');
 });

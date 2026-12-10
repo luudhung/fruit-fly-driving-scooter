@@ -69,3 +69,11 @@ No 70 FPS or iPad hardware result is guaranteed.
 The original F1 simulation remains in the engine, but GTA has no physical F1
 circuit or migrated F1 spectator/airport geography. These systems are not
 presented as a completed GTA conversion.
+
+Dense event reports use a versioned dictionary on the checkpoint wire, decoded
+before ordinary observer publication and durable journal writes. It removes
+repeated property names without omitting guests or changing the authoritative
+private delta. A Chromium pipeline-error regression preserves the original
+oversize cause so the existing prediction fallback actually runs in Chrome.
+Failed final network saves retain a full private recovery draft on the device;
+failed local recovery blocks a new claim from replacing the in-memory step.

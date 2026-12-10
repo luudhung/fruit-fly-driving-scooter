@@ -1,4 +1,5 @@
 import {nextFreeQuotaResetAt,isFreeDurationQuotaError} from './free-quota.mjs';
+import {decodeCheckpointObserver} from '../../worker/local-observer.mjs';
 import {readJsonStream,jsonValueStream} from '../../worker/json-stream.mjs';
 import {MAP_VERSION} from '../../worker/city-map.mjs';
 import {projectLocalDocument,applyLocalDelta,localDocumentState} from '../../worker/local-host-delta.mjs';
@@ -418,6 +419,7 @@ export class CivilizationWorld extends DurableObject {
       let bytes=0;const limit=checkpoint?12*1024*1024:4096;
       const bounded=stream.pipeThrough(new TransformStream({transform(chunk,controller){bytes+=chunk.byteLength;if(bytes>limit)throw Error('local request too large');controller.enqueue(chunk);}}));
       body=await readJsonStream(bounded,{nativeRecords:checkpoint});
+      if(checkpoint&&body.observer)body.observer=decodeCheckpointObserver(body.observer);
     }catch(error){
       if(checkpoint){this.lastCheckpointError={at:Date.now(),error:String(error)};console.warn(JSON.stringify({event:'local_checkpoint_decode_rejected',...this.lastCheckpointError}));}
       return json({error:'invalid_local_request'},400);

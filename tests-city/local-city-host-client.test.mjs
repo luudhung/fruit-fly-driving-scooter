@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {compactCheckpointObserver} from '../worker/local-observer.mjs';
+import {compactCheckpointObserver,encodeCheckpointObserver,decodeCheckpointObserver} from '../worker/local-observer.mjs';
 import {LOCAL_HOST_TTL_MS,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS} from '../worker/local-host-state.mjs';
 import {projectLocalDocument,diffLocalDocument,applyLocalDelta} from '../worker/local-host-delta.mjs';
 import {readJsonStream,jsonValueStream} from '../worker/json-stream.mjs';
@@ -42,6 +42,7 @@ function fixture(options={}){
   assert.equal(path,'checkpoint');
   assert.equal(init.headers['content-type'],'application/x-city-delta+gzip');
   const bytes=Buffer.from(init.body),payload=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  if(payload.observer)payload.observer=decodeCheckpointObserver(payload.observer);
   packets.push({bytes:Buffer.from(bytes),payload});
   if(options.quotaUntil)return Response.json({error:'cloudflare_free_duration_exhausted',retryAt:options.quotaUntil},{status:503});
   if(options.unavailable)return Response.json({error:'temporarily_unavailable'},{status:503});
@@ -59,13 +60,14 @@ function fixture(options={}){
  const deps={restoreState:s=>{state=structuredClone(s);state.restoredLocally=true;},getRawState:()=>state,
   getState:()=>({...options.observer,simulationAgeSeconds:state.simulationAgeSeconds,flies:structuredClone(state.flies)}),
   tick:async({gameSeconds})=>{ticks.push(gameSeconds);if(options.holdCatchup&&ticks.length===1)await deferredTick;state.simulationAgeSeconds+=gameSeconds;},setNeuralSyncEnabled:()=>{},countries:{requestConflict:()=>({accepted:true})},
-  compactCheckpointObserver,LOCAL_HOST_TTL_MS,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,jsonValueStream,
+  compactCheckpointObserver,encodeCheckpointObserver,LOCAL_HOST_TTL_MS,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,jsonValueStream,
   readJsonStream:(stream,options={})=>readJsonStream(stream,{...options,onChunk:(...args)=>{claimChunks++;options.onChunk?.(...args);}}),
   JSON:{parse:JSON.parse,stringify(value){assert.ok(!value?.patch,'the full progress packet must be streamed instead of duplicated as one JSON string');return JSON.stringify(value);}},
   saveLocalRecoveryDraft:async(api,record)=>{drafts.push(structuredClone({api,record}));if(options.holdRecovery)await deferredRecovery;return !options.failRecovery;},
   postMessage:message=>messages.push(structuredClone(message)),self,fetch,
   setInterval:(callback,ms)=>{intervals.push({callback,ms});return intervals.length;},
   setTimeout:(callback,ms)=>{timeouts.push({callback,ms,active:true});return timeouts.length;},clearTimeout:id=>{if(timeouts[id-1])timeouts[id-1].active=false;},performance:{now:()=>now},Date:class extends Date{static now(){return now;}},
+  Response:class extends Response{async arrayBuffer(){try{return await super.arrayBuffer();}catch(error){if(options.wrapStreamErrors)throw TypeError('Failed to fetch');throw error;}}},
   CompressionStream:class{constructor(format){if(options.holdCompressionOnce&&compressionCalls++===0)return new TransformStream({transform(){},flush(){return new Promise(()=>{});}});return new CompressionStream(format);}},
   console:{warn:()=>{},error:()=>{}},
  };
@@ -267,4 +269,9 @@ test('a failed final network save retains the full private device step before le
 });
 test('failed local recovery storage blocks a new claim from overwriting the in-memory private step',async()=>{
  const t=fixture({unavailable:true,failRecovery:true});await t.start();t.state.simulationAgeSeconds+=600;t.state.flies[0].money=123;await t.release();const before=t.calls.length;await t.start();assert.equal(t.calls.length,before);assert.equal(t.state.flies[0].money,123);assert.equal(t.messages.at(-1).recovery.saved,false);
+});
+
+test('Chromium stream-error wrapping still falls back to compact observer without dropping private progress',async()=>{
+ const points=Array.from({length:96},(_,i)=>({x:i,y:1.1,z:i,at:10000+i})),people=Array.from({length:3500},(_,i)=>({id:'FOREIGN-'+i,x:50,y:1.1,z:50,money:500,motion:{at:10000,speed:1.8,mode:'walk',timed:true,points},routeWaypoints:points,routeIndex:0}));
+ const t=fixture({wrapStreamErrors:true,observer:{northF1:{foreignVisitors:people}}});await t.start();t.state.simulationAgeSeconds+=120;t.state.flies[0].money=133;assert.equal(await t.save(),true);assert.equal(t.remote.actors['FLY-A'].money,133);assert.equal(t.remote.actors['FLY-A'].brain.id,'BRAIN-A');assert.equal(t.packets[0].payload.observer.northF1.foreignVisitors.length,3500);assert.equal(t.packets[0].payload.observer.northF1.foreignVisitors[0].motion,undefined);
 });

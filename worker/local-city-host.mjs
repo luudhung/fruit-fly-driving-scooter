@@ -3,7 +3,7 @@ import {LOCAL_HOST_TTL_MS,LOCAL_HOST_HEARTBEAT_MS,LOCAL_HOST_CHECKPOINT_MS} from
 import {projectLocalDocument,diffLocalDocument} from './local-host-delta.mjs';
 import {MAP_VERSION} from './city-map.mjs';
 import {saveLocalRecoveryDraft} from './local-host-recovery.mjs';
-import {compactCheckpointObserver} from './local-observer.mjs';
+import {compactCheckpointObserver,encodeCheckpointObserver} from './local-observer.mjs';
 import {readJsonStream,jsonValueStream} from './json-stream.mjs';
 setNeuralSyncEnabled(false);
 let api='',session=null,running=false,busy=false,selectedId=null,checkpointBusy=false,controlBusy=false,lastSave=0,lastTick=0,stopping=false;
@@ -78,12 +78,12 @@ async function request(path,body,compressed=false){
  }finally{clearTimeout(timeout);if(maximum!==null)clearTimeout(maximum);}
 }
 async function packCheckpointAttempt(payload){
- const controller=new AbortController();let timeout;
+ const controller=new AbortController();let timeout,sourceError;
  try{
   let bytes=0;
   const counted=jsonValueStream(payload).pipeThrough(new TransformStream({transform(chunk,sink){
    bytes+=chunk.byteLength;
-   if(bytes>12*1024*1024){const error=Error('progress delta exceeds the save limit; the device world is retained');error.code='checkpoint_too_large';throw error;}
+   if(bytes>12*1024*1024){sourceError=Object.assign(Error('progress delta exceeds the save limit; the device world is retained'),{code:'checkpoint_too_large'});throw sourceError;}
    sink.enqueue(chunk);
   }}));
   const stream=counted.pipeThrough(new CompressionStream('gzip'),{signal:controller.signal});
@@ -92,15 +92,22 @@ async function packCheckpointAttempt(payload){
   return await Promise.race([new Response(stream).arrayBuffer(),new Promise((_,reject)=>{
    timeout=setTimeout(()=>{const error=Error('checkpoint compression timed out');controller.abort(error);reject(error);},CHECKPOINT_COMPRESSION_TIMEOUT_MS);
   })]);
+ }catch(error){
+  // Chromium's Response.arrayBuffer can replace a pipeline rejection with
+  // TypeError('Failed to fetch'). Preserve the bounded writer's original error
+  // so the existing observer-only fallback still runs; no private delta is cut.
+  throw sourceError||error;
  }finally{clearTimeout(timeout);}
 }
+let compactObserverTransport=false;
 async function packCheckpoint(payload){
- try{return await packCheckpointAttempt(payload);}
+ const compact=()=>({...payload,observer:encodeCheckpointObserver(compactCheckpointObserver(payload.observer,{positionsOnly:true}))});
+ try{return await packCheckpointAttempt(compactObserverTransport&&payload.observer?compact():payload);}
  catch(error){
   if(error.code!=='checkpoint_too_large'||!payload.observer)throw error;
-  // Only shorten disposable observer prediction. The exact authoritative patch
-  // stays unchanged, including every identity, brain, balance and simulation step.
-  return packCheckpointAttempt({...payload,observer:compactCheckpointObserver(payload.observer,{positionsOnly:true})});
+  // Shorten only display prediction and dictionary-encode repeated actor keys.
+  // Every resident and every exact authoritative delta field remains intact.
+  compactObserverTransport=true;return packCheckpointAttempt(compact());
  }
 }
 async function save(release=false){
