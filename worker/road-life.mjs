@@ -129,7 +129,7 @@ export function createRoadLife({world,random,remember,emit,neuralDrive,startJour
   const dealer=s.businesses['vehicle-showroom'];if(dealer.inventory<15&&dealer.cash>12000&&now-Number(r.lastRestockAt||-86400)>=10800){dealer.cash-=9600;s.businesses['vehicle-supplier'].cash+=9600;dealer.inventory+=30;r.lastRestockAt=now;}
   if(now>=r.nextChaosAt){r.chaosUntil=now+1200;r.nextChaosAt=now+10800+random(s.flies.find(f=>f.alive))*18000;emit('road_life','A lively traffic period: each driver weighs temptation against rules and experience.',{});}
   r.incidents=r.incidents.filter(i=>{if(i.repairAt>now||s.treasury.cash<12)return true;s.treasury.cash-=12;s.businesses['vehicle-showroom'].cash+=12;s.treasury.spending=Number(s.treasury.spending||0)+12;r.totalRepairs++;return false;});
-  const living=s.flies.filter(f=>f.alive),target=Math.max(1,Math.ceil(living.length*.1));
+  const living=s.flies.filter(f=>f.alive),hour=(now%86400)/3600,target=Math.max(1,Math.ceil(living.length*(hour>=7&&hour<22?.18:.055)));
   const driving=living.filter(f=>f.traveling&&f.transitMode==='car').length;
   const committed=living.filter(f=>f.traveling&&(f.transitMode==='car'||f.routeWaypoints?.slice(f.routeIndex).some(p=>p.mode==='car'))).length;
   const wanted=Math.ceil(target*3);let missing=Math.max(0,wanted-committed),started=0;
@@ -143,7 +143,7 @@ export function createRoadLife({world,random,remember,emit,neuralDrive,startJour
   const candidates=living.filter(f=>!dutyCommitted(f,now)&&!f.socialTask&&!f.civicDuty&&!f.fireEngineDuty&&!f.ambulanceDuty&&!f.onFireEngine&&!f.onAmbulance&&!f.cityService&&!f.urbanTask&&!f.privateFlight&&!f.sportsSession&&ownsCar(f)&&f.ageYears>=18&&f.health>40&&f.energy>35&&f.hunger<85&&!f.sleeping&&!f.illness&&!f.onTrain&&!f.onPlane&&!f.heliPassenger&&!f.islandHoliday&&!(f.arrestedUntil>now)&&(!f.traveling||f.transitMode==='walk')&&Number(f.traits?.thrift||0)<.76&&!onIsland(f));
   candidates.sort((a,b)=>(b.energy+Number(b.brain?.dynamic?.curiosity||0)*20-(b.thirst||0)*.2)-(a.energy+Number(a.brain?.dynamic?.curiosity||0)*20-(a.thirst||0)*.2));
   for(const f of candidates){if(!missing||started>=10)break;if(f.roadDuty||f.routeWaypoints?.slice(f.routeIndex).some(p=>p.mode==='car'))continue;
-   const destinations=LOCATIONS.filter(p=>Math.abs(p.x)<300&&Math.abs(p.z)<300&&Math.hypot(p.x-f.x,p.z-f.z)>100&&Math.hypot(p.x-f.x,p.z-f.z)<500&&!['home','transit'].includes(p.type));if(!destinations.length)continue;
+   const destinations=LOCATIONS.filter(p=>countryAt(p)===countryAt(f)&&Math.hypot(p.x-f.x,p.z-f.z)>60&&Math.hypot(p.x-f.x,p.z-f.z)<800&&!['home','transit'].includes(p.type));if(!destinations.length)continue;
    const dest=destinations[Math.floor(random(f)*destinations.length)];f.roadDuty=true;startJourney(f,{id:dest.id,action:'driving on a personal errand'});
    if(f.traveling&&f.routeWaypoints.some(p=>p.mode==='car')){missing--;started++;}else f.roadDuty=false;
   }

@@ -41,3 +41,9 @@ test('a changed canonical goal completes the existing physical leg then departs 
  assert.deepEqual([changed.x,changed.y,changed.z],[first.x,first.y,first.z]);assert.equal(changed.entrance?.id,'B');
  const next=p.project({...resident,targetLocationId:'NEXT',currentLocationId:'SHOP'},5000);assert.deepEqual([next.x,next.y,next.z],[10,3,10]);assert.equal(next.entrance?.id,'C');
 });
+
+test('a driver starts and ends at the street curb instead of driving up building access steps',()=>{
+ const a={...entrances[0],carAccess:{x:1,y:1,z:2}},b={...entrances[1],carAccess:{x:10,y:1,z:12}};let actual:unknown[]=[];
+ const p=new LibertyLifeProjection({entrances:[a,b],bindings:{HOME:'A',SHOP:'B'},navigation:{route:(from,to,mode)=>{actual=[from,to,mode];return[from,to];}}});
+ const result=p.project({...person,traveling:true,transitMode:'car',vehicle:'compact car'},1000);assert.deepEqual(actual,[a.carAccess,b.carAccess,'car']);assert.equal(result.y,1);
+});

@@ -56,7 +56,6 @@ export class LibertyMetroRenderer{
      box(3.5,.22,26,{...at,y:at.y+2.6},canopy,yaw);
     }
     const station=this.services.metro.stations.find(s=>s.id===stop.stationId)!;
-    this.sign(staticRoot,`${schedule.line.id} · ${station.name}`,{...p,y:p.y+4},schedule.line.color);
    }
    for(const slot of [0,1])this.addTrain(schedule,slot);
   }
@@ -77,7 +76,6 @@ export class LibertyMetroRenderer{
    const cabin=new THREE.Group();cabin.position.set(p.x,bottom,p.z);this.root.add(cabin);
    for(const [w,h,d,y]of [[1.58,.12,1.58,-.06],[1.58,.12,1.58,3.05]]){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),canopy);mesh.position.y=y;cabin.add(mesh);}
    this.cabins.push({mesh:cabin,lift});
-   for(const y of levels)this.sign(staticRoot,`↕ THANG MÁY · ${name}`,{x:p.x,y:y+3.4,z:p.z},0x7cdbd8);
   };
   for(const [stationId,points]of platforms){
    const station=this.services.metro.stations.find(s=>s.id===stationId)!,landings=station.landings||[];

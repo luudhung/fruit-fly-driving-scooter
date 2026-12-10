@@ -18,3 +18,22 @@ native=m.native_projector();native_points,_=native(np.array([triangle]),np.array
 print('paint grade, repeat and parking checks passed')
 `],{encoding:'utf8'});assert.match(result,/checks passed/);
 });
+
+test('clean vector paint drops scattered flecks and makes crossings at metre spacing',()=>{
+ const out=execFileSync('python3',['-c',`
+import sys,numpy as np
+sys.path.insert(0,'tools')
+from liberty_clean_paint import clean_lane_rectangles,clean_crosswalk_rectangles
+from PIL import Image,ImageDraw
+im=Image.new('RGB',(256,256),(60,60,60));d=ImageDraw.Draw(im)
+for i in range(35):d.rectangle((i*7%250,i*19%250,i*7%250+2,i*19%250+2),fill='white')
+assert not clean_lane_rectangles(im)
+d.rectangle((122,0,125,255),fill='white');d.rectangle((122,100,125,104),fill=(60,60,60))
+r=clean_lane_rectangles(im);assert len(r)==1 and r[0][1]==0 and r[0][3]==1
+cross=Image.new('RGB',(256,256),(60,60,60));dc=ImageDraw.Draw(cross)
+for x in range(0,256,16):dc.rectangle((x,80,x+7,175),fill='white')
+tri=np.array([[[0,0,0],[16,0,0],[0,0,16]]],float);uv=np.array([[[0,0],[1,0],[0,1]]],float)
+r=clean_crosswalk_rectangles(cross,tri,uv);assert 9<=len(r)<=11,len(r)
+print('clean checks passed')
+`],{encoding:'utf8'});assert.match(out,/clean checks passed/);
+});

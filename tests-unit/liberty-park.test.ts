@@ -17,3 +17,8 @@ test('city trees extend onto other real lawns while retaining just two instance 
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.boundsTree=new MeshBVH(g);const {root,trunks}=createLibertyPark(g,15,{cityLimit:45});assert.ok(trunks.some(t=>t.x<90));assert.ok(trunks.some(t=>t.x>2300));assert.ok(trunks.length<=60);assert.equal(root.children.length,2);assert.ok(trunks.every(t=>t.y===5.025));
  root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose();}});g.dispose();
 });
+
+test('street clearance rejects trees whose crowns would extend into pavement',()=>{
+ const g=new THREE.PlaneGeometry(100,100);g.rotateX(-Math.PI/2);g.translate(1000,5,700);g.boundsTree=new MeshBVH(g);let checked=0;
+ const park=createLibertyPark(g,30,{clearStreet:(x,y,z,r,h)=>{checked++;assert.ok(r>0&&h>0);return false;}});assert.ok(checked>0);assert.equal(park.trunks.length,0);g.dispose();
+});

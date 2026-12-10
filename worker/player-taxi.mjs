@@ -1,7 +1,7 @@
 const finite=p=>p&&[p.x,p.y,p.z].every(Number.isFinite);
 /** Reserves one existing citizen. Arrival and one payment enter the ordinary
  * authoritative save; neither a second person nor a replacement brain is made. */
-export function createPlayerTaxiService({state,location,spend,remember=()=>{}}){
+export function createPlayerTaxiService({state,location,spend,remember=()=>{},canOffer=()=>false,offerTrip=()=>false}){
  return function command(body){
   const world=state(),now=Number(world.simulationAgeSeconds),driverId=body?.driverId;
   if(typeof driverId!=='string'||!/^[a-zA-Z0-9-]{8,80}$/.test(driverId))return{ok:false,error:'invalid_driver'};
@@ -9,12 +9,16 @@ export function createPlayerTaxiService({state,location,spend,remember=()=>{}}){
   if(body.action==='account')return{ok:true,account};
   if(body.action==='finish'){const receipt=account.receipts.find(r=>r.rideId===body.rideId&&r.personId===body.personId);if(receipt)return{ok:true,account,fare:receipt.fare,replayed:true};}
   const person=world.flies.find(f=>f.id===body.personId&&f.alive);if(!person)return{ok:false,error:'passenger_unavailable'};
-  if(body.action==='reserve'){
-   if(person.playerTaxi&&person.playerTaxi.expiresAt>now||person.onTrain||person.onPlane||person.indoors||person.transitMode==='car'||!person.traveling||!person.targetLocationId||person.targetLocationId===person.currentLocationId)return{ok:false,error:'passenger_unavailable'};
-   if(body.targetLocationId!==person.targetLocationId)return{ok:false,error:'passenger_destination_changed'};
-   if(!finite(body.pickup)||!finite(body.destination)||typeof body.rideId!=='string'||!location(person.targetLocationId))return{ok:false,error:'invalid_trip'};
+  if(body.action==='reserve'||body.action==='hail'){
+   const offered=body.action==='hail'&&!person.traveling,destination=location(body.targetLocationId);
+   if(offered&&(!destination||!canOffer(person,destination)))return{ok:false,error:'passenger_unavailable'};
+   if(person.playerTaxi&&person.playerTaxi.expiresAt>now||person.onTrain||person.onPlane||person.indoors||person.transitMode==='car'||!offered&&(!person.traveling||!person.targetLocationId||person.targetLocationId===person.currentLocationId))return{ok:false,error:'passenger_unavailable'};
+   if(!offered&&body.targetLocationId!==person.targetLocationId)return{ok:false,error:'passenger_destination_changed'};
+   if(!finite(body.pickup)||!finite(body.destination)||typeof body.rideId!=='string'||!destination||body.targetLocationId===person.currentLocationId)return{ok:false,error:'invalid_trip'};
    const distance=Math.hypot(body.destination.x-body.pickup.x,body.destination.z-body.pickup.z),fare=Math.round(Math.min(45,4+distance*.004)*100)/100;
    if(Number(person.money)<fare)return{ok:false,error:'passenger_cannot_pay'};
+   if(offered&&distance<180)return{ok:false,error:'trip_too_short'};
+   if(offered&&!offerTrip(person,body.targetLocationId))return{ok:false,error:'trip_unreachable'};
    person.playerTaxi={rideId:body.rideId,driverId,status:'reserved',pickup:body.pickup,destination:body.destination,targetLocationId:person.targetLocationId,fare,expiresAt:now+120*900};
    remember(person,'taxi_requested',{driverId,destination:person.targetLocationId});return{ok:true,ride:person.playerTaxi,personId:person.id,name:person.name||person.id,account};
   }

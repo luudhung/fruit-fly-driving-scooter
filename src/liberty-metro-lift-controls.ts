@@ -9,7 +9,7 @@ export class LibertyMetroLiftControls{
  constructor(private readonly metro:LibertyMetroRenderer,private readonly player:PlayerController){
   this.root.id='liberty-metro-lift';this.root.hidden=true;this.root.setAttribute('aria-label','Thang máy ga metro');
   const style=document.createElement('style');style.textContent='#liberty-metro-lift{position:fixed;z-index:26;left:50%;transform:translateX(-50%);bottom:max(26px,env(safe-area-inset-bottom));padding:10px;border:1px solid #7ea5ae;border-radius:12px;background:#142b35ed;color:#f4faf8;font:13px system-ui;text-align:center;max-width:240px}#liberty-metro-lift[hidden]{display:none}#liberty-metro-lift button{margin:7px 3px 0;border:0;border-radius:7px;padding:10px;background:#63c6c4;color:#10252e;font:inherit;touch-action:manipulation}#liberty-metro-lift button:disabled{opacity:.4}';
-  this.up.textContent='↑ Lên ga';this.down.textContent='↓ Xuống';this.root.append(style,this.title,this.up,this.down);document.body.append(this.root);
+  this.up.textContent='↑';this.up.setAttribute('aria-label','Lên ga');this.down.textContent='↓';this.down.setAttribute('aria-label','Xuống');this.title.hidden=true;this.root.append(style,this.title,this.up,this.down);document.body.append(this.root);
   const ride=(descend:boolean)=>player.update(1/120,{forward:0,strafe:0,yaw:0,sprint:1,ascend:!descend,descend});
   this.up.onclick=()=>ride(false);this.down.onclick=()=>ride(true);
  }

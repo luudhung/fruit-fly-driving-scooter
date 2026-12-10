@@ -14,6 +14,8 @@ export const CAR_HALF_WIDTH=.93*CITY_ACTOR_SCALE,CAR_HALF_LENGTH=2.1*CITY_ACTOR_
 export const PLAYER_CAR_PARKING=Object.freeze({x:342,z:3.25,heading:Math.PI/2,ground:.2});
 export type CarInput={throttle:number;steer:number;brake?:boolean};
 export type CarWorld={clear:(x:number,z:number,heading:number,ground:number)=>boolean;ground:(x:number,z:number,previous:number)=>number|null;
+ noclip?:boolean;
+ passThroughTraffic?:boolean;
  speedMultiplier?:(point:{x:number;z:number})=>number;
  exit?:(pose:{x:number;z:number;ground:number;heading:number})=>{x:number;y:number;z:number}|null;
 };
@@ -125,9 +127,10 @@ export class PlayerCar{
   this.pitch+=(pitch-this.pitch)*-Math.expm1(-12*duration);
  }
  private canDrive(x:number,z:number,heading:number,ground:number){
+  if(this.world.noclip)return true;
   if(this.trackClosed&&northF1MovementBlocked({x:this.x,z:this.z,y:this.ground},{x,z,y:ground},Math.hypot(CAR_HALF_WIDTH,CAR_HALF_LENGTH)))return false;
   const from={id:'PLAYER-CAR',x:this.x,y:this.ground+.9,z:this.z,targetX:x,targetZ:z,vehicleLength:CAR_HALF_LENGTH*2,vehicleWidth:CAR_HALF_WIDTH*2};
-  if(this.traffic&&this.traffic(from,{x,z})<Math.hypot(x-this.x,z-this.z)-.001){
+  if(!this.world.passThroughTraffic&&this.traffic&&this.traffic(from,{x,z})<Math.hypot(x-this.x,z-this.z)-.001){
    if(Math.abs(this.speed)>3&&this.impactCooldown<=0){this.condition=Math.max(0,this.condition-Math.abs(this.speed)*1.6);this.impactCooldown=2;}
    return false;
   }
@@ -147,6 +150,7 @@ export class PlayerCar{
   // Positive steering is right, consistent with D / the right mobile arrow.
   const turn=-this.speed/2.7*Math.tan(this.steering*.48)*dt/(1+Math.abs(this.speed)*.055);
   let heading=this.heading+turn,x=this.x+Math.sin(heading)*this.speed*dt,z=this.z+Math.cos(heading)*this.speed*dt,ground=this.world.ground(x,z,this.ground);
+  if(ground===null&&this.world.noclip)ground=this.ground;
   if(ground===null||!this.canDrive(x,z,heading,ground)){
    // Keep the free component of motion at contact; a rejected turn must not lock reverse escape.
    const travel=Math.abs(this.speed*dt),dx=Math.sin(this.heading)*this.speed*dt,dz=Math.cos(this.heading)*this.speed*dt;

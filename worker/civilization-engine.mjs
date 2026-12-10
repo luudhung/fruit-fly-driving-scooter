@@ -1,3 +1,4 @@
+import {urbanDayRhythm,urbanChoiceBias,taxiLeisureEligible} from './urban-day-rhythm.mjs';
 import {createWorldCup} from './world-cup.mjs';
 import {createPlayerTaxiService} from './player-taxi.mjs';
 import {relocateSpaceportHousing} from './west-spaceport-relocation.mjs';
@@ -2195,7 +2196,7 @@ function chooseTravelMode(fly,dest){
   const route=buildRoadRoute(fly,dest,'car',at,park);
   return route.some(p=>p.mode==='car')?{mode:'car',metro:null,route}:null;
  };
- if(car&&distance>35&&fly.money+fly.savings>.3&&danger<.94&&(fly.roadDuty||!thrifty&&brainRand(fly)<.86)){const plan=drive();if(plan)return plan;}
+ if(car&&distance>(urbanDayRhythm(fly,gameClock()).active?18:35)&&fly.money+fly.savings>.3&&danger<.94&&(fly.roadDuty||!thrifty&&brainRand(fly)<.96)){const plan=drive();if(plan)return plan;}
  const metro=distance>34?planMetroRoute(fly,dest):null;
  if(metro&&(fly.transitPass||fly.money+fly.savings>=metro.fare)&&(thrifty||distance>80||!car))return{mode:'metro',metro,route:metro.waypoints};
  if(car&&distance>45&&fly.money+fly.savings>.3&&danger<.94){const plan=drive();if(plan)return plan;}
@@ -2823,7 +2824,7 @@ function brainChooseAction(fly, clock) {
     const learned = Number(brain.memory.locationReward[id] || 0) * 4;
     const novelty = brain.dynamic.curiosity * brain.plasticity.noveltyBias * brainRange(fly, -1.2, 2.4);
     const noise = brainRange(fly, -2.5, 2.5);
-    const combined = applyFullConnectomeBias(fly, action, utility + learned + novelty + noise)+residentSelfModel.bias(fly,id,action);
+    const combined = applyFullConnectomeBias(fly, action, utility + urbanChoiceBias(fly,clock,id,action) + learned + novelty + noise)+residentSelfModel.bias(fly,id,action);
     candidates.push({ id, action, utility: combined });
   };
 
@@ -3056,6 +3057,8 @@ function chooseDestination(fly, clock) {
     fly.actionUntil=state.simulationAgeSeconds+600;return;
   }
   if(fly.recoveringEnergy){fly.recoveringEnergy=false;fly.actionUntil=0;fly.sleeping=false;}
+  const rhythm=urbanDayRhythm(fly,clock);
+  if(rhythm.active&&!fly.traveling&&fly.currentLocationId===fly.homeId&&fly.energy>=55&&fly.sleepDebt<45&&/sleep|rest/i.test(fly.action||'')){fly.actionUntil=0;fly.sleeping=false;}
   const distToTarget = Math.hypot(fly.targetX - fly.x, fly.targetZ - fly.z);
 
   // Once a fly commits to a destination, keep that decision until arrival.
@@ -3064,7 +3067,7 @@ function chooseDestination(fly, clock) {
 
   const food=residentFoodChoices(fly)[0];
   const chosen = fly.hunger>72&&food ? {id:food.id,action:"getting a subsidized meal"}
-    : fly.thirst>72 ? {id:fly.homeId,action:"drinking free water"}
+    : fly.thirst>72 ? {id:rhythm.active&&economicCountryAt(fly)==='hansdrex'?(fly.homeX< -180?'airport-park':'park'):fly.homeId,action:"drinking free water"}
     : brainChooseAction(fly, clock);
   startJourney(fly,chosen);
 }
@@ -4769,7 +4772,7 @@ function motionPlan(f,compact=false){
 function observerFly(f,selectedId,compactObserver=false){
  if(f.id===selectedId)return {...compactFly(f),ownsHome:Boolean(ownsCountryHome(state,f,f.residencyCountryId)),relationships:f.kind==='visitor'?null:residentRelationships.profile(f),awareness:f.selfModel?residentSelfModel.snapshot(f):null,vision:f.vision||null,motion:motionPlan(f),movementTrace:(f.movementTrace||[]).slice(-8)};
  const record={};
- for(const key of ['onFireEngine','onAmbulance','homeDistrict','kind','visitorPhase','arrivalFlightId','airportFlightId','entryAirportId','taxiPassenger','onPrivateHelicopter','privateHelicopterId','id','name','sex','ageYears','generation','alive','x','y','z','vx','vz','action','traveling','indoors','onTrain','onPlane','sleeping','vehicle','vehicleCondition','vehicleHeading','transitMode','transitStage','currentLocationId','targetLocationId','metroLineId','metroTrainId','metroTrainDirection','heliPassenger','heliTourStartedAt','heliTourUntil','wheelRideUntil','wheelSeat','money','savings','health','hunger','energy','stress','happiness','excitement','loneliness','illness','mentalHealthCrisis','smoking','exercising','flirtingWith','householdId','housingUnitId','facilityEmployment','militaryRank','militaryCommanderId','militaryShipId','citizenshipCountryId','residencyCountryId','publicServiceRole','publicServiceCountryId']){
+ for(const key of ['playerTaxi','onFireEngine','onAmbulance','homeDistrict','kind','visitorPhase','arrivalFlightId','airportFlightId','entryAirportId','taxiPassenger','onPrivateHelicopter','privateHelicopterId','id','name','sex','ageYears','generation','alive','x','y','z','vx','vz','action','traveling','indoors','onTrain','onPlane','sleeping','vehicle','vehicleCondition','vehicleHeading','transitMode','transitStage','currentLocationId','targetLocationId','metroLineId','metroTrainId','metroTrainDirection','heliPassenger','heliTourStartedAt','heliTourUntil','wheelRideUntil','wheelSeat','money','savings','health','hunger','energy','stress','happiness','excitement','loneliness','illness','mentalHealthCrisis','smoking','exercising','flirtingWith','householdId','housingUnitId','facilityEmployment','militaryRank','militaryCommanderId','militaryShipId','citizenshipCountryId','residencyCountryId','publicServiceRole','publicServiceCountryId']){
   const value=f[key];
   if(compactObserver&&value===null)continue;
   record[key]=typeof value==='number'?Math.round(value*100)/100:value;
@@ -5003,7 +5006,7 @@ function getSimulationConfig() {
 }
 
 // Runtime-neutral engine exports. Node/Railway and Cloudflare adapters both use these.
-const playerTaxiCommand=createPlayerTaxiService({state:()=>state,location,spend,remember:brainRemember});
+const playerTaxiCommand=createPlayerTaxiService({state:()=>state,location:id=>LOCATIONS.find(l=>l.id===id)||null,spend,remember:brainRemember,canOffer:(person,destination)=>{const duty=workCommitment(person,gameClock());return taxiLeisureEligible(person)&&!(duty&&(duty.onShift||duty.soon))&&['social','food','shop','shopping','nightlife','park'].includes(destination.type)&&economicCountryAt(person)===economicCountryAt(destination);},offerTrip:(person,id)=>startJourney(person,{id,action:'visiting the city by player taxi'})});
 export {
   playerTaxiCommand,
   simulateParkWheel,applyWelfareRecovery,maintainPopulation,replenishResidents,payBirthGrant,completePregnancy,mortalityReport,

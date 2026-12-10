@@ -1,9 +1,10 @@
+import {LibertyNeighborhoodLife} from './liberty-neighborhood-life.ts';
 export type LibertyPosition={x:number;y:number;z:number};
 export type LibertyMetroJourney={arrivesAt:number;sample:(at:number)=>LibertyPosition&{heading:number;visible:boolean;onMetro:boolean;metroTrainId?:string}};
-export type LibertyEntrance=LibertyPosition&{id:string;buildingId?:string;name?:string;kind?:string;countryId?:string;district?:string;nodeId?:string};
+export type LibertyEntrance=LibertyPosition&{id:string;buildingId?:string;name?:string;kind?:string;countryId?:string;district?:string;nodeId?:string;walkComponent?:string|null;walkComponentSize?:number;carAccess?:LibertyPosition|null;carComponent?:string|null};
 export type LibertyNavigation={route:(from:LibertyPosition,to:LibertyPosition,mode?:'walk'|'car'|'scooter')=>Array<LibertyPosition&{mode?:string;stage?:string}>};
 export type LibertyTaxiRide={rideId:string;driverId:string;status:'reserved'|'aboard';pickup:LibertyPosition;destination:LibertyPosition;targetLocationId:string;fare:number;expiresAt:number};
-export type LibertyPerson={id:string;name?:string;money?:number;playerTaxi?:LibertyTaxiRide|null;alive?:boolean;kind?:string;brainId?:string;currentLocationId?:string|null;targetLocationId?:string|null;housingUnitId?:string|null;homeId?:string|null;citizenshipCountryId?:string|null;residencyCountryId?:string|null;homeDistrict?:string|null;traveling?:boolean;indoors?:boolean;sleeping?:boolean;onPlane?:boolean;onTrain?:boolean;vehicle?:string|null;transitMode?:string;motion?:{speed?:number;blocked?:boolean;at?:number;mode?:string}|null};
+export type LibertyPerson={id:string;name?:string;ageYears?:number;health?:number;energy?:number;illness?:string|null;action?:string;recoveringEnergy?:boolean;money?:number;playerTaxi?:LibertyTaxiRide|null;alive?:boolean;kind?:string;brainId?:string;currentLocationId?:string|null;targetLocationId?:string|null;housingUnitId?:string|null;homeId?:string|null;citizenshipCountryId?:string|null;residencyCountryId?:string|null;homeDistrict?:string|null;traveling?:boolean;indoors?:boolean;sleeping?:boolean;onPlane?:boolean;onTrain?:boolean;vehicle?:string|null;transitMode?:string;motion?:{speed?:number;blocked?:boolean;at?:number;mode?:string}|null};
 export type LibertyProjectedPerson=LibertyPosition&{onMetro?:boolean;metroTrainId?:string;id:string;heading:number;visible:boolean;indoors:boolean;home:LibertyEntrance|null;entrance:LibertyEntrance|null;mode:'walk'|'car'|'scooter';status:'at-building'|'travelling'|'unreachable'|'unmapped';path:LibertyPosition[]};
 type Trip={goal:string;from:LibertyEntrance;target:LibertyEntrance;path:LibertyPosition[];lengths:number[];length:number;startedAt:number;duration:number;mode:'walk'|'car'|'scooter';pausedAt:number|null};
 const hash=(text:string)=>{let h=2166136261;for(let n=0;n<text.length;n++)h=Math.imul(h^text.charCodeAt(n),16777619);return h>>>0;};
@@ -17,6 +18,7 @@ const modeFor=(person:LibertyPerson):'walk'|'car'|'scooter'=>person.transitMode=
 export class LibertyLifeProjection{
  readonly entrances:readonly LibertyEntrance[];
  private readonly navigation:LibertyNavigation;
+ private readonly neighborhoods:LibertyNeighborhoodLife|null;
  private readonly timeScale:number;
  private readonly bindings=new Map<string,LibertyEntrance>();
  private readonly entrancePools=new Map<string,readonly LibertyEntrance[]>();
@@ -27,13 +29,14 @@ export class LibertyLifeProjection{
  private readonly metro?:{plan:(from:LibertyPosition,to:LibertyPosition,gameNow:number)=>LibertyMetroJourney|null};
  setTaxiPose(driverId:string,position:LibertyPosition){this.taxiPoses.set(driverId,{...position});}
  confirmArrival(personId:string,entrance:LibertyEntrance){this.trips.delete(personId);this.lastEntrances.set(personId,entrance);}
- constructor(options:{entrances:readonly LibertyEntrance[];navigation:LibertyNavigation;timeScale?:number;bindings?:Readonly<Record<string,string>>;metro?:{plan:(from:LibertyPosition,to:LibertyPosition,gameNow:number)=>LibertyMetroJourney|null}}){
+ constructor(options:{entrances:readonly LibertyEntrance[];navigation:LibertyNavigation;timeScale?:number;neighborhoodLife?:boolean;localFacilities?:readonly string[];bindings?:Readonly<Record<string,string>>;metro?:{plan:(from:LibertyPosition,to:LibertyPosition,gameNow:number)=>LibertyMetroJourney|null}}){
   this.metro=options.metro;
   const ids=new Set<string>();
   this.entrances=options.entrances.map(entrance=>{
    if(!entrance.id||ids.has(entrance.id)||![entrance.x,entrance.y,entrance.z].every(Number.isFinite))throw Error('Invalid imported building entrance');
    ids.add(entrance.id);return Object.freeze({...entrance});
   }).sort((a,b)=>a.id.localeCompare(b.id));
+  this.neighborhoods=options.neighborhoodLife?new LibertyNeighborhoodLife(this.entrances,options.localFacilities):null;
   this.navigation=options.navigation;this.timeScale=Math.max(1,options.timeScale||120);
   for(const [logicalId,physicalId]of Object.entries(options.bindings||{})){
    const entrance=this.entrances.find(e=>e.id===physicalId);if(!entrance)throw Error('Unknown imported entrance '+physicalId);this.bindings.set(logicalId,entrance);
@@ -41,6 +44,7 @@ export class LibertyLifeProjection{
  }
  entranceFor(logicalId:string,person?:LibertyPerson):LibertyEntrance|null{
   if(!logicalId)return null;
+  const local=person&&this.neighborhoods?.resolve(logicalId,person);if(local)return local;
   const existing=this.bindings.get(logicalId);if(existing)return existing;
   const country=person?.residencyCountryId||person?.citizenshipCountryId;
   const residential=/home|house|apt|residen/i.test(logicalId);
@@ -100,7 +104,7 @@ export class LibertyLifeProjection{
    // Remember the confirmed physical origin even while an asynchronous route
    // is pending or unreachable, including after canonical arrival indoors.
    this.lastEntrances.set(person.id,from);
-   const path=this.navigation.route(from,desired,mode).map(({x,y,z})=>({x,y,z}));
+   const path=this.navigation.route(mode==='walk'?from:from.carAccess||from,mode==='walk'?desired:desired.carAccess||desired,mode).map(({x,y,z})=>({x,y,z}));
    if(path.length<2)return{...result(from,0,'unreachable',from),visible,indoors:false};
    const lengths=[0];for(let n=1;n<path.length;n++)lengths.push(lengths[n-1]+distance(path[n-1],path[n]));
    const length=lengths.at(-1)||0,speed=Math.max(.5,Math.min(40,Number(person.motion?.speed)||(mode==='walk'?1.8:mode==='scooter'?7:12)));

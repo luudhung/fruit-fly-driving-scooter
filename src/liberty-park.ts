@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {MeshBVH} from 'three-mesh-bvh';
 export type LibertyTrunk={x:number;y:number;z:number;radius:number;height:number};
-type Options={cityLimit?:number;bounds?:{minX:number;maxX:number;minZ:number;maxZ:number}};
+type Options={clearStreet?:(x:number,y:number,z:number,radius:number,height:number)=>boolean;cityLimit?:number;bounds?:{minX:number;maxX:number;minZ:number;maxZ:number}};
 /** Two shared instance batches. Every tree is supported by real lawn with a
  * clear margin, so streets, paths, lakes and entrances remain unplanted. */
 export function createLibertyPark(ground:THREE.BufferGeometry,limit=300,options:Options={}){
@@ -16,7 +16,7 @@ export function createLibertyPark(ground:THREE.BufferGeometry,limit=300,options:
   const y=height(x,z);if(y===null||y<-.4||y>100)return false;
   if([[2.3,0],[-2.3,0],[0,2.3],[0,-2.3]].some(([dx,dz])=>{const h=height(x+dx,z+dz);return h===null||Math.abs(h-y)>.65;}))return false;
   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const t of bins.get(key(x+dx*14,z+dz*14))||[])if(Math.hypot(t.x-x,t.z-z)<gap)return false;
-  const h=(small?7:10)+random()*(small?5:7),r=(small?2.3:2.8)+random()*1.8,trunk={x,y:y+.025,z,radius:small?.21:.28,height:h*.72};trunks.push(trunk);shapes.push({height:h,radius:r,rotation:random()*Math.PI});const k=key(x,z),list=bins.get(k)||[];list.push(trunk);bins.set(k,list);return true;
+  const h=(small?7:10)+random()*(small?5:7),r=(small?2.3:2.8)+random()*1.8,trunk={x,y:y+.025,z,radius:small?.21:.28,height:h*.72};if(options.clearStreet&&!options.clearStreet(x,y,z,r+.8,h*1.1))return false;trunks.push(trunk);shapes.push({height:h,radius:r,rotation:random()*Math.PI});const k=key(x,z),list=bins.get(k)||[];list.push(trunk);bins.set(k,list);return true;
  };
  for(let attempt=0;attempt<12000&&trunks.length<limit;attempt++)plant(960+random()*290,620+random()*540,10.5);
  const cityLimit=Math.max(0,Math.min(1500,options.cityLimit||0)),position=ground.getAttribute('position'),index=ground.index;

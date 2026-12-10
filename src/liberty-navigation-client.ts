@@ -56,12 +56,12 @@ export class LibertyNavigationClient {
   try{this.port.postMessage({type:'load',...source});}catch(error){this.fail(error instanceof Error?error:Error(String(error)));}
   await this.ready;
  }
- route(from:LibertyPoint,to:LibertyPoint,mode:Mode='walk'):Path{
+ route(from:LibertyPoint,to:LibertyPoint,mode:Mode='walk',priority=false):Path{
   if(this.disposed||this.failure)return[];
   const key=mode+':'+[from.x,from.y,from.z,to.x,to.y,to.z].map(n=>Math.round(n*100)).join(',');
   const cached=this.cache.get(key);
   if(cached){this.cache.delete(key);this.cache.set(key,cached);return cached;}
-  if(!this.pending.has(key)&&this.pending.size<16){
+  if(!this.pending.has(key)&&this.pending.size<(priority?16:12)){
    const requestId=++this.sequence;this.pending.set(key,requestId);this.requests.set(requestId,key);
    this.routeTimers.set(requestId,setTimeout(()=>this.fail(Error('Imported navigation route timed out')),this.options.routeTimeoutMs??20000));
    const scale=this.options.worldScale??1,native=(p:LibertyPoint)=>({...p,x:p.x/scale,y:p.y/scale,z:p.z/scale});

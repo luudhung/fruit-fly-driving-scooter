@@ -2173,7 +2173,22 @@ async function loadImportedCity(){
     view.map.root.visible=true;
     player.setWorld(view.playerWorld());
     if(view.metro)libertyLiftControls=new LibertyMetroLiftControls(view.metro,player);
-    playerCar.setWorld(createLibertyCarWorld(view.map,manifest.bounds,view.seaLevel));
+    const carWorld=createLibertyCarWorld(view.map,manifest.bounds,view.seaLevel,{noclip:true});playerCar.setWorld(carWorld);
+    const recoverCar=document.createElement('button');recoverCar.id='liberty-recover-car';recoverCar.className='settings-button';recoverCar.textContent='↩ Đưa xe về đường';recoverCar.type='button';
+    recoverCar.onclick=()=>{
+     if(residentEyeSession.actorId)leaveResidentEyes();followSelected=false;cameraSprint.reset();mobileInput.releaseAll();
+     let safe:{x:number;z:number;ground:number;heading:number}|null=null;
+     for(let radius=3;radius<=42&&!safe;radius+=3)for(let i=0;i<24;i++){
+      const angle=i*Math.PI/12,x=playerCar.x+Math.cos(angle)*radius,z=playerCar.z+Math.sin(angle)*radius;
+      const ground=view.map.pavementHeight(x,z,playerCar.ground+2);if(ground===null||ground<view.seaLevel||Math.abs(ground-playerCar.ground)>3)continue;
+      for(const heading of [playerCar.heading,0,Math.PI/2])if(carWorld.clear(x,z,heading,ground)){safe={x,z,ground,heading};break;}
+      if(safe)break;
+     }
+     const [sx,sy,sz]=manifest.spawn.position;if(!safe)safe={x:sx,z:sz,ground:view.map.pavementHeight(sx,sz,sy+1)??sy-PLAYER_EYE,heading:manifest.spawn.heading||0};
+     Object.assign(playerCar,safe,{speed:0,steering:0,pitch:0});playerCar.enter();player.flying=false;playerCarVisual.sync(playerCar);syncCarButton();
+     const seat=playerCar.driverPosition();freePosition.set(seat.x,seat.y,seat.z);cameraYaw=playerCar.heading;cameraPitch=0;renderer.domElement.focus({preventScroll:true});
+    };
+    document.querySelector('.topbar')?.insertBefore(recoverCar,document.getElementById('settings-wrap'));
     const [x,y,z]=manifest.spawn.position;
     const ground=view.map.groundHeight(x,z,y+.5);
     player.teleport(x,ground===null?y:ground+PLAYER_EYE,z);

@@ -33,5 +33,5 @@ export function createLibertyRoads(buffer:ArrayBuffer,colors:{road?:number;walk?
   const draw=new THREE.BufferGeometry();for(const [name,attribute] of Object.entries(geometry.attributes))draw.setAttribute(name,attribute);draw.setIndex([...chunk.road,...chunk.walk]);draw.addGroup(0,chunk.road.length,0);draw.addGroup(chunk.road.length,chunk.walk.length,1);draw.boundingBox=chunk.box;draw.boundingSphere=chunk.box.getBoundingSphere(new THREE.Sphere());
   const mesh=new THREE.Mesh(draw,materials);mesh.name='Code ground '+id;mesh.castShadow=false;mesh.receiveShadow=false;root.add(mesh);
  }
- const collider=new THREE.Mesh(geometry,materials);collider.name='collision:procedural-ground';collider.userData.libertyCollision=true;collider.visible=false;root.add(collider);return root;
+ const collider=new THREE.Mesh(geometry,materials);collider.name='collision:procedural-ground';collider.userData.libertyCollision=true;collider.userData.libertyPavement=!colors.greenery;collider.visible=false;root.add(collider);return root;
 }

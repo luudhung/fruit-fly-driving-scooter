@@ -22,3 +22,12 @@ test('cancelling releases the same resident without charging or replacing the or
 test('a destination changed while GPS was computing cannot reserve a stale trip',()=>{
  const t=fixture();t.person.targetLocationId='OTHER';assert.equal(t.reserve().error,'passenger_destination_changed');assert.equal(t.person.playerTaxi,undefined);assert.equal(t.person.money,100);
 });
+
+test('accepting player taxi work can create one real leisure trip without waiting for an existing commute',()=>{
+ const person={id:'A',alive:true,money:50,currentLocationId:'HOME',targetLocationId:'HOME',traveling:false,indoors:false,brain:{id:'B',memories:['history']}},state={simulationAgeSeconds:100,flies:[person]},before=JSON.stringify(person.brain);
+ const command=createPlayerTaxiService({state:()=>state,location:id=>id==='SHOP'?{id,x:90,z:100,type:'social'}:null,canOffer:()=>true,offerTrip:(p,id)=>{p.targetLocationId=id;p.traveling=true;p.routeWaypoints=[{x:90,z:100}];return true;},spend:()=>true});
+ const request={action:'hail',driverId,personId:'A',rideId:'NEW-TRIP',pickup,destination,targetLocationId:'SHOP'};assert.equal(command(request).ok,true);assert.equal(state.flies.length,1);assert.equal(person.targetLocationId,'SHOP');assert.equal(person.money,50);assert.equal(JSON.stringify(person.brain),before);assert.equal(command(request).ok,false);
+});
+test('an unaffordable generated taxi outing never starts a trip or charges money',()=>{
+ let started=0;const person={id:'A',alive:true,money:1,traveling:false,indoors:false},state={simulationAgeSeconds:100,flies:[person]};const command=createPlayerTaxiService({state:()=>state,location:()=>({id:'SHOP'}),canOffer:()=>true,offerTrip:()=>{started++;return true;},spend:()=>true});assert.equal(command({action:'hail',driverId,personId:'A',rideId:'X',pickup,destination,targetLocationId:'SHOP'}).error,'passenger_cannot_pay');assert.equal(started,0);assert.equal(person.playerTaxi,undefined);
+});

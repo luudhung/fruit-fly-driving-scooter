@@ -5,6 +5,8 @@ Only source road triangles are clipped; gaps/water are never filled.
 """
 import argparse,collections,ctypes,importlib.util,json,math,re,shutil,subprocess,sys
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from liberty_clean_paint import clean_lane_rectangles,clean_crosswalk_rectangles
 from types import SimpleNamespace
 import numpy as np
 from PIL import Image,ImageFilter
@@ -108,15 +110,18 @@ def main():
    for mi in eligible:
     address=mats[mi]
     if address not in cached:
-     mat=e.material(address);texture=mat['texture'];rectangles=paint_rectangles(Image.open(root/texture['url'])) if texture else [];bins=collections.defaultdict(list)
+     mat=e.material(address);texture=mat['texture'];rectangles=clean_lane_rectangles(Image.open(root/texture['url'])) if texture else [];bins=collections.defaultdict(list)
      for rectangle in rectangles:
       x0,y0,x1,y1,_=rectangle
       for x in range(max(0,int(x0*16)),min(15,int(x1*16))+1):
        for y in range(max(0,int(y0*16)),min(15,int(y1*16))+1):bins[x,y].append(rectangle)
      cached[address]=(rectangles,bins)
     rectangles,bins=cached[address]
-    if not rectangles:continue
+    crossing=bool(re.search(r'ped.?cross|crossing|zebra',names.get(address,''),re.I))
+    if not rectangles and not crossing:continue
     select=indices==mi;tr=world[faces[select]];tex=uv[select].copy();tex[:,:,1]=1-tex[:,:,1];norm=np.cross(tr[:,1]-tr[:,0],tr[:,2]-tr[:,0]);length=np.linalg.norm(norm,axis=1);keep=(norm[:,1]>.7*np.maximum(length,1e-8))&(length>1e-5)&(tr[:,:,1].max(1)>=-.5)
+    if crossing:
+     material=e.material(address);texture=material['texture'];rectangles=clean_crosswalk_rectangles(Image.open(root/texture['url']),tr[keep],tex[keep])if texture and keep.any() else []
     p,c=project(tr[keep],tex[keep],rectangles)
     if len(p):points.append(p);colors.append(c);point_count+=len(p);had_paint=True
     if had_paint:materials.add(names.get(address,str(address)));parking+=int(bool(re.search(r'parking|carpark',names.get(address,''),re.I)))

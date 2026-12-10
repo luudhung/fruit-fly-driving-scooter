@@ -39,3 +39,16 @@ test('ignoring ramp support still finds a wall behind it and blocks a low ceilin
  const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));ceiling.rotation.x=-Math.PI/2;ceiling.position.set(0,1,0);await map.addStaticAsset(ceiling);
  assert.equal(map.segmentBlocked({x:0,y:.25,z:0},{x:0,y:1.5,z:0}),true,'headroom remains solid even with an upward-facing roof mesh');map.dispose();
 });
+
+test('verified road and curb surfaces remain driveable despite decorative collision shells and overlapping traffic',()=>{
+ const height=(x:number,z:number)=>x>.2?.42:0,world=createLibertyCarWorld({groundHeight:()=>1.25,pavementHeight:(x,z)=>height(x,z),segmentBlocked:()=>true},bounds),car=new PlayerCar(world);
+ Object.assign(car,{x:0,z:0,ground:0,heading:0});car.setTraffic([{id:'OVERLAP',alive:true,x:0,y:.9,z:0,traveling:true,transitMode:'car',vehicle:'car',vehicleLength:4,vehicleWidth:2}]);car.enter();run(car,3);assert.ok(car.z>10,'the observer can leave an overlapping decoration/vehicle');
+ car.speed=0;const start=car.z;for(let i=0;i<120;i++)car.update(1/60,{throttle:-1,steer:0});assert.ok(car.z<start-3,'reverse remains available at the same curb');
+});
+test('a missing pavement sample still prevents a car from entering open water',()=>{
+ const map={pavementHeight:(x:number,z:number)=>z>3?null:0,groundHeight:(x:number,z:number)=>z>3?-.8:0,segmentBlocked:()=>false};const car=new PlayerCar(createLibertyCarWorld(map,bounds,-.35));Object.assign(car,{x:0,z:0,ground:0,heading:0});car.enter();run(car,3);assert.ok(car.z<3);assert.equal(car.ground,0);
+});
+
+test('explicit observer-car noclip crosses every obstacle and missing floor seam in both directions',()=>{
+ const world=createLibertyCarWorld({groundHeight:(x,z)=>z>5&&z<12?null:3,segmentBlocked:()=>true},bounds,-.35,{noclip:true}),car=new PlayerCar(world);Object.assign(car,{x:0,z:0,ground:3,heading:0});car.enter();run(car,4);assert.ok(car.z>12);assert.equal(car.ground,3);car.speed=0;const start=car.z;for(let i=0;i<180;i++)car.update(1/60,{throttle:-1,steer:0});assert.ok(car.z<start-8);
+});

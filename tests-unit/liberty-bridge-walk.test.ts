@@ -1,0 +1,4 @@
+import test from'node:test';import assert from'node:assert/strict';import * as THREE from'three';import{createLibertyBridgeWalk}from'../src/liberty-bridge-walk.ts';
+test('bridge promenade follows authored grade with an opaque texture-free continuous deck',()=>{
+ const root=createLibertyBridgeWalk({id:'test',name:'Bridge',width:4.2,points:[{x:0,y:30,z:10},{x:10,y:32,z:10},{x:20,y:32,z:10}]});const [draw,collision]=root.children as THREE.Mesh[];const p=draw.geometry.getAttribute('position');assert.equal(p.count,6);assert.equal(draw.geometry.index!.count,12);assert.equal(p.getY(2),32);assert.equal(collision.userData.libertyPavement,true);assert.equal(collision.visible,false);assert.equal((draw.material as THREE.MeshLambertMaterial).map,null);assert.equal((draw.material as THREE.Material).transparent,false);draw.geometry.dispose();(draw.material as THREE.Material).dispose();
+});

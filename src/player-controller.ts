@@ -17,6 +17,7 @@ export type PlayerWorld={
  ground:(x:number,z:number,maxY:number)=>number|null;
  blocked:(from:PlayerWorldPoint,to:PlayerWorldPoint,radius:number,height:number,flying?:boolean)=>boolean;
  swimming?:(x:number,z:number,feet:number)=>boolean;
+ stepHeight?:number;
  lifts?:readonly {x:number;z:number;levels:readonly number[];radius:number}[];
 };
 // Rebuild only after an authoritative geometry revision (collapse, clearing, new construction).
@@ -157,13 +158,14 @@ export class PlayerController{
   const length=Math.max(1,Math.hypot(input.forward,input.strafe)),speed=(this.flying?PLAYER_FLIGHT_SPEED:this.swimming?2.5:4.4)*input.sprint;
   const dx=(Math.sin(input.yaw)*input.forward-Math.cos(input.yaw)*input.strafe)/length*speed*dt;
   const dz=(Math.cos(input.yaw)*input.forward+Math.sin(input.yaw)*input.strafe)/length*speed*dt;
+  const stepHeight=this.world?.stepHeight??STEP;
   const attempt=(x:number,z:number)=>{
    const feet=this.feet;
    // A switchback can leave the feet a few centimetres above its landing for
    // one falling frame. Keep the normal step allowance while that supporting
    // surface remains close; jumping and genuine airborne travel never attach.
-   const canStep=!this.flying&&(this.grounded||this.verticalVelocity<=0&&feet-this.supportAt(this.x,this.z,feet)<=STEP+EPS);
-   const ground=this.supportAt(x,z,feet+(canStep?STEP:0));
+   const canStep=!this.flying&&(this.grounded||this.verticalVelocity<=0&&feet-this.supportAt(this.x,this.z,feet)<=stepHeight+EPS);
+   const ground=this.supportAt(x,z,feet+(canStep?stepHeight:0));
    const candidate=canStep?Math.max(feet,ground):feet;
    if(!this.blockedAt(x,z,candidate)&&!this.courseBlocked(x,z,candidate)){this.x=x;this.z=z;this.y=candidate+PLAYER_EYE;}
   };

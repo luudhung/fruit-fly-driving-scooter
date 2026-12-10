@@ -351,7 +351,8 @@ export class LibertyMapRenderer{
  }
  private clearSupportCarry(){if(!this.supportCarry)return;this.release(this.supportCarry.resources);this.supportCarry=null;}
  /** Real imported surfaces only. Null means this position has no loaded ground. */
- groundHeight(x:number,z:number,maxY=10000,permanentOnly=false):number|null{
+ pavementHeight(x:number,z:number,maxY=10000){return this.groundHeight(x,z,maxY,true,true);}
+ groundHeight(x:number,z:number,maxY=10000,permanentOnly=false,pavementOnly=false):number|null{
   this.lastGroundTileId=null;
   this.raycaster.firstHitOnly=true;
   if(![x,z,maxY].every(Number.isFinite))return null;
@@ -361,7 +362,7 @@ export class LibertyMapRenderer{
   let height=-Infinity;
   for(const asset of permanentOnly?this.staticAssets:this.collisionAssets()){
    if(x<asset.box.min.x||x>asset.box.max.x||z<asset.box.min.z||z>asset.box.max.z)continue;
-   this.hits.length=0;this.raycaster.intersectObjects(asset.collision,false,this.hits);
+   this.hits.length=0;this.raycaster.intersectObjects(pavementOnly?asset.collision.filter(mesh=>mesh.userData.libertyPavement):asset.collision,false,this.hits);
    for(const hit of this.hits){
     if(hit.point.y>maxY+.025||hit.point.y<=height||!hit.face)continue;
     this.normalMatrix.getNormalMatrix(hit.object.matrixWorld);this.scratch.copy(hit.face.normal).applyNormalMatrix(this.normalMatrix);

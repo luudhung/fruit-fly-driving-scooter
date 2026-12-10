@@ -15,9 +15,9 @@ test('render-side route requests are asynchronous, deduplicated and reuse comple
 test('pending routes and completed paths stay bounded, including unreachable destinations',()=>{
  const port=fakePort(),client=new LibertyNavigationClient(port),from={x:0,y:0,z:0};
  for(let i=1;i<=1000;i++)client.route(from,{x:i,y:0,z:0});
- assert.equal(client.stats.pending,16);assert.equal(port.messages.length,16);
+ assert.equal(client.stats.pending,12);assert.equal(port.messages.length,12);
  for(const message of [...port.messages])port.onmessage({data:{type:'route',requestId:message.requestId,path:[]}});
- assert.equal(client.stats.pending,0);assert.equal(client.stats.cached,16);
+ assert.equal(client.stats.pending,0);assert.equal(client.stats.cached,12);
  const before=port.messages.length;client.route(from,{x:1,y:0,z:0});assert.equal(port.messages.length,before,'an unreachable cached destination is not retried every frame');
  for(let i=1001;i<=2000;i++){
   client.route(from,{x:i,y:0,z:0});const request=port.messages.at(-1);port.onmessage({data:{type:'route',requestId:request.requestId,path:[]}});
@@ -58,4 +58,10 @@ test('world scale converts route endpoints to native navigation and returns scal
  assert.ok(Math.abs(message.from.x-10)<1e-9);assert.ok(Math.abs(message.to.z-40)<1e-9);
  port.onmessage({data:{type:'route',requestId:message.requestId,path:[{x:10,y:2,z:20},{x:10,y:2,z:40},{x:30,y:2,z:40}]}});
  assert.deepEqual(client.route(from,to),[from,{x:7,y:1.4,z:28},to]);assert.equal(from.x,7);client.dispose();
+});
+
+test('player GPS retains four request slots when background resident routes are full',()=>{
+ const port=fakePort(),client=new LibertyNavigationClient(port),from={x:0,y:0,z:0};
+ for(let i=0;i<100;i++)client.route(from,{x:i+1,y:0,z:0});assert.equal(client.stats.pending,12);
+ for(let i=0;i<10;i++)client.route(from,{x:i+1000,y:0,z:0},'car',true);assert.equal(client.stats.pending,16);assert.equal(port.messages.filter(p=>p.mode==='car').length,4);client.dispose();
 });

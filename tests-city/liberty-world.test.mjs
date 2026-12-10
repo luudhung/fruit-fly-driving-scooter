@@ -36,3 +36,8 @@ test('access legs and cached routes are rejected when imported collision geometr
  let blocked=false;const nav=createLibertyNavigation({nodes:[node('A',0,0,0),node('B',10,0,0)],edges:[{from:'A',to:'B'}]},{anchorDistance:3,clearSegment:()=>!blocked});
  assert.ok(nav.route({x:-1,y:0,z:0},{x:11,y:0,z:0},'car').length);blocked=true;assert.equal(nav.route({x:-1,y:0,z:0},{x:11,y:0,z:0},'car').length,0,'cached topology cannot ignore an unloaded tile, wall or road closure');
 });
+
+test('walkers choose the sidewalk over a shorter carriageway and cannot enter a motorway',()=>{
+ const graph={nodes:[node('A',0,0,0,['walk']),node('B',30,0,0,['walk']),node('S1',0,0,5,['walk']),node('S2',30,0,5,['walk']),node('R1',1,0,0),node('R2',29,0,0),node('H1',0,0,-1,['car']),node('H2',30,0,-1,['car'])],edges:[{from:'A',to:'S1'},{from:'S1',to:'S2'},{from:'S2',to:'B'},{from:'A',to:'R1'},{from:'R1',to:'R2'},{from:'R2',to:'B'},{from:'H1',to:'H2'}]};
+ const nav=createLibertyNavigation(graph,{anchorDistance:1});const p=nav.route(graph.nodes[0],graph.nodes[1]);assert.ok(p.some(n=>n.z===5));assert.ok(!p.some(n=>n.z===-1));assert.equal(nav.nearest({x:15,y:0,z:-1},'walk'),null);assert.ok(nav.route(graph.nodes[6],graph.nodes[7],'car').length);
+});

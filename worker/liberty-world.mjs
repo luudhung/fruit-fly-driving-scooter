@@ -92,7 +92,7 @@ export function createLibertyNavigation(source,{anchorDistance=30,levelTolerance
    if(!permits(node.modes,mode)||Number.isFinite(p.y)&&Math.abs(p.y-node.y)>levelTolerance)continue;
    const d=Math.hypot(p.x-node.x,p.z-node.z);if(d<=anchorDistance)result.push({node,distance:d});
   }
-  result.sort((a,b)=>a.distance-b.distance||a.node.id.localeCompare(b.node.id));return result.slice(0,4);
+  result.sort((a,b)=>(a.distance+(mode==='walk'&&a.node.modes.includes('car')?6:0))-(b.distance+(mode==='walk'&&b.node.modes.includes('car')?6:0))||a.node.id.localeCompare(b.node.id));return result.slice(0,4);
  }
  function nearest(p,mode='walk'){const found=candidates(p,mode)[0];return found?{id:found.node.id,x:found.node.x,y:found.node.y,z:found.node.z,distance:found.distance}:null;}
  function route(from,to,mode='walk'){
@@ -107,7 +107,7 @@ export function createLibertyNavigation(source,{anchorDistance=30,levelTolerance
    heap.push([distance(origin,target),origin]);let found=false;
    while(heap.values.length&&done.size<maxExpansions){
     const [,node]=heap.pop();if(done.has(node.id))continue;done.add(node.id);searchExpansions++;if(node===target){found=true;break;}
-    for(const edge of node.edges){if(!permits(edge.modes,mode)||done.has(edge.to.id))continue;const cost=costs.get(node.id)+edge.cost;if(cost>=(costs.get(edge.to.id)??Infinity))continue;costs.set(edge.to.id,cost);parents.set(edge.to.id,{node,edge});heap.push([cost+distance(edge.to,target),edge.to]);}
+    for(const edge of node.edges){if(!permits(edge.modes,mode)||done.has(edge.to.id))continue;const penalty=mode==='walk'&&node.modes.includes('car')&&edge.to.modes.includes('car')?8:1;const cost=costs.get(node.id)+edge.cost*penalty;if(cost>=(costs.get(edge.to.id)??Infinity))continue;costs.set(edge.to.id,cost);parents.set(edge.to.id,{node,edge});heap.push([cost+distance(edge.to,target),edge.to]);}
    }
    if(!found)return [];
    path=[{x:target.x,y:target.y,z:target.z}];let cursor=target;
