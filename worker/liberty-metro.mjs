@@ -1,14 +1,16 @@
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t});
-/** Quadratic fillets keep endpoints fixed and share tangents with straight track. */
-export function roundMetroPath(points,{radius=14,spacing=1.5,clear=()=>true}={}){
+/** Circular tangent fillets: straight track stays exactly straight. */
+export function roundMetroPath(points,{radius=16,spacing=1.5,clear=()=>true}={}){
  if(points.length<3)return points.map(p=>({...p}));const out=[{...points[0]}];
  for(let i=1;i<points.length-1;i++){
-  const a=points[i-1],b=points[i],c=points[i+1],left=distance(a,b),right=distance(b,c);
-  if(left<.01||right<.01)continue;let trim=Math.min(radius,left*.42,right*.42),curve=[];
+  const a=points[i-1],b=points[i],c=points[i+1],left=Math.hypot(b.x-a.x,b.z-a.z),right=Math.hypot(c.x-b.x,c.z-b.z);if(left<.01||right<.01)continue;
+  const u={x:(b.x-a.x)/left,z:(b.z-a.z)/left},v={x:(c.x-b.x)/right,z:(c.z-b.z)/right},angle=Math.acos(Math.max(-1,Math.min(1,u.x*v.x+u.z*v.z))),turn=Math.sign(u.x*v.z-u.z*v.x);
+  if(angle<.0001||!turn||angle>Math.PI-.001){out.push({...b});continue;}
+  let trim=Math.min(radius*Math.tan(angle/2),left*.42,right*.42),curve=[];
   for(let attempt=0;attempt<7;attempt++){
-   const entry=mix(b,a,trim/left),exit=mix(b,c,trim/right),count=Math.max(4,Math.ceil(trim*2/spacing));curve=[];
-   for(let j=0;j<=count;j++){const t=j/count;curve.push(mix(mix(entry,b,t),mix(b,exit,t),t));}
+   const r=trim/Math.tan(angle/2),entry=mix(b,a,trim/left),exit=mix(b,c,trim/right),center={x:entry.x-u.z*turn*r,z:entry.z+u.x*turn*r},start=Math.atan2(entry.z-center.z,entry.x-center.x),count=Math.max(6,Math.ceil(r*angle/spacing));curve=[];
+   for(let j=0;j<=count;j++){const t=j/count,theta=start+turn*angle*t;curve.push({x:center.x+Math.cos(theta)*r,y:entry.y+(exit.y-entry.y)*t,z:center.z+Math.sin(theta)*r});}
    if(curve.every(clear))break;trim*=.5;
   }
   out.push(...curve);
@@ -27,7 +29,7 @@ export function sampleMetroPolyline(path,at,offset=0){
 export function createMetroSchedule(line,{speed=14,dwell=7}={}){
  const points=[],stops=[{stationId:line.segments[0].from,distance:0}],legs=[];let length=0;
  for(const segment of line.segments){const p=metroPolyline(segment.points);if(!points.length)points.push(...segment.points);else points.push(...segment.points.slice(1));length+=p.length;stops.push({stationId:segment.to,distance:length});}
- const rounded=metroPolyline(roundMetroPath(points,{radius:8})),sampled=[];
+ const rounded=metroPolyline(roundMetroPath(points,{radius:16})),sampled=[];
  for(let at=0;at<rounded.length;at+=1.6){const p=sampleMetroPolyline(rounded,at);sampled.push({x:p.x,y:p.y,z:p.z});}sampled.push({...rounded.points.at(-1)});
  const path=metroPolyline(sampled);
  // Rounding can shorten an intersection. Project each stop onto the same
