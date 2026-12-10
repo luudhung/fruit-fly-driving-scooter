@@ -24,13 +24,13 @@ function applyCommands(commands=[]){
  while(processedCommands.size>128)processedCommands.delete(processedCommands.values().next().value);
 }
 const quotaError=()=>Object.assign(Error('cloudflare_free_duration_exhausted'),{code:'cloudflare_free_duration_exhausted',retryAt:quotaRetryAt});
-async function retainQuotaDraft(){
+async function retainQuotaDraft(reason='cloudflare_free_duration_exhausted'){
  if(!session||!baseline||draftBusy||busy)return false;
  draftBusy=true;
  const owner=session,age=Number(getRawState().simulationAgeSeconds),savedAge=Number(baseline.world.simulationAgeSeconds);
  try{
   const document=structuredClone(projectLocalDocument(getRawState()));
-  const saved=await saveLocalRecoveryDraft(api,{worldId:document.world.worldId,mapVersion:MAP_VERSION,epoch:owner.epoch,sequence:owner.sequence,savedAge,age,capturedAt:Date.now(),reason:'cloudflare_free_duration_exhausted',document});
+  const saved=await saveLocalRecoveryDraft(api,{worldId:document.world.worldId,mapVersion:MAP_VERSION,epoch:owner.epoch,sequence:owner.sequence,savedAge,age,capturedAt:Date.now(),reason,document});
   if(session===owner){recovery={unsaved:age>savedAge,saved,age,savedAge};send('local-draft',{recovery});}
   return saved;
  }catch{if(session===owner){recovery={unsaved:age>savedAge,saved:false,age,savedAge};send('local-draft',{recovery});}return false;}
@@ -139,6 +139,7 @@ async function save(release=false){
  finally{checkpointBusy=false;}
 }
 async function start(resume=null){
+ if(recovery?.unsaved&&!recovery.saved){send('unavailable',{message:'Unsaved device progress remains in memory; recovery storage failed',recovery});return;}
  if(controlBusy||session)return;
  controlBusy=true;stopping=false;
  try{
@@ -211,6 +212,9 @@ self.onmessage=async({data})=>{
   while(busy||checkpointBusy||controlBusy)await new Promise(r=>setTimeout(r,20));
   const owner=session,complete=await save(true);
   if(!complete&&owner&&session===owner){
+   // A network failure is as important as fencing/quota: retain the exact
+   // private step before handing ownership back to the cloud.
+   await retainQuotaDraft('final_checkpoint_failed');
    await request('/api/civilization/local/leave',{token:owner.token,epoch:owner.epoch}).catch(()=>{});
    session=null;baseline=null;pendingCheckpoint=null;
   }

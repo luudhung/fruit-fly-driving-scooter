@@ -169,7 +169,7 @@ test('fencing preserves a bounded local recovery document before a later code up
 test('recovery storage failure is explicitly reported before an incompatible-map update',async()=>{
  const options={fenceCheckpoint:true,failRecovery:true},t=fixture(options);await t.start();t.state.simulationAgeSeconds+=600;
  await t.save();options.updateRequired=true;await t.start();
- assert.deepEqual(t.messages.find(message=>message.type==='update-required').recovery,{unsaved:true,saved:false,age:10600,savedAge:10000});
+ assert.deepEqual(t.messages.find(message=>message.type==='unavailable').recovery,{unsaved:true,saved:false,age:10600,savedAge:10000});assert.equal(t.calls.filter(path=>path==='claim').length,1,'failed recovery must prevent a fresh claim from replacing the private document');
  assert.equal(t.state.simulationAgeSeconds,10600,'the in-memory state remains available when local storage is blocked');
 });
 
@@ -259,4 +259,12 @@ test('quota snapshots hold one atomic recovery write in flight while later five-
  t.state.flies[0].money=125;assert.equal(await t.save(),false);assert.equal(t.drafts.length,2);
  assert.equal(t.drafts[1].record.document.actors['FLY-A'].money,130,'an in-flight database write owns its captured immutable step');
  t.resolveRecovery();assert.equal(await saving,false);await t.save();assert.equal(t.drafts.length,3);assert.equal(t.drafts[2].record.document.actors['FLY-A'].money,125);
+});
+
+test('a failed final network save retains the full private device step before leaving',async()=>{
+ const t=fixture({unavailable:true});await t.start();t.state.simulationAgeSeconds+=600;t.state.flies[0].money=123;
+ await t.release();assert.equal(t.drafts.length,1);assert.equal(t.drafts[0].record.reason,'final_checkpoint_failed');assert.equal(t.drafts[0].record.document.actors['FLY-A'].money,123);assert.equal(t.drafts[0].record.document.actors['FLY-A'].brain.id,'BRAIN-A');assert.equal(t.calls.at(-1),'leave');assert.equal(t.messages.some(m=>m.type==='saved'),false);
+});
+test('failed local recovery storage blocks a new claim from overwriting the in-memory private step',async()=>{
+ const t=fixture({unavailable:true,failRecovery:true});await t.start();t.state.simulationAgeSeconds+=600;t.state.flies[0].money=123;await t.release();const before=t.calls.length;await t.start();assert.equal(t.calls.length,before);assert.equal(t.state.flies[0].money,123);assert.equal(t.messages.at(-1).recovery.saved,false);
 });

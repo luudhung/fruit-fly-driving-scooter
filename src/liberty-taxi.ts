@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {libertyTaxiTargetAvailable} from './liberty-city-services.ts';
 import {LOCATIONS} from '../worker/city-map.mjs';
 import type {PlayerCar} from './player-car.ts';
 import type {LocalCitySession} from './local-city-session.ts';
@@ -59,7 +60,7 @@ export class LibertyTaxiController{
   if(this.busy||!this.enabled||this.job)return;this.busy=true;this.lastSearch=performance.now();
   try{
    const origin=this.pose(),life=this.options.view.life;if(!life)return;
-   const choices=this.options.people().filter(p=>p.alive!==false&&p.traveling&&!p.indoors&&!p.onPlane&&!p.onTrain&&!p.playerTaxi&&p.transitMode!=='car'&&Number(p.money)>5&&p.targetLocationId&&p.targetLocationId!==p.currentLocationId).map(p=>({person:p,pose:life.projected(p.id)})).filter(p=>p.pose?.visible).sort((a,b)=>metres(origin,a.pose!)-metres(origin,b.pose!)).slice(0,7);
+   const choices=this.options.people().filter(p=>p.alive!==false&&p.traveling&&!p.indoors&&!p.onPlane&&!p.onTrain&&!p.playerTaxi&&p.transitMode!=='car'&&Number(p.money)>5&&p.targetLocationId&&p.targetLocationId!==p.currentLocationId&&libertyTaxiTargetAvailable(p.targetLocationId,LOCATIONS.find(l=>l.id===p.targetLocationId)?.name||'',this.options.view.services?.bindings)).map(p=>({person:p,pose:life.projected(p.id)})).filter(p=>p.pose?.visible).sort((a,b)=>metres(origin,a.pose!)-metres(origin,b.pose!)).slice(0,7);
    for(const {person,pose}of choices){if(!this.enabled)return;const destination=life.entranceFor(person.targetLocationId!,person);if(!destination||!pose||metres(pose,destination)<30)continue;const pickup={x:pose.x,y:pose.y,z:pose.z},toPickup=await this.path(origin,pickup);if(toPickup.length<2)continue;const toDestination=await this.path(pickup,destination);if(toDestination.length<2)continue;
     const receipt=await this.options.city.taxi({action:'reserve',driverId:this.driverId,personId:person.id,rideId:crypto.randomUUID(),pickup:{x:life.projected(person.id)?.x??pickup.x,y:life.projected(person.id)?.y??pickup.y,z:life.projected(person.id)?.z??pickup.z},destination,targetLocationId:person.targetLocationId});if(!receipt.ok)continue;
     this.job={personId:person.id,name:receipt.name,pickup:receipt.ride.pickup,destination,ride:receipt.ride,phase:'pickup'};this.setRoute(toPickup);this.status.textContent=`Đón ${receipt.name} · đến ${this.destinationName(person.targetLocationId!)} · ${receipt.ride.fare.toFixed(2)} H$`;return;

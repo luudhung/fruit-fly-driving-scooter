@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {libertyTaxiTargetAvailable} from '../src/liberty-city-services.ts';
+test('taxi excludes legacy F1 destinations until they have an explicit physical GTA binding',()=>{assert.equal(libertyTaxiTargetAvailable('north-f1-paddock','North City Grand Prix Paddock'),false);assert.equal(libertyTaxiTargetAvailable('HOME-1','Nhà riêng'),true);assert.equal(libertyTaxiTargetAvailable('north-f1-paddock','North City Grand Prix Paddock',{'north-f1-paddock':'gta-authored-circuit-door'}),true);});
