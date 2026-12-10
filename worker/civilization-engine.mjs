@@ -1,3 +1,4 @@
+import {applyLibertyWellnessPulse} from './liberty-wellness.mjs';
 import {retireLegacyCitySystems,cityVenue,unifiedCityMode,setUnifiedCityMode} from './liberty-unified-city.mjs';
 const unifiedCity=unifiedCityMode;
 export function setCityProfile(profile){setUnifiedCityMode(profile==='liberty');}
@@ -592,7 +593,7 @@ function syncDistrictHousingPrices(){
  for(const hh of Object.values(state.housing.households)){if(hh.housingType==='apartment'&&!hh.propertyValue&&base.get(hh.unitId)&&!base.get(hh.unitId).luxury)hh.monthlyHousingCost=base.get(hh.unitId).rent;else if(hh.housingType==='house'&&houses.has(hh.unitId)&&districtAt(houses.get(hh.unitId))==='west')hh.monthlyHousingCost=Math.round(houses.get(hh.unitId).baseValue*.003);}
 }
 function initCityServices(){
- if(unifiedCity())retireLegacyCitySystems(state);
+ if(unifiedCity()){retireLegacyCitySystems(state);applyLibertyWellnessPulse(state);}
  relocateNorthCustoms(state);
  relocateNorthTower(state);
  relocateHansdrexAirport(state);
@@ -4832,7 +4833,7 @@ function getState(options={}) {
     authoritative: true,
     mainlandStats:mainlandStats(living),
     spaceProgram:spaceProgram.snapshot(),
-    cityProfile:unifiedCity()?'liberty':'legacy',northF1:northF1.snapshot(),worldCup:worldCup.snapshot(),
+    libertyWellness:state.libertyWellness||null,cityProfile:unifiedCity()?'liberty':'legacy',northF1:northF1.snapshot(),worldCup:worldCup.snapshot(),
     simulationStatus: "SYNTHETIC_CIVILIZATION_LIVE",
     modelDisclosure: "Each living fly is assigned the complete 139,255-neuron, 15,091,983-edge FlyWire LIF graph. Shared topology is packed losslessly; membrane voltage, refractory and synaptic states and spikes are checkpointed independently per brain. Actual neural activity biases city decisions and movement through a synthetic sensory/behavior interface. The neuralBridge reports measured connection and step counters; disconnected or stale brains are not counted as running. Neural batches are CPU-budgeted and are not biological real time. The model remains an approximate LIF and city model, not a validated biological city simulation.",
     worldId: WORLD_ID,
