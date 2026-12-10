@@ -2,17 +2,18 @@ import {CAR_HALF_WIDTH,CAR_HALF_LENGTH,type CarWorld} from './player-car.ts';
 import {PLAYER_EYE} from './player-controller.ts';
 type Point={x:number;y:number;z:number};
 type Bounds={min:[number,number,number];max:[number,number,number]};
-export type LibertyCarSurfaces={pavementHeight?:(x:number,z:number,maxY:number)=>number|null;groundHeight:(x:number,z:number,maxY:number)=>number|null;segmentBlocked:(from:Point,to:Point,ignoreSupport?:boolean)=>boolean};
+export type LibertyCarSurfaces={roadHeight?:(x:number,z:number,maxY:number)=>number|null;pavementHeight?:(x:number,z:number,maxY:number)=>number|null;groundHeight:(x:number,z:number,maxY:number)=>number|null;segmentBlocked:(from:Point,to:Point,ignoreSupport?:boolean)=>boolean};
 /** Imported-car physics uses the same visible mesh surfaces as walking. No
  * invisible legacy building, motorway or airport collision is consulted. */
-export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLevel=-Infinity,options:{noclip?:boolean}={}):CarWorld{
+export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLevel=-Infinity,options:{noclip?:boolean;gravity?:boolean}={}):CarWorld{
  const inside=(x:number,z:number,margin=0)=>x>=bounds.min[0]+margin&&x<=bounds.max[0]-margin&&z>=bounds.min[2]+margin&&z<=bounds.max[2]-margin;
  const ground=(x:number,z:number,previous:number)=>{
-  if(!inside(x,z))return null;const y=map.pavementHeight?.(x,z,previous+.55)??map.groundHeight(x,z,previous+.32);
-  return y!==null&&Number.isFinite(y)&&y>=seaLevel&&y>=previous-.75?y:null;
+  if(!inside(x,z))return null;const road=options.gravity?map.roadHeight?.(x,z,previous+.95)??null:null;const y=road??map.pavementHeight?.(x,z,previous+(options.gravity ? .95 : .55))??map.groundHeight(x,z,previous+(options.gravity ? .95 : .32));
+  if(options.gravity&&road===null&&y!==null&&map.pavementHeight&&![[0,0],[.65,0],[-.65,0],[0,.65],[0,-.65]].every(([dx,dz])=>{const h=map.pavementHeight!(x+dx,z+dz,y+.9);return h!==null&&Math.abs(h-y)<1;}))return null;
+  return y!==null&&Number.isFinite(y)&&y>=seaLevel&&(options.gravity||y>=previous-.75)?y:null;
  };
  return{
-  noclip:options.noclip??false,ground,speedMultiplier:()=>1,passThroughTraffic:Boolean(map.pavementHeight),
+  noclip:options.noclip??false,gravity:options.gravity?9.81:undefined,fallLimit:Number.isFinite(seaLevel)?seaLevel-18:bounds.min[1]-20,recoveryGround:(x,z,y)=>{if(!map.roadHeight)return false;return[[0,0],[.72,0],[-.72,0],[0,.72],[0,-.72]].every(([dx,dz])=>{const h=map.roadHeight!(x+dx,z+dz,y+.3);return h!==null&&Math.abs(h-y)<.7;});},ground,speedMultiplier:()=>1,passThroughTraffic:Boolean(map.pavementHeight),
   clear(x,z,heading,y){
    const sin=Math.sin(heading),cos=Math.cos(heading),point=(side:number,along:number)=>({x:x+side*cos+along*sin,z:z-side*sin+along*cos});
    const corners=[point(-CAR_HALF_WIDTH,-CAR_HALF_LENGTH),point(CAR_HALF_WIDTH,-CAR_HALF_LENGTH),point(CAR_HALF_WIDTH,CAR_HALF_LENGTH),point(-CAR_HALF_WIDTH,CAR_HALF_LENGTH)];

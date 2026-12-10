@@ -134,7 +134,7 @@ export class LibertyMapRenderer{
  async load(value:LibertyMapManifest,url:string):Promise<LibertyMapManifest>{
   if(this.disposed||this.manifest)throw Error('Liberty City manifest cannot be replaced');
   const manifest=scaleLibertyManifest(value,this.options.worldScale??1);this.manifestURL=libertyAssetURL(url,typeof location==='undefined'?'http://localhost/':location.href);this.manifest=manifest;
-  this.windowBuildings=new LibertyWindowBuildings(manifest.windowBuildings);
+  this.windowBuildings=new LibertyWindowBuildings(manifest.windowBuildings,manifest.windowExclusions);
   if(manifest.transform)this.root.applyMatrix4(new THREE.Matrix4().fromArray(manifest.transform));
   for(const tile of manifest.tiles){this.boxes.set(tile.id,boxOf(tile.bounds));this.streamingBoxes.set(tile.id,boxOf(tile.streamingBounds??tile.bounds));}
   if(manifest.overview){
@@ -352,9 +352,10 @@ export class LibertyMapRenderer{
  private clearSupportCarry(){if(!this.supportCarry)return;this.release(this.supportCarry.resources);this.supportCarry=null;}
  /** Real imported surfaces only. Null means this position has no loaded ground. */
  pavementHeight(x:number,z:number,maxY=10000){return this.groundHeight(x,z,maxY,true,true);}
- groundHeight(x:number,z:number,maxY=10000,permanentOnly=false,pavementOnly=false):number|null{
+ roadHeight(x:number,z:number,maxY=10000){return this.groundHeight(x,z,maxY,true,true,true);}
+ groundHeight(x:number,z:number,maxY=10000,permanentOnly=false,pavementOnly=false,roadOnly=false):number|null{
   this.lastGroundTileId=null;
-  this.raycaster.firstHitOnly=true;
+  this.raycaster.firstHitOnly=!roadOnly;
   if(![x,z,maxY].every(Number.isFinite))return null;
   // Tile transforms are immutable and updated once when installed. Rewalking
   // the imported object hierarchy for every physics ray dominates frame time.
@@ -364,7 +365,7 @@ export class LibertyMapRenderer{
    if(x<asset.box.min.x||x>asset.box.max.x||z<asset.box.min.z||z>asset.box.max.z)continue;
    this.hits.length=0;this.raycaster.intersectObjects(pavementOnly?asset.collision.filter(mesh=>mesh.userData.libertyPavement):asset.collision,false,this.hits);
    for(const hit of this.hits){
-    if(hit.point.y>maxY+.025||hit.point.y<=height||!hit.face)continue;
+    if(hit.point.y>maxY+.025||hit.point.y<=height||!hit.face||roadOnly&&(hit.object.userData.libertyDrivingMask?!((hit.object.userData.libertyDrivingMask as Uint8Array)[(hit.faceIndex??0)>>>3]&(1<<((hit.faceIndex??0)&7))):(hit.faceIndex??Infinity)*3>=Number(hit.object.userData.libertyRoadIndexCount||0)))continue;
     this.normalMatrix.getNormalMatrix(hit.object.matrixWorld);this.scratch.copy(hit.face.normal).applyNormalMatrix(this.normalMatrix);
     if(this.scratch.y>.45){height=hit.point.y;this.lastGroundTileId=asset.tileId??null;}
    }

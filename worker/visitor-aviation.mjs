@@ -1,3 +1,4 @@
+import {unifiedCityMode} from './liberty-unified-city.mjs';
 import {regionalEmptyRotation} from './regional-empty-rotation.mjs';
 import {airportTerminalForStand,airportTerminalById,airportTerminalTransfer,airportDeparturePath,airportTerminalDepartureAccess} from './airport-campus.mjs';
 import {aircraftPathTiming,timedAircraftPose} from './aircraft-speed.mjs';
@@ -54,7 +55,7 @@ const flightStand=flight=>flight.arrivalStand||(flight.airportId&&flight.airport
 // aircraft door -> portable stairs -> apron -> terminal -> immigration -> exit.
 const arrivalPaths=new WeakMap(),departurePaths=new WeakMap();
 function passengerPath(cache,flight,index,timeScale,compute,departure=false){
- const stand=flightStand(flight),key=[flight.airportId,flight.terminalId,stand?.id,stand?.x,stand?.z,flight.parkedAt,flight.disembarkAt,flight.arrivalPathVersion,JSON.stringify(flight.arrivalExitVersions||null),departure?flight.boardingStartedAt:flight.disembarkAt??flight.parkedAt,timeScale,departure?JSON.stringify([flight.departurePathVersion,flight.preboarding,flight.boardingRerouteVersion,flight.departureEntrances||null,flight.departureGroundTerminals||null]):''].join('|');
+ const stand=flightStand(flight),key=[unifiedCityMode(),flight.airportId,flight.terminalId,stand?.id,stand?.x,stand?.z,flight.parkedAt,flight.disembarkAt,flight.arrivalPathVersion,JSON.stringify(flight.arrivalExitVersions||null),departure?flight.boardingStartedAt:flight.disembarkAt??flight.parkedAt,timeScale,departure?JSON.stringify([flight.departurePathVersion,flight.preboarding,flight.boardingRerouteVersion,flight.departureEntrances||null,flight.departureGroundTerminals||null]):''].join('|');
  let entry=cache.get(flight);if(entry?.key!==key){entry={key,paths:new Map()};cache.set(flight,entry);}
  if(!entry.paths.has(index)){if(entry.paths.size>=32)entry.paths.clear();entry.paths.set(index,compute(flight,index,timeScale));}
  return entry.paths.get(index);
@@ -94,6 +95,8 @@ function computeArrivalPath(flight,index=0,timeScale=120) {
   path.push({at,x,y,z,phase,...details});
  };
  const immigration=()=>{
+  if(unifiedCityMode()){const airport=visitorAirport(flight),exit=airport.id==='city'?airportTerminalById(visitorArrivalTerminalId(flight,index)).gate:airport.gate;add(exit.x,1.1,exit.z,'complete',0,{stage:'public-exit'});return path;}
+
   const gate=passengerImmigrationGate(flight.airportId||'city',index,visitorTerminalId(flight)),airport=visitorAirport(flight);
   add(gate.entry.x,1.1,gate.entry.z,'immigration');
   const detail={kioskId:gate.id,queueIndex:gate.queueIndex};
@@ -188,7 +191,7 @@ function computeDeparturePath(flight,index=0,timeScale=120){
   return reverse.map(p=>({...p,at:flight.boardingStartedAt+end-p.at,phase:'boarding'}));
  }
  const path=[],speed=1.8/Math.max(1,timeScale);let at=flight.boardingStartedAt+index*VISITOR_ARRIVAL_STAGGER;
- const add=p=>{const previous=path.at(-1);if(previous)at+=Math.hypot(p.x-previous.x,p.y-previous.y,p.z-previous.z)/speed;
+ const add=p=>{if(unifiedCityMode()&&p.stage==='departure-emigration')return;const previous=path.at(-1);if(previous)at+=Math.hypot(p.x-previous.x,p.y-previous.y,p.z-previous.z)/speed;
   path.push({...p,at,phase:'boarding'});
   if(p.stage==='departure-check-in'||p.stage==='departure-security'||p.stage==='departure-emigration'){at+=180;path.push({...p,at,phase:'boarding'});}};
  const entry=flight.departureEntrances?.[index],upper=entry&&AIRPORT.terminals.some(t=>t.id===entry.terminalId)&&[entry.x,entry.y,entry.z].every(Number.isFinite)&&Math.abs(entry.y-6.52)<.1;

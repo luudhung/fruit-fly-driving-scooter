@@ -21,7 +21,7 @@ export class LocalCitySession{
  private readonly onSnapshot:(snapshot:unknown)=>void;
  private readonly api:string;
  private readonly reload:()=>void;
- constructor(api:string,onSnapshot:(snapshot:unknown)=>void,reload=()=>location.reload()){this.api=api;this.onSnapshot=onSnapshot;this.reload=reload;}
+ constructor(api:string,onSnapshot:(snapshot:unknown)=>void,reload=()=>location.reload(),private readonly observerProfile:'default'|'liberty'='default'){this.api=api;this.onSnapshot=onSnapshot;this.reload=reload;}
  private resumeLease(){
   try{const value=JSON.parse(sessionStorage.getItem('fulllife:resume:'+this.api)||'null');return typeof value?.token==='string'&&Number.isSafeInteger(value.epoch)?value:null;}catch{return null;}
  }
@@ -69,7 +69,7 @@ export class LocalCitySession{
    };
   }
   this.starting=true;
-  this.worker.postMessage({type:'start',api:this.api,selectedId,resume:this.resumeLease()});
+  this.worker.postMessage({type:'start',observerProfile:this.observerProfile,api:this.api,selectedId,resume:this.resumeLease()});
  }
  select(id:string|null){this.worker?.postMessage({type:'select',id});}
  taxi(body:Record<string,unknown>):Promise<any>{

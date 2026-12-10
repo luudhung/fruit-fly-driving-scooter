@@ -52,3 +52,13 @@ test('a missing pavement sample still prevents a car from entering open water',(
 test('explicit observer-car noclip crosses every obstacle and missing floor seam in both directions',()=>{
  const world=createLibertyCarWorld({groundHeight:(x,z)=>z>5&&z<12?null:3,segmentBlocked:()=>true},bounds,-.35,{noclip:true}),car=new PlayerCar(world);Object.assign(car,{x:0,z:0,ground:3,heading:0});car.enter();run(car,4);assert.ok(car.z>12);assert.equal(car.ground,3);car.speed=0;const start=car.z;for(let i=0;i<180;i++)car.update(1/60,{throttle:-1,steer:0});assert.ok(car.z<start-8);
 });
+
+test('noclip keeps gravity: a car drops off a ledge, lands on lower pavement and falls while parked too',()=>{
+ const world={noclip:true,gravity:9.81,clear:()=>false,ground:(x:number,z:number,max:number)=>max>=8&&z<1?8:0};const car=new PlayerCar(world);Object.assign(car,{x:0,z:0,ground:8,heading:0});car.enter();car.speed=5;for(let i=0;i<45;i++)car.update(1/60,{throttle:1,steer:0});assert.ok(car.z>1);assert.ok(car.ground<7.5&&car.ground>0,'car falls rather than holding its old bridge height');car.stop();for(let i=0;i<120;i++)car.update(1/60,{throttle:0,steer:0});assert.equal(car.ground,0);assert.equal(car.verticalVelocity,0);
+});
+test('falling into a void returns the car to its last supported road instead of flying indefinitely',()=>{
+ const car=new PlayerCar({noclip:true,gravity:9.81,fallLimit:-3,recoveryGround:()=>true,clear:()=>true,ground:(x,z)=>z<1?0:null});Object.assign(car,{x:0,z:0,ground:0,heading:0});car.enter();car.update(1/60,{throttle:0,steer:0});car.speed=5;for(let i=0;i<90;i++)car.update(1/60,{throttle:0,steer:0});assert.ok(car.z<1);assert.equal(car.ground,0);assert.equal(car.speed,0);
+});
+test('verified asphalt remains solid next to a kerb or overlapping bridge structure',()=>{
+ const world=createLibertyCarWorld({roadHeight:()=>5,pavementHeight:()=>6.4,groundHeight:()=>5,segmentBlocked:()=>false},{min:[-50,-10,-50],max:[50,100,50]},-.35,{noclip:true,gravity:true});assert.equal(world.ground(0,0,8),5);
+});

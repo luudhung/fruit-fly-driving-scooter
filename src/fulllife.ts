@@ -1,4 +1,3 @@
-import {AdaptiveRenderBudget} from './adaptive-render-budget.ts';
 import {CITY_ACTOR_SCALE,actorVisualY} from './city-actor-scale.ts';
 import {buildWestPedestrianPaths} from './west-pedestrian-paths.ts';
 import {regionalAircraftVisibleUntil} from '../worker/regional-empty-rotation.mjs';
@@ -89,7 +88,7 @@ let libertyLiftControls:LibertyMetroLiftControls|null=null;
 let libertyTaxi:import('./liberty-taxi.ts').LibertyTaxiController|null=null;
 const publicGtaOnly=import.meta.env.VITE_GTA_ONLY==='1';
 const importedMapRequested=publicGtaOnly||new URLSearchParams(location.search).get('map')==='liberty';
-const adaptiveBudget=new AdaptiveRenderBudget(70);
+if(importedMapRequested)document.getElementById('country-settings')?.remove();
 const worldMapSelect=document.getElementById('world-map') as HTMLSelectElement|null;
 if(worldMapSelect){
  worldMapSelect.value=importedMapRequested?'liberty':'legacy';
@@ -515,7 +514,7 @@ window.addEventListener("unhandledrejection",(event)=>{
 });
 
 const apiBase = (import.meta.env.VITE_CIVILIZATION_API || "https://fruit-fly-civilization-free.luuhungdocs.workers.dev").replace(/\/$/, "");
-const countryUI=new CountryUI({apiBase,onRefresh:()=>{void fetchSnapshot();}});
+const countryUI=importedMapRequested?null:new CountryUI({apiBase,onRefresh:()=>{void fetchSnapshot();}});
 const connectionHealth=new ConnectionHealth();
 const localCity=new LocalCitySession(apiBase,value=>{
  const incoming=value as CivilizationSnapshot;
@@ -523,7 +522,7 @@ const localCity=new LocalCitySession(apiBase,value=>{
  connectionHealth.accepted(incoming.simulationAgeSeconds,Date.now(),0);
  renderSnapshot(incoming);
  refreshConnectionHealth();
-});
+},undefined,importedMapRequested?'liberty':'default');
 let lastLiveConnection:{state:"authoritative"|"offline"|"connecting";label:string;title:string}|null=null;
 function refreshConnectionHealth(){
  if(localCity.updateRequired){
@@ -640,7 +639,7 @@ document.getElementById('settings-residents')?.addEventListener('click',()=>{clo
 document.getElementById('settings-events')?.addEventListener('click',()=>{closeSettings();document.body.classList.toggle('show-city-log');document.getElementById('events-card')?.classList.remove('collapsed');});
 
 function renderInspector(fly: FlyState | null) {
-  countryUI.syncSelected(fly);
+  countryUI?.syncSelected(fly);
   residentAwarenessUI?.sync(fly,snapshot?.simulationAgeSeconds||0,residentEyeSession.actorId===fly?.id);
   if (!fly) {
     flyIdEl.textContent = "click a fly";
@@ -854,7 +853,7 @@ function renderSnapshot(s: CivilizationSnapshot) {
   }));
   if (!rows.length) events.textContent = "Civilization is running; no recent events.";
 
-  const actors=[...(s.flies||[]),...(s.cityVisitors?.visitors||[]),...(s.northF1?.foreignVisitors||[]),...(s.worldCup?.foreignVisitors||[])];
+  const actors=[...(s.flies||[]),...(s.cityVisitors?.visitors||[]),...(importedMapRequested?[]:s.northF1?.foreignVisitors||[]),...(importedMapRequested?[]:s.worldCup?.foreignVisitors||[])];
   latestFlyStates = new Map(actors.map((fly) => [fly.id, fly]));
   libertyView?.sync(actors,s.simulationAgeSeconds);
   libertyView?.aviation?.sync(s.cityVisitors?.airportTraffic?.flights);
@@ -890,7 +889,7 @@ function renderSnapshot(s: CivilizationSnapshot) {
   northF1Visuals.sync(s.northF1);
   nationalDefenseVisuals.sync(s.nationalDefense,s.nationalServices);
   }
-  countryUI.sync(s);
+  countryUI?.sync(s);
   updateSocietyBoard(s);
   // The animation frame owns lighting and signals. A delayed snapshot must not
   // repaint a past signal phase between frames using the presentation clock.
@@ -961,7 +960,7 @@ async function fetchSnapshotOnce() {
   let payload: CivilizationSnapshot;
   const probeTimer=setTimeout(()=>{void probeCityHealth();},12_000);
   try {
-    payload = await requestCitySnapshot(`${apiBase}/api/civilization/state?view=observer&transport=compact${selectedFlyId?`&selected=${encodeURIComponent(selectedFlyId)}`:""}`, {
+    payload = await requestCitySnapshot(`${apiBase}/api/civilization/state?view=observer&transport=compact${importedMapRequested?'&profile=liberty':''}${selectedFlyId?`&selected=${encodeURIComponent(selectedFlyId)}`:""}`, {
       read:async response=>await readCitySnapshot(response) as CivilizationSnapshot,
       usable:usableSnapshot,
       deadlineMs:OBSERVER_TIMEOUT_MS,
@@ -1036,7 +1035,7 @@ function createViewerRenderer(){
 const renderer=createViewerRenderer();
 const renderTimings=new RenderTimings(renderer.getContext());
 // Limit oversized Retina framebuffers while keeping all Ultra geometry and materials.
-const renderPixelRatio=()=>Math.min(devicePixelRatio,importedMapRequested?1:graphics.pixelRatio,Math.sqrt((importedMapRequested?1_300_000:2_200_000)/Math.max(1,innerWidth*innerHeight)))*(libertyView?.active?adaptiveBudget.resolutionScale:1);
+const renderPixelRatio=()=>Math.min(devicePixelRatio,importedMapRequested?1:graphics.pixelRatio,Math.sqrt((importedMapRequested?1_300_000:2_200_000)/Math.max(1,innerWidth*innerHeight)));
 renderer.setPixelRatio(renderPixelRatio());
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = false;
@@ -2012,6 +2011,7 @@ function animate(now = performance.now()) {
     if(Math.floor(gameNow/60)!==lastSkyMinute){lastSkyMinute=Math.floor(gameNow/60);updateDayNight(Math.floor(visualHour),(visualHour%1)*60,snapshot?.weather||{});}
     if(snapshot){const hour=Math.floor(visualHour),minute=Math.floor(gameNow%3600/60);gameClockEl.textContent=`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;gameDayEl.textContent=`DAY ${Math.floor(gameNow/86400)+1}`;}
     player.trackClosed=playerCar.trackClosed=false;
+    if(!playerCar.active){playerCar.update(dt,{throttle:0,steer:0});playerCarVisual.sync(playerCar);}
     updateFreeCamera(dt,now);
     citySky.update(renderedHour(visualHour),camera.position,activeWeather.cloudCover||0,Math.floor(gameNow/86400));
     finishCityFrame(now,frameWorkStarted);return;
@@ -2122,13 +2122,13 @@ function finishCityFrame(now:number,frameWorkStarted:number){
     renderer.domElement.dataset.fps=stats.fps.toFixed(1);renderer.domElement.dataset.frameP95=stats.p95FrameMs.toFixed(1);
     renderer.domElement.dataset.drawCalls=String(renderer.info.render.calls);
     renderer.domElement.dataset.residentVisuals=String(libertyView?.active?libertyView.life?.stats.people||0:flyVisuals.size);
-    renderer.domElement.dataset.carVisuals=String(libertyView?.active?libertyView.life?.stats.cars||0:personalCars.stats.cached);
+    renderer.domElement.dataset.carVisuals=String(libertyView?.active?(libertyView.life?.stats.cars||0)+(libertyView.streetTraffic?.visible||0):personalCars.stats.cached);
     renderer.domElement.dataset.activeFacadeInstances=String(cityFacadeBatches?.viewStats.activeInstances||0);
     renderer.domElement.dataset.metroVisibleInstances=String(metroVisuals?.stats.visibleStaticInstances||0);
     renderer.domElement.dataset.metroVisibleTrains=String(libertyView?.active?libertyView.metro?.stats.visibleTrains||0:metroVisuals?.stats.visibleTrains||0);
     if(libertyView?.active){
-      const budget=adaptiveBudget.sample({...stats,cpuMs,gpuMs,loading:libertyView.map.stats.loadingTiles>0,now});
-      if(budget){libertyView.map.setDetailScale(budget.detailScale);renderer.setPixelRatio(renderPixelRatio());renderer.setSize(innerWidth,innerHeight);cityFrame.resize();}
+      renderer.domElement.dataset.graphicsMode='fixed';
+      renderer.domElement.dataset.scenicTraffic=String(libertyView.streetTraffic?.visible||0);renderer.domElement.dataset.residentCars=String(libertyView.life?.stats.cars||0);
       renderer.domElement.dataset.mapTiles=String(libertyView.map.stats.loadedTiles);
       renderer.domElement.dataset.metroPassengers=String(libertyView.life?.stats.metroPassengers||0);renderer.domElement.dataset.mapResidents=String(libertyView.life?.stats.actors||0);renderer.domElement.dataset.mapTravelling=String(libertyView.life?.stats.travelling||0);renderer.domElement.dataset.mapUnreachable=String(libertyView.life?.stats.unreachable||0);renderer.domElement.dataset.metroLines=String(libertyView.metro?.stats.lines||0);renderer.domElement.dataset.metroStations=String(libertyView.metro?.stats.stations||0);renderer.domElement.dataset.metroInterchanges=String(libertyView.metro?.stats.interchanges||0);
       renderer.domElement.dataset.railwayTrains=String(libertyView.railway?.stats.visibleTrains||0);
@@ -2160,7 +2160,10 @@ async function loadImportedCity(){
     };
     const view=new LibertyCityView(scene,coarseDevice,prepareAsset);
     libertyView=view;view.map.root.visible=false;
-    const manifest=await view.load();
+    const cityLoadStarted=performance.now();const manifest=await view.load(undefined,stage=>{
+     loading.textContent=stage==='navigation'?'Đang chuẩn bị chỉ đường và giao thông…':stage==='ground'?'Đang chuẩn bị đường đi…':'Đã tải thành phố · đang chuẩn bị đường…';
+     if(stage==='overview'&&view.manifest){const [x,y,z]=view.manifest.spawn.position;camera.position.set(x,y,z);camera.lookAt(x,y,z+100);view.map.root.visible=true;renderer.domElement.dataset.cityPreviewMs=(performance.now()-cityLoadStarted).toFixed(0);}
+    });renderer.domElement.dataset.cityReadyMs=(performance.now()-cityLoadStarted).toFixed(0);
     view.sync([...latestFlyStates.values()],snapshot?.simulationAgeSeconds||0);
     view.aviation?.sync(snapshot?.cityVisitors?.airportTraffic?.flights);
     // Detach old render objects to avoid traversing their matrices every frame.
@@ -2173,19 +2176,19 @@ async function loadImportedCity(){
     view.map.root.visible=true;
     player.setWorld(view.playerWorld());
     if(view.metro)libertyLiftControls=new LibertyMetroLiftControls(view.metro,player);
-    const carWorld=createLibertyCarWorld(view.map,manifest.bounds,view.seaLevel,{noclip:true});playerCar.setWorld(carWorld);
+    const carWorld=createLibertyCarWorld(view.map,manifest.bounds,view.seaLevel,{noclip:true,gravity:true});playerCar.setWorld(carWorld);
     const recoverCar=document.createElement('button');recoverCar.id='liberty-recover-car';recoverCar.className='settings-button';recoverCar.textContent='↩ Đưa xe về đường';recoverCar.type='button';
     recoverCar.onclick=()=>{
      if(residentEyeSession.actorId)leaveResidentEyes();followSelected=false;cameraSprint.reset();mobileInput.releaseAll();
      let safe:{x:number;z:number;ground:number;heading:number}|null=null;
      for(let radius=3;radius<=42&&!safe;radius+=3)for(let i=0;i<24;i++){
       const angle=i*Math.PI/12,x=playerCar.x+Math.cos(angle)*radius,z=playerCar.z+Math.sin(angle)*radius;
-      const ground=view.map.pavementHeight(x,z,playerCar.ground+2);if(ground===null||ground<view.seaLevel||Math.abs(ground-playerCar.ground)>3)continue;
+      const ground=view.map.roadHeight(x,z,200);if(ground===null||ground<view.seaLevel)continue;
       for(const heading of [playerCar.heading,0,Math.PI/2])if(carWorld.clear(x,z,heading,ground)){safe={x,z,ground,heading};break;}
       if(safe)break;
      }
      const [sx,sy,sz]=manifest.spawn.position;if(!safe)safe={x:sx,z:sz,ground:view.map.pavementHeight(sx,sz,sy+1)??sy-PLAYER_EYE,heading:manifest.spawn.heading||0};
-     Object.assign(playerCar,safe,{speed:0,steering:0,pitch:0});playerCar.enter();player.flying=false;playerCarVisual.sync(playerCar);syncCarButton();
+     Object.assign(playerCar,safe,{speed:0,steering:0,pitch:0,verticalVelocity:0});playerCar.enter();player.flying=false;playerCarVisual.sync(playerCar);syncCarButton();
      const seat=playerCar.driverPosition();freePosition.set(seat.x,seat.y,seat.z);cameraYaw=playerCar.heading;cameraPitch=0;renderer.domElement.focus({preventScroll:true});
     };
     document.querySelector('.topbar')?.insertBefore(recoverCar,document.getElementById('settings-wrap'));
@@ -2193,7 +2196,7 @@ async function loadImportedCity(){
     const ground=view.map.groundHeight(x,z,y+.5);
     player.teleport(x,ground===null?y:ground+PLAYER_EYE,z);
     freePosition.set(player.x,player.y,player.z);followSelected=false;
-    playerCar.x=x;playerCar.z=z;playerCar.ground=ground??y-PLAYER_EYE;playerCar.heading=manifest.spawn.heading||0;playerCarVisual.sync(playerCar);
+    playerCar.verticalVelocity=0;playerCar.x=x;playerCar.z=z;playerCar.ground=ground??y-PLAYER_EYE;playerCar.heading=manifest.spawn.heading||0;playerCarVisual.sync(playerCar);
     cameraYaw=manifest.spawn.heading||0;cameraPitch=0;camera.far=14000;camera.updateProjectionMatrix();
     citySky.setWorldRadius(Math.max(...manifest.bounds.min.map(Math.abs),...manifest.bounds.max.map(Math.abs))+1500);
     renderer.domElement.dataset.cityMap='liberty';renderer.domElement.dataset.mapWorldScale=String(view.worldScale);renderer.domElement.dataset.mapLighting='lambert';renderer.domElement.dataset.mapRoads=view.manifest?.roads?'procedural':'source';lastSkyMinute=-1;

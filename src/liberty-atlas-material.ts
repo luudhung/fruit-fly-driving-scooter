@@ -6,6 +6,7 @@ export function configureLibertyAtlas(material:THREE.Material){
  if(!material.userData.libertyAtlas||material.userData.libertyAtlasConfigured)return;
  if(!(material instanceof THREE.MeshStandardMaterial||material instanceof THREE.MeshBasicMaterial||material instanceof THREE.MeshLambertMaterial))throw Error('Unsupported Liberty City atlas material');
  material.userData.libertyAtlasConfigured=true;material.vertexColors=true;
+ if(material.map){material.map.anisotropy=4;material.map.minFilter=THREE.LinearMipmapLinearFilter;material.map.generateMipmaps=true;}
  const previous=material.onBeforeCompile,cache=material.customProgramCacheKey.bind(material);
  material.onBeforeCompile=(shader,renderer)=>{
   previous.call(material,shader,renderer);

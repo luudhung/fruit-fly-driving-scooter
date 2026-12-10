@@ -191,9 +191,9 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   const s=data();s.totalArrivals++;v.visitorArrivedAt=now();v.immigrationClearedAt=now();
   if(v.staySeconds){v.departAt=now()+v.staySeconds;const room=s.hotels[v.hotelId]?.rooms[v.id];if(room)room.checkoutAt=v.departAt;}
   const gate=port.id==='city'&&terminalId?airportTerminalById(terminalId).gate:port.gate;
-  Object.assign(v,{x:gate.x,y:1.1,z:gate.z,arrivalTerminalId:terminalId,airportMotion:null,visitorPhase:'arrival',currentLocationId:port.locationId,targetLocationId:port.locationId,onPlane:false,indoors:false,traveling:false,routeWaypoints:[],vx:0,vz:0,action:'cleared airport immigration'});
+  Object.assign(v,{x:gate.x,y:1.1,z:gate.z,arrivalTerminalId:terminalId,airportMotion:null,visitorPhase:'arrival',currentLocationId:port.locationId,targetLocationId:port.locationId,onPlane:false,indoors:false,traveling:false,routeWaypoints:[],vx:0,vz:0,action:raw().cityProfile==='liberty'?'arrived in the city':'cleared airport immigration'});
   const duration=v.departAt-now(),budget=money(v)+Number(v.hotelPaid||0),h=s.hotels[v.hotelId],id=v.id;
-  emit('visitor_arrival',`${v.id} cleared immigration and booked ${Math.ceil(duration/DAY)} days at ${h.id}.`,{visitorId:id,hotelId:h.id,budget,departAt:v.departAt,flightId:v.arrivalFlightId});
+  emit('visitor_arrival',`${v.id} ${raw().cityProfile==='liberty'?'arrived and':'cleared immigration and'} booked ${Math.ceil(duration/DAY)} days at ${h.id}.`,{visitorId:id,hotelId:h.id,budget,departAt:v.departAt,flightId:v.arrivalFlightId});
   remember(v,'city_arrival',{hotelId:h.id,departure:v.departAt});
  }
  function startWalk(f,destinationId,action){

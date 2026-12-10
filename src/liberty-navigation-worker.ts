@@ -13,9 +13,12 @@ port.onmessage=async({data})=>{
    }
    navigation=createLibertyNavigation(source as LibertyGraph|LibertySurface,{maxExpansions:250000,maxCachedRoutes:256});
    port.postMessage({type:'ready'});
+  }else if(data.type==='nearest'){
+   const point=navigation?.nearest(data.point,data.mode,Math.max(1,Math.min(200,Number(data.maxDistance)||30)))||null;
+   port.postMessage({type:'nearest',requestId:data.requestId,point});
   }else if(data.type==='route'){
    const path=navigation?.route(data.from as LibertyPoint,data.to as LibertyPoint,data.mode)||[];
    port.postMessage({type:'route',requestId:data.requestId,path});
   }
- }catch(error){port.postMessage(data.type==='route'?{type:'route',requestId:data.requestId,path:[]}:{type:'error',error:error instanceof Error?error.message:String(error)});}
+ }catch(error){port.postMessage(data.type==='nearest'?{type:'nearest',requestId:data.requestId,point:null}:data.type==='route'?{type:'route',requestId:data.requestId,path:[]}:{type:'error',error:error instanceof Error?error.message:String(error)});}
 };

@@ -1,3 +1,6 @@
+import {retireLegacyCitySystems,cityVenue,unifiedCityMode,setUnifiedCityMode} from './liberty-unified-city.mjs';
+const unifiedCity=unifiedCityMode;
+export function setCityProfile(profile){setUnifiedCityMode(profile==='liberty');}
 import {urbanDayRhythm,urbanChoiceBias,taxiLeisureEligible} from './urban-day-rhythm.mjs';
 import {createWorldCup} from './world-cup.mjs';
 import {createPlayerTaxiService} from './player-taxi.mjs';
@@ -541,21 +544,25 @@ const {bookIslandHoliday,simulateIslandHoliday,aviationSummary,aviationTick}=tou
 const roadLife=createRoadLife({world:()=>state,random:brainRand,remember:brainRemember,emit,neuralDrive,startJourney,isWorkCommitted});
 const cityServices={world:()=>state,random:brainRand,emit,remember:brainRemember,spend,startJourney,moveFly,needsAndActivities,payAndFinance,isWorkCommitted};
 const urbanWorld=createUrbanWorld(cityServices);
-const spaceProgram=createSpaceProgram({...cityServices,isUnavailable:(id,f)=>urbanWorld.isUnavailable(id,f)});
-const countries=createInternationalLife({...cityServices,neuralDrive,housingHomeLocation,redistribute:false,onConflictStarted:conflict=>nationalDefense?.onConflictStarted(conflict),onPeace:conflict=>nationalDefense?.onPeace(conflict)});
-const northF1=createNorthF1({...cityServices,onVehicleCollision:(f,other,impact)=>roadLife.recordCollision(f,other,impact),isUnavailable:(id,f)=>urbanWorld.isUnavailable(id,f),northAccount:()=>countries.countryAccount('north-city'),lawfulPresence:(f,id)=>countries.lawfulPresence(f,id),aviationAdmission:(f,request)=>countries.aviationAdmission(f,request),travelCost:(f,id)=>countries.travelCost(f,id),
+const legacySpaceProgram=createSpaceProgram({...cityServices,isUnavailable:(id,f)=>urbanWorld.isUnavailable(id,f)});
+const spaceProgram=cityVenue(legacySpaceProgram,unifiedCity);
+const countries=createInternationalLife({...cityServices,unifiedCity,neuralDrive,housingHomeLocation,redistribute:false,onConflictStarted:conflict=>nationalDefense?.onConflictStarted(conflict),onPeace:conflict=>nationalDefense?.onPeace(conflict)});
+const legacyNorthF1=createNorthF1({...cityServices,onVehicleCollision:(f,other,impact)=>roadLife.recordCollision(f,other,impact),isUnavailable:(id,f)=>urbanWorld.isUnavailable(id,f),northAccount:()=>countries.countryAccount('north-city'),lawfulPresence:(f,id)=>countries.lawfulPresence(f,id),aviationAdmission:(f,request)=>countries.aviationAdmission(f,request),travelCost:(f,id)=>countries.travelCost(f,id),
  interceptMovement:(f,from,to,options)=>countries.interceptMovement(f,from,to,options),
  bookEventHotel:(f,nights)=>cityVisitors.reserveEventRoom(f,nights),releaseEventHotel:f=>cityVisitors.releaseEventRoom(f),
  visitEventAttraction:(f,id,clock)=>cityVisitors.visitEventAttraction?.(f,id,clock),airportTaxi:(f,id)=>cityVisitors.requestAirportTaxi(f,id)});
+const northF1=cityVenue(legacyNorthF1,unifiedCity);
 const sportsLuxury=createSportsLuxury({...cityServices,requestAirClearance:request=>countries.requestAirClearance(request),aviationAdmission:(f,request)=>countries.aviationAdmission(f,request)});
 const cityVisitors=createCityVisitors({...cityServices,brainRandom:brainRand,isUnavailable:(id,f)=>urbanWorld.isUnavailable(id,f),aviationAdmission:(f,request)=>countries.aviationAdmission(f,request),interceptMovement:(f,from,to,options)=>countries.interceptMovement(f,from,to,options),requestRegionalTrip:(f,to,options)=>regionalAviation.request(f,to,options),raceFlights:()=>[...northF1.charters(),...worldCup.charters()],requestRaceOffer:f=>northF1.offer(f),attendRace:f=>northF1.attend(f),advanceHeliTour:simulateHeliTour,createVisitor:(name,index)=>createFly(index,null,{id:`VIS-${String(index).padStart(6,'0')}`,name,visitor:true})});
-const worldCup=createWorldCup({...cityServices,aviationAdmission:(f,q)=>countries.aviationAdmission(f,q),interceptMovement:(f,a,b,o)=>countries.interceptMovement(f,a,b,o),lawfulPresence:(f,id)=>countries.lawfulPresence(f,id),bookEventHotel:(...a)=>cityVisitors.reserveEventRoom(...a),releaseEventHotel:f=>cityVisitors.releaseEventRoom(f),visitEventAttraction:(...a)=>cityVisitors.visitEventAttraction(...a),airportTaxi:(f,id)=>cityVisitors.requestAirportTaxi(f,id)});
-const regionalAviation=createRegionalAviationSystem({...cityServices,weatherDanger,
+const legacyWorldCup=createWorldCup({...cityServices,aviationAdmission:(f,q)=>countries.aviationAdmission(f,q),interceptMovement:(f,a,b,o)=>countries.interceptMovement(f,a,b,o),lawfulPresence:(f,id)=>countries.lawfulPresence(f,id),bookEventHotel:(...a)=>cityVisitors.reserveEventRoom(...a),releaseEventHotel:f=>cityVisitors.releaseEventRoom(f),visitEventAttraction:(...a)=>cityVisitors.visitEventAttraction(...a),airportTaxi:(f,id)=>cityVisitors.requestAirportTaxi(f,id)});
+const worldCup=cityVenue(legacyWorldCup,unifiedCity);
+const legacyRegionalAviation=createRegionalAviationSystem({...cityServices,weatherDanger,
  raceOffer:f=>northF1.offer(f),attendRace:f=>northF1.attend(f),
  schoolAccepting:id=>!urbanWorld.isUnavailable(id)&&(id==='school'||state.flies.some(f=>f.alive&&f.facilityEmployment?.buildingId===id)),
  schoolOpen:(id,clock)=>!urbanWorld.isUnavailable(id)&&Boolean(teacherAtSchool(id,clock)),
  studyAtSchool:(f,clock)=>educationTick(f,clock,activeGameStepSeconds),
 aviationAdmission:(f,request)=>countries.aviationAdmission(f,request),requestAirClearance:request=>countries.requestAirClearance(request)});
+const regionalAviation=cityVenue(legacyRegionalAviation,unifiedCity);
 const civicConflict=createCivicConflict({...cityServices,urbanWorld});
 const publicServices=createPublicServices({...cityServices,neuralDrive,urbanWorld,recordViolation:recordLawViolation});
 const industrialEconomy=createIndustrialEconomy({...cityServices,neuralDrive,urbanWorld,freightProviders:()=>[countries.economy.freightProvider],countryAccount:id=>countries.countryAccount(id),interceptMovement:(f,from,to,options)=>countries.interceptMovement(f,from,to,options)});
@@ -576,7 +583,7 @@ function updateResidentPerception(clock,budget=96){
 }
 const nationalDefenseWorld=createNationalDefenseIntegration({...cityServices,urbanWorld,countryAccount:id=>countries.countryAccount(id)});
 nationalServices=createNationalServices({...cityServices,managesFireResponse:()=>urbanWorld.fireService.managesCountry('north-city'),mayWork:(f,country,options)=>countries.mayWork(f,country,options),countryAccount:id=>countries.countryAccount(id),runwayAvailable:request=>regionalAviation.runwayAvailable(request)});
-nationalDefense=createNationalDefense({...cityServices,...nationalDefenseWorld,international:countries,homeLocation:f=>({id:f.homeId,x:f.homeX??location(f.homeId).x,z:f.homeZ??location(f.homeId).z})});
+nationalDefense=cityVenue(createNationalDefense({...cityServices,...nationalDefenseWorld,international:countries,homeLocation:f=>({id:f.homeId,x:f.homeX??location(f.homeId).x,z:f.homeZ??location(f.homeId).z})}),unifiedCity);
 function neuralActors(){return [...state.flies,...(state.cityVisitors?.visitors||[])].filter(f=>f.alive&&!f.departed);}
 function syncDistrictHousingPrices(){
  const base=new Map(APARTMENTS.map(b=>[b.id,b]));
@@ -585,6 +592,7 @@ function syncDistrictHousingPrices(){
  for(const hh of Object.values(state.housing.households)){if(hh.housingType==='apartment'&&!hh.propertyValue&&base.get(hh.unitId)&&!base.get(hh.unitId).luxury)hh.monthlyHousingCost=base.get(hh.unitId).rent;else if(hh.housingType==='house'&&houses.has(hh.unitId)&&districtAt(houses.get(hh.unitId))==='west')hh.monthlyHousingCost=Math.round(houses.get(hh.unitId).baseValue*.003);}
 }
 function initCityServices(){
+ if(unifiedCity())retireLegacyCitySystems(state);
  relocateNorthCustoms(state);
  relocateNorthTower(state);
  relocateHansdrexAirport(state);
@@ -3081,12 +3089,12 @@ function residentFoodChoices(fly){
     .sort((a,b)=>(economicCountryAt(a)===here?0:10000)+Math.hypot(a.x-fly.x,a.z-fly.z)-(economicCountryAt(b)===here?0:10000)-Math.hypot(b.x-fly.x,b.z-fly.z));
 }
 function residentGroundTravelPlan(fly,dest,mode){
-  const from=economicCountryAt(fly),to=economicCountryAt(dest),foreign=from!==to;
+  const from=economicCountryAt(fly),to=economicCountryAt(dest),foreign=!unifiedCity()&&from!==to;
   const preview=countries.planJourney(fly,dest,{mode:mode==='walk'?'walk':'car'});
   if(!preview.allowed||preview.airportRequired)return {...preview,route:[]};
   let plan=mode==='walk'?{mode:'walk',route:buildPedestrianRoute(fly,dest)}:
     mode==='car'&&readyToDrive(fly)&&String(fly.vehicle||'').includes('car')?{mode:'car',route:buildRoadRoute(fly,dest,'car',fly.parkedCar,roadLife.destination(fly,dest))}:chooseTravelMode(fly,dest);
-  const internationalMetro=plan.metro&&(plan.route||plan.metro.waypoints||[]).some(p=>economicCountryAt(p)!==from);
+  const internationalMetro=!unifiedCity()&&plan.metro&&(plan.route||plan.metro.waypoints||[]).some(p=>economicCountryAt(p)!==from);
   if(internationalMetro)plan={mode:'walk',route:[]};
   if(foreign&&(plan.mode==='walk'||plan.mode==='metro'||!plan.route?.some(p=>p.mode==='car'||p.mode==='scooter'))){
     const excludedPorts=[];
@@ -4824,7 +4832,7 @@ function getState(options={}) {
     authoritative: true,
     mainlandStats:mainlandStats(living),
     spaceProgram:spaceProgram.snapshot(),
-    northF1:northF1.snapshot(),worldCup:worldCup.snapshot(),
+    cityProfile:unifiedCity()?'liberty':'legacy',northF1:northF1.snapshot(),worldCup:worldCup.snapshot(),
     simulationStatus: "SYNTHETIC_CIVILIZATION_LIVE",
     modelDisclosure: "Each living fly is assigned the complete 139,255-neuron, 15,091,983-edge FlyWire LIF graph. Shared topology is packed losslessly; membrane voltage, refractory and synaptic states and spikes are checkpointed independently per brain. Actual neural activity biases city decisions and movement through a synthetic sensory/behavior interface. The neuralBridge reports measured connection and step counters; disconnected or stale brains are not counted as running. Neural batches are CPU-budgeted and are not biological real time. The model remains an approximate LIF and city model, not a validated biological city simulation.",
     worldId: WORLD_ID,
@@ -5006,7 +5014,7 @@ function getSimulationConfig() {
 }
 
 // Runtime-neutral engine exports. Node/Railway and Cloudflare adapters both use these.
-const playerTaxiCommand=createPlayerTaxiService({state:()=>state,location:id=>LOCATIONS.find(l=>l.id===id)||null,spend,remember:brainRemember,canOffer:(person,destination)=>{const duty=workCommitment(person,gameClock());return taxiLeisureEligible(person)&&!(duty&&(duty.onShift||duty.soon))&&['social','food','shop','shopping','nightlife','park'].includes(destination.type)&&economicCountryAt(person)===economicCountryAt(destination);},offerTrip:(person,id)=>startJourney(person,{id,action:'visiting the city by player taxi'})});
+const playerTaxiCommand=createPlayerTaxiService({state:()=>state,location:id=>LOCATIONS.find(l=>l.id===id)||null,spend,remember:brainRemember,canOffer:(person,destination)=>{const duty=workCommitment(person,gameClock());return taxiLeisureEligible(person)&&!(duty&&(duty.onShift||duty.soon))&&['social','food','shop','shopping','nightlife','park'].includes(destination.type)&&(unifiedCity()||economicCountryAt(person)===economicCountryAt(destination));},offerTrip:(person,id)=>startJourney(person,{id,action:'visiting the city by player taxi'})});
 export {
   playerTaxiCommand,
   simulateParkWheel,applyWelfareRecovery,maintainPopulation,replenishResidents,payBirthGrant,completePregnancy,mortalityReport,

@@ -29,6 +29,8 @@ export function configureLibertyNightWindows(material:THREE.Material,night:{valu
      float across = abs( wn.x ) > abs( wn.z ) ? wp.z : wp.x;
      vec2 room = vec2( across / 2.8, wp.y / 3.4 );
      vec2 cell = floor( room ), pane = fract( room );
+     float windowFootprint = max(length(dFdx(room)),length(dFdy(room)));
+     float windowDetail = 1.0-smoothstep(0.35,0.95,windowFootprint);
      float building = libertyRoomHash( floor( wp.xz / 24.0 ) );
      float occupied = step( 0.54, libertyRoomHash( cell + building * 37.0 ) );
      float frame = smoothstep( 0.16, 0.22, pane.x ) * (1.0-smoothstep(0.73,0.80,pane.x))
@@ -40,10 +42,10 @@ export function configureLibertyNightWindows(material:THREE.Material,night:{valu
                  * (1.0-smoothstep(0.025,0.13,diffuseColor.r-diffuseColor.b));
      float warmth = libertyRoomHash( cell + vec2(building*13.0,91.0) );
      vec3 roomLight = mix( vec3(1.0,0.58,0.24), vec3(0.73,0.85,1.0), step(0.72,warmth) );
-     totalEmissiveRadiance += roomLight * occupied * frame * glass * libertyWindowNight
-                           * mix(0.32,0.85,libertyRoomHash(cell+19.0));
+     totalEmissiveRadiance += mix(vec3(0.94,0.69,0.39),roomLight,windowDetail) * mix(0.46,occupied,windowDetail) * mix(0.28,frame,windowDetail) * glass * libertyWindowNight
+                           * mix(0.58,mix(0.32,0.85,libertyRoomHash(cell+19.0)),windowDetail);
     }
    }`);
  };
- material.customProgramCacheKey=()=>key()+'|liberty-night-windows-building-only-v2';material.needsUpdate=true;
+ material.customProgramCacheKey=()=>key()+'|liberty-night-windows-stable-v3';material.needsUpdate=true;
 }

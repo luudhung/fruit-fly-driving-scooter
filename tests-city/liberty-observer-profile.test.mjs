@@ -1,0 +1,4 @@
+import test from'node:test';import assert from'node:assert/strict';import{libertyObserverSnapshot}from'../worker/liberty-observer.mjs';
+test('current city snapshots omit retired systems without altering residents or the private source',()=>{
+ const input={worldId:'WORLD-A',flies:[{id:'R',money:99}],selectedFly:{id:'R'},cityVisitors:{visitors:[{id:'V'}]},northF1:{foreignVisitors:Array.from({length:1000},(_,i)=>({id:'G'+i}))},worldCup:{foreignVisitors:[{id:'F'}]},international:{visaFee:50},spaceProgram:{missions:2}},before=JSON.stringify(input),view=libertyObserverSnapshot(input);for(const key of ['northF1','worldCup','international','spaceProgram'])assert.equal(view[key],undefined);assert.equal(view.flies,input.flies);assert.equal(view.cityVisitors,input.cityVisitors);assert.equal(view.selectedFly,input.selectedFly);assert.equal(JSON.stringify(input),before);assert.ok(JSON.stringify(view).length<before.length/10);
+});

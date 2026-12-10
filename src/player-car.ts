@@ -15,6 +15,9 @@ export const PLAYER_CAR_PARKING=Object.freeze({x:342,z:3.25,heading:Math.PI/2,gr
 export type CarInput={throttle:number;steer:number;brake?:boolean};
 export type CarWorld={clear:(x:number,z:number,heading:number,ground:number)=>boolean;ground:(x:number,z:number,previous:number)=>number|null;
  noclip?:boolean;
+ gravity?:number;
+ fallLimit?:number;
+ recoveryGround?:(x:number,z:number,y:number)=>boolean;
  passThroughTraffic?:boolean;
  speedMultiplier?:(point:{x:number;z:number})=>number;
  exit?:(pose:{x:number;z:number;ground:number;heading:number})=>{x:number;y:number;z:number}|null;
@@ -104,17 +107,19 @@ export class PlayerCar{
  speed=0;steering=0;pitch=0;active=false;trackClosed=false;condition=100;
  private traffic:ReturnType<typeof createVehicleIndex>|null=null;
  private impactCooldown=0;
+ verticalVelocity=0;
+ private lastSafe:{x:number;z:number;ground:number;heading:number}|null=null;
  setTraffic(actors:TrafficActor[]){this.traffic=createVehicleIndex(actors);}
  private world:CarWorld;
  constructor(world:CarWorld=cityWorld){this.world=world;}
  /** Imported worlds supply their own surfaces. Changing maps never resets the
   * parked pose, steering controls or the original city's default geometry. */
- setWorld(world:CarWorld){this.stop();this.world=world;this.pitch=0;this.traffic=null;}
+ setWorld(world:CarWorld){this.stop();this.world=world;this.pitch=0;this.verticalVelocity=0;this.lastSafe=null;this.traffic=null;}
  // A fresh page constructs the car by the bridge; re-entry keeps its parked pose.
  enter(){this.speed=this.steering=0;this.active=true;}
  stop(){this.speed=this.steering=0;this.active=false;}
  update(dt:number,input:CarInput){
-  if(!this.active||!Number.isFinite(dt)||dt<=0)return;
+  if((!this.active&&!this.world.gravity)||!Number.isFinite(dt)||dt<=0)return;
   this.impactCooldown=Math.max(0,this.impactCooldown-dt);
   const duration=Math.min(.1,dt),steps=Math.ceil(duration/.008);
   for(let i=0;i<steps;i++)this.advance(duration/steps,input);
@@ -150,7 +155,10 @@ export class PlayerCar{
   // Positive steering is right, consistent with D / the right mobile arrow.
   const turn=-this.speed/2.7*Math.tan(this.steering*.48)*dt/(1+Math.abs(this.speed)*.055);
   let heading=this.heading+turn,x=this.x+Math.sin(heading)*this.speed*dt,z=this.z+Math.cos(heading)*this.speed*dt,ground=this.world.ground(x,z,this.ground);
-  if(ground===null&&this.world.noclip)ground=this.ground;
+  if(this.world.gravity){
+   if(ground!==null&&ground>=this.ground-.1&&ground<=this.ground+.95&&this.verticalVelocity<=0){this.verticalVelocity=0;}
+   else{this.verticalVelocity-=this.world.gravity*dt;const falling=this.ground+this.verticalVelocity*dt;if(ground!==null&&falling<=ground&&ground<=this.ground+.95){this.verticalVelocity=0;}else ground=falling;}
+  }else if(ground===null&&this.world.noclip)ground=this.ground;
   if(ground===null||!this.canDrive(x,z,heading,ground)){
    // Keep the free component of motion at contact; a rejected turn must not lock reverse escape.
    const travel=Math.abs(this.speed*dt),dx=Math.sin(this.heading)*this.speed*dt,dz=Math.cos(this.heading)*this.speed*dt;
@@ -166,6 +174,10 @@ export class PlayerCar{
    x=free.x;z=free.z;heading=this.heading;ground=free.ground;
   }
   this.heading=heading;this.x=x;this.z=z;this.ground=ground;
+  if(this.world.gravity){
+   if(this.verticalVelocity===0&&this.world.recoveryGround?.(x,z,ground))this.lastSafe={x,z,ground,heading};
+   if(this.ground<(this.world.fallLimit??-50)&&this.lastSafe){Object.assign(this,this.lastSafe);this.speed=0;this.steering=0;this.verticalVelocity=0;this.pitch=0;}
+  }
  }
  driverPosition(){
   const side=.38*CITY_ACTOR_SCALE,forward=(-.30*Math.cos(this.pitch)-1.45*Math.sin(this.pitch))*CITY_ACTOR_SCALE;

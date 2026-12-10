@@ -1,3 +1,4 @@
+import {libertyObserverSnapshot} from '../../worker/liberty-observer.mjs';
 import {nextFreeQuotaResetAt,isFreeDurationQuotaError} from './free-quota.mjs';
 import {validateCheckpointObserver,checkpointObserverForStream} from '../../worker/local-observer.mjs';
 import {readJsonStream,jsonValueStream} from '../../worker/json-stream.mjs';
@@ -11,7 +12,7 @@ import {loadSnapshotHeader, loadSnapshot, saveSnapshot, saveSnapshotMapped, expo
 import {handleConflictControl} from '../../worker/conflict-control.mjs';
 import {
   freshState,
-  restoreState,
+  restoreState,setCityProfile,
   getRawState,
   getState,
   tick,
@@ -29,6 +30,7 @@ const ACTIVE_PERSIST_INTERVAL_MS = 60_000;
 const MAX_RECOVERY_SECONDS = 15;
 
 setNeuralSyncEnabled(false);
+setCityProfile('liberty');
 
 function corsHeaders(extra = {}) {
   return {
@@ -393,7 +395,7 @@ export class CivilizationWorld extends DurableObject {
     const observer=url.searchParams.get('view')==='observer';
     if(this.localDocument&&this.localObserver){
       const payload={...this.localObserver,runtime:{platform:'cloudflare-durable-object',persistence:'sqlite-delta-journal',alarmIntervalMs:this.alarmIntervalMs(),nextAlarmAtMs,sampledCatchup:advance}};
-      return streamedJson(checkpointObserverForStream(payload));
+      return streamedJson(checkpointObserverForStream(url.searchParams.get('profile')==='liberty'?libertyObserverSnapshot(payload):payload));
     }
     // A legacy/corrupt owner may lack its public projection until the next
     // checkpoint. Never hydrate/normalize its private accepted delta base just
@@ -401,7 +403,7 @@ export class CivilizationWorld extends DurableObject {
     if(this.localDocument)return json({error:'local_observer_pending',worldId:this.localDocument.world.worldId,simulationAgeSeconds:this.localDocument.world.simulationAgeSeconds,hosting:this.hostingStatus()},503);
     const payload=getState({observer,compactObserver:observer&&url.searchParams.get('transport')==='compact',selectedId:url.searchParams.get('selected')});
     payload.runtime={platform:'cloudflare-durable-object',persistence:'sqlite-gzip-chunks',alarmIntervalMs:this.alarmIntervalMs(),nextAlarmAtMs,sampledCatchup:advance};
-    return streamedJson(payload);
+    return streamedJson(url.searchParams.get('profile')==='liberty'?libertyObserverSnapshot(payload):payload);
   }
 
   async localSession(request,url,serialized=false){

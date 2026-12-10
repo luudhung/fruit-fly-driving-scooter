@@ -1,7 +1,8 @@
 import type {LibertyPoint} from '../worker/liberty-world.mjs';
 type Mode='walk'|'car'|'scooter';
 type Path=Array<LibertyPoint&{mode?:string;stage?:string}>;
-type Reply={type:string;requestId?:number;path?:Path;error?:string};
+export type LibertyStreetPoint=LibertyPoint&{component?:string};
+type Reply={type:string;requestId?:number;path?:Path;point?:LibertyStreetPoint|null;error?:string};
 type WorkerPort={postMessage:(message:unknown)=>void;terminate:()=>void;onmessage:((event:{data:Reply})=>void)|null;onerror:((event:{message:string})=>void)|null};
 /** Geometry routing is deliberately outside the render thread. The renderer
  * keeps the previous physical entrance while a new actual road route is pending. */
@@ -19,6 +20,7 @@ export class LibertyNavigationClient {
  private failure:Error|null=null;
  private loadTimer:ReturnType<typeof setTimeout>|null=null;
  private readonly routeTimers=new Map<number,ReturnType<typeof setTimeout>>();
+ private readonly picks=new Map<number,{resolve:(point:LibertyStreetPoint|null)=>void;timer:ReturnType<typeof setTimeout>}>();
  private readonly options:{loadTimeoutMs?:number;routeTimeoutMs?:number;worldScale?:number};
  constructor(port?:WorkerPort,options:{loadTimeoutMs?:number;routeTimeoutMs?:number;worldScale?:number}={}){
   if(!Number.isFinite(options.worldScale??1)||(options.worldScale??1)<=0)throw Error('Invalid Liberty world scale');
@@ -31,6 +33,12 @@ export class LibertyNavigationClient {
    if(this.disposed||this.failure)return;
    if(data.type==='ready'){if(this.loadTimer!==null)clearTimeout(this.loadTimer);this.loadTimer=null;this.resolveReady();}
    if(data.type==='error')this.fail(Error(data.error||'Imported navigation failed'));
+   if(data.type==='nearest'&&data.requestId!==undefined){
+    const pick=this.picks.get(data.requestId);if(!pick)return;
+    clearTimeout(pick.timer);this.picks.delete(data.requestId);
+    const p=data.point,s=this.options.worldScale??1;
+    pick.resolve(p&&[p.x,p.y,p.z].every(Number.isFinite)?{x:p.x*s,y:p.y*s,z:p.z*s,...(typeof p.component==='string'?{component:p.component}:{})}:null);
+   }
    if(data.type==='route'&&data.requestId!==undefined){
     const key=this.requests.get(data.requestId);if(!key)return;
     clearTimeout(this.routeTimers.get(data.requestId));this.routeTimers.delete(data.requestId);
@@ -43,7 +51,7 @@ export class LibertyNavigationClient {
   };
   this.port.onerror=event=>this.fail(Error(event.message));
  }
- private clearTimers(){if(this.loadTimer!==null)clearTimeout(this.loadTimer);this.loadTimer=null;for(const timer of this.routeTimers.values())clearTimeout(timer);this.routeTimers.clear();}
+ private clearTimers(){if(this.loadTimer!==null)clearTimeout(this.loadTimer);this.loadTimer=null;for(const timer of this.routeTimers.values())clearTimeout(timer);this.routeTimers.clear();for(const pick of this.picks.values()){clearTimeout(pick.timer);pick.resolve(null);}this.picks.clear();}
  private fail(error:Error){
   if(this.failure||this.disposed)return;
   this.failure=error;this.clearTimers();this.pending.clear();this.requests.clear();this.cache.clear();
@@ -70,6 +78,15 @@ export class LibertyNavigationClient {
   return[];
  }
  get stats(){return{pending:this.pending.size,cached:this.cache.size,error:this.failure?.message??null};}
+ /** Snap map taps to real graph streets, including districts not streamed yet. */
+ nearest(point:{x:number;y?:number;z:number},mode:Mode='car',maxDistance=80):Promise<LibertyStreetPoint|null>{
+  if(this.disposed||this.failure||this.picks.size>=4||![point.x,point.z,maxDistance].every(Number.isFinite)||maxDistance<=0)return Promise.resolve(null);
+  return new Promise(resolve=>{
+   const requestId=++this.sequence,scale=this.options.worldScale??1;
+   const timer=setTimeout(()=>{this.picks.delete(requestId);resolve(null);},6000);this.picks.set(requestId,{resolve,timer});
+   try{this.port.postMessage({type:'nearest',requestId,point:{x:point.x/scale,z:point.z/scale,...(Number.isFinite(point.y)?{y:point.y!/scale}:{})},mode,maxDistance:Math.min(maxDistance/scale,200)});}catch{clearTimeout(timer);this.picks.delete(requestId);resolve(null);}
+  });
+ }
  routeStatus(from:LibertyPoint,to:LibertyPoint,mode:Mode='walk'){
   const key=mode+':'+[from.x,from.y,from.z,to.x,to.y,to.z].map(n=>Math.round(n*100)).join(',');
   return this.failure?'failed':this.cache.has(key)?this.cache.get(key)!.length?'ready':'unreachable':this.pending.has(key)?'pending':'unrequested';

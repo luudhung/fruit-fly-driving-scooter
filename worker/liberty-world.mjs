@@ -85,16 +85,16 @@ export function createLibertyNavigation(source,{anchorDistance=30,levelTolerance
   for(const mode of MODES)if(permits(modes,mode)&&permits(a.modes,mode)&&permits(b.modes,mode))join(components[mode],a.index,b.index);
  }
  const componentCounts={},largestComponentNodes={};for(const mode of MODES){const labels=components[mode],sizes=new Map();for(const node of nodes)if(permits(node.modes,mode)){labels[node.index]=root(labels,node.index);sizes.set(labels[node.index],(sizes.get(labels[node.index])||0)+1);}componentCounts[mode]=sizes.size;largestComponentNodes[mode]=[...sizes.values()].reduce((largest,size)=>Math.max(largest,size),0);}
- function candidates(p,mode){
+ function candidates(p,mode,distanceLimit=anchorDistance){
   if(!p||![p.x,p.z].every(Number.isFinite)||!MODES.has(mode))return [];
-  const result=[],radius=Math.ceil(anchorDistance/cellSize),cx=Math.floor(p.x/cellSize),cz=Math.floor(p.z/cellSize);
+  const result=[],radius=Math.ceil(distanceLimit/cellSize),cx=Math.floor(p.x/cellSize),cz=Math.floor(p.z/cellSize);
   for(let x=cx-radius;x<=cx+radius;x++)for(let z=cz-radius;z<=cz+radius;z++)for(const node of bins.get(x+','+z)||[]){
    if(!permits(node.modes,mode)||Number.isFinite(p.y)&&Math.abs(p.y-node.y)>levelTolerance)continue;
-   const d=Math.hypot(p.x-node.x,p.z-node.z);if(d<=anchorDistance)result.push({node,distance:d});
+   const d=Math.hypot(p.x-node.x,p.z-node.z);if(d<=distanceLimit)result.push({node,distance:d});
   }
   result.sort((a,b)=>(a.distance+(mode==='walk'&&a.node.modes.includes('car')?6:0))-(b.distance+(mode==='walk'&&b.node.modes.includes('car')?6:0))||a.node.id.localeCompare(b.node.id));return result.slice(0,4);
  }
- function nearest(p,mode='walk'){const found=candidates(p,mode)[0];return found?{id:found.node.id,x:found.node.x,y:found.node.y,z:found.node.z,distance:found.distance}:null;}
+ function nearest(p,mode='walk',maxDistance=anchorDistance){const found=candidates(p,mode,Math.max(0,Math.min(200,maxDistance)))[0];return found?{id:found.node.id,x:found.node.x,y:found.node.y,z:found.node.z,distance:found.distance,component:String(components[mode][found.node.index])}:null;}
  function route(from,to,mode='walk'){
   const starts=candidates(from,mode),ends=candidates(to,mode);if(!starts.length||!ends.length)return [];
   if(components[mode][starts[0].node.index]!==components[mode][ends[0].node.index]){componentRejections++;return [];}

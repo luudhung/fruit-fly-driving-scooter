@@ -13,3 +13,7 @@ test('only building-eligible fragments can receive simulated window emission',()
  const shader={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <emissivemap_fragment>'};m.onBeforeCompile(shader as never,{} as never);
  assert.match(shader.fragmentShader,/vLibertyWindowEligible > 0\.99/);assert.match(shader.vertexShader,/attribute float libertyWindowEligible/);
 });
+
+test('bridge exclusion wins even when a broad neighbouring building volume overlaps its girders',()=>{
+ const index=new LibertyWindowBuildings([{min:[0,0,0],max:[50,100,50]}],[{min:[20,10,0],max:[30,60,50]}]);assert.equal(index.contains(25,30,25),false);assert.equal(index.contains(10,30,25),true);
+});

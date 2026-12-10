@@ -31,6 +31,7 @@ export function northF1ClosureActive(window,at){
 }
 
 export function isNorthF1TrackClosed(state){
+ if(state?.cityProfile==='liberty')return false;
  const event=state?.northF1?.event;
  return Boolean(event&&(event.status==='scheduled'||event.status==='racing')&&state.simulationAgeSeconds>=event.startsAt-PREPARATION_SECONDS&&state.simulationAgeSeconds<event.endsAt);
 }

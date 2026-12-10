@@ -65,3 +65,7 @@ test('player GPS retains four request slots when background resident routes are 
  for(let i=0;i<100;i++)client.route(from,{x:i+1,y:0,z:0});assert.equal(client.stats.pending,12);
  for(let i=0;i<10;i++)client.route(from,{x:i+1000,y:0,z:0},'car',true);assert.equal(client.stats.pending,16);assert.equal(port.messages.filter(p=>p.mode==='car').length,4);client.dispose();
 });
+
+test('map picks resolve real scaled street points and settle on disposal instead of leaving a pending tap',async()=>{
+ const port=fakePort(),client=new LibertyNavigationClient(port,{worldScale:.7});const pick=client.nearest({x:7,z:14},'car',70),m=port.messages.at(-1);assert.equal(m.type,'nearest');assert.equal(m.point.x,10);assert.equal(m.maxDistance,100);port.onmessage({data:{type:'nearest',requestId:m.requestId,point:{x:20,y:2,z:30,component:'A'}}});assert.deepEqual(await pick,{x:14,y:1.4,z:21,component:'A'});const pending=client.nearest({x:1,z:1});client.dispose();assert.equal(await pending,null);
+});

@@ -18,6 +18,7 @@ export async function publishLibertyAssets(source,destination){
  };
  if(manifest.overview)add(manifest.overview.url);
  if(manifest.roads)add(manifest.roads.url);
+ if(manifest.roads?.drivingMask)add(manifest.roads.drivingMask.url);
  if(manifest.greenery)add(manifest.greenery.url);
  if(manifest.roads?.bvh)add(manifest.roads.bvh.url);
  if(manifest.greenery?.bvh)add(manifest.greenery.bvh.url);
@@ -50,6 +51,7 @@ export async function publishLibertyAssets(source,destination){
  const url=relative=>release+'/'+relative;
  if(manifest.overview)manifest.overview.url=url(manifest.overview.url);
  if(manifest.roads)manifest.roads.url=url(manifest.roads.url);
+ if(manifest.roads?.drivingMask)manifest.roads.drivingMask.url=url(manifest.roads.drivingMask.url);
  if(manifest.greenery)manifest.greenery.url=url(manifest.greenery.url);
  if(manifest.roads?.bvh)manifest.roads.bvh.url=url(manifest.roads.bvh.url);
  if(manifest.greenery?.bvh)manifest.greenery.bvh.url=url(manifest.greenery.bvh.url);

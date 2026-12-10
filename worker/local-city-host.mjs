@@ -1,4 +1,5 @@
-import {restoreState,getRawState,getState,tick,setNeuralSyncEnabled,countries,playerTaxiCommand} from './civilization-engine.mjs';
+import {libertyObserverSnapshot} from './liberty-observer.mjs';
+import {restoreState,setCityProfile,getRawState,getState,tick,setNeuralSyncEnabled,countries,playerTaxiCommand} from './civilization-engine.mjs';
 import {LOCAL_HOST_TTL_MS,LOCAL_HOST_HEARTBEAT_MS,LOCAL_HOST_CHECKPOINT_MS} from './local-host-state.mjs';
 import {projectLocalDocument,diffLocalDocument} from './local-host-delta.mjs';
 import {MAP_VERSION} from './city-map.mjs';
@@ -6,6 +7,7 @@ import {saveLocalRecoveryDraft} from './local-host-recovery.mjs';
 import {compactCheckpointObserver,encodeCheckpointObserver} from './local-observer.mjs';
 import {readJsonStream,jsonValueStream} from './json-stream.mjs';
 setNeuralSyncEnabled(false);
+let observerProfile='default';
 let api='',session=null,running=false,busy=false,selectedId=null,checkpointBusy=false,controlBusy=false,lastSave=0,lastTick=0,stopping=false;
 let baseline=null,pendingCheckpoint=null,latestPublished=null;
 let recovery=null,quotaRetryAt=0,draftBusy=false;
@@ -182,7 +184,7 @@ function publish(){
  const snapshot=getState({observer:true,compactObserver:true,selectedId});
  snapshot.runtime={platform:'browser-worker',sampledCatchup:{snapshotAgeSeconds:0}};
  latestPublished=snapshot;
- send('snapshot',{snapshot});
+ send('snapshot',{snapshot:observerProfile==='liberty'?libertyObserverSnapshot(snapshot):snapshot});
 }
 async function advance(){
  if(!running||busy)return;
@@ -212,7 +214,7 @@ self.onmessage=async({data})=>{
   const result=running&&session?playerTaxiCommand(data.body):{ok:false,error:'city_not_active'};
   send('command-result',{requestId:data.requestId,result});if(result.ok){publish();void save();}return;
  }
- if(data.type==='start'){api=data.api;selectedId=data.selectedId||null;await start(data.resume);}
+ if(data.type==='start'){observerProfile=data.observerProfile==='liberty'?'liberty':'default';setCityProfile(observerProfile==='liberty'?'liberty':'legacy');api=data.api;selectedId=data.selectedId||null;await start(data.resume);}
  if(data.type==='select'){selectedId=data.id;}
  if(data.type==='release'){
   stopping=true;running=false;
