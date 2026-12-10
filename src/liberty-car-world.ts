@@ -1,0 +1,36 @@
+import {CAR_HALF_WIDTH,CAR_HALF_LENGTH,type CarWorld} from './player-car.ts';
+import {PLAYER_EYE} from './player-controller.ts';
+type Point={x:number;y:number;z:number};
+type Bounds={min:[number,number,number];max:[number,number,number]};
+export type LibertyCarSurfaces={groundHeight:(x:number,z:number,maxY:number)=>number|null;segmentBlocked:(from:Point,to:Point)=>boolean};
+/** Imported-car physics uses the same visible mesh surfaces as walking. No
+ * invisible legacy building, motorway or airport collision is consulted. */
+export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLevel=-Infinity):CarWorld{
+ const inside=(x:number,z:number,margin=0)=>x>=bounds.min[0]+margin&&x<=bounds.max[0]-margin&&z>=bounds.min[2]+margin&&z<=bounds.max[2]-margin;
+ const ground=(x:number,z:number,previous:number)=>{
+  if(!inside(x,z))return null;const y=map.groundHeight(x,z,previous+.32);
+  return y!==null&&Number.isFinite(y)&&y>=seaLevel&&y>=previous-.75?y:null;
+ };
+ return{
+  ground,speedMultiplier:()=>1,
+  clear(x,z,heading,y){
+   const sin=Math.sin(heading),cos=Math.cos(heading),point=(side:number,along:number)=>({x:x+side*cos+along*sin,z:z-side*sin+along*cos});
+   const corners=[point(-CAR_HALF_WIDTH,-CAR_HALF_LENGTH),point(CAR_HALF_WIDTH,-CAR_HALF_LENGTH),point(CAR_HALF_WIDTH,CAR_HALF_LENGTH),point(-CAR_HALF_WIDTH,CAR_HALF_LENGTH)];
+   for(const p of corners){const floor=ground(p.x,p.z,y);if(floor===null||Math.abs(floor-y)>.36)return false;}
+   for(const h of [.16,.65,1.1])for(let i=0;i<corners.length;i++){
+    const a=corners[i],b=corners[(i+1)%corners.length];if(map.segmentBlocked({...a,y:y+h},{...b,y:y+h}))return false;
+   }
+   return true;
+  },
+  exit({x,z,ground:y,heading}){
+   const sin=Math.sin(heading),cos=Math.cos(heading);
+   for(const side of [1,-1])for(const along of [0,-1.2,1.2]){
+    const dx=side*(CAR_HALF_WIDTH+.85),px=x+dx*cos+along*sin,pz=z-dx*sin+along*cos;if(!inside(px,pz,.35))continue;
+    const floor=map.groundHeight(px,pz,y+.4);if(floor===null||floor<seaLevel||Math.abs(floor-y)>.75)continue;
+    if(map.segmentBlocked({x,y:y+.9,z},{x:px,y:floor+.9,z:pz})||map.segmentBlocked({x,y:y+1.6,z},{x:px,y:floor+1.6,z:pz}))continue;
+    return{x:px,y:floor+PLAYER_EYE,z:pz};
+   }
+   return null;
+  },
+ };
+}

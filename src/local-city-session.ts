@@ -1,14 +1,17 @@
 type RecoveryStatus={unsaved:boolean;saved:boolean;age:number;savedAge:number};
-type SessionMessage={type:string;snapshot?:unknown;message?:string;savedAge?:number;mapVersion?:number;retryAt?:number;recovery?:RecoveryStatus|null;lease?:{token:string;epoch:number}};
+type SessionMessage={type:string;requestId?:number;result?:any;snapshot?:unknown;message?:string;savedAge?:number;mapVersion?:number;retryAt?:number;recovery?:RecoveryStatus|null;lease?:{token:string;epoch:number}};
 export class LocalCitySession{
  private worker:Worker|null=null;
  private retryAt=0;
  private lease:{token:string;epoch:number}|null=null;
  private starting=false;
  private releasing=false;
+ private commandId=0;
+ private readonly commands=new Map<number,(result:any)=>void>();
  active=false;
  syncing=true;
  lastSavedAt=0;
+ lastError='';
  lastSavedGameAge=0;
  quotaUntil=0;
  localRecovery:RecoveryStatus|null=null;
@@ -30,13 +33,14 @@ export class LocalCitySession{
   if(!this.worker){
    this.worker=new Worker(new URL('../worker/local-city-host.mjs',import.meta.url),{type:'module'});
    this.worker.onmessage=({data}:{data:SessionMessage})=>{
+    if(data.type==='command-result'&&data.requestId!==undefined){this.commands.get(data.requestId)?.(data.result);this.commands.delete(data.requestId);}
     if(data.type==='lease'){this.lease=data.lease||null;this.rememberLease(this.lease);if(document.hidden)this.release();}
     if(data.type==='started'){this.lease=data.lease||null;this.rememberLease(this.lease);this.active=!this.releasing&&!document.hidden;this.starting=false;this.syncing=false;if(document.hidden)this.release();}
     if(data.type==='snapshot'&&this.active)this.onSnapshot(data.snapshot);
     if(data.type==='quota'){this.deferQuota(Number(data.retryAt));this.syncing=true;}
     if(data.type==='local-draft')this.localRecovery=data.recovery||null;
-    if(data.type==='saved'){if(this.retryAt===this.quotaUntil)this.retryAt=0;this.quotaUntil=0;this.localRecovery=null;this.syncing=false;this.lastSavedAt=Date.now();this.lastSavedGameAge=Number(data.savedAge||0);}
-    if(data.type==='sync-pending')this.syncing=true;
+    if(data.type==='saved'){this.lastError='';if(this.retryAt===this.quotaUntil)this.retryAt=0;this.quotaUntil=0;this.localRecovery=null;this.syncing=false;this.lastSavedAt=Date.now();this.lastSavedGameAge=Number(data.savedAge||0);}
+    if(data.type==='sync-pending'){this.syncing=true;this.lastError=data.message||'Checkpoint pending';}
     if(['observer','fenced','unavailable','released'].includes(data.type)){
      if(data.type==='released'||data.type==='fenced')this.rememberLease(null);
      this.active=false;this.starting=false;this.releasing=false;this.lease=null;this.retryAt=Math.max(this.quotaUntil,Date.now()+10000);
@@ -68,6 +72,11 @@ export class LocalCitySession{
   this.worker.postMessage({type:'start',api:this.api,selectedId,resume:this.resumeLease()});
  }
  select(id:string|null){this.worker?.postMessage({type:'select',id});}
+ taxi(body:Record<string,unknown>):Promise<any>{
+  if(!this.active||!this.worker)return Promise.resolve({ok:false,error:'city_not_active'});
+  const requestId=++this.commandId;
+  return new Promise(resolve=>{const timeout=setTimeout(()=>{this.commands.delete(requestId);resolve({ok:false,error:'city_busy'});},15000);this.commands.set(requestId,value=>{clearTimeout(timeout);resolve(value);});this.worker!.postMessage({type:'player-taxi',requestId,body});});
+ }
  release(){
   if(!this.worker||this.releasing)return;
   this.releasing=true;

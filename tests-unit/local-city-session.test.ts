@@ -116,3 +116,15 @@ test('a quota-limited owner leaves locally without retrying a small network beac
  const t=fixture();t.session.start(null);t.emit({type:'started',lease:{token:'A',epoch:1}});t.emit({type:'quota',retryAt:100000});
  t.session.release();assert.equal(t.beacons.length,0);assert.equal((t.workers[0].sent.at(-1) as {type:string}).type,'release');
 });
+
+test('taxi commands correlate independent receipts and require active ownership',async()=>{
+ const t=fixture();assert.equal((await t.session.taxi({action:'account'})).error,'city_not_active');
+ t.session.start(null);t.emit({type:'started',lease:{token:'A',epoch:1}});
+ const a=t.session.taxi({action:'account'}),b=t.session.taxi({action:'reserve'});
+ const messages=t.workers[0].sent.filter((m:any)=>m.type==='player-taxi') as any[];
+ t.emit({type:'command-result',requestId:messages[1].requestId,result:{ok:true,ride:'B'}});
+ t.emit({type:'command-result',requestId:messages[0].requestId,result:{ok:true,account:'A'}});
+ assert.equal((await a).account,'A');assert.equal((await b).ride,'B');
+ t.emit({type:'sync-pending',message:'transport timeout'});assert.equal(t.session.lastError,'transport timeout');
+ t.emit({type:'saved',savedAge:200});assert.equal(t.session.lastError,'');
+});

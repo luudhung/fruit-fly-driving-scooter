@@ -1,0 +1,78 @@
+import type {LibertyPoint} from '../worker/liberty-world.mjs';
+type Mode='walk'|'car'|'scooter';
+type Path=Array<LibertyPoint&{mode?:string;stage?:string}>;
+type Reply={type:string;requestId?:number;path?:Path;error?:string};
+type WorkerPort={postMessage:(message:unknown)=>void;terminate:()=>void;onmessage:((event:{data:Reply})=>void)|null;onerror:((event:{message:string})=>void)|null};
+/** Geometry routing is deliberately outside the render thread. The renderer
+ * keeps the previous physical entrance while a new actual road route is pending. */
+export class LibertyNavigationClient {
+ private readonly port:WorkerPort;
+ private readonly cache=new Map<string,Path>();
+ private readonly pending=new Map<string,number>();
+ private readonly requests=new Map<number,string>();
+ private sequence=0;
+ private resolveReady:(value?:void)=>void=()=>{};
+ private rejectReady:(reason:unknown)=>void=()=>{};
+ private readonly ready:Promise<void>;
+ private disposed=false;
+ private loading=false;
+ private failure:Error|null=null;
+ private loadTimer:ReturnType<typeof setTimeout>|null=null;
+ private readonly routeTimers=new Map<number,ReturnType<typeof setTimeout>>();
+ private readonly options:{loadTimeoutMs?:number;routeTimeoutMs?:number;worldScale?:number};
+ constructor(port?:WorkerPort,options:{loadTimeoutMs?:number;routeTimeoutMs?:number;worldScale?:number}={}){
+  if(!Number.isFinite(options.worldScale??1)||(options.worldScale??1)<=0)throw Error('Invalid Liberty world scale');
+  this.options=options;
+  this.port=port??new Worker(new URL('./liberty-navigation-worker.ts',import.meta.url),{type:'module'}) as unknown as WorkerPort;
+  this.ready=new Promise<void>((resolve,reject)=>{this.resolveReady=resolve;this.rejectReady=reject;});
+  // Failure/disposal can precede load; keep rejection handled until load awaits it.
+  void this.ready.catch(()=>{});
+  this.port.onmessage=({data})=>{
+   if(this.disposed||this.failure)return;
+   if(data.type==='ready'){if(this.loadTimer!==null)clearTimeout(this.loadTimer);this.loadTimer=null;this.resolveReady();}
+   if(data.type==='error')this.fail(Error(data.error||'Imported navigation failed'));
+   if(data.type==='route'&&data.requestId!==undefined){
+    const key=this.requests.get(data.requestId);if(!key)return;
+    clearTimeout(this.routeTimers.get(data.requestId));this.routeTimers.delete(data.requestId);
+    this.requests.delete(data.requestId);this.pending.delete(key);
+    const scale=this.options.worldScale??1;
+    const path=Array.isArray(data.path)&&data.path.every(p=>[p.x,p.y,p.z].every(Number.isFinite))?data.path.map(p=>({...p,x:p.x*scale,y:p.y*scale,z:p.z*scale})):[];
+    if(this.cache.size>=512)this.cache.delete(this.cache.keys().next().value!);
+    this.cache.set(key,path);
+   }
+  };
+  this.port.onerror=event=>this.fail(Error(event.message));
+ }
+ private clearTimers(){if(this.loadTimer!==null)clearTimeout(this.loadTimer);this.loadTimer=null;for(const timer of this.routeTimers.values())clearTimeout(timer);this.routeTimers.clear();}
+ private fail(error:Error){
+  if(this.failure||this.disposed)return;
+  this.failure=error;this.clearTimers();this.pending.clear();this.requests.clear();this.cache.clear();
+  this.port.onmessage=null;this.port.onerror=null;this.port.terminate();this.rejectReady(error);
+ }
+ async load(source:{url:string}|{graph:unknown}){
+  if(this.disposed)throw Error('Imported navigation disposed');if(this.failure)throw this.failure;
+  if(this.loading){await this.ready;return;}this.loading=true;
+  this.loadTimer=setTimeout(()=>this.fail(Error('Imported navigation load timed out')),this.options.loadTimeoutMs??60000);
+  try{this.port.postMessage({type:'load',...source});}catch(error){this.fail(error instanceof Error?error:Error(String(error)));}
+  await this.ready;
+ }
+ route(from:LibertyPoint,to:LibertyPoint,mode:Mode='walk'):Path{
+  if(this.disposed||this.failure)return[];
+  const key=mode+':'+[from.x,from.y,from.z,to.x,to.y,to.z].map(n=>Math.round(n*100)).join(',');
+  const cached=this.cache.get(key);
+  if(cached){this.cache.delete(key);this.cache.set(key,cached);return cached;}
+  if(!this.pending.has(key)&&this.pending.size<16){
+   const requestId=++this.sequence;this.pending.set(key,requestId);this.requests.set(requestId,key);
+   this.routeTimers.set(requestId,setTimeout(()=>this.fail(Error('Imported navigation route timed out')),this.options.routeTimeoutMs??20000));
+   const scale=this.options.worldScale??1,native=(p:LibertyPoint)=>({...p,x:p.x/scale,y:p.y/scale,z:p.z/scale});
+   try{this.port.postMessage({type:'route',requestId,from:native(from),to:native(to),mode});}catch(error){this.fail(error instanceof Error?error:Error(String(error)));}
+  }
+  return[];
+ }
+ get stats(){return{pending:this.pending.size,cached:this.cache.size,error:this.failure?.message??null};}
+ routeStatus(from:LibertyPoint,to:LibertyPoint,mode:Mode='walk'){
+  const key=mode+':'+[from.x,from.y,from.z,to.x,to.y,to.z].map(n=>Math.round(n*100)).join(',');
+  return this.failure?'failed':this.cache.has(key)?this.cache.get(key)!.length?'ready':'unreachable':this.pending.has(key)?'pending':'unrequested';
+ }
+ dispose(){if(this.disposed)return;this.clearTimers();this.rejectReady(Error('Imported navigation disposed'));this.disposed=true;this.port.onmessage=null;this.port.onerror=null;this.port.terminate();this.pending.clear();this.requests.clear();this.cache.clear();}
+}

@@ -1,0 +1,11 @@
+export type LibertyPoint={x:number;y:number;z:number};
+export type LibertyNode=LibertyPoint&{id:string;modes?:Array<'walk'|'car'|'scooter'>};
+export type LibertyEdge={from:string;to:string;modes?:Array<'walk'|'car'|'scooter'>;oneWay?:boolean;width?:number;via?:LibertyPoint|LibertyPoint[]};
+export type LibertyFacility=LibertyPoint&{id:string;kind?:string};
+export type LibertyGraph={version?:number;nodes:LibertyNode[];edges:LibertyEdge[];facilities?:LibertyFacility[]};
+export type LibertyPackedGraph={version:1;format:'liberty-navigation-packed-v1';nodes:Array<[string,number,number,number,number?]>;edges:Array<[string,string,number[],number?]>};
+export function unpackLibertyGraph(source:LibertyGraph|LibertyPackedGraph):LibertyGraph;
+export type LibertySurface={triangles:Array<{a:number[];b:number[];c:number[];kind:'road'|'walk';name?:string;material?:string}>;facilities?:LibertyFacility[]};
+export function libertyGraphFromSurfaces(source:LibertySurface,options?:{weld?:number;maxSlope?:number}):LibertyGraph;
+export function createLibertyNavigation(source:LibertyGraph|LibertySurface|LibertyPackedGraph,options?:{anchorDistance?:number;levelTolerance?:number;maxExpansions?:number;maxCachedRoutes?:number;clearSegment?:(a:LibertyPoint,b:LibertyPoint,mode:string)=>boolean}):{route(from:Partial<LibertyPoint>&{x:number;z:number},to:Partial<LibertyPoint>&{x:number;z:number},mode?:'walk'|'car'|'scooter'):Array<LibertyPoint&{mode:string;stage:string}>;nearest(p:Partial<LibertyPoint>&{x:number;z:number},mode?:'walk'|'car'|'scooter'):(LibertyPoint&{id:string;distance:number})|null;stats():{nodes:number;edges:number;cachedRoutes:number;components:Record<string,number>;largestComponentNodes:Record<string,number>;componentRejections:number;searchExpansions:number}};
+export function planLibertyResidentPlacement(state:any,facilities:LibertyFacility[],options?:{groundOffset?:number}):{placements:Array<{id:string;brainId?:string;position:LibertyPoint;home:(LibertyPoint&{id:string})|null}>;unmapped:string[];ready:boolean};

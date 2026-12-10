@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {AdaptiveRenderBudget} from '../src/adaptive-render-budget.ts';
+const data={fps:60,p95FrameMs:16.7,cpuMs:4,gpuMs:5,loading:false,now:0};
+test('a refresh-capped 60 Hz display does not trigger needless quality reduction',()=>{const b=new AdaptiveRenderBudget();for(let i=0;i<8;i++)b.sample({...data,now:i*3000});assert.equal(b.resolutionScale,1);assert.equal(b.detailScale,1);});
+test('sustained GPU overload reduces bounded resolution and detail, not every frame',()=>{const b=new AdaptiveRenderBudget();assert.ok(b.sample({...data,gpuMs:25,now:1}));const first=b.resolutionScale;assert.equal(b.sample({...data,gpuMs:25,now:100}),null);assert.equal(b.resolutionScale,first);for(let i=1;i<30;i++)b.sample({...data,gpuMs:25,now:i*3000+1});assert.equal(b.resolutionScale,.65);assert.equal(b.detailScale,.55);});
+test('CPU overload reduces streamed detail while retaining useful pixel clarity',()=>{const b=new AdaptiveRenderBudget();b.sample({...data,cpuMs:24,gpuMs:6,now:1});assert.equal(b.resolutionScale,1);assert.ok(b.detailScale<1);});
+test('asset loads never trigger quality oscillations and recovery requires sustained headroom',()=>{const b=new AdaptiveRenderBudget();assert.equal(b.sample({...data,gpuMs:90,loading:true,now:1}),null);b.sample({...data,gpuMs:25,now:2});const low=b.resolutionScale;for(let i=1;i<4;i++)b.sample({...data,now:i*3000+2});assert.equal(b.resolutionScale,low);b.sample({...data,now:12002});assert.ok(b.resolutionScale>low&&b.resolutionScale<1);});

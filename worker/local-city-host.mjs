@@ -1,4 +1,4 @@
-import {restoreState,getRawState,getState,tick,setNeuralSyncEnabled,countries} from './civilization-engine.mjs';
+import {restoreState,getRawState,getState,tick,setNeuralSyncEnabled,countries,playerTaxiCommand} from './civilization-engine.mjs';
 import {LOCAL_HOST_TTL_MS,LOCAL_HOST_HEARTBEAT_MS,LOCAL_HOST_CHECKPOINT_MS} from './local-host-state.mjs';
 import {projectLocalDocument,diffLocalDocument} from './local-host-delta.mjs';
 import {MAP_VERSION} from './city-map.mjs';
@@ -74,7 +74,7 @@ async function request(path,body,compressed=false){
    session=null;baseline=null;pendingCheckpoint=null;send('fenced',{message:reason,recovery});throw Error(reason);
   }
   if(!response.ok)throw Error('session HTTP '+response.status);
-  return claim?await readJsonStream(response.body,{onChunk:progress}):await response.json();
+  return claim?await readJsonStream(response.body,{onChunk:progress,nativeRecords:true}):await response.json();
  }finally{clearTimeout(timeout);if(maximum!==null)clearTimeout(maximum);}
 }
 async function packCheckpointAttempt(payload){
@@ -199,6 +199,11 @@ async function heartbeat(){
  finally{controlBusy=false;}
 }
 self.onmessage=async({data})=>{
+ if(data.type==='player-taxi'){
+  while(busy)await new Promise(resolve=>setTimeout(resolve,20));
+  const result=running&&session?playerTaxiCommand(data.body):{ok:false,error:'city_not_active'};
+  send('command-result',{requestId:data.requestId,result});if(result.ok){publish();void save();}return;
+ }
  if(data.type==='start'){api=data.api;selectedId=data.selectedId||null;await start(data.resume);}
  if(data.type==='select'){selectedId=data.id;}
  if(data.type==='release'){

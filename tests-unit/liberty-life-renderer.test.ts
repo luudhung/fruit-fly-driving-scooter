@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';import * as THREE from 'three';
+import {LibertyLifeProjection} from '../src/liberty-life-projection.ts';import {LibertyLifeRenderer} from '../src/liberty-life-renderer.ts';
+const fixture=()=>{const projection=new LibertyLifeProjection({entrances:[{id:'A',x:0,y:2,z:-20},{id:'B',x:10,y:2,z:-20}],navigation:{route:(a,b)=>[a,b]},bindings:{HOME:'A',SHOP:'B'}}),scene=new THREE.Scene(),renderer=new LibertyLifeRenderer(scene,projection,{maxPeople:3,maxCars:2,projectionBudget:8});const camera=new THREE.PerspectiveCamera(75,1,.1,1000);camera.position.set(0,5,20);camera.lookAt(0,2,-20);camera.updateMatrixWorld();return{scene,renderer,camera};};
+
+test('imported actor pools preserve identities, pick actual car instances and hide indoor/airborne people',()=>{
+ const t=fixture(),actors=[{id:'WALK',alive:true,housingUnitId:'HOME',currentLocationId:'HOME'},{id:'CAR',alive:true,housingUnitId:'HOME',currentLocationId:'HOME',targetLocationId:'SHOP',traveling:true,vehicle:'car',transitMode:'car'},{id:'INSIDE',alive:true,housingUnitId:'HOME',indoors:true},{id:'PLANE',alive:true,housingUnitId:'HOME',onPlane:true}],original=JSON.stringify(actors);
+ t.renderer.sync(actors,100);t.renderer.update(t.camera,100);assert.equal(t.renderer.stats.people,1);assert.equal(t.renderer.stats.cars,1);assert.equal(t.renderer.position('WALK')?.x,0);assert.equal(JSON.stringify(actors),original);
+ const car=t.renderer.pickables.find(mesh=>mesh instanceof THREE.InstancedMesh&&mesh.geometry instanceof THREE.BoxGeometry)!;assert.equal(t.renderer.personId({object:car,instanceId:0}),'CAR');t.renderer.dispose();assert.equal(t.scene.children.length,0);
+});
+
+test('bounded offscreen projection and fixed instance capacities never multiply canonical people',()=>{
+ const t=fixture(),actors=Array.from({length:100},(_,i)=>({id:'R'+i,alive:true,housingUnitId:'HOME',currentLocationId:'HOME'}));t.renderer.sync(actors,100);t.renderer.update(t.camera,100);assert.equal(t.renderer.stats.projected,8);assert.equal(t.renderer.stats.people,3);assert.ok(t.renderer.position('R99'),'directory focus can resolve an offscreen person before their next render update');
+ for(let frame=0;frame<20;frame++)t.renderer.update(t.camera,100+frame);assert.equal(t.renderer.stats.projected,100);assert.equal(t.renderer.stats.people,3);t.renderer.sync([],200);t.renderer.update(t.camera,200);assert.equal(t.renderer.stats.people,0);assert.equal(t.renderer.position('R0'),null);t.renderer.dispose();
+});

@@ -65,6 +65,7 @@ export class CivilizationWorld extends DurableObject {
     this.queue = Promise.resolve();
     this.checkpointQueue = Promise.resolve();
     this.lastHeartbeatPersistMs = 0;
+    this.deferInitialAlarm=false;
     this.localHost=null;this.localEpoch=0;this.localDocument=null;this.localObserver=null;this.localJournalMeta=null;this.archiveDormant=false;this.engineHydrated=false;
     this.baseKnownIds=new Set();this.baseAliveIds=new Set();
     // Incident-only read access to the last accepted journal, without loading
@@ -101,6 +102,10 @@ export class CivilizationWorld extends DurableObject {
         this.baseKnownIds=storedKnown;this.baseAliveIds=storedAlive;
       }
       bootStage('journal decoded',{journalSequence:journal?.meta?.sequence||0});
+      // Decoding an established world's journal already consumes most of one
+      // Free-tier event CPU budget. Never combine that cold boot with a tick or
+      // a full gzip checkpoint in the same alarm invocation.
+      this.deferInitialAlarm=Boolean(journal&&!journal.stale);
       if(journal&&!journal.stale&&journal.state.historyCleanupVersion===1&&this.storageStats?.historyCleanupVersion!==1&&Number(this.storageStats?.compressedBytes)>8000000&&!(this.localHost?.expiresAt>Date.now())){
         // Compact the large historical archive BEFORE engine initialization
         // allocates routing indexes and live neural/service working sets.
@@ -114,9 +119,11 @@ export class CivilizationWorld extends DurableObject {
       const compatibleOwner=this.localHost?.protocol===3&&this.localHost.clientMapVersion===MAP_VERSION&&Number(journal?.meta?.mapVersion??base.mapVersion)===MAP_VERSION;
       if(journal&&!journal.stale){
         this.localJournalMeta=journal.meta;this.lastWallClockMs=journal.lastWallClockMs;
-        if(compatibleOwner&&this.localHost.expiresAt>Date.now()){
-          // The browser owns this exact delta base. Cold owner reads and saves
-          // need no second engine graph or mutating service initialization.
+        if(Number(journal.meta.mapVersion)===MAP_VERSION){
+          // A compatible journal already contains the accepted city. Keep it
+          // readable and transferable without allocating the simulation engine
+          // beside the large decode in the same cold event. Expired owners are
+          // hydrated by a later, separate alarm work unit.
           this.localDocument=journal.document;this.localObserver=journal.observer;
         }else this.restoreEngine(journal.state);
       }else{
@@ -248,7 +255,7 @@ export class CivilizationWorld extends DurableObject {
 
     const ageBefore=Number(getRawState().simulationAgeSeconds||0);
     for (let index = 0; index < steps; index += 1) {
-      await tick({ gameSeconds: gameSecondsPerStep, syncBrain: false,serialized:true });
+      await tick({ gameSeconds: gameSecondsPerStep, syncBrain: false,serialized:true,perceptionBudget:128 });
       // Each tick is atomic. Yield between completed ticks so observer events
       // can run; awaiting an already-resolved tick only drains microtasks.
       if (index + 1 < steps) {
@@ -306,7 +313,9 @@ export class CivilizationWorld extends DurableObject {
     return this.withLock(async () => {
       await this.ready;
       try {
+        if(this.deferInitialAlarm){this.deferInitialAlarm=false;return;}
         if(this.localHost&&this.localHost.expiresAt>Date.now())return;
+        if(this.localDocument&&!this.engineHydrated){await this.materializeLocalDocument();return;}
         if(await this.compactHistoryIfDue())return;
         // Loading/restoring, a city decision pass and a full gzip save used to
         // consume one alarm's 30-second CPU budget together. Finish an overdue
@@ -346,7 +355,7 @@ export class CivilizationWorld extends DurableObject {
 
   async getNeuralInputs(){
     await this.ready;
-    return this.withLock(async()=>{if(this.localHost&&this.localHost.expiresAt>Date.now())return {worldId:this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID,agents:[]};await this.materializeLocalDocument();return {worldId:this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID,agents:getNeuralAgents({refreshPerception:true})};});
+    return this.withLock(async()=>{if(this.localHost&&this.localHost.expiresAt>Date.now()||!this.engineHydrated)return {worldId:this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID,agents:[]};await this.materializeLocalDocument();return {worldId:this.env.CIV_WORLD_ID||DEFAULT_WORLD_ID,agents:getNeuralAgents({refreshPerception:true})};});
   }
   async applyNeuralBatch(batch){
     await this.ready;
@@ -356,7 +365,7 @@ export class CivilizationWorld extends DurableObject {
   }
   async neuralCycleFailed(details){
     await this.ready;
-    return this.withLock(async()=>{if(!this.localHost||this.localHost.expiresAt<=Date.now()){await this.materializeLocalDocument();markNeuralCycleFailed(details);}return this.neuralStatus();});
+    return this.withLock(async()=>{if(this.engineHydrated&&(!this.localHost||this.localHost.expiresAt<=Date.now())){await this.materializeLocalDocument();markNeuralCycleFailed(details);}return this.neuralStatus();});
   }
 
   readObservation(url) {
@@ -408,7 +417,7 @@ export class CivilizationWorld extends DurableObject {
       const stream=checkpoint?request.body.pipeThrough(new DecompressionStream('gzip')):request.body;
       let bytes=0;const limit=checkpoint?12*1024*1024:4096;
       const bounded=stream.pipeThrough(new TransformStream({transform(chunk,controller){bytes+=chunk.byteLength;if(bytes>limit)throw Error('local request too large');controller.enqueue(chunk);}}));
-      body=await readJsonStream(bounded);
+      body=await readJsonStream(bounded,{nativeRecords:checkpoint});
     }catch(error){
       if(checkpoint){this.lastCheckpointError={at:Date.now(),error:String(error)};console.warn(JSON.stringify({event:'local_checkpoint_decode_rejected',...this.lastCheckpointError}));}
       return json({error:'invalid_local_request'},400);
@@ -430,7 +439,7 @@ export class CivilizationWorld extends DurableObject {
         // A compatible reload can rotate credentials directly over the accepted
         // document. Pending commands use the ordinary adoption path, preserving
         // their durable exactly-once receipts before issuing a new empty queue.
-        const reuse=Boolean(this.localDocument&&this.localObserver&&this.localDocument.world.mapVersion===MAP_VERSION&&!(lease?.commands?.length)&&!(this.localJournalMeta?.pendingCommands?.length));
+        const reuse=Boolean(this.localDocument&&this.localDocument.world.mapVersion===MAP_VERSION&&!(lease?.commands?.length)&&!(this.localJournalMeta?.pendingCommands?.length));
         let raw,initialObserver,document;
         if(reuse){
           raw=localDocumentState(this.localDocument);initialObserver=this.localObserver;
@@ -688,7 +697,7 @@ export default {
     if(Date.now()<freeQuotaUntil)return;
     ctx.waitUntil(env.CIVILIZATION.getByName(env.CIV_WORLD_ID || DEFAULT_WORLD_ID).watchdog().catch(error=>{
       if(!isFreeDurationQuotaError(error))throw error;
-      freeQuotaUntil=nextFreeQuotaResetAt();
+      freeQuotaUntil=nextFreeQuotaResetAt(Date.now());
       console.warn(JSON.stringify({event:'city_free_duration_exhausted',retryAt:freeQuotaUntil}));
     }));
   },
@@ -700,7 +709,7 @@ export default {
     try{return await env.CIVILIZATION.get(id).fetch(request);}
     catch(error){
       if(!isFreeDurationQuotaError(error))throw error;
-      freeQuotaUntil=nextFreeQuotaResetAt();
+      freeQuotaUntil=nextFreeQuotaResetAt(Date.now());
       console.warn(JSON.stringify({event:'city_free_duration_exhausted',retryAt:freeQuotaUntil}));
       return freeQuotaResponse();
     }

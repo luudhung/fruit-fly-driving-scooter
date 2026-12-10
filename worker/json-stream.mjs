@@ -3,12 +3,23 @@ const OUTPUT_CHARS=16384;
 /** Ordinary JSON with bounded transport chunks, without a whole-world string. */
 export function jsonValueStream(value){
  const ancestors=new Set();
+ // Most large saves consist of many small receipt/waypoint records. Native
+ // encoding of a bounded flat record avoids a generator call for every key,
+ // separator and number, while retaining the same 16K transport chunks.
+ const flatValue=v=>v===null||typeof v!=='object'&&typeof v!=='bigint';
+ function smallRecord(v){
+  const values=Array.isArray(v)?v.length<=256?v:null:Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null?Object.keys(v).length<=64?Object.values(v):null:null;
+  if(!values)return false;let chars=0;
+  for(const item of values){if(!flatValue(item))return false;if(typeof item==='string')chars+=item.length;if(chars>8192)return false;}
+  return true;
+ }
  const prepare=(input,key)=>{let v=input;if(v&&typeof v==='object'&&typeof v.toJSON==='function')v=v.toJSON(key);if(v instanceof Number||v instanceof String||v instanceof Boolean)v=v.valueOf();return v;};
  function* tokens(input,key='',prepared=false){
   const v=prepared?input:prepare(input,key);
   if(v===undefined||typeof v==='function'||typeof v==='symbol'){yield 'null';return;}
   if(v===null||typeof v!=='object'){yield JSON.stringify(v);return;}
   if(ancestors.has(v))throw TypeError('Converting circular structure to JSON');ancestors.add(v);
+  if(smallRecord(v)){yield JSON.stringify(v);ancestors.delete(v);return;}
   if(Array.isArray(v)){
    yield '[';for(let i=0;i<v.length;i++){if(i)yield ',';yield* tokens(v[i],String(i));}yield ']';
   }else{
@@ -35,7 +46,7 @@ export function jsonValueStream(value){
 /** Incrementally decode ordinary JSON, including legacy unbroken world headers.
  * Only one scalar token is retained as text. Ignored root projections never
  * allocate their object graph; nesting, delimiters and strings remain checked. */
-export async function readJsonStream(stream,{skipRootKeys=[],keepRootKeys=null,stopBeforeRootKey=null,onContainer=()=>{},onValue=()=>{},onChunk=()=>{},afterChunk=()=>{}}={}){
+export async function readJsonStream(stream,{skipRootKeys=[],keepRootKeys=null,stopBeforeRootKey=null,nativeRecords=false,onContainer=()=>{},onValue=()=>{},onChunk=()=>{},afterChunk=()=>{}}={}){
  const ignored=new Set(skipRootKeys),kept=keepRootKeys&&new Set(keepRootKeys),stop=Symbol('partial JSON header'),stack=[];let result,rootSet=false,done=false,bytes=0;
  let mode=null,parts=[],escaped=false,unicodeLeft=0,retain=true,scalar='';
  const decoder=new TextDecoder();
@@ -109,6 +120,16 @@ export async function readJsonStream(stream,{skipRootKeys=[],keepRootKeys=null,s
    if(i>=text.length)break;
    const c=text[i++];if(c===' '||c==='\t'||c==='\r'||c==='\n')continue;if(done)fail();
    if(c==='"'){mode='string';parts=[];escaped=false;unicodeLeft=0;retain=!willSkip()&&!parent()?.skip;continue;}
+   if(c==='{'&&nativeRecords&&stack.length>=2&&!willSkip()){
+    // Optional checkpoint fast path. Flat records have no descendant container
+    // callbacks; their complete record still emits onValue at its exact path.
+    let quoted=false,escape=false,end=0;
+    for(let j=i;j<Math.min(text.length,i+16384);j++){
+     const q=text[j];if(quoted){if(escape)escape=false;else if(q==='\\')escape=true;else if(q==='"')quoted=false;continue;}
+     if(q==='"')quoted=true;else if(q==='{'||q==='[')break;else if(q==='}'){end=j+1;break;}
+    }
+    if(end){attach(JSON.parse(text.slice(i-1,end)));i=end;continue;}
+   }
    if('{[}]:,'.includes(c)){token(c);continue;}
    if(c==='-'||c>='0'&&c<='9'||'tfn'.includes(c)){mode='scalar';scalar=c;continue;}fail();
   }

@@ -1,3 +1,4 @@
+import {jsonValueStream} from '../worker/json-stream.mjs';
 import * as Journal from '../cloudflare/src/local-host-journal.mjs';
 import * as Delta from '../worker/local-host-delta.mjs';
 import {localHostSnapshot} from '../worker/local-host-state.mjs';
@@ -10,7 +11,7 @@ function fixture({recentCheckpoint=false,scheduler,onTick=()=>{}}={}){
  source=source.slice(0,source.indexOf('\nexport default')).replace('export class CivilizationWorld','class CivilizationWorld');
  let release,saveStarted=false,saveCalls=0,ticks=0,reads=0,alarmReads=0,neuralUpdates=0,fullSaves=0,loads=0;
  const waiting=new Promise(resolve=>{release=resolve;});let state={worldId:'OBSERVER-WORLD',mapVersion:36,simulationAgeSeconds:10,timeScale:120,flies:[{id:'A',alive:true,brain:{id:'B'}},{id:'D',alive:false,brain:{id:'ARCHIVED'}}]};
- const deps={...Journal,...Delta,localHostSnapshot,MAP_VERSION:36,scheduler,DurableObject:class{},loadSnapshot:async(_storage,{mapResident}={})=>{loads++;assert.equal(typeof mapResident,'function');return{state:{...state,flies:state.flies.map(mapResident).filter(Boolean)},lastWallClockMs:Date.now()-5000,savedAtMs:recentCheckpoint?Date.now():0,stats:{chunks:1}};},saveSnapshot:async()=>{fullSaves++;throw Error('background must not recompress the archive');},saveLocalHostBase:async(...args)=>{saveStarted=true;saveCalls++;assert.equal(args[2],null,'background save cannot retain a browser lease');await waiting;return Journal.saveLocalHostBase(...args);},exportSnapshot:async()=>'',freshState:()=>state,restoreState:next=>{state=next;},getRawState:()=>state,getState:options=>{reads++;return{population:1,simulationAgeSeconds:state.simulationAgeSeconds,flies:state.flies,selected:options.selectedId,compactObserver:options.compactObserver};},tick:({gameSeconds})=>{ticks++;state.simulationAgeSeconds+=gameSeconds;onTick(ticks);},mortalityReport:()=>({}),snapshotLooksUsable:()=>true,setNeuralSyncEnabled:()=>{},getSimulationConfig:()=>({gameSecondsPerRealSecond:120}),getNeuralAgents:()=>[],applyNeuralOutputs:outputs=>{neuralUpdates++;return{applied:outputs.length};},getNeuralStatus:()=>({}),markNeuralCycleFailed:()=>{},neuralActors:()=>state.flies.filter(f=>f.alive)};
+ const deps={...Journal,...Delta,jsonValueStream,localHostSnapshot,MAP_VERSION:36,scheduler,DurableObject:class{},loadSnapshot:async(_storage,{mapResident}={})=>{loads++;assert.equal(typeof mapResident,'function');return{state:{...state,flies:state.flies.map(mapResident).filter(Boolean)},lastWallClockMs:Date.now()-5000,savedAtMs:recentCheckpoint?Date.now():0,stats:{chunks:1}};},saveSnapshot:async()=>{fullSaves++;throw Error('background must not recompress the archive');},saveLocalHostBase:async(...args)=>{saveStarted=true;saveCalls++;assert.equal(args[2],null,'background save cannot retain a browser lease');await waiting;return Journal.saveLocalHostBase(...args);},exportSnapshot:async()=>'',freshState:()=>state,restoreState:next=>{state=next;},getRawState:()=>state,getState:options=>{reads++;return{population:1,simulationAgeSeconds:state.simulationAgeSeconds,flies:state.flies,selected:options.selectedId,compactObserver:options.compactObserver};},tick:({gameSeconds})=>{ticks++;state.simulationAgeSeconds+=gameSeconds;onTick(ticks);},mortalityReport:()=>({}),snapshotLooksUsable:()=>true,setNeuralSyncEnabled:()=>{},getSimulationConfig:()=>({gameSecondsPerRealSecond:120}),getNeuralAgents:()=>[],applyNeuralOutputs:outputs=>{neuralUpdates++;return{applied:outputs.length};},getNeuralStatus:()=>({}),markNeuralCycleFailed:()=>{},neuralActors:()=>state.flies.filter(f=>f.alive)};
  const Class=new Function(...Object.keys(deps),source+'\nreturn CivilizationWorld;')(...Object.values(deps));
  const records=new Map();let nextAlarm=Date.now()+5000;const storage={get:async key=>records.get(key),put:async(key,value)=>records.set(key,value),delete:async key=>records.delete(key),getAlarm:async()=>{alarmReads++;return nextAlarm;},setAlarm:async at=>{nextAlarm=at;}};storage.transaction=async fn=>fn(storage);
  const ctx={storage,blockConcurrencyWhile:fn=>fn(),waitUntil:()=>{}};const world=new Class(ctx,{NEURAL_ENABLED:'0'});
@@ -61,6 +62,15 @@ test('preflight never waits for an active simulation writer',async()=>{
  const t=fixture();await t.world.ready;let unlock;const block=new Promise(resolve=>{unlock=resolve;});const write=t.world.withLock(()=>block);
  try{const response=await t.world.fetch(new Request('https://test/api/civilization/state',{method:'OPTIONS'}));assert.equal(response.status,204);}finally{unlock();await write;}
 });
+test('a journal cold boot yields before simulation and leaves the next alarm live',async()=>{
+ const t=fixture({recentCheckpoint:true});await t.world.ready;
+ t.world.deferInitialAlarm=true;
+ let work=0;t.world.compactHistoryIfDue=async()=>{work++;return false;};
+ await t.world.alarm();
+ assert.equal(work,0);assert.equal(t.ticks,0);assert.equal(t.world.deferInitialAlarm,false);
+ assert.ok(t.world.nextAlarmAtMs>Date.now());
+ await t.world.alarm();assert.equal(work,1);assert.equal(t.ticks,1);
+});
 
 test('the next background alarm is scheduled after its work, including archive-only and failed batches',async()=>{
  for(const mode of ['normal','archive','failed']){
@@ -70,6 +80,6 @@ test('the next background alarm is scheduled after its work, including archive-o
   t.world.advanceTo=async()=>{order.push('simulation');if(mode==='failed')throw Error('isolated recoverable batch error');};
   t.world.persistIfDue=async()=>{order.push('saved');};
   await t.world.alarm();
-  assert.deepEqual(order,mode==='archive'?['archive','scheduled']:mode==='failed'?['archive','simulation','scheduled']:['archive','simulation','saved','scheduled']);
+  assert.deepEqual(order,mode==='archive'?['archive','scheduled']:['archive','simulation','scheduled']);
  }
 });

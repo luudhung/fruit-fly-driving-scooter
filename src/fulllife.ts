@@ -1,3 +1,4 @@
+import {AdaptiveRenderBudget} from './adaptive-render-budget.ts';
 import {CITY_ACTOR_SCALE,actorVisualY} from './city-actor-scale.ts';
 import {buildWestPedestrianPaths} from './west-pedestrian-paths.ts';
 import {regionalAircraftVisibleUntil} from '../worker/regional-empty-rotation.mjs';
@@ -82,9 +83,19 @@ import {flightPose,helicopterPose,type Flight} from "../worker/aviation.mjs";
 import { createResidentDirectory } from "./resident-directory";
 import { MAP_VERSION, SKYLINE_PLOTS, SKY_LOUNGE, PETRONAS_TOWERS, WORLD_HALF, AIRPORT, ISLAND, PARK, PARK_PATHS, PARK_PONDS, FERRIS_WHEEL, wheelCabin, RIVER, HARBOR, WATER, ROADS, BRIDGES, AVENUES, STREETS, BUILDINGS, METRO_LINES, WALKWAYS, contains, clearSegment, type Building } from "../worker/city-map.mjs";
 
+let libertyView:import('./liberty-city-view.ts').LibertyCityView|null=null;
+let libertyTaxi:import('./liberty-taxi.ts').LibertyTaxiController|null=null;
+const importedMapRequested=new URLSearchParams(location.search).get('map')==='liberty';
+const adaptiveBudget=new AdaptiveRenderBudget(70);
+const worldMapSelect=document.getElementById('world-map') as HTMLSelectElement|null;
+if(worldMapSelect){
+ worldMapSelect.value=importedMapRequested?'liberty':'legacy';
+ worldMapSelect.addEventListener('change',()=>{const next=new URL(location.href);if(worldMapSelect.value==='liberty')next.searchParams.set('map','liberty');else next.searchParams.delete('map');location.assign(next.href);});
+}
 const viewerBootStarted=performance.now();
 const militaryCrewShips=new Map<string,MilitaryShip>();
 type FlyState = CountryPerson & {
+  playerTaxi?:import('./liberty-life-projection.ts').LibertyTaxiRide|null;
   vision?:ResidentVision|null;awareness?:ResidentAwareness|null;selfModel?:ResidentAwareness|null;residentSelf?:ResidentAwareness|null;
   militaryShipId?:string|null;militaryRank?:{id:string;name:string;level:number}|null;militaryCommanderId?:string|null;
   facilityEmployment?:{buildingId:string;shiftStart:number;wage:number;suspended?:boolean}|null;
@@ -535,7 +546,7 @@ function refreshConnectionHealth(){
  if(localCity.active){
   const alive=snapshot?.flies?.filter(f=>f.alive).length||0;
   setConnection('authoritative',`${alive} ALIVE · RUNNING ON THIS DEVICE${localCity.syncing?' · SAVE PENDING':''}`);
-  connection.title='Simulation runs in a worker on this device. Durable progress saves every 5 real seconds.';
+  connection.title=localCity.lastError?'Chưa lưu được tiến trình: '+localCity.lastError:'Simulation runs in a worker on this device. Durable progress saves every 5 real seconds.';
   return;
  }
  if(localCity.preparing){
@@ -609,9 +620,10 @@ function focusResident(id:string,moveCamera=false){
  selectedFlyId=id;followSelected=false;renderInspector(fly);void fetchSnapshot();
  if(moveCamera){
   if(playerCar.active){playerCar.stop();syncCarButton();}
-  const visual=flyVisuals.get(id),target=visual?.current.clone()||new THREE.Vector3(fly.x,Math.max(1,fly.y),fly.z);
+  const visual=flyVisuals.get(id),target=libertyView?.active?libertyView.position(id)?.clone():visual?.current.clone()||new THREE.Vector3(fly.x,Math.max(1,fly.y),fly.z);
+  if(!target)return;
   const position=target.clone().add(new THREE.Vector3(-14,11,17));
-  for(const b of BUILDINGS)if(contains(b,{x:position.x,z:position.z},.6)&&position.y<b.h+3)position.y=b.h+5;
+  if(!libertyView?.active)for(const b of BUILDINGS)if(contains(b,{x:position.x,z:position.z},.6)&&position.y<b.h+3)position.y=b.h+5;
   player.teleport(position.x,position.y,position.z,true);freePosition.copy(position);cameraSprint.reset();
   const direction=target.sub(position).normalize();cameraYaw=Math.atan2(direction.x,direction.z);cameraPitch=Math.asin(direction.y);camera.fov=60;camera.updateProjectionMatrix();
  }
@@ -840,6 +852,8 @@ function renderSnapshot(s: CivilizationSnapshot) {
 
   const actors=[...(s.flies||[]),...(s.cityVisitors?.visitors||[]),...(s.northF1?.foreignVisitors||[]),...(s.worldCup?.foreignVisitors||[])];
   latestFlyStates = new Map(actors.map((fly) => [fly.id, fly]));
+  libertyView?.sync(actors,s.simulationAgeSeconds);
+  if(!libertyView?.active){
   syncFlyMeshes(actors);
   updateHeliTourState(actors);
   updateMetroStationOccupancy(actors);
@@ -848,9 +862,11 @@ function renderSnapshot(s: CivilizationSnapshot) {
   if(s.urbanWorld?.fireService)emergencyVisuals.sync(s.urbanWorld.fireService);
   if(s.civicConflict)civicVisuals.sync(s.civicConflict);
   governmentVisuals.sync(s.publicServices);
+  }
   const publicBoard=document.getElementById('public-service-activity');if(publicBoard&&s.publicServices)publicBoard.textContent=`Quân đội ${s.publicServices.army.count}/${s.publicServices.army.target} · Cảnh sát ${s.publicServices.police.count}/${s.publicServices.police.target} · ${s.publicServices.trainingFlights} chuyến huấn luyện`;
   const industryBoard=document.getElementById('industry-activity');if(industryBoard&&s.industrialEconomy)industryBoard.textContent=`Công nghiệp: ${s.industrialEconomy.companies.length}/${s.industrialEconomy.plants.length} xưởng hoạt động · ${s.industrialEconomy.delivered+(s.industrialEconomy.regionalFreight?.delivered||0)} đơn hàng đã giao · ${s.industrialEconomy.regionalFreight?.driving||0} xe tải liên vùng đang chạy`;
   const districtBoard=document.getElementById('district-economy');if(districtBoard&&s.districtEconomy)districtBoard.textContent=s.districtEconomy.map(d=>`${d.name}: ${d.residents} dân · lương ${Math.round(d.wage*100)}% · thuê nhà ${Math.round(d.housing*100)}% · không khí ${Math.round((1-d.pollution)*100)}/100`).join('\n');
+  if(!libertyView?.active){
   if(s.industrialEconomy)industrialVisuals.sync({...s.industrialEconomy,trucks:[...(s.international?.economy?.trucks||[]).map(t=>({...t,motionSpeed:t.speed,at:s.simulationAgeSeconds})),...s.industrialEconomy.trucks]});
   if(s.sportsLuxury){
     const roofs = new Map(BUILDINGS.map(building => [building.id, building]));
@@ -867,6 +883,7 @@ function renderSnapshot(s: CivilizationSnapshot) {
   regionalAircraft.sync(s.regionalAviation);
   northF1Visuals.sync(s.northF1);
   nationalDefenseVisuals.sync(s.nationalDefense,s.nationalServices);
+  }
   countryUI.sync(s);
   updateSocietyBoard(s);
   // The animation frame owns lighting and signals. A delayed snapshot must not
@@ -994,6 +1011,13 @@ const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.08, 7
 // default-framebuffer MSAA nor depth. The compatibility path keeps native AA.
 function createViewerRenderer(){
  const attributes:WebGLContextAttributes={alpha:false,powerPreference:graphicsPreset==='low'?'low-power':'high-performance'};
+ if(importedMapRequested){
+  // Lightweight imported-map mode: a single native framebuffer. Log depth
+  // retains world-scale precision without a floating HDR/MSAA target or an
+  // extra full-screen output pass. Both native and offscreen AA stay disabled.
+  const canvas=document.createElement('canvas'),context=canvas.getContext('webgl2',{...attributes,antialias:false,depth:true});
+  return new THREE.WebGLRenderer({canvas,context:context||undefined,antialias:false,logarithmicDepthBuffer:true,powerPreference:attributes.powerPreference,precision:'highp'});
+ }
  let canvas=document.createElement('canvas'),context=canvas.getContext('webgl2',{...attributes,antialias:false,depth:false});
  const supportsMSAA=(format:number)=>Boolean((context?.getInternalformatParameter(context.RENDERBUFFER,format,context.SAMPLES) as Int32Array|null)?.includes(4));
  const reverseDepth=new URLSearchParams(location.search).get('depth')!=='log'&&Boolean(context?.getExtension('EXT_clip_control')&&context.getExtension('EXT_color_buffer_float')&&supportsMSAA(context.DEPTH_COMPONENT32F)&&(supportsMSAA(context.R11F_G11F_B10F)||supportsMSAA(context.RGBA16F)));
@@ -1006,7 +1030,7 @@ function createViewerRenderer(){
 const renderer=createViewerRenderer();
 const renderTimings=new RenderTimings(renderer.getContext());
 // Limit oversized Retina framebuffers while keeping all Ultra geometry and materials.
-const renderPixelRatio=()=>Math.min(devicePixelRatio,graphics.pixelRatio,Math.sqrt(2_200_000/Math.max(1,innerWidth*innerHeight)));
+const renderPixelRatio=()=>Math.min(devicePixelRatio,importedMapRequested?1:graphics.pixelRatio,Math.sqrt((importedMapRequested?1_300_000:2_200_000)/Math.max(1,innerWidth*innerHeight)))*(libertyView?.active?adaptiveBudget.resolutionScale:1);
 renderer.setPixelRatio(renderPixelRatio());
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = false;
@@ -1020,6 +1044,7 @@ renderer.info.autoReset=false;
 renderer.domElement.dataset.depthMode=renderer.capabilities.reversedDepthBuffer?'reversed-z-float32':'logarithmic-highp';
 renderer.domElement.dataset.sceneSamples=String(cityFrame.target?.samples||0);
 renderer.domElement.dataset.sceneColor=cityFrame.target?.texture.type===THREE.UnsignedInt101111Type?'r11g11b10-hdr':'rgba';
+renderer.domElement.dataset.postProcessing=cityFrame.target?'hdr-output':'off';
 renderer.domElement.dataset.defaultAntialias=String(renderer.getContext().getContextAttributes()?.antialias);
 renderer.domElement.addEventListener("webglcontextlost",(event)=>{
   event.preventDefault();
@@ -1072,6 +1097,7 @@ const rainMaterial = new THREE.PointsMaterial({
 const rain = new THREE.Points(rainGeometry, rainMaterial);
 rain.visible = false;
 scene.add(rain);
+const atmosphereRoots=new Set(scene.children);
 let activeWeather: WeatherState = {};
 let nextLightningAt = 0;
 
@@ -1507,7 +1533,7 @@ heliTailRotor.matrixAutoUpdate=true;
 
 let snapshotReceivedAt=0;
 function updateMetroStationOccupancy(flies:FlyState[]){metroVisuals.syncOccupancy(flies);}
-function updateMetroTrains(now:number){metroVisuals.update(presentationClock.read(now)/Math.max(1,snapshot?.timeScale||120));airportTerminalTrains.update(presentationClock.read(now)/Math.max(1,snapshot?.timeScale||120));}
+function updateMetroTrains(now:number){if(libertyView?.active)return;metroVisuals.update(presentationClock.read(now)/Math.max(1,snapshot?.timeScale||120));airportTerminalTrains.update(presentationClock.read(now)/Math.max(1,snapshot?.timeScale||120));}
 
 // ---------- fly rendering ----------
 type FlyVisual = {
@@ -1674,8 +1700,13 @@ function updateDayNight(hour: number, minute: number, weather: WeatherState = {}
   sun.position.copy(sunDirection(t)).multiplyScalar(400);
   sunFill.color.copy(palette.fill);sunFill.intensity=(.12+daylight*.34)*(1-cloud*.35);
   moon.intensity=.16+night*.65*(1-cloud*.28);
-  cityFacadeBatches.setNight(night);updateLandmarkLighting(night);internationalVisuals.updateLighting(night);updatePetronasLighting(night);updateKhalifaLighting(night);updateBridgeLighting(night);updateRoadLighting(night);
-  for(const material of windowMaterials)material.color.setScalar(.72+night*.28);
+  if(!libertyView?.active){cityFacadeBatches.setNight(night);updateLandmarkLighting(night);internationalVisuals.updateLighting(night);updatePetronasLighting(night);updateKhalifaLighting(night);updateBridgeLighting(night);updateRoadLighting(night);
+  for(const material of windowMaterials)material.color.setScalar(.72+night*.28);}
+  if(libertyView?.active){
+   (scene.fog as THREE.Fog).near=3000;(scene.fog as THREE.Fog).far=11000;
+   hemi.intensity=1.45+daylight*.27;sunFill.intensity=(.48-daylight*.02)*(1-cloud*.25);
+   libertyView.setNight(night);
+  }
 
   // Fixed warm windows stay emissive at all hours and never become dynamic lights.
   const rainLevel = THREE.MathUtils.clamp(weather.precipitation || 0, 0, 1);
@@ -1751,8 +1782,10 @@ function setCameraOverview() {
   if(playerCar.active&&!leavePlayerCar())return;
   document.body.classList.add("scenic-view");
   followSelected = false;
-  player.teleport(420,290,510,true);
-  freePosition.set(420, 290, 510);
+  const spawn=libertyView?.active?libertyView.manifest?.spawn.position:null;
+  const pose=spawn?[spawn[0]+180,spawn[1]+210,spawn[2]+240]:[420,290,510];
+  player.teleport(pose[0],pose[1],pose[2],true);
+  freePosition.set(pose[0],pose[1],pose[2]);
   cameraYaw = -2.47;
   cameraPitch = -0.40;
   camera.fov = 52;
@@ -1886,9 +1919,9 @@ const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 function pickResidentAt(clientX:number,clientY:number){
  const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(mouse,camera);
- const hit=raycaster.intersectObjects(flyPickables,false)[0];let id=residentBodies.flyId(hit?.instanceId);
+ const hit=raycaster.intersectObjects(libertyView?.active?libertyView.pickables:flyPickables,false)[0];let id=libertyView?.active?(hit?libertyView.personId(hit):undefined):residentBodies.flyId(hit?.instanceId);
  // A slightly larger projected target makes small residents selectable on touch screens.
- if(!id){let best=coarseDevice?22:12;for(const[fid,visual]of flyVisuals){if(!visual.group.visible)continue;const p=visual.current.clone().project(camera);if(p.z<0||p.z>1)continue;const distance=Math.hypot((p.x+1)*rect.width/2+rect.left-clientX,(-p.y+1)*rect.height/2+rect.top-clientY);if(distance<best){best=distance;id=fid;}}}
+ if(!id&&!libertyView?.active){let best=coarseDevice?22:12;for(const[fid,visual]of flyVisuals){if(!visual.group.visible)continue;const p=visual.current.clone().project(camera);if(p.z<0||p.z>1)continue;const distance=Math.hypot((p.x+1)*rect.width/2+rect.left-clientX,(-p.y+1)*rect.height/2+rect.top-clientY);if(distance<best){best=distance;id=fid;}}}
  if(id)focusResident(id,false);
 }
 
@@ -1897,7 +1930,7 @@ let lastFlyingClass:boolean|undefined;
 const cameraLookTarget=new THREE.Vector3();
 function updateFreeCamera(dt: number,now:number) {
   const eyeActor=residentEyeSession.actorId?latestFlyStates.get(residentEyeSession.actorId):null;
-  const eyePose=residentEyeSession.pose(eyeActor,localCity.active||connection.dataset.state==='authoritative',eyeActor?flyVisuals.get(eyeActor.id)?.current:undefined);
+  const eyePose=residentEyeSession.pose(eyeActor,localCity.active||connection.dataset.state==='authoritative',eyeActor?(libertyView?.active?libertyView.position(eyeActor.id)||undefined:flyVisuals.get(eyeActor.id)?.current):undefined);
   if(residentEyeSession.actorId&&!eyePose)leaveResidentEyes();
   residentAwarenessUI?.syncViewing(selectedFlyId?latestFlyStates.get(selectedFlyId):null,Boolean(eyePose),!playerCar.active&&(localCity.active||connection.dataset.state==='authoritative'));
   if(eyePose){
@@ -1906,13 +1939,13 @@ function updateFreeCamera(dt: number,now:number) {
     const forward=Number(pressed.has("KeyW")||pressed.has("ArrowUp"))-Number(pressed.has("KeyS")||pressed.has("ArrowDown"));
     const steer=Number(pressed.has("KeyD")||pressed.has("ArrowRight"))-Number(pressed.has("KeyA")||pressed.has("ArrowLeft"));
     const heading=playerCar.heading;
-    playerCar.setTraffic(personalCars.trafficActors);
+    playerCar.setTraffic(libertyView?.active?libertyView.life?.trafficNear(playerCar.x,playerCar.z)||[]:personalCars.trafficActors);
     playerCar.update(dt,{throttle:forward,steer,brake:pressed.has("Space")||pressed.has("KeyQ")});
     cameraYaw+=playerCar.heading-heading;playerCarVisual.sync(playerCar);
     const seat=playerCar.driverPosition();freePosition.set(seat.x,seat.y,seat.z);
   } else if (followSelected && selectedFlyId) {
     const visual = flyVisuals.get(selectedFlyId),actor=latestFlyStates.get(selectedFlyId);
-    const position=visual?.current||(actor?new THREE.Vector3(actor.x,actor.y,actor.z):null);
+    const position=libertyView?.active?libertyView.position(selectedFlyId):visual?.current||(actor?new THREE.Vector3(actor.x,actor.y,actor.z):null);
     if (position) {
       const desired = position.clone().add(new THREE.Vector3(-7, 4.8, 8));
       freePosition.lerp(desired, Math.min(1, dt * 3.2));
@@ -1959,6 +1992,17 @@ function animate(now = performance.now()) {
   lastFrameAt = now;
 
   const gameNow=presentationClock.read(now);
+  if(libertyView?.active){
+    libertyView.update(camera,now,gameNow);
+    libertyTaxi?.update(now,playerCar.active?{x:playerCar.x,y:playerCar.ground,z:playerCar.z}:{x:player.x,y:player.y,z:player.z},playerCar.active?playerCar.heading:cameraYaw);
+    const visualHour=(gameNow%86400)/3600;
+    if(Math.floor(gameNow/60)!==lastSkyMinute){lastSkyMinute=Math.floor(gameNow/60);updateDayNight(Math.floor(visualHour),(visualHour%1)*60,snapshot?.weather||{});}
+    if(snapshot){const hour=Math.floor(visualHour),minute=Math.floor(gameNow%3600/60);gameClockEl.textContent=`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;gameDayEl.textContent=`DAY ${Math.floor(gameNow/86400)+1}`;}
+    player.trackClosed=playerCar.trackClosed=false;
+    updateFreeCamera(dt,now);
+    citySky.update(renderedHour(visualHour),camera.position,activeWeather.cloudCover||0,Math.floor(gameNow/86400));
+    finishCityFrame(now,frameWorkStarted);return;
+  }
   const signalSeconds=gameNow/Math.max(1,snapshot?.timeScale||120);
   if(Math.floor(signalSeconds)!==lastSignalSecond){lastSignalSecond=Math.floor(signalSeconds);updateTrafficSignals(signalSeconds);}
   if(now>=nextResidentViewAt){nextResidentViewAt=now+180;syncFlyMeshes([...latestFlyStates.values()]);}
@@ -2048,6 +2092,9 @@ function animate(now = performance.now()) {
   sportsVisuals.setView(camera,id=>cityFacadeBatches.isBuildingVisible(id));
   citySky.update(renderedHour(visualHour),camera.position,activeWeather.cloudCover||0,Math.floor(gameNow/86400));
   cityWater.update(now/1000,visualPalette.daylight,activeWeather.cloudCover||0,visualPalette.zenith,visualPalette.horizon,sunDirection(renderedHour(visualHour)),visualPalette.sunColor);
+  finishCityFrame(now,frameWorkStarted);
+}
+function finishCityFrame(now:number,frameWorkStarted:number){
   renderTimings.begin(now);
   renderer.info.reset();
   cityFrame.draw(scene,camera);
@@ -2060,12 +2107,72 @@ function animate(now = performance.now()) {
     const output=document.getElementById('viewer-performance');if(output)output.textContent=info;
     renderer.domElement.dataset.fps=stats.fps.toFixed(1);renderer.domElement.dataset.frameP95=stats.p95FrameMs.toFixed(1);
     renderer.domElement.dataset.drawCalls=String(renderer.info.render.calls);
-    renderer.domElement.dataset.residentVisuals=String(flyVisuals.size);
-    renderer.domElement.dataset.carVisuals=String(personalCars.stats.cached);
+    renderer.domElement.dataset.residentVisuals=String(libertyView?.active?libertyView.life?.stats.people||0:flyVisuals.size);
+    renderer.domElement.dataset.carVisuals=String(libertyView?.active?libertyView.life?.stats.cars||0:personalCars.stats.cached);
     renderer.domElement.dataset.activeFacadeInstances=String(cityFacadeBatches.viewStats.activeInstances);
     renderer.domElement.dataset.metroVisibleInstances=String(metroVisuals.stats.visibleStaticInstances);
-    renderer.domElement.dataset.metroVisibleTrains=String(metroVisuals.stats.visibleTrains);
+    renderer.domElement.dataset.metroVisibleTrains=String(libertyView?.active?libertyView.metro?.stats.visibleTrains||0:metroVisuals.stats.visibleTrains);
+    if(libertyView?.active){
+      const budget=adaptiveBudget.sample({...stats,cpuMs,gpuMs,loading:libertyView.map.stats.loadingTiles>0,now});
+      if(budget){libertyView.map.setDetailScale(budget.detailScale);renderer.setPixelRatio(renderPixelRatio());renderer.setSize(innerWidth,innerHeight);cityFrame.resize();}
+      renderer.domElement.dataset.mapTiles=String(libertyView.map.stats.loadedTiles);
+      renderer.domElement.dataset.metroPassengers=String(libertyView.life?.stats.metroPassengers||0);renderer.domElement.dataset.mapResidents=String(libertyView.life?.stats.actors||0);renderer.domElement.dataset.mapTravelling=String(libertyView.life?.stats.travelling||0);renderer.domElement.dataset.mapUnreachable=String(libertyView.life?.stats.unreachable||0);renderer.domElement.dataset.metroLines=String(libertyView.metro?.stats.lines||0);renderer.domElement.dataset.metroStations=String(libertyView.metro?.stats.stations||0);renderer.domElement.dataset.metroInterchanges=String(libertyView.metro?.stats.interchanges||0);
+      renderer.domElement.dataset.mapGpuMiB=(libertyView.map.stats.residentBytes/1048576).toFixed(1);
+    }
     renderer.domElement.dataset.frameCpuMs=cpuMs.toFixed(2);renderer.domElement.dataset.frameGpuMs=gpuMs===null?'unavailable':gpuMs.toFixed(2);renderer.domElement.dataset.triangles=String(renderer.info.render.triangles);
+  }
+}
+async function loadImportedCity(){
+  // The legacy map remains the default and its source/assets are never removed.
+  // An explicit map URL selects this isolated preview until its full audit passes.
+  if(!importedMapRequested)return;
+  const loading=document.createElement('div');
+  loading.textContent='Đang tải Liberty City…';
+  loading.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:20;padding:12px 18px;border-radius:12px;background:#10201fea;color:#effff8;font:14px sans-serif;pointer-events:none';
+  document.body.append(loading);
+  const existing=new Set(scene.children);
+  try{
+    const [{LibertyCityView},{createLibertyCarWorld}]=await Promise.all([import('./liberty-city-view.ts'),import('./liberty-car-world.ts')]);
+    const uploaded=new WeakSet<THREE.Texture>();let preparations=Promise.resolve();
+    const prepareAsset=(root:THREE.Object3D)=>{
+      const next=preparations.then(async()=>{
+        await renderer.compileAsync(root,camera,scene);
+        const textures=new Set<THREE.Texture>();
+        root.traverse(object=>{if(object instanceof THREE.Mesh)for(const material of Array.isArray(object.material)?object.material:[object.material])for(const value of Object.values(material))if(value instanceof THREE.Texture&&!uploaded.has(value))textures.add(value);});
+        for(const texture of textures){renderer.initTexture(texture);uploaded.add(texture);await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));}
+      });
+      preparations=next.catch(()=>{});return next;
+    };
+    const view=new LibertyCityView(scene,coarseDevice,prepareAsset);
+    libertyView=view;view.map.root.visible=false;
+    const manifest=await view.load();
+    view.sync([...latestFlyStates.values()],snapshot?.simulationAgeSeconds||0);
+    // Detach old render objects to avoid traversing their matrices every frame.
+    // Only GPU resources are released; all legacy source/map files stay intact.
+    const retired:THREE.Object3D[]=[];
+    for(const object of existing)if(!atmosphereRoots.has(object)&&object!==playerCarVisual.root){object.visible=false;object.removeFromParent();retired.push(object);}
+    const geometry=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();
+    for(const root of retired)root.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.Points||object instanceof THREE.Line){geometry.add(object.geometry);for(const m of Array.isArray(object.material)?object.material:[object.material]){materials.add(m);for(const value of Object.values(m))if(value instanceof THREE.Texture)textures.add(value);}}});
+    for(const g of geometry)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
+    view.map.root.visible=true;
+    player.setWorld(view.playerWorld());
+    playerCar.setWorld(createLibertyCarWorld(view.map,manifest.bounds,view.seaLevel));
+    const [x,y,z]=manifest.spawn.position;
+    const ground=view.map.groundHeight(x,z,y+.5);
+    player.teleport(x,ground===null?y:ground+PLAYER_EYE,z);
+    freePosition.set(player.x,player.y,player.z);followSelected=false;
+    playerCar.x=x;playerCar.z=z;playerCar.ground=ground??y-PLAYER_EYE;playerCar.heading=manifest.spawn.heading||0;playerCarVisual.sync(playerCar);
+    cameraYaw=manifest.spawn.heading||0;cameraPitch=0;camera.far=14000;camera.updateProjectionMatrix();
+    citySky.setWorldRadius(Math.max(...manifest.bounds.min.map(Math.abs),...manifest.bounds.max.map(Math.abs))+1500);
+    renderer.domElement.dataset.cityMap='liberty';renderer.domElement.dataset.mapWorldScale=String(view.worldScale);renderer.domElement.dataset.mapLighting='lambert';renderer.domElement.dataset.mapRoads=view.manifest?.roads?'procedural':'source';lastSkyMinute=-1;
+    const {LibertyTaxiController}=await import('./liberty-taxi.ts');
+    libertyTaxi=new LibertyTaxiController({view,scene,car:playerCar,city:localCity,people:()=>[...latestFlyStates.values()],drive:()=>{if(!playerCar.active)playerCarButton?.click();return playerCar.active;},manifestURL:new URL('/maps/liberty-city/manifest.json',location.href).href});
+    loading.remove();
+  }catch(error){
+    console.error('[Liberty City preview]',error);libertyView?.dispose();libertyView=null;
+    loading.textContent='Chưa tải được bản GTA IV · City cũ vẫn được giữ nguyên';
+    renderer.domElement.dataset.cityMap='legacy';
+    window.setTimeout(()=>loading.remove(),10000);
   }
 }
 // Start census polling before the first animation frame. All Three.js globals are initialized by
@@ -2073,6 +2180,7 @@ function animate(now = performance.now()) {
 restoreCachedSnapshot();
 void fetchSnapshot();
 window.setInterval(fetchSnapshot,5000);
+void loadImportedCity();
 try {
   animate();
 } catch(error) {

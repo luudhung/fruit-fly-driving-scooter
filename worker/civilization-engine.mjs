@@ -1,4 +1,5 @@
 import {createWorldCup} from './world-cup.mjs';
+import {createPlayerTaxiService} from './player-taxi.mjs';
 import {relocateSpaceportHousing} from './west-spaceport-relocation.mjs';
 import {cleanupPastWorld} from './expired-world-data.mjs';
 import {isNorthF1TrackClosed,northF1MovementBlocked} from './north-f1-closure.mjs';
@@ -4514,6 +4515,10 @@ function tickFly(fly, clock) {
   if (!fly.alive) return;
   if(fly.health<=0){fly.alive=false;fly.causeOfDeath="fatal injuries or illness";state.deaths++;emit("death",`${fly.id} died after health reached zero.`,{flyId:fly.id});return;}
   fly.ageYears = ageOf(fly);
+  if(fly.playerTaxi){
+   if(fly.playerTaxi.expiresAt<=state.simulationAgeSeconds)fly.playerTaxi=null;
+   else{fly.action=fly.playerTaxi.status==='aboard'?'passenger in player taxi':'waiting for player taxi';needsAndActivities(fly,clock);payAndFinance(fly,clock);mentalHealthAndMortality(fly);return;}
+  }
   if(lawEnforcement(fly)) return;
   if(specialActivity(fly,clock)){finishSpecialActivity(fly,clock);return;}
   if(simulateParkWheel(fly))return;
@@ -4589,6 +4594,7 @@ function tickFly(fly, clock) {
 
 function compactFly(f) {
   return {
+    playerTaxi:f.playerTaxi||null,
     citizenshipCountryId:f.citizenshipCountryId||null,residencyCountryId:f.residencyCountryId||null,legalResidency:f.legalResidency||null,countryAirTrip:f.countryAirTrip||null,
     nationalServiceDuty:f.nationalServiceDuty||null,publicServiceRole:f.publicServiceRole||null,publicServiceCountryId:f.publicServiceCountryId||null,warResponse:f.warResponse||null,
     heliTourStartedAt:Number(f.heliTourStartedAt||0),
@@ -4997,7 +5003,9 @@ function getSimulationConfig() {
 }
 
 // Runtime-neutral engine exports. Node/Railway and Cloudflare adapters both use these.
+const playerTaxiCommand=createPlayerTaxiService({state:()=>state,location,spend,remember:brainRemember});
 export {
+  playerTaxiCommand,
   simulateParkWheel,applyWelfareRecovery,maintainPopulation,replenishResidents,payBirthGrant,completePregnancy,mortalityReport,
   simulateHeliTour,bookIslandHoliday,simulateIslandHoliday,aviationSummary,spend,related,maintainHouseholds,startJourney,
   needsAndActivities,payAndFinance,productionAndRetail,professionalService,reproduction,socialLife,recordInfidelity,revealInfidelity,

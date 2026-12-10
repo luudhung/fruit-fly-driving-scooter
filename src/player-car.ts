@@ -13,7 +13,10 @@ export const CAR_HALF_WIDTH=.93*CITY_ACTOR_SCALE,CAR_HALF_LENGTH=2.1*CITY_ACTOR_
 /** East-facing curb space on the main-city approach, before the west-bank underpass. */
 export const PLAYER_CAR_PARKING=Object.freeze({x:342,z:3.25,heading:Math.PI/2,ground:.2});
 export type CarInput={throttle:number;steer:number;brake?:boolean};
-export type CarWorld={clear:(x:number,z:number,heading:number,ground:number)=>boolean;ground:(x:number,z:number,previous:number)=>number|null};
+export type CarWorld={clear:(x:number,z:number,heading:number,ground:number)=>boolean;ground:(x:number,z:number,previous:number)=>number|null;
+ speedMultiplier?:(point:{x:number;z:number})=>number;
+ exit?:(pose:{x:number;z:number;ground:number;heading:number})=>{x:number;y:number;z:number}|null;
+};
 const footprint=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]];
 const size=24,solids=new Map<string,typeof BUILDINGS>();let revision=-1;
 function refreshSolids(){
@@ -100,8 +103,11 @@ export class PlayerCar{
  private traffic:ReturnType<typeof createVehicleIndex>|null=null;
  private impactCooldown=0;
  setTraffic(actors:TrafficActor[]){this.traffic=createVehicleIndex(actors);}
- private readonly world:CarWorld;
+ private world:CarWorld;
  constructor(world:CarWorld=cityWorld){this.world=world;}
+ /** Imported worlds supply their own surfaces. Changing maps never resets the
+  * parked pose, steering controls or the original city's default geometry. */
+ setWorld(world:CarWorld){this.stop();this.world=world;this.pitch=0;this.traffic=null;}
  // A fresh page constructs the car by the bridge; re-entry keeps its parked pose.
  enter(){this.speed=this.steering=0;this.active=true;}
  stop(){this.speed=this.steering=0;this.active=false;}
@@ -129,7 +135,7 @@ export class PlayerCar{
  }
  private advance(dt:number,input:CarInput){
   const throttle=Math.max(-1,Math.min(1,input.throttle||0)),steer=Math.max(-1,Math.min(1,input.steer||0));
-  const motorwayBoost=motorwaySpeedMultiplier(this),forwardLimit=15*motorwayBoost;
+  const motorwayBoost=Math.max(.5,Math.min(3,Number(this.world.speedMultiplier?.(this)??motorwaySpeedMultiplier(this))||1)),forwardLimit=15*motorwayBoost;
   this.steering=approach(this.steering,steer,dt*4.5);
   if(input.brake)this.speed=approach(this.speed,0,dt*12);
   else if(throttle&&this.speed*throttle<-.1)this.speed=approach(this.speed,0,dt*9);
@@ -161,7 +167,7 @@ export class PlayerCar{
   const side=.38*CITY_ACTOR_SCALE,forward=(-.30*Math.cos(this.pitch)-1.45*Math.sin(this.pitch))*CITY_ACTOR_SCALE;
   return {x:this.x+side*Math.cos(this.heading)+forward*Math.sin(this.heading),y:this.ground+(1.45*Math.cos(this.pitch)-.30*Math.sin(this.pitch))*CITY_ACTOR_SCALE,z:this.z-side*Math.sin(this.heading)+forward*Math.cos(this.heading)};
  }
- exitPosition(){return carExitPosition(this.x,this.z,this.ground,this.trackClosed);}
+ exitPosition(){return this.world.exit?this.world.exit(this):carExitPosition(this.x,this.z,this.ground,this.trackClosed);}
 }
 
 /** Find the nearest dry sidewalk beside the current road, at the car's own level. */

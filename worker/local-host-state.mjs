@@ -45,6 +45,7 @@ export function localHostCheckpointStream(state,metadata){
 export async function readLocalHostCheckpoint(stream,onProgress=()=>{},{includeObserver=true,onState=()=>{}}={}){
  let header=false;
  const envelope=await readJsonStream(stream,{
+  nativeRecords:true,
   skipRootKeys:includeObserver?[]:['observer'],
   onContainer(path,value,bytes){
    if(path.length===2&&path[0]==='state'&&path[1]==='flies'){

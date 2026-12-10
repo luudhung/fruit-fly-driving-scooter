@@ -113,6 +113,10 @@ export class CitySky{
   const city:number[]=[];for(let i=0;i<192;i++){const h=18+random()*37+(i%23===0?40:0);city.push(h,h);}
   strip(3250,city,-89);scene.add(this.horizonRoot);scene.add(this.root);
  }
+ /** Imported worlds can extend past the original city's fixed horizon ring. */
+ setWorldRadius(radius:number){
+  const scale=Math.max(1,radius/3000);this.horizonRoot.scale.set(scale,1,scale);
+ }
  update(hour:number,origin:THREE.Vector3,cloud:number,day=0){
   const t=((hour%24)+24)%24,c=clamp(cloud),key=`${Math.floor(day)}:${Math.floor(t*60)}:${Math.floor(c*100)}`;
   this.root.position.copy(origin);

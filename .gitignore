@@ -83,3 +83,12 @@ public/neural/
 /cloudflare/.wrangler/
 /.wrangler-dry-run/
 /cloudflare/.wrangler-dry-run/
+
+# Local source scene; web uses exported, streamed map assets.
+*.blend
+*.blend[0-9]
+
+# Original downloaded map archives and Python bytecode.
+/Libertycityblend.rar
+/Libertycityblend.zip
+__pycache__/

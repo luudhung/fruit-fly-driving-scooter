@@ -10,6 +10,14 @@ import {MILITARY_PERIMETER_WALLS} from '../worker/government-map.mjs';
 export const PLAYER_EYE=1.7;
 const RADIUS=.32,HEIGHT=1.78,STEP=.29,EPS=.0001;
 export type PlayerInput={forward:number;strafe:number;yaw:number;sprint:number;ascend:boolean;descend:boolean};
+export type PlayerWorldPoint={x:number;y:number;z:number};
+/** Imported maps provide collision and support without inheriting old city walls. */
+export type PlayerWorld={
+ bounds:{minX:number;maxX:number;minZ:number;maxZ:number;minY?:number;maxY?:number};
+ ground:(x:number,z:number,maxY:number)=>number|null;
+ blocked:(from:PlayerWorldPoint,to:PlayerWorldPoint,radius:number,height:number,flying?:boolean)=>boolean;
+ swimming?:(x:number,z:number,feet:number)=>boolean;
+};
 // Rebuild only after an authoritative geometry revision (collapse, clearing, new construction).
 const cellSize=24,bins=new Map<string,CollisionBox[]>(),empty:CollisionBox[]=[];
 let collisionRevision=-1;
@@ -83,8 +91,22 @@ export class PlayerController{
  private readonly jumpTap=new FlightDoubleTap();
  private metroLift:{x:number;z:number;target:number}|null=null;
  private liftCooldown=0;
+ private world:PlayerWorld|null;
+ constructor(world:PlayerWorld|null=null){this.world=world;}
+ setWorld(world:PlayerWorld|null){this.world=world;this.metroLift=null;this.liftCooldown=0;this.verticalVelocity=0;this.grounded=false;}
+ private supportAt(x:number,z:number,maxY:number){
+  if(!this.world)return support(x,z,maxY);
+  const floor=this.world.ground(x,z,maxY);
+  // A streaming tile is not a bottomless hole. Its movement guard can keep the
+  // viewer at the loaded boundary until collision geometry arrives.
+  return floor!==null&&Number.isFinite(floor)?floor:this.feet;
+ }
+ private blockedAt(x:number,z:number,feet:number){
+  if(!this.world)return collides(x,z,feet);
+  return this.world.blocked({x:this.x,y:this.feet,z:this.z},{x,y:feet,z},RADIUS,HEIGHT,this.flying);
+ }
  get feet(){return this.y-PLAYER_EYE;}
- get swimming(){const p={x:this.x,z:this.z};return !this.flying&&this.feet<.1&&terrain(this.x,this.z)<0&&(atSea(p)||WATER.some(w=>contains(w,p))||URBAN_FLOODS.some(f=>contains(f,p)))&&!onWaterCrossing(p);}
+ get swimming(){if(this.world)return !this.flying&&Boolean(this.world.swimming?.(this.x,this.z,this.feet));const p={x:this.x,z:this.z};return !this.flying&&this.feet<.1&&terrain(this.x,this.z)<0&&(atSea(p)||WATER.some(w=>contains(w,p))||URBAN_FLOODS.some(f=>contains(f,p)))&&!onWaterCrossing(p);}
  teleport(x:number,y:number,z:number,flying=false){this.x=x;this.y=y;this.z=z;this.flying=flying;this.grounded=false;this.verticalVelocity=0;this.jumpTap.reset();this.metroLift=null;this.liftCooldown=0;}
  jumpDown(now:number,repeat=false){
   const tap=this.jumpTap.down(now,repeat);if(tap==='ignored')return;
@@ -94,17 +116,17 @@ export class PlayerController{
  jumpUp(now?:number){this.jumpTap.up(now);}
  resetInput(){this.jumpTap.reset();}
  update(dt:number,input:PlayerInput){
-  refreshUrbanCollision();
+  if(!this.world)refreshUrbanCollision();
   const count=Math.max(1,Math.ceil(Math.min(.1,dt)/.008)),step=Math.min(.1,dt)/count;
   for(let i=0;i<count;i++)this.advance(step,input);
  }
  private courseBlocked(x:number,z:number,y:number){
-  return this.trackClosed&&northF1MovementBlocked({x:this.x,z:this.z,y:this.feet},{x,z,y},RADIUS);
+  return !this.world&&this.trackClosed&&northF1MovementBlocked({x:this.x,z:this.z,y:this.feet},{x,z,y},RADIUS);
  }
  private advance(dt:number,input:PlayerInput){
   this.liftCooldown=Math.max(0,this.liftCooldown-dt);
   if(this.flying)this.metroLift=null;
-  if(!this.flying&&!this.metroLift&&!this.liftCooldown&&(input.ascend||input.descend)){
+  if(!this.world&&!this.flying&&!this.metroLift&&!this.liftCooldown&&(input.ascend||input.descend)){
    const nearbyLifts=metroLiftBins.get(metroCell(this.x,this.z))||[];
    for(const lift of nearbyLifts){
     const distance=Math.hypot(this.x-lift.a.x,this.z-lift.a.z);if(distance>.62)continue;
@@ -131,23 +153,24 @@ export class PlayerController{
    // A switchback can leave the feet a few centimetres above its landing for
    // one falling frame. Keep the normal step allowance while that supporting
    // surface remains close; jumping and genuine airborne travel never attach.
-   const canStep=!this.flying&&(this.grounded||this.verticalVelocity<=0&&feet-support(this.x,this.z,feet)<=STEP+EPS);
-   const ground=support(x,z,feet+(canStep?STEP:0));
+   const canStep=!this.flying&&(this.grounded||this.verticalVelocity<=0&&feet-this.supportAt(this.x,this.z,feet)<=STEP+EPS);
+   const ground=this.supportAt(x,z,feet+(canStep?STEP:0));
    const candidate=canStep?Math.max(feet,ground):feet;
-   if(!collides(x,z,candidate)&&!this.courseBlocked(x,z,candidate)){this.x=x;this.z=z;this.y=candidate+PLAYER_EYE;}
+   if(!this.blockedAt(x,z,candidate)&&!this.courseBlocked(x,z,candidate)){this.x=x;this.z=z;this.y=candidate+PLAYER_EYE;}
   };
-  attempt(Math.max(-WORLD_HALF+1,Math.min(WORLD_HALF-1,this.x+dx)),this.z);
-  attempt(this.x,Math.max(-WORLD_HALF+1,Math.min(WORLD_HALF-1,this.z+dz)));
+  const bounds=this.world?.bounds||{minX:-WORLD_HALF+1,maxX:WORLD_HALF-1,minZ:-WORLD_HALF+1,maxZ:WORLD_HALF-1};
+  attempt(Math.max(bounds.minX,Math.min(bounds.maxX,this.x+dx)),this.z);
+  attempt(this.x,Math.max(bounds.minZ,Math.min(bounds.maxZ,this.z+dz)));
   if(this.flying){
    const dy=((input.ascend?1:0)-(input.descend?1:0))*speed*.7*dt;
-   if(!collides(this.x,this.z,this.feet+dy)&&!this.courseBlocked(this.x,this.z,this.feet+dy))this.y=Math.min(520,this.y+dy);
-   const ground=support(this.x,this.z,this.feet);this.y=Math.max(ground+PLAYER_EYE,this.y);return;
+   if(!this.blockedAt(this.x,this.z,this.feet+dy)&&!this.courseBlocked(this.x,this.z,this.feet+dy))this.y=Math.max(bounds.minY??-Infinity,Math.min(bounds.maxY??520,this.y+dy));
+   const ground=this.supportAt(this.x,this.z,this.feet);this.y=Math.max(ground+PLAYER_EYE,this.y);return;
   }
   const previous=this.feet;this.verticalVelocity=Math.max(-45,this.verticalVelocity-20*dt);
-  const next=previous+this.verticalVelocity*dt,ground=support(this.x,this.z,previous);
+  const next=previous+this.verticalVelocity*dt,ground=this.supportAt(this.x,this.z,previous);
   if(this.courseBlocked(this.x,this.z,Math.max(ground,next))){this.verticalVelocity=0;return;}
   if(next<=ground&&this.verticalVelocity<=0){this.y=ground+PLAYER_EYE;this.verticalVelocity=0;this.grounded=true;}
-  else if(!collides(this.x,this.z,next)){this.y=next+PLAYER_EYE;this.grounded=false;}
+  else if(!this.blockedAt(this.x,this.z,next)){this.y=next+PLAYER_EYE;this.grounded=false;}
   else{this.verticalVelocity=0;}
  }
 }

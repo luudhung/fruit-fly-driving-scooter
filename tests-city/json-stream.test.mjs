@@ -43,3 +43,13 @@ test('selective header reads cancel before a large archive and streaming record 
  const decoded=await readJsonStream(jsonValueStream({flies:actors}),{onContainer(path,v){if(path.length===1&&path[0]==='flies')array=v;},onValue(path,v){if(path.length===2&&path[0]==='flies'&&!v.alive)array.pop();}});
  assert.equal(decoded.flies.length,150);assert.deepEqual(decoded.flies,actors.filter(f=>f.alive));
 });
+
+test('checkpoint flat-record decoding retains escapes, exact receipt paths and chunk boundaries',async()=>{
+ const input={state:{receipts:Array.from({length:1200},(_,i)=>({id:'R'+i,tax:i/10,note:'quote " / \\ / } / héllo'})),flies:[{id:'A',alive:true,brain:{id:'B'}}]}};
+ const text=JSON.stringify(input);
+ for(const size of [1,97,16384]){
+  const seen=[];const decoded=await readJsonStream(pieces(text,size),{nativeRecords:true,onValue(path,value){if(path.length===3&&path[1]==='receipts')seen.push(value.id);}});
+  assert.deepEqual(decoded,input);assert.equal(seen.length,1200);assert.equal(seen[1199],'R1199');
+ }
+ await assert.rejects(readJsonStream(pieces('{"state":{"rows":[{"id":1,}]}}',1024),{nativeRecords:true}),SyntaxError);
+});

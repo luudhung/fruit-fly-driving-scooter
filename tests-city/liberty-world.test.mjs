@@ -1,0 +1,38 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createLibertyNavigation,libertyGraphFromSurfaces,planLibertyResidentPlacement} from '../worker/liberty-world.mjs';
+const node=(id,x,y,z,modes=['walk','car'])=>({id,x,y,z,modes});
+const square=(x,y,z,kind='road')=>[{a:[x,y,z],b:[x+10,y,z],c:[x,y,z+10],kind},{a:[x+10,y,z],b:[x+10,y,z+10],c:[x,y,z+10],kind}];
+
+test('imported diagonal streets route using actual connected geometry and retain bridge elevations',()=>{
+ const graph={nodes:[node('A',0,0,0),node('B',10,0,10),node('C',20,5,10),node('D',30,5,20)],edges:[{from:'A',to:'B'},{from:'B',to:'C'},{from:'C',to:'D'}]},nav=createLibertyNavigation(graph,{anchorDistance:2});
+ const route=nav.route({x:0,y:0,z:0},{x:30,y:5,z:20},'car');assert.equal(route.length,4);assert.deepEqual(route.map(p=>[p.x,p.y,p.z]),[[0,0,0],[10,0,10],[20,5,10],[30,5,20]]);
+ route[1].x=999;assert.equal(nav.route({x:0,y:0,z:0},{x:30,y:5,z:20},'car')[1].x,10,'route caches never share mutable resident waypoints');
+});
+
+test('crossing roads above each other are disconnected until an actual ramp edge joins them',()=>{
+ const source={triangles:[...square(0,0,0),...square(0,12,0)]},graph=libertyGraphFromSurfaces(source),nav=createLibertyNavigation(graph,{anchorDistance:5,levelTolerance:2});
+ assert.equal(graph.edges.length,2);assert.equal(nav.route({x:3,y:0,z:3},{x:7,y:12,z:7},'car').length,0);
+ graph.edges.push({from:graph.nodes[1].id,to:graph.nodes[2].id});const connected=createLibertyNavigation(graph,{anchorDistance:5,levelTolerance:2});assert.ok(connected.route({x:3,y:0,z:3},{x:7,y:12,z:7},'car').length);
+});
+
+test('shared surface-edge routes pass through the real portal and pedestrian-only links reject cars',()=>{
+ const graph=libertyGraphFromSurfaces({triangles:square(0,0,0,'walk')}),nav=createLibertyNavigation(graph,{anchorDistance:4});
+ const p=nav.route({x:3,y:0,z:3},{x:7,y:0,z:7});assert.ok(p.some(q=>q.x===5&&q.z===5));assert.equal(nav.route({x:3,y:0,z:3},{x:7,y:0,z:7},'car').length,0);
+ const directed=createLibertyNavigation({nodes:[node('A',0,0,0),node('B',10,0,0)],edges:[{from:'A',to:'B',oneWay:true}]},{anchorDistance:1});assert.ok(directed.route({x:0,y:0,z:0},{x:10,y:0,z:0},'car').length);assert.equal(directed.route({x:10,y:0,z:0},{x:0,y:0,z:0},'car').length,0);
+});
+
+test('unreachable shorelines and malformed navigation fail closed without inventing a route',()=>{
+ const nav=createLibertyNavigation({nodes:[node('island',0,0,0),node('mainland',100,0,100)],edges:[]},{anchorDistance:3});assert.equal(nav.route({x:0,z:0},{x:100,z:100}).length,0);assert.equal(nav.nearest({x:50,z:50}),null);
+ assert.throws(()=>createLibertyNavigation({nodes:[node('A',0,0,0),node('A',1,0,0)],edges:[]}),/node/);assert.throws(()=>createLibertyNavigation({nodes:[node('A',0,0,0)],edges:[{from:'A',to:'missing'}]}),/edge/);
+});
+
+test('resident placement requires explicit facility anchors and preserves private state byte-for-byte',()=>{
+ const state={flies:[{id:'A',alive:true,housingUnitId:'APT-A',currentLocationId:'CAFE',money:523,brain:{id:'BRAIN-A',memory:{episodes:['life']}}},{id:'B',alive:true,homeId:'UNKNOWN',money:72,brain:{id:'BRAIN-B'}},{id:'DEAD',alive:false}]},original=JSON.stringify(state);
+ const plan=planLibertyResidentPlacement(state,[{id:'APT-A',x:200,y:2,z:300},{id:'CAFE',x:220,y:2,z:340}]);assert.equal(plan.ready,false);assert.deepEqual(plan.unmapped,['B']);assert.deepEqual(plan.placements[0],{id:'A',brainId:'BRAIN-A',position:{x:220,y:2.9,z:340},home:{id:'APT-A',x:200,y:2,z:300}});assert.equal(JSON.stringify(state),original);
+});
+
+
+test('access legs and cached routes are rejected when imported collision geometry blocks them',()=>{
+ let blocked=false;const nav=createLibertyNavigation({nodes:[node('A',0,0,0),node('B',10,0,0)],edges:[{from:'A',to:'B'}]},{anchorDistance:3,clearSegment:()=>!blocked});
+ assert.ok(nav.route({x:-1,y:0,z:0},{x:11,y:0,z:0},'car').length);blocked=true;assert.equal(nav.route({x:-1,y:0,z:0},{x:11,y:0,z:0},'car').length,0,'cached topology cannot ignore an unloaded tile, wall or road closure');
+});

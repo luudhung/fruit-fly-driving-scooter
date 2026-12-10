@@ -1,0 +1,94 @@
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {batchStaticBoxes} from './static-box-batches.ts';
+import {createMetroSchedule,sampleMetroPolyline,type MetroPath} from '../worker/liberty-metro.mjs';
+import {METRO_CARRIAGES} from './metro-renderer.ts';
+import type {LibertyCityServices,MetroPoint} from './liberty-city-services.ts';
+import type {LibertyMapRenderer} from './liberty-map-renderer.ts';
+
+function ribbon(path:MetroPath,offset:number,width:number,height:number){
+ const vertices:number[]=[],indices:number[]=[];
+ for(let i=0;i<path.points.length;i++){const p=sampleMetroPolyline(path,path.lengths[i],offset);for(const side of [-1,1])vertices.push(p.x+Math.cos(p.heading)*side*width/2,p.y+height,p.z-Math.sin(p.heading)*side*width/2);if(i)indices.push((i-1)*2,(i-1)*2+1,i*2,i*2,(i-1)*2+1,i*2+1);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();return g;
+}
+/** GTA routes reuse the old city's three-car train proportions, shared boxes
+ * and emissive windows. Static rails are continuous ribbons on rounded tracks. */
+export class LibertyMetroRenderer{
+ readonly root=new THREE.Group();
+ readonly schedules:ReturnType<typeof createMetroSchedule>[];
+ readonly stats={lines:0,stations:0,interchanges:0,visibleTrains:0,passengers:0};
+ private readonly trains:Array<{schedule:ReturnType<typeof createMetroSchedule>;slot:number;body:THREE.InstancedMesh;windows:THREE.InstancedMesh;stripe:THREE.InstancedMesh}>=[];
+ private readonly dummy=new THREE.Object3D();
+ private readonly signs:THREE.Sprite[]=[];
+ private readonly owned=new Set<THREE.Material>();
+ private night=0;
+ private constructor(private readonly scene:THREE.Scene,readonly services:LibertyCityServices,private readonly scale:number){
+  this.root.name='Liberty metro trains';this.root.scale.setScalar(scale);scene.add(this.root);this.schedules=services.metro.lines.map(l=>createMetroSchedule(l));
+ }
+ static async create(scene:THREE.Scene,map:LibertyMapRenderer,services:LibertyCityServices,scale:number){
+  const metro=new LibertyMetroRenderer(scene,services,scale);await metro.build(map);return metro;
+ }
+ private async build(map:LibertyMapRenderer){
+  const staticRoot=new THREE.Group();staticRoot.name='Liberty rounded metro and interchanges';
+  const collision:THREE.BufferGeometry[]=[],rails:THREE.BufferGeometry[]=[],decks:THREE.BufferGeometry[]=[];
+  const deck=new THREE.MeshLambertMaterial({color:0x50585f,side:THREE.DoubleSide}),rail=new THREE.MeshLambertMaterial({color:0x9ca5ad,side:THREE.DoubleSide}),platform=new THREE.MeshLambertMaterial({color:0xa4abb0}),canopy=new THREE.MeshLambertMaterial({color:0x35505b}),yellow=new THREE.MeshBasicMaterial({color:0xf4d36d});
+  for(const material of [deck,rail,platform,canopy,yellow])this.owned.add(material);
+  const box=(w:number,h:number,d:number,p:MetroPoint,material:THREE.Material,yaw=0,solid=false)=>{const g=new THREE.BoxGeometry(w,h,d),mesh=new THREE.Mesh(g,material);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=yaw;staticRoot.add(mesh);if(solid){mesh.updateMatrix();collision.push(g.clone().applyMatrix4(mesh.matrix));}return mesh;};
+  const platforms=new Map<string,Array<MetroPoint>>();
+  for(const schedule of this.schedules){
+   decks.push(ribbon(schedule.path,0,9.4,-.42));collision.push(ribbon(schedule.path,0,9.4,-.42));
+   for(const direction of [-1,1])for(const side of [-1,1])rails.push(ribbon(schedule.path,direction*2.2+side*1.05,.18,-.08));
+   for(let at=22;at<schedule.path.length;at+=48){const p=sampleMetroPolyline(schedule.path,at,7.5),nativeGround=p.y-9;box(.6,8.3,.6,{x:p.x,y:nativeGround+4.1,z:p.z},deck,0,true);}
+   for(const stop of schedule.stops){const p=sampleMetroPolyline(schedule.path,stop.distance),list=platforms.get(stop.stationId)||[];list.push(p);platforms.set(stop.stationId,list);
+    for(const side of [-1,1]){const at=sampleMetroPolyline(schedule.path,stop.distance,side*6),yaw=p.heading;
+     box(3,.55,29,{...at,y:at.y-.35},platform,yaw,true);box(.18,.06,28,{...sampleMetroPolyline(schedule.path,stop.distance,side*4.65),y:at.y-.04},yellow,yaw);
+     for(const dz of [-10,10]){const x=at.x+Math.sin(yaw)*dz,z=at.z+Math.cos(yaw)*dz;box(.18,2.7,.18,{x,y:at.y+1.1,z},canopy);}
+     box(3.5,.22,26,{...at,y:at.y+2.6},canopy,yaw);
+    }
+    const station=this.services.metro.stations.find(s=>s.id===stop.stationId)!;
+    this.sign(staticRoot,`${schedule.line.id} · ${station.name}`,{...p,y:p.y+4},schedule.line.color);
+   }
+   for(const slot of [0,1])this.addTrain(schedule,slot);
+  }
+  for(const [stationId,points]of platforms){
+   const p=points[0],station=this.services.metro.stations.find(s=>s.id===stationId)!;
+   const top=Math.max(...points.map(p=>p.y))+4.2;
+   // All platforms share one concourse and a compact code lift to the real
+   // sidewalk access point. Crossing services never require walking on rails.
+   for(const q of points){const dx=q.x-station.x,dz=q.z-station.z,length=Math.hypot(dx,dz);if(length>.2)box(2,.28,length,{x:(q.x+station.x)/2,y:top,z:(q.z+station.z)/2},platform,Math.atan2(dx,dz),true);}
+   box(2.4,.35,4,{x:station.x,y:top,z:station.z},platform,0,true);
+   box(.24,Math.max(1,top-station.y),.24,{x:station.x-1.4,y:(top+station.y)/2,z:station.z},canopy,0,true);
+   this.sign(staticRoot,`${points.length>1?'↔ ĐỔI TUYẾN · ':''}${station.name}`,{x:station.x,y:station.y+3,z:station.z},0x7cdbd8);
+  }
+  if(decks.length)staticRoot.add(new THREE.Mesh(mergeGeometries(decks)!,deck));if(rails.length)staticRoot.add(new THREE.Mesh(mergeGeometries(rails)!,rail));
+  batchStaticBoxes(staticRoot,180);
+  for(const g of collision)g.deleteAttribute('uv');
+  const collisionMesh=new THREE.Mesh(mergeGeometries(collision)!,new THREE.MeshBasicMaterial());collisionMesh.name='collision:liberty-metro';collisionMesh.userData.libertyCollision=true;collisionMesh.visible=false;staticRoot.add(collisionMesh);
+  await map.addStaticAsset(staticRoot);
+  this.stats.lines=this.schedules.length;this.stats.stations=platforms.size;this.stats.interchanges=[...platforms.values()].filter(p=>p.length>1).length;
+ }
+ private sign(root:THREE.Group,text:string,p:MetroPoint,color:number){
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=64;const c=canvas.getContext('2d')!;c.fillStyle='#122530';c.fillRect(0,0,512,64);c.fillStyle='#'+color.toString(16).padStart(6,'0');c.fillRect(0,0,10,64);c.fillStyle='#f1f3ee';c.font='bold 23px sans-serif';c.fillText(text,20,41,480);
+  const texture=new THREE.CanvasTexture(canvas),material=new THREE.SpriteMaterial({map:texture,depthWrite:false});const sprite=new THREE.Sprite(material);sprite.position.set(p.x,p.y,p.z);sprite.scale.set(15,1.875,1);root.add(sprite);this.signs.push(sprite);
+ }
+ private addTrain(schedule:ReturnType<typeof createMetroSchedule>,slot:number){
+  const body=new THREE.MeshLambertMaterial({color:0xc6cbce}),glass=new THREE.MeshLambertMaterial({color:0x7aa7b8,emissive:0x6fa6b3,emissiveIntensity:.7}),stripeMaterial=new THREE.MeshBasicMaterial({color:schedule.line.color});
+  for(const m of [body,glass,stripeMaterial])this.owned.add(m);
+  const make=(g:THREE.BufferGeometry,m:THREE.Material,n:number)=>{const mesh=new THREE.InstancedMesh(g,m,n);mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.root.add(mesh);return mesh;};
+  this.trains.push({schedule,slot,body:make(new THREE.BoxGeometry(3.2,2.5,7.6),body,METRO_CARRIAGES),stripe:make(new THREE.BoxGeometry(3.24,.22,7.66),stripeMaterial,METRO_CARRIAGES),windows:make(new THREE.BoxGeometry(.055,.8,.75),glass,METRO_CARRIAGES*10)});
+ }
+ setNight(value:number){this.night=value;}
+ update(camera:THREE.Camera,seconds:number){
+  let visible=0;const d=this.dummy;
+  for(const train of this.trains){const pose=train.schedule.state(seconds,train.slot),show=Math.hypot(camera.position.x-pose.x*this.scale,camera.position.z-pose.z*this.scale)<1100;
+   for(const mesh of [train.body,train.stripe,train.windows])mesh.visible=show;if(!show)continue;visible++;
+   for(let car=0;car<METRO_CARRIAGES;car++){const p=sampleMetroPolyline(train.schedule.path,pose.distance+(1-car)*8.05*pose.direction,pose.trackOffset),heading=p.heading+(pose.direction<0?Math.PI:0);d.rotation.set(0,heading,0);d.scale.setScalar(1);d.position.set(p.x,p.y+1.3,p.z);d.updateMatrix();train.body.setMatrixAt(car,d.matrix);d.position.y-=.52;d.updateMatrix();train.stripe.setMatrixAt(car,d.matrix);
+    let index=car*10;for(const side of [-1,1])for(let w=-2;w<=2;w++){const x=side*1.63,z=w*1.25;d.position.set(p.x+x*Math.cos(heading)+z*Math.sin(heading),p.y+1.7,p.z-x*Math.sin(heading)+z*Math.cos(heading));d.updateMatrix();train.windows.setMatrixAt(index++,d.matrix);}
+   }
+   (train.windows.material as THREE.MeshLambertMaterial).emissiveIntensity=.18+this.night*.72;
+   for(const mesh of [train.body,train.stripe,train.windows])mesh.instanceMatrix.needsUpdate=true;
+  }
+  this.stats.visibleTrains=visible;
+ }
+ dispose(){this.root.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});this.root.removeFromParent();for(const m of this.owned)m.dispose();for(const s of this.signs){s.removeFromParent();s.material.map?.dispose();s.material.dispose();}}
+}
