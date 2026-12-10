@@ -36,6 +36,7 @@ import {batchStaticBoxes,batchStaticMeshes} from './static-box-batches.ts';
 import {createRoadMaterial,updateRoadLighting} from './road-lighting.ts';
 import {buildMarinaBay} from './marina-bay.ts';
 import {MetroRenderer} from './metro-renderer.ts';
+import {LibertyMetroLiftControls} from './liberty-metro-lift-controls.ts';
 import {AirportTerminalTrains} from './airport-terminal-trains.ts';
 import {NewYorkArchitecture} from './new-york-architecture.ts';
 import {buildAirportGardens} from './airport-gardens.ts';
@@ -84,6 +85,7 @@ import { createResidentDirectory } from "./resident-directory";
 import { MAP_VERSION, SKYLINE_PLOTS, SKY_LOUNGE, PETRONAS_TOWERS, WORLD_HALF, AIRPORT, ISLAND, PARK, PARK_PATHS, PARK_PONDS, FERRIS_WHEEL, wheelCabin, RIVER, HARBOR, WATER, ROADS, BRIDGES, AVENUES, STREETS, BUILDINGS, METRO_LINES, WALKWAYS, contains, clearSegment, type Building } from "../worker/city-map.mjs";
 
 let libertyView:import('./liberty-city-view.ts').LibertyCityView|null=null;
+let libertyLiftControls:LibertyMetroLiftControls|null=null;
 let libertyTaxi:import('./liberty-taxi.ts').LibertyTaxiController|null=null;
 const publicGtaOnly=import.meta.env.VITE_GTA_ONLY==='1';
 const importedMapRequested=publicGtaOnly||new URLSearchParams(location.search).get('map')==='liberty';
@@ -624,7 +626,7 @@ function focusResident(id:string,moveCamera=false){
   if(playerCar.active){playerCar.stop();syncCarButton();}
   const visual=flyVisuals.get(id),target=libertyView?.active?libertyView.position(id)?.clone():visual?.current.clone()||new THREE.Vector3(fly.x,Math.max(1,fly.y),fly.z);
   if(!target)return;
-  const position=target.clone().add(new THREE.Vector3(-14,11,17));
+  const position=libertyView?.active?libertyView.residentViewpoint(target):target.clone().add(new THREE.Vector3(-14,11,17));
   if(!libertyView?.active)for(const b of BUILDINGS)if(contains(b,{x:position.x,z:position.z},.6)&&position.y<b.h+3)position.y=b.h+5;
   player.teleport(position.x,position.y,position.z,true);freePosition.copy(position);cameraSprint.reset();
   const direction=target.sub(position).normalize();cameraYaw=Math.atan2(direction.x,direction.z);cameraPitch=Math.asin(direction.y);camera.fov=60;camera.updateProjectionMatrix();
@@ -1957,8 +1959,8 @@ function updateFreeCamera(dt: number,now:number) {
     const visual = flyVisuals.get(selectedFlyId),actor=latestFlyStates.get(selectedFlyId);
     const position=libertyView?.active?libertyView.position(selectedFlyId):visual?.current||(actor?new THREE.Vector3(actor.x,actor.y,actor.z):null);
     if (position) {
-      const desired = position.clone().add(new THREE.Vector3(-7, 4.8, 8));
-      freePosition.lerp(desired, Math.min(1, dt * 3.2));
+      const desired = libertyView?.active?libertyView.residentViewpoint(position):position.clone().add(new THREE.Vector3(-7, 4.8, 8));
+      if(libertyView?.active)freePosition.copy(desired);else freePosition.lerp(desired, Math.min(1, dt * 3.2));
       const toward = position.clone().sub(freePosition).normalize();
       cameraYaw = Math.atan2(toward.x, toward.z);
       cameraPitch = Math.asin(THREE.MathUtils.clamp(toward.y, -1, 1));
@@ -1975,6 +1977,7 @@ function updateFreeCamera(dt: number,now:number) {
     freePosition.set(player.x,player.y,player.z);
   }
 
+  libertyLiftControls?.update(!eyePose&&!playerCar.active&&!followSelected&&!player.flying);
   const mode=eyePose?"RESIDENT_EYES":playerCar.active?"DRIVING":followSelected?"FOLLOWING":player.flying?"FLYING":player.swimming?"SWIMMING":"WALKING";
   if(renderer.domElement.dataset.playerMode!==mode){
     renderer.domElement.dataset.playerMode=mode;
@@ -2128,6 +2131,7 @@ function finishCityFrame(now:number,frameWorkStarted:number){
       if(budget){libertyView.map.setDetailScale(budget.detailScale);renderer.setPixelRatio(renderPixelRatio());renderer.setSize(innerWidth,innerHeight);cityFrame.resize();}
       renderer.domElement.dataset.mapTiles=String(libertyView.map.stats.loadedTiles);
       renderer.domElement.dataset.metroPassengers=String(libertyView.life?.stats.metroPassengers||0);renderer.domElement.dataset.mapResidents=String(libertyView.life?.stats.actors||0);renderer.domElement.dataset.mapTravelling=String(libertyView.life?.stats.travelling||0);renderer.domElement.dataset.mapUnreachable=String(libertyView.life?.stats.unreachable||0);renderer.domElement.dataset.metroLines=String(libertyView.metro?.stats.lines||0);renderer.domElement.dataset.metroStations=String(libertyView.metro?.stats.stations||0);renderer.domElement.dataset.metroInterchanges=String(libertyView.metro?.stats.interchanges||0);
+      renderer.domElement.dataset.railwayTrains=String(libertyView.railway?.stats.visibleTrains||0);
       renderer.domElement.dataset.airportPlanes=String(libertyView.aviation?.visible||0);
       renderer.domElement.dataset.mapGpuMiB=(libertyView.map.stats.residentBytes/1048576).toFixed(1);
     }
@@ -2168,6 +2172,7 @@ async function loadImportedCity(){
     for(const g of geometry)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     view.map.root.visible=true;
     player.setWorld(view.playerWorld());
+    if(view.metro)libertyLiftControls=new LibertyMetroLiftControls(view.metro,player);
     playerCar.setWorld(createLibertyCarWorld(view.map,manifest.bounds,view.seaLevel));
     const [x,y,z]=manifest.spawn.position;
     const ground=view.map.groundHeight(x,z,y+.5);
@@ -2178,7 +2183,7 @@ async function loadImportedCity(){
     citySky.setWorldRadius(Math.max(...manifest.bounds.min.map(Math.abs),...manifest.bounds.max.map(Math.abs))+1500);
     renderer.domElement.dataset.cityMap='liberty';renderer.domElement.dataset.mapWorldScale=String(view.worldScale);renderer.domElement.dataset.mapLighting='lambert';renderer.domElement.dataset.mapRoads=view.manifest?.roads?'procedural':'source';lastSkyMinute=-1;
     const {LibertyTaxiController}=await import('./liberty-taxi.ts');
-    libertyTaxi=new LibertyTaxiController({view,scene,car:playerCar,city:localCity,people:()=>[...latestFlyStates.values()],drive:()=>{if(!playerCar.active)playerCarButton?.click();return playerCar.active;},manifestURL:new URL('/maps/liberty-city/manifest.json',location.href).href});
+    libertyTaxi=new LibertyTaxiController({view,scene,car:playerCar,city:localCity,people:()=>[...latestFlyStates.values()],drive:()=>{if(!playerCar.active)playerCarButton?.click();return playerCar.active;},manifestURL:new URL('/maps/liberty-city/manifest.json',location.href).href,focusResident:id=>{focusResident(id,true);followSelected=true;document.body.classList.add('scenic-view');}});
     loading.remove();
   }catch(error){
     console.error('[Liberty City preview]',error);libertyView?.dispose();libertyView=null;

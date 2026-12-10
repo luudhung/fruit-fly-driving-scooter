@@ -17,6 +17,7 @@ export type PlayerWorld={
  ground:(x:number,z:number,maxY:number)=>number|null;
  blocked:(from:PlayerWorldPoint,to:PlayerWorldPoint,radius:number,height:number,flying?:boolean)=>boolean;
  swimming?:(x:number,z:number,feet:number)=>boolean;
+ lifts?:readonly {x:number;z:number;levels:readonly number[];radius:number}[];
 };
 // Rebuild only after an authoritative geometry revision (collapse, clearing, new construction).
 const cellSize=24,bins=new Map<string,CollisionBox[]>(),empty:CollisionBox[]=[];
@@ -126,6 +127,14 @@ export class PlayerController{
  private advance(dt:number,input:PlayerInput){
   this.liftCooldown=Math.max(0,this.liftCooldown-dt);
   if(this.flying)this.metroLift=null;
+  if(this.world&&!this.flying&&!this.metroLift&&!this.liftCooldown&&(input.ascend||input.descend)){
+   for(const lift of this.world.lifts||[]){
+    if(Math.hypot(this.x-lift.x,this.z-lift.z)>lift.radius||!lift.levels.some(y=>Math.abs(y-this.feet)<.25))continue;
+    const levels=[...lift.levels].sort((a,b)=>a-b),above=levels.find(y=>y>this.feet+.25),below=[...levels].reverse().find(y=>y<this.feet-.25);
+    const target=input.descend?below:above;
+    if(target!==undefined){this.metroLift={x:lift.x,z:lift.z,target};break;}
+   }
+  }
   if(!this.world&&!this.flying&&!this.metroLift&&!this.liftCooldown&&(input.ascend||input.descend)){
    const nearbyLifts=metroLiftBins.get(metroCell(this.x,this.z))||[];
    for(const lift of nearbyLifts){

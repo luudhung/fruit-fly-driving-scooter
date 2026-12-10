@@ -1,3 +1,4 @@
+import {LibertyWindowBuildings} from './liberty-window-buildings.ts';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
@@ -62,6 +63,7 @@ export class LibertyMapRenderer{
  private readonly coarseTiles=new Map<string,THREE.Object3D[]>();
  private overview:Loaded|null=null;
  private readonly staticAssets:Loaded[]=[];
+ private windowBuildings=new LibertyWindowBuildings();
  private readonly trunks=new Map<string,LibertyTrunk[]>();
  private queue:LibertyTile[]=[];
  private desired=new Set<string>();
@@ -132,6 +134,7 @@ export class LibertyMapRenderer{
  async load(value:LibertyMapManifest,url:string):Promise<LibertyMapManifest>{
   if(this.disposed||this.manifest)throw Error('Liberty City manifest cannot be replaced');
   const manifest=scaleLibertyManifest(value,this.options.worldScale??1);this.manifestURL=libertyAssetURL(url,typeof location==='undefined'?'http://localhost/':location.href);this.manifest=manifest;
+  this.windowBuildings=new LibertyWindowBuildings(manifest.windowBuildings);
   if(manifest.transform)this.root.applyMatrix4(new THREE.Matrix4().fromArray(manifest.transform));
   for(const tile of manifest.tiles){this.boxes.set(tile.id,boxOf(tile.bounds));this.streamingBoxes.set(tile.id,boxOf(tile.streamingBounds??tile.bounds));}
   if(manifest.overview){
@@ -158,7 +161,7 @@ export class LibertyMapRenderer{
    if(material instanceof THREE.MeshLambertMaterial&&material.userData.libertyStreet){
     const role=material.userData.libertyStreetRole;
     if(role==='road'){const base=material.userData.libertyStreetBaseColor??(material.userData.libertyStreetBaseColor=material.color.clone());material.color.copy(base).lerp(nightRoadColor,this.night);material.emissive.setRGB(.008,.009,.012);}
-    else if(role==='paint')material.emissive.setRGB(.12,.12,.12);
+    else if(role==='paint')material.emissive.setRGB(.28,.28,.25);
     else material.emissive.setRGB(.032,.034,.038);
     material.emissiveIntensity=this.night;
    }
@@ -292,6 +295,7 @@ export class LibertyMapRenderer{
    };
    root.traverse(o=>{if(o instanceof THREE.Mesh)o.material=Array.isArray(o.material)?o.material.map(simplify):simplify(o.material);});
   }
+  root.updateMatrixWorld(true);root.traverse(o=>{if(o instanceof THREE.Mesh&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.windowBuildings.apply(o,this.options.worldScale??1);});
   this.deduplicateTextures(root);const retained=collect(root);this.acquire(retained);
   try{
   if(retained.bytes>this.options.maxResidentBytes||retained.triangles>this.options.maxTriangles)throw Error('Liberty City decoded asset exceeds the graphics budget');

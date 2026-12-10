@@ -12,3 +12,12 @@ test('bounded offscreen projection and fixed instance capacities never multiply 
  const t=fixture(),actors=Array.from({length:100},(_,i)=>({id:'R'+i,alive:true,housingUnitId:'HOME',currentLocationId:'HOME'}));t.renderer.sync(actors,100);t.renderer.update(t.camera,100);assert.equal(t.renderer.stats.projected,8);assert.equal(t.renderer.stats.people,3);assert.ok(t.renderer.position('R99'),'directory focus can resolve an offscreen person before their next render update');
  for(let frame=0;frame<20;frame++)t.renderer.update(t.camera,100+frame);assert.equal(t.renderer.stats.projected,100);assert.equal(t.renderer.stats.people,3);t.renderer.sync([],200);t.renderer.update(t.camera,200);assert.equal(t.renderer.stats.people,0);assert.equal(t.renderer.position('R0'),null);t.renderer.dispose();
 });
+
+test('nearby real residents remain visible among a large visitor population without changing identities',()=>{
+ const projection=new LibertyLifeProjection({entrances:[{id:'A',x:0,y:2,z:-20},{id:'B',x:5000,y:2,z:5000}],navigation:{route:(a,b)=>[a,b]},bindings:{HOME:'A',HOTEL:'B'}});
+ const scene=new THREE.Scene(),renderer=new LibertyLifeRenderer(scene,projection,{projectionBudget:12,maxPeople:10,personScale:1,prioritizeResidents:true});
+ const camera=new THREE.PerspectiveCamera(75,1,.1,1000);camera.position.set(0,5,20);camera.lookAt(0,2,-20);camera.updateMatrixWorld();
+ const actors=[...Array.from({length:2000},(_,i)=>({id:'V'+i,kind:'visitor',alive:true,housingUnitId:'HOTEL',currentLocationId:'HOTEL'})),{id:'REAL-RESIDENT',alive:true,housingUnitId:'HOME',currentLocationId:'HOME'},{id:'INDOOR',alive:true,indoors:true,housingUnitId:'HOME',currentLocationId:'HOME'}];
+ const before=JSON.stringify(actors);renderer.sync(actors,100);renderer.update(camera,100);
+ assert.equal(renderer.nearestResident(camera.position),'REAL-RESIDENT');assert.ok(renderer.nearbyPeople(camera.position).some(p=>p.id==='REAL-RESIDENT'));assert.ok(!renderer.nearbyPeople(camera.position).some(p=>p.id==='INDOOR'));assert.equal(JSON.stringify(actors),before);renderer.dispose();
+});

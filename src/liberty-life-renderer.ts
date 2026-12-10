@@ -30,13 +30,19 @@ export class LibertyLifeRenderer{
  private readonly maxPeople:number;
  private readonly maxCars:number;
  private readonly routeBudget:number;
+ private readonly personScale:number;
+ private readonly prioritizeResidents:boolean;
+ private readonly residentAnchors=new Map<string,{x:number;y:number;z:number}>();
  private renderedPeople=0;
  private renderedCars=0;
- constructor(scene:THREE.Scene,projection:LibertyLifeProjection,options:{maxPeople?:number;maxCars?:number;viewDistance?:number;projectionBudget?:number}={}){
+ constructor(scene:THREE.Scene,projection:LibertyLifeProjection,options:{maxPeople?:number;maxCars?:number;viewDistance?:number;projectionBudget?:number;personScale?:number;prioritizeResidents?:boolean}={}){
   this.projection=projection;this.maxPeople=Math.max(1,Math.floor(options.maxPeople??240));this.maxCars=Math.max(1,Math.floor(options.maxCars??160));this.routeBudget=Math.max(1,Math.floor(options.projectionBudget??24));
+  this.personScale=Math.max(.45,Math.min(1.4,options.personScale??CITY_ACTOR_SCALE));this.prioritizeResidents=options.prioritizeResidents??false;
   this.root.name='Imported city residents and road vehicles';scene.add(this.root);
   this.view=new SceneViewBudget({enterDistance:options.viewDistance??650,leaveDistance:(options.viewDistance??650)+80,frustumMargin:20,retainedMargin:36});
   this.people=new InstancedResidents(this.root as unknown as THREE.Scene,this.maxPeople);
+  for(const mesh of [this.people.thorax,this.people.abdomen]){const material=mesh.material as THREE.MeshStandardMaterial;material.emissive.setHex(0x201912);material.emissiveIntensity=.35;}
+  (this.people.wings.material as THREE.MeshStandardMaterial).opacity=.62;
   this.carBody=new THREE.InstancedMesh(new THREE.BoxGeometry(1.8,.65,3.4),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.65}),this.maxCars);
   this.carCabin=new THREE.InstancedMesh(new THREE.BoxGeometry(1.55,.62,1.8),new THREE.MeshStandardMaterial({color:0x284049,roughness:.3}),this.maxCars);
   this.carWheels=new THREE.InstancedMesh(new THREE.BoxGeometry(.28,.48,.48),new THREE.MeshStandardMaterial({color:0x182023,roughness:1}),this.maxCars*4);
@@ -47,6 +53,7 @@ export class LibertyLifeRenderer{
   if(Number.isFinite(gameNow))this.lastGameNow=gameNow;
   const present=new Set<string>();for(const actor of actors){if(actor.alive===false)continue;present.add(actor.id);this.actors.set(actor.id,actor);}
   for(const id of this.actors.keys())if(!present.has(id)){this.actors.delete(id);this.poses.delete(id);this.positions.delete(id);this.colors.delete(id);this.retained.delete(id);}
+  this.residentAnchors.clear();if(this.prioritizeResidents)for(const actor of this.actors.values())if(actor.kind!=='visitor'&&!actor.indoors&&!actor.onPlane&&!actor.onTrain){const p=this.projection.entranceFor(actor.currentLocationId||actor.homeId||actor.housingUnitId||'resident-home:'+actor.id,actor);if(p)this.residentAnchors.set(actor.id,p);}
   this.actorIds=[...this.actors.keys()];this.projection.retainPeople(present);if(this.cursor>=this.actorIds.length)this.cursor=0;
  }
  private project(id:string,gameNow:number){
@@ -60,14 +67,16 @@ export class LibertyLifeRenderer{
   // Existing visible trips are cheap cached paths. New/offscreen people receive
   // a bounded round-robin allowance even when the camera never approaches them.
   for(const id of this.retained)this.project(id,gameNow);
-  for(let count=0;count<Math.min(this.routeBudget,this.actorIds.length);count++){this.project(this.actorIds[this.cursor],gameNow);this.cursor=(this.cursor+1)%this.actorIds.length;}
+  const updated=new Set(this.retained);let used=0;
+  if(this.prioritizeResidents){const nearest=[...this.residentAnchors].sort((a,b)=>this.view.distanceSquared(a[1])-this.view.distanceSquared(b[1]));for(const [id,p]of nearest){if(used>=Math.ceil(this.routeBudget/3)||this.view.distanceSquared(p)>850*850)break;if(updated.has(id))continue;this.project(id,gameNow);updated.add(id);used++;}}
+  for(let attempts=0;attempts<this.actorIds.length&&used<Math.min(this.routeBudget,this.actorIds.length);attempts++){const id=this.actorIds[this.cursor];this.cursor=(this.cursor+1)%this.actorIds.length;if(updated.has(id))continue;this.project(id,gameNow);updated.add(id);used++;}
   const candidates=[...this.poses.values()],visible=selectViewBudget(candidates,this.view,pose=>pose.visible?pose:null,pose=>pose.id,this.retained,this.maxPeople+this.maxCars);
   this.people.begin();this.carIds.length=0;const retained=new Set<string>();let pedestrians=0,cars=0,wheels=0;
   for(const pose of visible){
    const actor=this.actors.get(pose.id);if(!actor)continue;
    if(pose.mode==='walk'||pose.status==='at-building'){
     if(pedestrians>=this.maxPeople)continue;
-    this.people.add(pose.id,pose.x,pose.y+.9*CITY_ACTOR_SCALE,pose.z,CITY_ACTOR_SCALE);pedestrians++;retained.add(pose.id);continue;
+    this.people.add(pose.id,pose.x,pose.y+.9*this.personScale,pose.z,this.personScale);pedestrians++;retained.add(pose.id);continue;
    }
    if(cars>=this.maxCars)continue;
    const d=this.dummy;d.scale.setScalar(CITY_ACTOR_SCALE);d.rotation.set(0,pose.heading,0);d.position.set(pose.x,pose.y+.62*CITY_ACTOR_SCALE,pose.z);d.updateMatrix();this.carBody.setMatrixAt(cars,d.matrix);
@@ -82,6 +91,11 @@ export class LibertyLifeRenderer{
   for(const mesh of [this.carBody,this.carCabin,this.carWheels]){mesh.visible=mesh.count>0;if(mesh.count){mesh.instanceMatrix.needsUpdate=true;mesh.boundingSphere=null;}}
   if(this.carBody.instanceColor&&cars)this.carBody.instanceColor.needsUpdate=true;this.renderedPeople=pedestrians;this.renderedCars=cars;
  }
+ nearestResident(position:{x:number;y:number;z:number}){
+  const ranked=[...this.residentAnchors].sort((a,b)=>Math.hypot(a[1].x-position.x,a[1].z-position.z)-Math.hypot(b[1].x-position.x,b[1].z-position.z));
+  for(const [id]of ranked.slice(0,24)){this.project(id,this.lastGameNow);const pose=this.poses.get(id);if(pose?.visible&&pose.mode==='walk')return id;}return null;
+ }
+ nearbyPeople(position:{x:number;z:number},limit=60){return [...this.poses.values()].filter(p=>p.visible&&p.mode==='walk'&&Math.hypot(p.x-position.x,p.z-position.z)<1200).sort((a,b)=>Math.hypot(a.x-position.x,a.z-position.z)-Math.hypot(b.x-position.x,b.z-position.z)).slice(0,limit);}
  position(id:string){if(!this.positions.has(id)&&this.actors.has(id))this.project(id,this.lastGameNow);return this.positions.get(id)||null;}
  projected(id:string){return this.poses.get(id)||null;}
  entranceFor(id:string,person?:LibertyPerson){return this.projection.entranceFor(id,person);}

@@ -11,16 +11,17 @@ export function configureLibertyNightWindows(material:THREE.Material,night:{valu
   previous.call(material,shader,renderer);
   shader.uniforms.libertyWindowNight=night;
   shader.uniforms.libertyWindowScale={value:scale};
-  shader.vertexShader='varying vec3 vLibertyWindowWorld;\n'+shader.vertexShader;
+  shader.vertexShader='attribute float libertyWindowEligible; varying float vLibertyWindowEligible; varying vec3 vLibertyWindowWorld;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   vLibertyWindowEligible = libertyWindowEligible;
    vLibertyWindowWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`);
-  shader.fragmentShader=`varying vec3 vLibertyWindowWorld;
+  shader.fragmentShader=`varying float vLibertyWindowEligible; varying vec3 vLibertyWindowWorld;
    uniform float libertyWindowNight;
    uniform float libertyWindowScale;
    float libertyRoomHash( vec2 p ) { return fract( sin( dot( p, vec2(127.1,311.7) ) ) * 43758.5453 ); }
    `+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-   if ( libertyWindowNight > 0.01 && gl_FrontFacing ) {
+   if ( libertyWindowNight > 0.01 && gl_FrontFacing && vLibertyWindowEligible > 0.99 ) {
     vec3 wp = vLibertyWindowWorld / libertyWindowScale;
     vec3 wn = normalize( cross( dFdx( wp ), dFdy( wp ) ) );
     // Horizontal roofs, roads, foliage and submerged/low surfaces do not glow.
@@ -44,5 +45,5 @@ export function configureLibertyNightWindows(material:THREE.Material,night:{valu
     }
    }`);
  };
- material.customProgramCacheKey=()=>key()+'|liberty-night-windows-v1';material.needsUpdate=true;
+ material.customProgramCacheKey=()=>key()+'|liberty-night-windows-building-only-v2';material.needsUpdate=true;
 }

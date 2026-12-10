@@ -15,7 +15,7 @@ export async function createLibertyFloorRouter(root,{step=3,maxExpansions=450000
  const raw=await fs.readFile(path.join(root,asset.url)),b=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),ground=createLibertyRoads(b);
  const prepared=await fs.readFile(path.join(root,asset.bvh.url));await installLibertyGroundBVH(ground.groundGeometry,b,prepared.buffer.slice(prepared.byteOffset,prepared.byteOffset+prepared.byteLength));
  const tree=ground.groundGeometry.boundsTree,ray=new THREE.Ray(new THREE.Vector3(),new THREE.Vector3(0,-1,0)),columns=new Map();
- function surfaces(x,z){const key=x+','+z;let value=columns.get(key);if(value)return value;ray.origin.set(x,600,z);value=[];for(const hit of tree.raycast(ray,THREE.DoubleSide))if(hit.point.y>=-.49&&Math.abs(hit.face.normal.y)>.68&&!value.some(p=>Math.abs(p.y-hit.point.y)<.12))value.push({x,y:hit.point.y,z,road:hit.face.materialIndex===0});if(Number.isInteger(x/step)&&Number.isInteger(z/step))columns.set(key,value);return value;}
+ function surfaces(x,z){const key=x+','+z;let value=columns.get(key);if(value)return value;ray.origin.set(x,600,z);value=[];for(const hit of tree.raycast(ray,THREE.DoubleSide))if(hit.point.y>=-.49&&Math.abs(hit.face.normal.y)>.68&&!value.some(p=>p.road===(hit.faceIndex*3<roadCount)&&Math.abs(p.y-hit.point.y)<.12))value.push({x,y:hit.point.y,z,road:hit.faceIndex*3<roadCount});if(Number.isInteger(x/step)&&Number.isInteger(z/step))columns.set(key,value);return value;}
  function near(p){let best=null,d=Infinity;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const x=(Math.round(p.x/step)+dx)*step,z=(Math.round(p.z/step)+dz)*step;for(const s of surfaces(x,z)){const cost=Math.hypot(s.x-p.x,s.z-p.z)+Math.abs(s.y-p.y)*3;if(cost<d&&Math.abs(s.y-p.y)<4){best=s;d=cost;}}}return best;}
  const key=p=>p.x+','+p.z+','+Math.round(p.y*5),distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  function clear(a,b){const count=Math.ceil(distance(a,b)/.75);for(let i=1;i<count;i++){const t=i/count,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,y=a.y+(b.y-a.y)*t;if(!surfaces(x,z).some(p=>Math.abs(p.y-y)<.5))return false;}return true;}
@@ -27,5 +27,7 @@ export async function createLibertyFloorRouter(root,{step=3,maxExpansions=450000
   if(!goal)return[];let cursor=key(goal),result=[];while(cursor){const p=all.get(cursor);result.push({x:p.x,y:p.y,z:p.z});cursor=parent.get(cursor);}result.reverse();
   return clear(from,result[0])&&clear(result.at(-1),to)?[from,...result,to]:[];
  }
- return{route,surfaces,clear,get cachedColumns(){return columns.size;}};
+ const roadCount=new DataView(b).getUint32(16,true);
+ function intersectsRoad(box){return tree.shapecast({intersectsBounds:a=>a.intersectsBox(box),intersectsTriangle:(t,index)=>index*3<roadCount&&t.intersectsBox(box)});}
+ return{route,surfaces,clear,intersectsRoad,get cachedColumns(){return columns.size;}};
 }

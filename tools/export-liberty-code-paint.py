@@ -21,11 +21,11 @@ def strips(mask):
     previous=active.pop(match,None) if match is not None else None;rectangle=previous or [run[0],y,run[1],y+1];rectangle[0]=min(rectangle[0],run[0]);rectangle[2]=max(rectangle[2],run[1]);rectangle[3]=y+1;next_active[run]=rectangle
    for rectangle in active.values():
     x0,y0,x1,y1=rectangle
-    if x1-x0>=4*(y1-y0) and y1-y0<=64:result.append([y0,x0,y1,x1] if vertical else rectangle)
+    if x1-x0>=4*(y1-y0) and y1-y0<=max(3,min(mask.shape)*.055):result.append([y0,x0,y1,x1] if vertical else rectangle)
    active=next_active
   for rectangle in active.values():
    x0,y0,x1,y1=rectangle
-   if x1-x0>=4*(y1-y0) and y1-y0<=64:result.append([y0,x0,y1,x1] if vertical else rectangle)
+   if x1-x0>=4*(y1-y0) and y1-y0<=max(3,min(mask.shape)*.055):result.append([y0,x0,y1,x1] if vertical else rectangle)
  # Worn paint produces many nearly collinear fragments. Join only aligned
  # strokes of the same orientation, with a small gap, before UV projection.
  changed=True
@@ -40,10 +40,10 @@ def strips(mask):
      q[:]=[min(r[0],q[0]),min(r[1],q[1]),max(r[2],q[2]),max(r[3],q[3])];found=True;changed=True;break
    if not found:merged.append(r.copy())
   result=merged
- return result
+ return [r for r in result if min(r[2]-r[0],r[3]-r[1])<=max(3,min(mask.shape)*.065) and max(r[2]-r[0],r[3]-r[1])>=4*min(r[2]-r[0],r[3]-r[1])]
 
 def paint_rectangles(image):
- p=np.array(image.convert('RGBA'));r,g,b,a=[p[:,:,i].astype(np.float32) for i in range(4)];yellow=(r>115)&(g>95)&(b<np.minimum(r,g)*.74)&(a>128);minimum=np.minimum(np.minimum(r,g),b);threshold=155 if (a<128).mean()>.05 else max(155,float(np.median(minimum))+45);white=(minimum>threshold)&(np.maximum(np.maximum(r,g),b)-minimum<45)&(a>128)
+ p=np.array(image.convert('RGBA'));r,g,b,a=[p[:,:,i].astype(np.float32) for i in range(4)];yellow=(r>115)&(g>95)&(b<np.minimum(r,g)*.74)&(a>128);minimum=np.minimum(np.minimum(r,g),b);threshold=155 if (a<128).mean()>.05 else max(108,float(np.median(minimum))+27);white=(minimum>threshold)&(np.maximum(np.maximum(r,g),b)-minimum<45)&(a>128)
  result=[]
  for mask,color in [(yellow,[.79,.61,.17]),(white,[.82,.82,.75])]:
   cleaned=np.array(Image.fromarray(mask.astype('uint8')*255).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3)))>0
@@ -88,7 +88,7 @@ def native_projector():
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('input');p.add_argument('exterior');p.add_argument('output');p.add_argument('--tile');args=p.parse_args();root=Path(args.output);root.mkdir(parents=True,exist_ok=True);shutil.copy2(Path(args.exterior)/'source-bounds.json',root/'source-bounds.json');e=m.Exporter(SimpleNamespace(input=args.input,output=str(root),tile_size=256,texture_size=256,texture_cache='work/liberty-optimized',exterior_only=True));e.prepare();names={a:e.b.id_name(b) for a,b in e.materialblocks.items()};cached={};triangles=0;materials=set();objects=0;tile_reports=[];glb=m.GLB('');parking=0
- forbidden=re.compile(r'sign|bill|wall|roof|window|wire|pipe|door|pothole|damage|gravel|works|blend|glue|edge',re.I)
+ forbidden=re.compile(r'sign|bill|wall|roof|window|wire|pipe|door|pothole|damage|gravel|works|glue|curb|kerb|grass|support|underside|rdunder|barrier|drain|cable|girder|fence|strut|arch|pillar|pilar',re.I)
  project=native_projector()
  for tile,rows in sorted(e.groups.items()):
   if args.tile and tile!=args.tile:continue
@@ -98,7 +98,7 @@ def main():
    for i,address in enumerate(mats):
     name=names.get(address,'');kind=e.semantic(obj['name'],name)
     if forbidden.search(name):continue
-    if kind=='road' or re.search(r'ped.?cross|cross.?walk|zebra|road.?mark|parking.?line|parkingbay|parking.?bay|carpark|parkinglot',name,re.I):eligible.append(i)
+    if (kind=='road' and re.search(r'road|tarmac|tarm|rdplain|rd1|freew.*(?:base|variation|offramp|lines)|freewy.*(?:exit|sngl)|mankyfreeway|junc|mainroad|bxe_rd',name,re.I)) or re.search(r'ped.?cross|cross.?walk|zebra|road.?mark|parking.?line|parkingbay|parking.?bay|carpark|parkinglot',name,re.I):eligible.append(i)
    if not eligible:continue
    vertices,faces,uv,indices,mats=e.mesh(obj['mesh'])
    if uv is None:continue

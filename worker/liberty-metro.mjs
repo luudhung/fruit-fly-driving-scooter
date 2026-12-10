@@ -29,7 +29,7 @@ export function sampleMetroPolyline(path,at,offset=0){
 export function createMetroSchedule(line,{speed=14,dwell=7}={}){
  const points=[],stops=[{stationId:line.segments[0].from,distance:0}],legs=[];let length=0;
  for(const segment of line.segments){const p=metroPolyline(segment.points);if(!points.length)points.push(...segment.points);else points.push(...segment.points.slice(1));length+=p.length;stops.push({stationId:segment.to,distance:length});}
- const rounded=metroPolyline(roundMetroPath(points,{radius:16})),sampled=[];
+ const rounded=metroPolyline(line.authored?points:roundMetroPath(points,{radius:16})),sampled=[];
  for(let at=0;at<rounded.length;at+=1.6){const p=sampleMetroPolyline(rounded,at);sampled.push({x:p.x,y:p.y,z:p.z});}sampled.push({...rounded.points.at(-1)});
  const path=metroPolyline(sampled);
  // Rounding can shorten an intersection. Project each stop onto the same
@@ -47,6 +47,6 @@ export function createMetroSchedule(line,{speed=14,dwell=7}={}){
  }}
  const cycle=elapsed;
  function state(seconds,slot=0){const t=((seconds+slot*cycle/2)%cycle+cycle)%cycle,leg=legs.find(l=>t<l.end)||legs.at(-1),u=(t-leg.start)/Math.max(.001,leg.end-leg.start),at=leg.from+(leg.to-leg.from)*u;
-  const pose=sampleMetroPolyline(path,at,slot===0?2.2:-2.2);return{...pose,id:line.id+'-'+slot,lineId:line.id,trackOffset:slot===0?2.2:-2.2,distance:at,direction:leg.direction,heading:pose.heading+(leg.direction<0?Math.PI:0),dwelling:leg.from===leg.to,stationId:leg.stationId||null,passengerSeconds:t};}
+  const pose=sampleMetroPolyline(path,at,line.trackOffset??(slot===0?2.2:-2.2));return{...pose,id:line.id+'-'+slot,lineId:line.id,trackOffset:line.trackOffset??(slot===0?2.2:-2.2),distance:at,direction:leg.direction,heading:pose.heading+(leg.direction<0?Math.PI:0),dwelling:leg.from===leg.to,stationId:leg.stationId||null,passengerSeconds:t};}
  return{line,path,stops,legs,cycle,state};
 }

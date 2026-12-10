@@ -22,11 +22,20 @@ export class LibertyMetroRenderer{
  private readonly signs:THREE.Sprite[]=[];
  private readonly owned=new Set<THREE.Material>();
  private night=0;
+ readonly lifts:Array<{stationId:string;name:string;x:number;z:number;levels:number[];radius:number}>=[];
+ private readonly cabins:Array<{mesh:THREE.Group;lift:number}>=[];
  private constructor(private readonly scene:THREE.Scene,readonly services:LibertyCityServices,private readonly scale:number){
   this.root.name='Liberty metro trains';this.root.scale.setScalar(scale);scene.add(this.root);this.schedules=services.metro.lines.map(l=>createMetroSchedule(l));
  }
  static async create(scene:THREE.Scene,map:LibertyMapRenderer,services:LibertyCityServices,scale:number){
   const metro=new LibertyMetroRenderer(scene,services,scale);await metro.build(map);return metro;
+ }
+ static trainsOnAuthoredRails(scene:THREE.Scene,services:LibertyCityServices,scale:number){
+  const lines=services.railways?.lines||[];
+  const fleet=new LibertyMetroRenderer(scene,{...services,metro:{stations:[],lines}},scale);
+  fleet.root.name='Trains on original GTA railway';
+  for(const schedule of fleet.schedules)fleet.addTrain(schedule,0);
+  fleet.stats.lines=lines.length;return fleet;
  }
  private async build(map:LibertyMapRenderer){
   const staticRoot=new THREE.Group();staticRoot.name='Liberty rounded metro and interchanges';
@@ -40,11 +49,6 @@ export class LibertyMetroRenderer{
    for(const side of [-1,1]){decks.push(ribbon(schedule.path,side*2.2,3.7,-.36));collision.push(ribbon(schedule.path,side*2.2,3.7,-.36));}
    for(let at=0;at<schedule.path.length;at+=2.4)for(const side of [-1,1]){const p=sampleMetroPolyline(schedule.path,at,side*2.2);box(2.65,.12,.25,{...p,y:p.y-.18},sleeper,p.heading);}
    for(const direction of [-1,1])for(const side of [-1,1])rails.push(ribbon(schedule.path,direction*2.2+side*1.05,.18,-.08));
-   for(let at=24;at<schedule.path.length;at+=60){const center=sampleMetroPolyline(schedule.path,at);
-    for(const side of [-1,1]){const p=sampleMetroPolyline(schedule.path,at,side*7.2),ground=map.groundHeight(p.x*this.scale,p.z*this.scale,(p.y-4)*this.scale,true),foot=ground===null?-.5:ground/this.scale,height=p.y-.5-foot;
-     if(height>1)box(.5,height,.5,{x:p.x,y:foot+height/2,z:p.z},deck,0,false);
-    }box(15,.45,.65,{...center,y:center.y-.7},deck,center.heading);
-   }
    for(const stop of schedule.stops){const p=sampleMetroPolyline(schedule.path,stop.distance),list=platforms.get(stop.stationId)||[];list.push(p);platforms.set(stop.stationId,list);
     for(const side of [-1,1]){const at=sampleMetroPolyline(schedule.path,stop.distance,side*6),yaw=p.heading;
      box(3,.55,29,{...at,y:at.y-.35},platform,yaw,true);box(.18,.06,28,{...sampleMetroPolyline(schedule.path,stop.distance,side*4.65),y:at.y-.04},yellow,yaw);
@@ -56,15 +60,37 @@ export class LibertyMetroRenderer{
    }
    for(const slot of [0,1])this.addTrain(schedule,slot);
   }
+  for(const support of this.services.metro.supports||[]){
+   const y=support.center.y-.75,[a,b]=support.beam;
+   for(const p of support.feet){const height=y-.225-p.y;if(height>1)box(.5,height,.5,{x:p.x,y:p.y+height/2,z:p.z},deck);}
+   box(Math.hypot(b.x-a.x,b.z-a.z),.45,.65,{x:(a.x+b.x)/2,y,z:(a.z+b.z)/2},deck,Math.atan2(-(b.z-a.z),b.x-a.x));
+  }
+  const makeLift=(stationId:string,name:string,p:MetroPoint,levels:number[])=>{
+   levels=levels.sort((a,b)=>a-b).filter((y,i,a)=>!i||y-a[i-1]>.1);
+   const lift=this.lifts.length;this.lifts.push({stationId,name,x:p.x*this.scale,z:p.z*this.scale,levels:levels.map(y=>y*this.scale),radius:.65*this.scale});
+   const bottom=levels[0],top=levels.at(-1)!+3.1;
+   for(const dx of [-.82,.82])for(const dz of [-.82,.82])box(.1,top-bottom,.1,{x:p.x+dx,y:(top+bottom)/2,z:p.z+dz},canopy);
+   for(const y of levels)for(const side of [-1,1]){
+    box(.2,.12,1.85,{x:p.x+side*.84,y:y-.06,z:p.z},platform,0,true);
+    box(1.5,.12,.2,{x:p.x,y:y-.06,z:p.z+side*.84},platform,0,true);
+   }
+   const cabin=new THREE.Group();cabin.position.set(p.x,bottom,p.z);this.root.add(cabin);
+   for(const [w,h,d,y]of [[1.58,.12,1.58,-.06],[1.58,.12,1.58,3.05]]){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),canopy);mesh.position.y=y;cabin.add(mesh);}
+   this.cabins.push({mesh:cabin,lift});
+   for(const y of levels)this.sign(staticRoot,`↕ THANG MÁY · ${name}`,{x:p.x,y:y+3.4,z:p.z},0x7cdbd8);
+  };
   for(const [stationId,points]of platforms){
-   const p=points[0],station=this.services.metro.stations.find(s=>s.id===stationId)!;
+   const station=this.services.metro.stations.find(s=>s.id===stationId)!,landings=station.landings||[];
+   if(!landings.length)continue;
+   // Concourse above the highest train roof connects every line. A street
+   // lift and short platform lifts make each connection continuously walkable.
    const top=Math.max(...points.map(p=>p.y))+4.2;
-   // All platforms share one concourse and a compact code lift to the real
-   // sidewalk access point. Crossing services never require walking on rails.
-   for(const q of points){const dx=q.x-station.x,dz=q.z-station.z,length=Math.hypot(dx,dz);if(length>.2)box(2,.28,length,{x:(q.x+station.x)/2,y:top,z:(q.z+station.z)/2},platform,Math.atan2(dx,dz),true);}
-   box(2.4,.35,4,{x:station.x,y:top,z:station.z},platform,0,true);
-   box(.24,Math.max(1,top-station.y),.24,{x:station.x-1.4,y:(top+station.y)/2,z:station.z},canopy,0,true);
-   this.sign(staticRoot,`${points.length>1?'↔ ĐỔI TUYẾN · ':''}${station.name}`,{x:station.x,y:station.y+3,z:station.z},0x7cdbd8);
+   makeLift(stationId,station.name,station,[station.y,top]);
+   for(const q of landings){
+    makeLift(stationId,q.lineId+' · '+station.name,q,[q.y,top]);
+    const dx=q.x-station.x,dz=q.z-station.z,length=Math.hypot(dx,dz),trim=.8;
+    if(length>2*trim){box(1.5,.15,length-2*trim,{x:(station.x+q.x)/2,y:top-.075,z:(station.z+q.z)/2},platform,Math.atan2(dx,dz),true);}
+   }
   }
   if(decks.length)staticRoot.add(new THREE.Mesh(mergeGeometries(decks)!,deck));if(rails.length)staticRoot.add(new THREE.Mesh(mergeGeometries(rails)!,rail));
   batchStaticBoxes(staticRoot,180);
@@ -82,6 +108,9 @@ export class LibertyMetroRenderer{
   for(const m of [body,glass,stripeMaterial])this.owned.add(m);
   const make=(g:THREE.BufferGeometry,m:THREE.Material,n:number)=>{const mesh=new THREE.InstancedMesh(g,m,n);mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.root.add(mesh);return mesh;};
   this.trains.push({schedule,slot,body:make(new THREE.BoxGeometry(3.2,2.5,7.6),body,METRO_CARRIAGES),stripe:make(new THREE.BoxGeometry(3.24,.22,7.66),stripeMaterial,METRO_CARRIAGES),windows:make(new THREE.BoxGeometry(.055,.8,.75),glass,METRO_CARRIAGES*10)});
+ }
+ syncLiftPassenger(position:{x:number;y:number;z:number}){
+  for(const {mesh,lift}of this.cabins){const p=this.lifts[lift],near=Math.hypot(position.x-p.x,position.z-p.z)<p.radius+.2;mesh.position.y=near?Math.max(p.levels[0],Math.min(p.levels.at(-1)!,position.y))/this.scale:p.levels[0]/this.scale;}
  }
  setNight(value:number){this.night=value;}
  update(camera:THREE.Camera,seconds:number){

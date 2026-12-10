@@ -15,6 +15,7 @@ export type LibertyMapManifest={
  transform?:number[];
  navigation?:string|Record<string,unknown>;
  buildings?:unknown[];
+ windowBuildings?:LibertyBounds[];
 };
 
 const finite=(v:unknown)=>typeof v==='number'&&Number.isFinite(v);
@@ -38,6 +39,7 @@ export function parseLibertyManifest(value:unknown):LibertyMapManifest{
   ||m.overview!==undefined&&!asset(m.overview)||m.roads!==undefined&&!asset(m.roads)||m.greenery!==undefined&&!asset(m.greenery)||m.markings!==undefined&&!asset(m.markings)
   ||m.roads?.bvh!==undefined&&!asset(m.roads.bvh)||m.greenery?.bvh!==undefined&&!asset(m.greenery.bvh)||m.authoredMarkings!==undefined&&!asset(m.authoredMarkings)
   ||m.services!==undefined&&!asset(m.services)
+  ||m.windowBuildings!==undefined&&(!Array.isArray(m.windowBuildings)||m.windowBuildings.length>10000||!m.windowBuildings.every(bounds))
   ||m.cartography!==undefined&&(!asset(m.cartography)||m.cartography.bounds!==undefined&&!bounds(m.cartography.bounds))
   ||m.transform!==undefined&&(!Array.isArray(m.transform)||m.transform.length!==16||!m.transform.every(finite)))throw Error('Invalid Liberty City manifest');
  const ids=new Set<string>();

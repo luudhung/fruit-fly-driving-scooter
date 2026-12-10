@@ -1,3 +1,4 @@
+import {libertyResidentViewpoint} from './liberty-resident-viewpoint.ts';
 import {LibertyAviationRenderer} from './liberty-aviation.ts';
 import * as THREE from 'three';
 import {LibertyMapRenderer,type LibertyMapManifest} from './liberty-map-renderer.ts';
@@ -19,6 +20,7 @@ export class LibertyCityView {
  readonly map:LibertyMapRenderer;
  life:LibertyLifeRenderer|null=null;
  metro:LibertyMetroRenderer|null=null;
+ railway:LibertyMetroRenderer|null=null;
  aviation:LibertyAviationRenderer|null=null;
  services:LibertyCityServices|null=null;
  active=false;
@@ -27,6 +29,7 @@ export class LibertyCityView {
  private actors:readonly LibertyPerson[]=[];
  private readonly mobile:boolean;
  private gameNow=0;
+ private residentCamera:{target:THREE.Vector3;offset:THREE.Vector3;at:number}|null=null;
  private navigation:LibertyNavigationClient|null=null;
  private water:THREE.Mesh|null=null;
  constructor(privateScene:THREE.Scene,mobile=false,prepareAsset?:(root:THREE.Object3D)=>Promise<void>,worldScale=.7){
@@ -36,7 +39,7 @@ export class LibertyCityView {
  }
  private readonly scene:THREE.Scene;
  get manifest(){return this.map.manifest;}
- setNight(night:number){this.map.setNight(night);this.metro?.setNight(night);}
+ setNight(night:number){this.map.setNight(night);this.metro?.setNight(night);this.railway?.setNight(night);}
  async load(url='/maps/liberty-city/manifest.json'){
   const absolute=new URL(url,location.href).href,manifest=await this.map.loadManifest(absolute);
   for(const [asset,greenery]of [[manifest.roads,false],[manifest.greenery,true]] as const){
@@ -60,7 +63,7 @@ export class LibertyCityView {
   this.water.rotation.x=-Math.PI/2;this.water.position.set((bounds.min[0]+bounds.max[0])/2,-.5*this.worldScale,(bounds.min[2]+bounds.max[2])/2);
   material.map!.repeat.set((bounds.max[0]-bounds.min[0]+4000)/64,(bounds.max[2]-bounds.min[2]+4000)/64);
   this.water.name='Liberty static sea';this.water.userData.visualOnly=true;this.map.root.add(this.water);
-  if(manifest.services){this.services=await this.json(manifest.services.url,absolute,8*1024*1024);this.metro=await LibertyMetroRenderer.create(this.scene,this.map,this.services!,this.worldScale);}
+  if(manifest.services){this.services=await this.json(manifest.services.url,absolute,8*1024*1024);this.metro=await LibertyMetroRenderer.create(this.scene,this.map,this.services!,this.worldScale);this.railway=LibertyMetroRenderer.trainsOnAuthoredRails(this.scene,this.services!,this.worldScale);}
   await this.map.prime({x:manifest.spawn.position[0],y:manifest.spawn.position[1],z:manifest.spawn.position[2]});
   const extra=manifest as Omit<LibertyMapManifest,'buildings'>&{entrances?:string|LibertyEntrance[];buildings?:Array<{id:string;entrance?:{x:number;y:number;z:number}}>};
   let entrances:LibertyEntrance[]=Array.isArray(extra.entrances)?extra.entrances:[];
@@ -74,7 +77,7 @@ export class LibertyCityView {
    await graph.load(navigationURL?{url:new URL(navigationURL,absolute).href}:{graph:source});
    const metro=this.services?new LibertyMetroJourneyPlanner(this.services,this.worldScale,(a,b)=>graph.route(a,b,'walk')):undefined;
    const projection=new LibertyLifeProjection({entrances,navigation:graph,bindings:this.services?.bindings,metro});
-   this.life=new LibertyLifeRenderer(this.scene,projection);
+   this.life=new LibertyLifeRenderer(this.scene,projection,{personScale:1,prioritizeResidents:true});
    this.life.sync(this.actors,this.gameNow);
   }
   this.aviation=new LibertyAviationRenderer(this.scene,this.worldScale);
@@ -86,8 +89,14 @@ export class LibertyCityView {
   const text=await response.text();if(text.length>limit)throw Error('Liberty metadata exceeds memory budget');return JSON.parse(text);
  }
  sync(actors:readonly LibertyPerson[],gameNow:number){this.actors=actors;this.gameNow=gameNow;this.life?.sync(actors,gameNow);}
- update(camera:THREE.Camera,now:number,gameNow:number){this.gameNow=gameNow;this.map.update(camera,now);this.life?.update(camera,gameNow);this.metro?.update(camera,gameNow/120);this.aviation?.update(gameNow);}
+ update(camera:THREE.Camera,now:number,gameNow:number){this.gameNow=gameNow;this.map.update(camera,now);this.life?.update(camera,gameNow);this.metro?.update(camera,gameNow/120);this.railway?.update(camera,gameNow/120);this.aviation?.update(gameNow);}
  position(id:string){return this.life?.position(id)||null;}
+ residentViewpoint(target:THREE.Vector3){
+  const cached=this.residentCamera,now=performance.now();
+  if(cached&&now-cached.at<200&&cached.target.distanceToSquared(target)<.25)return target.clone().add(cached.offset);
+  const position=libertyResidentViewpoint(target,(a,b)=>this.map.segmentBlocked(a,b));this.residentCamera={target:target.clone(),offset:position.clone().sub(target),at:now};return position;
+ }
+
  route(from:{x:number;y:number;z:number},to:{x:number;y:number;z:number},mode:'walk'|'car'='car'){return this.navigation?.route(from,to,mode)||[];}
  routeStatus(from:{x:number;y:number;z:number},to:{x:number;y:number;z:number},mode:'walk'|'car'='car'){return this.navigation?.routeStatus(from,to,mode)||'failed';}
  get pickables(){return this.life?.pickables||[];}
@@ -96,7 +105,12 @@ export class LibertyCityView {
   const manifest=this.manifest;if(!manifest)throw Error('Imported map is not loaded');
   return{
    bounds:{minX:manifest.bounds.min[0],maxX:manifest.bounds.max[0],minZ:manifest.bounds.min[2],maxZ:manifest.bounds.max[2],minY:manifest.bounds.min[1]-20,maxY:1500},
-   ground:(x,z,maxY)=>{const y=this.map.groundHeight(x,z,maxY);return y!==null&&y>=this.seaLevel?y:null;},
+   lifts:this.metro?.lifts,
+   ground:(x,z,maxY)=>{
+    let y=this.map.groundHeight(x,z,maxY);
+    for(const lift of this.metro?.lifts||[])if(Math.hypot(x-lift.x,z-lift.z)<lift.radius+.15)for(const level of lift.levels)if(level<=maxY+.001&&(y===null||level>y))y=level;
+    return y!==null&&y>=this.seaLevel?y:null;
+   },
    blocked:(from,to,radius,height,flying)=>{
     // Stop at missing streamed ground rather than walking into an unloaded tile.
     const floor=this.map.groundHeight(to.x,to.z,Math.max(from.y,to.y)+.35);
@@ -112,5 +126,5 @@ export class LibertyCityView {
    },
   };
  }
- dispose(){this.active=false;this.aviation?.dispose();this.aviation=null;this.metro?.dispose();this.metro=null;this.life?.dispose();this.life=null;this.navigation?.dispose();this.navigation=null;if(this.water){this.water.removeFromParent();this.water.geometry.dispose();const material=this.water.material as THREE.MeshStandardMaterial;material.map?.dispose();material.dispose();this.water=null;}this.map.dispose();}
+ dispose(){this.active=false;this.railway?.dispose();this.railway=null;this.aviation?.dispose();this.aviation=null;this.metro?.dispose();this.metro=null;this.life?.dispose();this.life=null;this.navigation?.dispose();this.navigation=null;if(this.water){this.water.removeFromParent();this.water.geometry.dispose();const material=this.water.material as THREE.MeshStandardMaterial;material.map?.dispose();material.dispose();this.water=null;}this.map.dispose();}
 }
