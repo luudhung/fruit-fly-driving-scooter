@@ -29,6 +29,15 @@ function difference(a,b){
   // Replacing a wholly changed primitive list is smaller than indexing every
   // element; nested visitor records retain sparse patches and shared brains.
   if(entries.length===b.length&&entries.length&&entries.every(([,patch])=>patch[0]===0))return [0,b];
+  // Sliding route/trace windows can change every point's array index. For a
+  // bounded flat list, compare the exact wire sizes instead of expanding each
+  // coordinate into a larger indexed patch. Nested private brains never enter
+  // this fast path, and the replacement retains every exact coordinate/value.
+  const scalar=v=>v===null||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.length<=128;
+  const flat=v=>scalar(v)||object(v)&&Object.keys(v).length<=12&&Object.values(v).every(scalar);
+  if(b.length>0&&b.length<=512&&entries.length>=b.length/3&&b.every(flat)){
+   if(JSON.stringify(b).length+4<JSON.stringify([2,b.length,entries]).length)return [0,b];
+  }
   return [2,b.length,entries];
  }
  if(object(a)&&object(b)){

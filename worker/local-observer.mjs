@@ -43,15 +43,20 @@ function encodeRecords(records){
  }
  return{format:RECORDS,schemas,rows};
 }
-function decodeRecords(value){
+function validateRecords(value){
  if(value?.format!==RECORDS)return value;
  if(!Array.isArray(value.schemas)||value.schemas.length>1024||!Array.isArray(value.rows)||value.rows.length>100000)throw Error('Invalid observer records');
  for(const keys of value.schemas)if(!Array.isArray(keys)||keys.length>256||new Set(keys).size!==keys.length||keys.some(key=>typeof key!=='string'||unsafeKeys.has(key)))throw Error('Invalid observer schema');
- return value.rows.map(row=>{
-  if(!Array.isArray(row)||!Number.isSafeInteger(row[0])||row[0]<0||row[0]>=value.schemas.length)throw Error('Invalid observer row');
-  const keys=value.schemas[row[0]];if(row.length!==keys.length+1)throw Error('Invalid observer row length');
-  return Object.fromEntries(keys.map((key,i)=>[key,row[i+1]]));
- });
+ for(const row of value.rows){if(!Array.isArray(row)||!Number.isSafeInteger(row[0])||row[0]<0||row[0]>=value.schemas.length)throw Error('Invalid observer row');if(row.length!==value.schemas[row[0]].length+1)throw Error('Invalid observer row length');}
+ return value;
+}
+function recordAt(value,index){const row=value.rows[index];return Object.fromEntries(value.schemas[row[0]].map((key,i)=>[key,row[i+1]]));}
+function decodeRecords(value){validateRecords(value);return value?.format===RECORDS?value.rows.map((_,i)=>recordAt(value,i)):value;}
+function streamRecords(value){
+ validateRecords(value);if(value?.format!==RECORDS)return value;
+ // jsonValueStream walks array indices. Decode only the current actor instead
+ // of materializing another complete 10MB observer beside the private world.
+ return new Proxy(new Array(value.rows.length),{get(target,key,receiver){if(typeof key==='string'&&/^(0|[1-9][0-9]*)$/.test(key)){const i=Number(key);return i<value.rows.length?recordAt(value,i):undefined;}return Reflect.get(target,key,receiver);}});
 }
 function mapObserverRecords(snapshot,convert){
  if(!snapshot||typeof snapshot!=='object')return snapshot;
@@ -61,3 +66,6 @@ function mapObserverRecords(snapshot,convert){
 }
 export const encodeCheckpointObserver=snapshot=>mapObserverRecords(snapshot,encodeRecords);
 export const decodeCheckpointObserver=snapshot=>mapObserverRecords(snapshot,decodeRecords);
+
+export const validateCheckpointObserver=snapshot=>mapObserverRecords(snapshot,validateRecords);
+export const checkpointObserverForStream=snapshot=>mapObserverRecords(snapshot,streamRecords);

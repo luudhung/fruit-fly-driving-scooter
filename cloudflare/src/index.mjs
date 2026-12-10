@@ -1,5 +1,5 @@
 import {nextFreeQuotaResetAt,isFreeDurationQuotaError} from './free-quota.mjs';
-import {decodeCheckpointObserver} from '../../worker/local-observer.mjs';
+import {validateCheckpointObserver,checkpointObserverForStream} from '../../worker/local-observer.mjs';
 import {readJsonStream,jsonValueStream} from '../../worker/json-stream.mjs';
 import {MAP_VERSION} from '../../worker/city-map.mjs';
 import {projectLocalDocument,applyLocalDelta,localDocumentState} from '../../worker/local-host-delta.mjs';
@@ -313,16 +313,17 @@ export class CivilizationWorld extends DurableObject {
     if(this.env.CIV_RECOVERY_READONLY==='1')return;
     return this.withLock(async () => {
       await this.ready;
+      let preparationOnly=false;
       try {
-        if(this.deferInitialAlarm){this.deferInitialAlarm=false;return;}
+        if(this.deferInitialAlarm){this.deferInitialAlarm=false;preparationOnly=true;return;}
         if(this.localHost&&this.localHost.expiresAt>Date.now())return;
-        if(this.localDocument&&!this.engineHydrated){await this.materializeLocalDocument();return;}
-        if(await this.compactHistoryIfDue())return;
+        if(this.localDocument&&!this.engineHydrated){await this.materializeLocalDocument();preparationOnly=true;return;}
+        if(await this.compactHistoryIfDue()){preparationOnly=true;return;}
         // Loading/restoring, a city decision pass and a full gzip save used to
         // consume one alarm's 30-second CPU budget together. Finish an overdue
         // durable save in its own work unit before advancing another city step.
         if(Date.now()-this.lastPersistMs>=ACTIVE_PERSIST_INTERVAL_MS){
-          await this.persistIfDue(true);return;
+          await this.persistIfDue(true);preparationOnly=true;return;
         }
         await this.advanceTo(Date.now(), "alarm");
       } catch (error) {
@@ -330,7 +331,9 @@ export class CivilizationWorld extends DurableObject {
       } finally {
         // A slow bulk step must not leave its next alarm already overdue. Give
         // observers/checkpoints room between batches instead of a hot retry loop.
-        this.nextAlarmAtMs=Date.now()+this.alarmIntervalMs();
+        // Complete split startup/save work promptly, before an idle isolate is
+        // evicted and repeats its initial deferral without ever taking a step.
+        this.nextAlarmAtMs=Date.now()+(preparationOnly?1000:this.alarmIntervalMs());
         await this.ctx.storage.setAlarm(this.nextAlarmAtMs);
       }
     });
@@ -390,7 +393,7 @@ export class CivilizationWorld extends DurableObject {
     const observer=url.searchParams.get('view')==='observer';
     if(this.localDocument&&this.localObserver){
       const payload={...this.localObserver,runtime:{platform:'cloudflare-durable-object',persistence:'sqlite-delta-journal',alarmIntervalMs:this.alarmIntervalMs(),nextAlarmAtMs,sampledCatchup:advance}};
-      return streamedJson(payload);
+      return streamedJson(checkpointObserverForStream(payload));
     }
     // A legacy/corrupt owner may lack its public projection until the next
     // checkpoint. Never hydrate/normalize its private accepted delta base just
@@ -419,7 +422,7 @@ export class CivilizationWorld extends DurableObject {
       let bytes=0;const limit=checkpoint?12*1024*1024:4096;
       const bounded=stream.pipeThrough(new TransformStream({transform(chunk,controller){bytes+=chunk.byteLength;if(bytes>limit)throw Error('local request too large');controller.enqueue(chunk);}}));
       body=await readJsonStream(bounded,{nativeRecords:checkpoint});
-      if(checkpoint&&body.observer)body.observer=decodeCheckpointObserver(body.observer);
+      if(checkpoint&&body.observer)body.observer=validateCheckpointObserver(body.observer);
     }catch(error){
       if(checkpoint){this.lastCheckpointError={at:Date.now(),error:String(error)};console.warn(JSON.stringify({event:'local_checkpoint_decode_rejected',...this.lastCheckpointError}));}
       return json({error:'invalid_local_request'},400);

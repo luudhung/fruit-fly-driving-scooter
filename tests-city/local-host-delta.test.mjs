@@ -55,3 +55,8 @@ test('preexisting arrays above the indexed length cap retain legacy replacement 
  const patch=diffLocalDocument(a,b),worldPatch=patch[1].find(([key])=>key==='world')[1],arrayPatch=worldPatch[1].find(([key])=>key==='values')[1];
  assert.equal(arrayPatch[0],0);assert.deepEqual(applyLocalDelta(a,JSON.parse(JSON.stringify(patch))),b);assert.equal(a.world.values[500000],0);
 });
+
+test('sliding dense route windows choose the smaller exact representation without resending a private brain',()=>{
+ const a=projectLocalDocument(state());a.actors.A.routeWaypoints=Array.from({length:480},(_,i)=>({x:i*1.37,y:1.1,z:i*.77,at:10000+i*120}));const b=structuredClone(a);b.actors.A.routeWaypoints=b.actors.A.routeWaypoints.slice(1);b.actors.A.routeWaypoints.push({x:800,y:2,z:900,at:200000});
+ const patch=diffLocalDocument(a,b),text=JSON.stringify(patch),next=applyLocalDelta(a,JSON.parse(text));assert.deepEqual(next,b);assert.ok(text.length<JSON.stringify(b.actors.A.routeWaypoints).length+150);assert.equal(next.actors.A.brain,a.actors.A.brain);assert.equal(a.actors.A.routeWaypoints[0].x,0);
+});
