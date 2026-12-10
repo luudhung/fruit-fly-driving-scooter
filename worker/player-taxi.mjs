@@ -17,16 +17,16 @@ export function createPlayerTaxiService({state,location,spend,remember=()=>{},ca
    if(!finite(body.pickup)||!finite(body.destination)||typeof body.rideId!=='string'||!destination||body.targetLocationId===person.currentLocationId)return{ok:false,error:'invalid_trip'};
    const distance=Math.hypot(body.destination.x-body.pickup.x,body.destination.z-body.pickup.z),fare=Math.round(Math.min(45,4+distance*.004)*100)/100;
    if(Number(person.money)<fare)return{ok:false,error:'passenger_cannot_pay'};
-   if(offered&&distance<180)return{ok:false,error:'trip_too_short'};
+   if(offered&&distance<100)return{ok:false,error:'trip_too_short'};
    if(offered&&!offerTrip(person,body.targetLocationId))return{ok:false,error:'trip_unreachable'};
-   person.playerTaxi={rideId:body.rideId,driverId,status:'reserved',pickup:body.pickup,destination:body.destination,targetLocationId:person.targetLocationId,fare,expiresAt:now+120*900};
+   person.playerTaxi={rideId:body.rideId,driverId,status:'reserved',pickup:body.pickup,...(finite(body.waiting)?{waiting:body.waiting}:{}),destination:body.destination,targetLocationId:person.targetLocationId,fare,expiresAt:now+120*900};
    remember(person,'taxi_requested',{driverId,destination:person.targetLocationId});return{ok:true,ride:person.playerTaxi,personId:person.id,name:person.name||person.id,account};
   }
   const ride=person.playerTaxi;if(!ride||ride.driverId!==driverId||ride.rideId!==body.rideId)return{ok:false,error:'ride_not_owned'};
   if(body.action==='cancel'){person.playerTaxi=null;remember(person,'taxi_cancelled',{driverId});return{ok:true,account};}
   if(!finite(body.position))return{ok:false,error:'invalid_position'};
   if(body.action==='board'){
-   if(ride.status!=='reserved'||Math.hypot(body.position.x-ride.pickup.x,body.position.z-ride.pickup.z)>12||Math.abs(body.position.y-ride.pickup.y)>3)return{ok:false,error:'not_at_pickup'};
+   if(ride.status!=='reserved'||Math.hypot(body.position.x-ride.pickup.x,body.position.z-ride.pickup.z)>3.5||Math.abs(body.position.y-ride.pickup.y)>3)return{ok:false,error:'not_at_pickup'};
    ride.status='aboard';ride.boardedAt=now;remember(person,'taxi_boarded',{driverId});return{ok:true,ride,account};
   }
   if(body.action==='finish'){

@@ -1,31 +1,10 @@
-import * as THREE from 'three';
-import {airlinerGeometry} from './visitor-aviation-renderer.ts';
-import {visitorAircraftPose,visitorFlightRunway,type VisitorAircraft,type VisitorAircraftPose} from '../worker/visitor-aviation.mjs';
-
-/** Map the existing flight timetable onto Francis' diagonal runway. This is a
- * presentation transform, retaining flight IDs, phases and passenger records. */
-export function libertyAircraftPose(pose:VisitorAircraftPose,runway:{x:number;z:number}){
- const ux=.651,uz=-.759,length=Math.hypot(ux,uz),x=(pose.x-runway.x)*1.65,z=(pose.z-runway.z)*1.8;
- const vx=-uz/length,vz=ux/length,ax=ux/length,az=uz/length;
- // Terminal/apron lie to the west of this runway.
- const bx=-vx,bz=-vz,hx=Math.sin(pose.heading)*ax+Math.cos(pose.heading)*bx,hz=Math.sin(pose.heading)*az+Math.cos(pose.heading)*bz;
- return{x:3880+x*ax+z*bx,y:4.9+Math.max(0,pose.y-3)*1.4+3.7,z:1430+x*az+z*bz,heading:Math.atan2(hx,hz),phase:pose.phase};
-}
+import * as THREE from'three';import{airlinerGeometry}from'./visitor-aviation-renderer.ts';import type{VisitorAircraft}from'../worker/visitor-aviation.mjs';import{francisFlightPose,type FrancisAirport}from'./liberty-airport-layout.ts';
+/** Aircraft retain real timetable IDs and passenger manifests. Slots reserve a
+ * real marked stand for the full visit; no overlapping aircraft are displayed. */
 export class LibertyAviationRenderer{
- readonly root=new THREE.Group();
- private flights:readonly VisitorAircraft[]=[];
- private readonly mesh:THREE.InstancedMesh;
- private readonly dummy=new THREE.Object3D();
- visible=0;
- constructor(scene:THREE.Scene,scale:number){
-  this.root.name='Francis Airport scheduled aircraft';this.root.scale.setScalar(scale);scene.add(this.root);
-  this.mesh=new THREE.InstancedMesh(airlinerGeometry(),new THREE.MeshLambertMaterial({vertexColors:true}),24);this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.root.add(this.mesh);
- }
+ readonly root=new THREE.Group();private flights:readonly VisitorAircraft[]=[];private readonly mesh:THREE.InstancedMesh;private readonly dummy=new THREE.Object3D();visible=0;private readonly airport:FrancisAirport;
+ constructor(scene:THREE.Scene,scale:number,airport:FrancisAirport={version:1,runways:[],stands:[]}){this.airport=airport;this.root.name='Francis Airport scheduled aircraft';this.root.scale.setScalar(scale);scene.add(this.root);this.mesh=new THREE.InstancedMesh(airlinerGeometry(),new THREE.MeshLambertMaterial({vertexColors:true}),24);this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.root.add(this.mesh);}
  sync(flights:readonly VisitorAircraft[]=[]){this.flights=flights;}
- update(now:number){
-  let n=0;const active=this.flights.flatMap(f=>{const p=visitorAircraftPose(now,f);return p?[{f,p}]:[];}).sort((a,b)=>Number(a.p.phase==='parked')-Number(b.p.phase==='parked'));
-  for(const {f,p}of active){if(n>=24)break;const pose=libertyAircraftPose(p,visitorFlightRunway(f));this.dummy.position.set(pose.x,pose.y,pose.z);this.dummy.rotation.set(0,pose.heading,0);this.dummy.scale.setScalar(1.6);this.dummy.updateMatrix();this.mesh.setMatrixAt(n++,this.dummy.matrix);}
-  this.mesh.count=n;this.visible=n;this.mesh.instanceMatrix.needsUpdate=true;
- }
+ update(now:number){let n=0;const slots=new Map<string,number>(),runways=new Map<string,number>();for(const f of [...this.flights].sort((a,b)=>a.inboundAt-b.inboundAt||a.id.localeCompare(b.id))){const preferred=this.airport.runways[[...f.id].reduce((n,c)=>n+c.charCodeAt(0),0)%Math.max(1,this.airport.runways.length)]?.id;const stand=this.airport.stands.find(s=>s.runwayId===preferred&&(slots.get(s.id)??-Infinity)<=f.inboundAt)||this.airport.stands.find(s=>(slots.get(s.id)??-Infinity)<=f.inboundAt);if(!stand)continue;const runway=this.airport.runways.find(r=>r.id===stand.runwayId);if(!runway)continue;const ready=Math.max(f.inboundAt,runways.get(runway.id)??-Infinity),delay=ready-f.inboundAt,flight={...f,inboundAt:ready,parkedAt:f.parkedAt+delay,outboundAt:f.outboundAt==null?undefined:f.outboundAt+delay,exitAt:f.exitAt==null?undefined:f.exitAt+delay};slots.set(stand.id,flight.exitAt??Infinity);runways.set(runway.id,flight.parkedAt+180);const p=francisFlightPose(flight,now,stand,runway);if(!p||n>=24)continue;this.dummy.position.set(p.x,p.y,p.z);this.dummy.rotation.set(0,p.heading,0);this.dummy.scale.setScalar(1.6);this.dummy.updateMatrix();this.mesh.setMatrixAt(n++,this.dummy.matrix);}this.mesh.count=n;this.visible=n;this.mesh.instanceMatrix.needsUpdate=true;}
  dispose(){this.root.removeFromParent();this.mesh.geometry.dispose();(this.mesh.material as THREE.Material).dispose();}
 }

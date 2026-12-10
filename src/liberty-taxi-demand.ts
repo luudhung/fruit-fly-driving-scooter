@@ -13,7 +13,7 @@ export function libertyTaxiOpportunities(options:{people:readonly LibertyPerson[
   if(!moving&&(person.illness||person.recoveringEnergy||Number(person.health??100)<60||Number(person.energy??100)<30||/working|teaching|managing|recover|rest|sleep|detain|shelter|care|duty/i.test(person.action||'')))continue;
   const facilities=moving?[person.targetLocationId!]:options.facilities.filter(l=>['social','food','shop','shopping','nightlife','park'].includes(l.type)&&!/(?:f1|formula|north-grand|hawaii|island-|prison|airport)/i.test(l.id)&&l.id!==person.currentLocationId).map(l=>l.id);
   const rotate=hash(person.id+options.rotation)%Math.max(1,facilities.length),ranked=[];
-  for(let n=0;n<facilities.length;n++){const id=facilities[(rotate+n)%facilities.length],destination=options.entrance(id,person);if(!destination)continue;const length=distance(pose!,destination),fare=Math.min(45,4+length*.004);if(length<(moving?60:180)||length>4500||Number(person.money)<fare)continue;ranked.push({person,pickup:{x:pose!.x,y:pose!.y,z:pose!.z},destination,targetLocationId:id,offer:!moving});if(ranked.length===3)break;}
+  for(let n=0;n<facilities.length;n++){const id=facilities[(rotate+n)%facilities.length],destination=options.entrance(id,person);if(!destination)continue;const length=distance(pose!,destination),fare=Math.min(45,4+length*.004);if(length<(moving?45:110)||length>4500||Number(person.money)<fare)continue;ranked.push({person,pickup:{x:pose!.x,y:pose!.y,z:pose!.z},destination,targetLocationId:id,offer:!moving});if(ranked.length===3)break;}
   result.push(...ranked);
  }
  return result;

@@ -12,6 +12,7 @@ export class LibertyLifeRenderer{
  readonly root=new THREE.Group();
  readonly pickables:THREE.Object3D[];
  private readonly people:InstancedResidents;
+ private readonly drivers:InstancedResidents;
  private readonly carBody:THREE.InstancedMesh;
  private readonly carCabin:THREE.InstancedMesh;
  private readonly carWheels:THREE.InstancedMesh;
@@ -41,13 +42,14 @@ export class LibertyLifeRenderer{
   this.root.name='Imported city residents and road vehicles';scene.add(this.root);
   this.view=new SceneViewBudget({enterDistance:options.viewDistance??650,leaveDistance:(options.viewDistance??650)+80,frustumMargin:20,retainedMargin:36});
   this.people=new InstancedResidents(this.root as unknown as THREE.Scene,this.maxPeople);
+  this.drivers=new InstancedResidents(this.root as unknown as THREE.Scene,this.maxCars);
   for(const mesh of [this.people.thorax,this.people.abdomen]){const material=mesh.material as THREE.MeshStandardMaterial;material.emissive.setHex(0x201912);material.emissiveIntensity=.35;}
   (this.people.wings.material as THREE.MeshStandardMaterial).opacity=.62;
   this.carBody=new THREE.InstancedMesh(new THREE.BoxGeometry(1.8,.65,3.4),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.65}),this.maxCars);
-  this.carCabin=new THREE.InstancedMesh(new THREE.BoxGeometry(1.55,.62,1.8),new THREE.MeshStandardMaterial({color:0x284049,roughness:.3}),this.maxCars);
+  this.carCabin=new THREE.InstancedMesh(new THREE.BoxGeometry(1.55,.62,1.8),new THREE.MeshStandardMaterial({color:0x86a8b2,roughness:.3,transparent:true,opacity:.27,depthWrite:false}),this.maxCars);
   this.carWheels=new THREE.InstancedMesh(new THREE.BoxGeometry(.28,.48,.48),new THREE.MeshStandardMaterial({color:0x182023,roughness:1}),this.maxCars*4);
   for(const mesh of [this.carBody,this.carCabin,this.carWheels]){mesh.count=0;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.root.add(mesh);}
-  this.pickables=[...this.people.pickables,this.carBody,this.carCabin];
+  this.pickables=[...this.people.pickables,...this.drivers.pickables,this.carBody,this.carCabin];
  }
  sync(actors:readonly LibertyPerson[],gameNow:number){
   if(Number.isFinite(gameNow))this.lastGameNow=gameNow;
@@ -71,12 +73,12 @@ export class LibertyLifeRenderer{
   if(this.prioritizeResidents){const nearest=[...this.residentAnchors].sort((a,b)=>this.view.distanceSquared(a[1])-this.view.distanceSquared(b[1]));for(const [id,p]of nearest){if(used>=Math.ceil(this.routeBudget/3)||this.view.distanceSquared(p)>850*850)break;if(updated.has(id))continue;this.project(id,gameNow);updated.add(id);used++;}}
   for(let attempts=0;attempts<this.actorIds.length&&used<Math.min(this.routeBudget,this.actorIds.length);attempts++){const id=this.actorIds[this.cursor];this.cursor=(this.cursor+1)%this.actorIds.length;if(updated.has(id))continue;this.project(id,gameNow);updated.add(id);used++;}
   const candidates=[...this.poses.values()],visible=selectViewBudget(candidates,this.view,pose=>pose.visible?pose:null,pose=>pose.id,this.retained,this.maxPeople+this.maxCars);
-  this.people.begin();this.carIds.length=0;const retained=new Set<string>();let pedestrians=0,cars=0,wheels=0;
+  this.people.begin();this.drivers.begin();this.carIds.length=0;const retained=new Set<string>();let pedestrians=0,cars=0,wheels=0;
   for(const pose of visible){
    const actor=this.actors.get(pose.id);if(!actor)continue;
-   if(pose.mode==='walk'||pose.status==='at-building'){
+   if(pose.mode==='walk'||pose.status!=='travelling'){
     if(pedestrians>=this.maxPeople)continue;
-    this.people.add(pose.id,pose.x,pose.y+.9*this.personScale,pose.z,this.personScale);pedestrians++;retained.add(pose.id);continue;
+    const scale=pose.seated?this.personScale*.4:this.personScale;this.people.add(pose.id,pose.x,pose.y+.9*scale,pose.z,scale);pedestrians++;retained.add(pose.id);continue;
    }
    if(cars>=this.maxCars)continue;
    const d=this.dummy;d.scale.setScalar(CITY_ACTOR_SCALE);d.rotation.set(0,pose.heading,0);d.position.set(pose.x,pose.y+.62*CITY_ACTOR_SCALE,pose.z);d.updateMatrix();this.carBody.setMatrixAt(cars,d.matrix);
@@ -85,9 +87,11 @@ export class LibertyLifeRenderer{
    const sin=Math.sin(pose.heading),cos=Math.cos(pose.heading);for(const side of [-.9,.9])for(const axle of [-1,1]){
     const x=side*CITY_ACTOR_SCALE,z=axle*CITY_ACTOR_SCALE;d.position.set(pose.x+x*cos+z*sin,pose.y+.24*CITY_ACTOR_SCALE,pose.z-x*sin+z*cos);d.updateMatrix();this.carWheels.setMatrixAt(wheels++,d.matrix);
    }
+   const seat=-.3*CITY_ACTOR_SCALE;this.drivers.add(pose.id,pose.x+Math.cos(pose.heading)*seat,pose.y+1.24*CITY_ACTOR_SCALE,pose.z-Math.sin(pose.heading)*seat,.46*CITY_ACTOR_SCALE);
    this.carIds[cars++]=pose.id;retained.add(pose.id);
   }
-  this.retained.clear();for(const id of retained)this.retained.add(id);this.people.finish();this.carBody.count=this.carCabin.count=cars;this.carWheels.count=wheels;
+  for(const [id,pose]of this.projection.parkedVehicles){if(cars>=this.maxCars)break;if(Math.hypot(pose.x-camera.position.x,pose.z-camera.position.z)>650)continue;const actor=this.actors.get(id);if(!actor?.vehicle)continue;const d=this.dummy;d.scale.setScalar(CITY_ACTOR_SCALE);d.rotation.set(0,pose.heading,0);d.position.set(pose.x,pose.y+.62*CITY_ACTOR_SCALE,pose.z);d.updateMatrix();this.carBody.setMatrixAt(cars,d.matrix);this.carBody.setColorAt(cars,this.colors.get(id)||new THREE.Color(0x37666c));d.position.y=pose.y+1.22*CITY_ACTOR_SCALE;d.updateMatrix();this.carCabin.setMatrixAt(cars,d.matrix);const sin=Math.sin(pose.heading),cos=Math.cos(pose.heading);for(const side of[-.9,.9])for(const axle of[-1,1]){const x=side*CITY_ACTOR_SCALE,z=axle*CITY_ACTOR_SCALE;d.position.set(pose.x+x*cos+z*sin,pose.y+.24*CITY_ACTOR_SCALE,pose.z-x*sin+z*cos);d.updateMatrix();this.carWheels.setMatrixAt(wheels++,d.matrix);}this.carIds[cars++]=id;}
+  this.retained.clear();for(const id of retained)this.retained.add(id);this.people.finish();this.drivers.finish();this.carBody.count=this.carCabin.count=cars;this.carWheels.count=wheels;
   for(const mesh of [this.carBody,this.carCabin,this.carWheels]){mesh.visible=mesh.count>0;if(mesh.count){mesh.instanceMatrix.needsUpdate=true;mesh.boundingSphere=null;}}
   if(this.carBody.instanceColor&&cars)this.carBody.instanceColor.needsUpdate=true;this.renderedPeople=pedestrians;this.renderedCars=cars;
  }
@@ -99,7 +103,8 @@ export class LibertyLifeRenderer{
  position(id:string){if(!this.positions.has(id)&&this.actors.has(id))this.project(id,this.lastGameNow);return this.positions.get(id)||null;}
  projected(id:string){return this.poses.get(id)||null;}
  entranceFor(id:string,person?:LibertyPerson){return this.projection.entranceFor(id,person);}
- setTaxiPose(driverId:string,pose:{x:number;y:number;z:number}){this.projection.setTaxiPose(driverId,pose);}
+ taxiTransfer(id:string,to:import('./liberty-life-projection.ts').LibertyPosition,seconds:number,from?:import('./liberty-life-projection.ts').LibertyPosition){this.projection.taxiTransfer(id,to,seconds,from||this.poses.get(id),!from);}
+ setTaxiPose(driverId:string,pose:{x:number;y:number;z:number;heading?:number}){this.projection.setTaxiPose(driverId,pose);}
  confirmArrival(personId:string,entrance:import('./liberty-life-projection.ts').LibertyEntrance){this.projection.confirmArrival(personId,entrance);}
  trafficNear(x:number,z:number,radius=60):TrafficActor[]{
   const rows:TrafficActor[]=[];
@@ -108,8 +113,10 @@ export class LibertyLifeRenderer{
   }
   return rows;
  }
- personId(hit:Pick<THREE.Intersection,'object'|'instanceId'>){return hit.object===this.carBody||hit.object===this.carCabin?this.carIds[hit.instanceId??-1]:this.people.flyId(hit.instanceId);}
- get stats(){return{actors:this.actors.size,projected:this.poses.size,metroPassengers:[...this.poses.values()].filter(p=>p.onMetro).length,travelling:[...this.poses.values()].filter(p=>p.status==='travelling').length,unreachable:[...this.poses.values()].filter(p=>p.status==='unreachable').length,people:this.renderedPeople,cars:this.renderedCars,drawCalls:6};}
+ personId(hit:Pick<THREE.Intersection,'object'|'instanceId'>){if(this.drivers.pickables.includes(hit.object))return this.drivers.flyId(hit.instanceId);return hit.object===this.carBody||hit.object===this.carCabin?this.carIds[hit.instanceId??-1]:this.people.flyId(hit.instanceId);}
+ get activeRoadTrips(){return [...this.poses.values()].filter(p=>p.mode!=='walk'&&p.status==='travelling').map(p=>({id:p.id,brainId:this.actors.get(p.id)?.brainId,target:this.actors.get(p.id)?.targetLocationId,trip:p.trip,x:p.x,y:p.y,z:p.z}));}
+ get drivingResidents(){return this.carIds.map(id=>({id,brainId:this.actors.get(id)?.brainId,target:this.actors.get(id)?.targetLocationId,trip:this.poses.get(id)?.trip}));}
+ get stats(){return{actors:this.actors.size,projected:this.poses.size,metroPassengers:[...this.poses.values()].filter(p=>p.onMetro).length,travelling:[...this.poses.values()].filter(p=>p.status==='travelling').length,unreachable:[...this.poses.values()].filter(p=>p.status==='unreachable').length,people:this.renderedPeople,cars:this.renderedCars,drawCalls:9};}
  dispose(){
   this.root.removeFromParent();this.root.traverse(object=>{if(object instanceof THREE.Mesh){object.geometry.dispose();for(const material of Array.isArray(object.material)?object.material:[object.material])material.dispose();}});
   this.root.clear();this.actors.clear();this.poses.clear();this.positions.clear();this.colors.clear();this.retained.clear();

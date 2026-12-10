@@ -2122,13 +2122,13 @@ function finishCityFrame(now:number,frameWorkStarted:number){
     renderer.domElement.dataset.fps=stats.fps.toFixed(1);renderer.domElement.dataset.frameP95=stats.p95FrameMs.toFixed(1);
     renderer.domElement.dataset.drawCalls=String(renderer.info.render.calls);
     renderer.domElement.dataset.residentVisuals=String(libertyView?.active?libertyView.life?.stats.people||0:flyVisuals.size);
-    renderer.domElement.dataset.carVisuals=String(libertyView?.active?(libertyView.life?.stats.cars||0)+(libertyView.streetTraffic?.visible||0):personalCars.stats.cached);
+    renderer.domElement.dataset.carVisuals=String(libertyView?.active?(libertyView.life?.stats.cars||0):personalCars.stats.cached);
     renderer.domElement.dataset.activeFacadeInstances=String(cityFacadeBatches?.viewStats.activeInstances||0);
     renderer.domElement.dataset.metroVisibleInstances=String(metroVisuals?.stats.visibleStaticInstances||0);
     renderer.domElement.dataset.metroVisibleTrains=String(libertyView?.active?libertyView.metro?.stats.visibleTrains||0:metroVisuals?.stats.visibleTrains||0);
     if(libertyView?.active){
       renderer.domElement.dataset.graphicsMode='fixed';
-      renderer.domElement.dataset.scenicTraffic=String(libertyView.streetTraffic?.visible||0);renderer.domElement.dataset.residentCars=String(libertyView.life?.stats.cars||0);
+      renderer.domElement.dataset.scenicTraffic='0';renderer.domElement.dataset.trafficSource='residents';renderer.domElement.dataset.drivingResidents=JSON.stringify(libertyView.life?.drivingResidents||[]);renderer.domElement.dataset.activeRoadTrips=JSON.stringify(libertyView.life?.activeRoadTrips||[]);renderer.domElement.dataset.residentCars=String(libertyView.life?.stats.cars||0);
       renderer.domElement.dataset.mapTiles=String(libertyView.map.stats.loadedTiles);
       renderer.domElement.dataset.metroPassengers=String(libertyView.life?.stats.metroPassengers||0);renderer.domElement.dataset.mapResidents=String(libertyView.life?.stats.actors||0);renderer.domElement.dataset.mapTravelling=String(libertyView.life?.stats.travelling||0);renderer.domElement.dataset.mapUnreachable=String(libertyView.life?.stats.unreachable||0);renderer.domElement.dataset.metroLines=String(libertyView.metro?.stats.lines||0);renderer.domElement.dataset.metroStations=String(libertyView.metro?.stats.stations||0);renderer.domElement.dataset.metroInterchanges=String(libertyView.metro?.stats.interchanges||0);
       renderer.domElement.dataset.railwayTrains=String(libertyView.railway?.stats.visibleTrains||0);

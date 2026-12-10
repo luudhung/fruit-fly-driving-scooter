@@ -57,23 +57,23 @@ export class LibertyNavigationClient {
   this.failure=error;this.clearTimers();this.pending.clear();this.requests.clear();this.cache.clear();
   this.port.onmessage=null;this.port.onerror=null;this.port.terminate();this.rejectReady(error);
  }
- async load(source:{url:string}|{graph:unknown}){
+ async load(source:{url:string;surfaces?:import('./liberty-route-surfaces.ts').LibertyRoutingSurfaces}|{graph:unknown;surfaces?:import('./liberty-route-surfaces.ts').LibertyRoutingSurfaces}){
   if(this.disposed)throw Error('Imported navigation disposed');if(this.failure)throw this.failure;
   if(this.loading){await this.ready;return;}this.loading=true;
   this.loadTimer=setTimeout(()=>this.fail(Error('Imported navigation load timed out')),this.options.loadTimeoutMs??60000);
   try{this.port.postMessage({type:'load',...source});}catch(error){this.fail(error instanceof Error?error:Error(String(error)));}
   await this.ready;
  }
- route(from:LibertyPoint,to:LibertyPoint,mode:Mode='walk',priority=false):Path{
+ route(from:LibertyPoint,to:LibertyPoint,mode:Mode='walk',priority=false,lanes=false):Path{
   if(this.disposed||this.failure)return[];
-  const key=mode+':'+[from.x,from.y,from.z,to.x,to.y,to.z].map(n=>Math.round(n*100)).join(',');
+  const key=(lanes?'lanes:':'')+mode+':'+[from.x,from.y,from.z,to.x,to.y,to.z].map(n=>Math.round(n*100)).join(',');
   const cached=this.cache.get(key);
   if(cached){this.cache.delete(key);this.cache.set(key,cached);return cached;}
   if(!this.pending.has(key)&&this.pending.size<(priority?16:12)){
    const requestId=++this.sequence;this.pending.set(key,requestId);this.requests.set(requestId,key);
    this.routeTimers.set(requestId,setTimeout(()=>this.fail(Error('Imported navigation route timed out')),this.options.routeTimeoutMs??20000));
    const scale=this.options.worldScale??1,native=(p:LibertyPoint)=>({...p,x:p.x/scale,y:p.y/scale,z:p.z/scale});
-   try{this.port.postMessage({type:'route',requestId,from:native(from),to:native(to),mode});}catch(error){this.fail(error instanceof Error?error:Error(String(error)));}
+   try{this.port.postMessage({type:'route',requestId,from:native(from),to:native(to),mode,lanes});}catch(error){this.fail(error instanceof Error?error:Error(String(error)));}
   }
   return[];
  }

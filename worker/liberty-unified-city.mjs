@@ -14,9 +14,10 @@ export function retireLegacyCitySystems(state){
  }
  for(const hotel of Object.values(state.cityVisitors?.hotels||{}))for(const id of Object.keys(hotel.rooms||{}))if(retiredIds.has(id))delete hotel.rooms[id];
  for(const person of [...(state.flies||[]),...(state.cityVisitors?.visitors||[])]){
-  const cancelled=Boolean(person.f1Duty||person.worldCupDuty||person.countryAirTrip||person.countryFlightPlan||person.warResponse?.active||person.countryBorderHold||person.route?.some(p=>p.stage==='border-entry'||p.stage==='border-queue'));
+  const retiredDestination=/north-f1|grand-prix|paddock/i.test(String(person.targetLocationId||'')+' '+String(person.currentLocationId||''));
+  const cancelled=Boolean(retiredDestination||person.f1Duty||person.worldCupDuty||person.countryAirTrip||person.countryFlightPlan||person.warResponse?.active||person.countryBorderHold||person.route?.some(p=>p.stage==='border-entry'||p.stage==='border-queue'));
   for(const key of ['f1Duty','worldCupDuty','countryBorderHold','countryTravelDenied','pendingCountryMove','countryAirTrip','countryFlightPlan','warResponse'])delete person[key];
-  if(cancelled){person.traveling=false;person.route=[];person.routeWaypoints=[];person.routeIndex=0;person.onPlane=false;person.onTrain=false;person.transitMode='walk';person.action='continuing life in the city';}
+  if(cancelled){if(retiredDestination){if(/north-f1|grand-prix|paddock/i.test(person.currentLocationId||''))person.currentLocationId=null;person.targetLocationId=person.homeId;person.pendingAction=null;}person.traveling=false;person.route=[];person.routeWaypoints=[];person.routeIndex=0;person.onPlane=false;person.onTrain=false;person.transitMode='walk';person.action='continuing life in the city';}
  }
  for(const key of ['regionalAviation','nationalDefense','spaceProgram'])delete state[key];
  const international=state.internationalLife;

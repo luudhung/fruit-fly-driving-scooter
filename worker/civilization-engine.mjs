@@ -3132,6 +3132,7 @@ function residentGroundTravelPlan(fly,dest,mode){
   return {...plan,allowed:true};
 }
 function startJourney(fly,chosen) {
+  if(unifiedCity()&&/north-f1|grand-prix|paddock/i.test(chosen?.id||''))return false;
   if(fly.onTrain||fly.onPlane||fly.onPrivateHelicopter||fly.heliPassenger||fly.onFireEngine||fly.onAmbulance)return false;
   if(urbanWorld.isUnavailable(chosen.id,fly)){
     if(!fly.traveling){fly.action="waiting outside an unsafe destination";fly.actionUntil=state.simulationAgeSeconds+600;}
@@ -4780,8 +4781,8 @@ function motionPlan(f,compact=false){
 }
 function observerFly(f,selectedId,compactObserver=false){
  if(f.id===selectedId)return {...compactFly(f),ownsHome:Boolean(ownsCountryHome(state,f,f.residencyCountryId)),relationships:f.kind==='visitor'?null:residentRelationships.profile(f),awareness:f.selfModel?residentSelfModel.snapshot(f):null,vision:f.vision||null,motion:motionPlan(f),movementTrace:(f.movementTrace||[]).slice(-8)};
- const record={};
- for(const key of ['playerTaxi','onFireEngine','onAmbulance','homeDistrict','kind','visitorPhase','arrivalFlightId','airportFlightId','entryAirportId','taxiPassenger','onPrivateHelicopter','privateHelicopterId','id','name','sex','ageYears','generation','alive','x','y','z','vx','vz','action','traveling','indoors','onTrain','onPlane','sleeping','vehicle','vehicleCondition','vehicleHeading','transitMode','transitStage','currentLocationId','targetLocationId','metroLineId','metroTrainId','metroTrainDirection','heliPassenger','heliTourStartedAt','heliTourUntil','wheelRideUntil','wheelSeat','money','savings','health','hunger','energy','stress','happiness','excitement','loneliness','illness','mentalHealthCrisis','smoking','exercising','flirtingWith','householdId','housingUnitId','facilityEmployment','militaryRank','militaryCommanderId','militaryShipId','citizenshipCountryId','residencyCountryId','publicServiceRole','publicServiceCountryId']){
+ const record={brainId:f.brain?.id};
+ for(const key of ['playerTaxi','onFireEngine','onAmbulance','homeDistrict','kind','visitorPhase','arrivalFlightId','airportFlightId','entryAirportId','taxiPassenger','onPrivateHelicopter','privateHelicopterId','id','name','sex','ageYears','generation','alive','x','y','z','vx','vz','action','traveling','indoors','onTrain','onPlane','sleeping','vehicle','vehicleCondition','vehicleHeading','transitMode','transitStage','currentLocationId','targetLocationId','metroLineId','metroTrainId','metroTrainDirection','heliPassenger','heliTourStartedAt','heliTourUntil','wheelRideUntil','wheelSeat','money','savings','health','hunger','energy','stress','happiness','excitement','loneliness','illness','mentalHealthCrisis','smoking','exercising','flirtingWith','householdId','housingUnitId','homeId','facilityEmployment','militaryRank','militaryCommanderId','militaryShipId','citizenshipCountryId','residencyCountryId','publicServiceRole','publicServiceCountryId']){
   const value=f[key];
   if(compactObserver&&value===null)continue;
   record[key]=typeof value==='number'?Math.round(value*100)/100:value;
