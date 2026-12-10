@@ -1,0 +1,5 @@
+import test from'node:test';import assert from'node:assert/strict';import * as THREE from'three';import{orientLibertyPavement}from'../tools/orient-liberty-pavement.mjs';import{createLibertyRoads}from'../src/liberty-procedural-roads.ts';
+test('reversed pavement faces become visible from above and support downward player rays',()=>{
+ const raw=Buffer.alloc(20+36+12);raw.write('LCRD');raw.writeUInt32LE(1,4);raw.writeUInt32LE(3,8);raw.writeUInt32LE(3,12);raw.writeUInt32LE(3,16);[0,2,0,10,2,0,0,2,10].forEach((v,i)=>raw.writeFloatLE(v,20+i*4));[0,1,2].forEach((v,i)=>raw.writeUInt32LE(v,56+i*4));assert.equal(orientLibertyPavement(raw),1);assert.equal(orientLibertyPavement(raw),0);
+ const root=createLibertyRoads(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength));root.updateMatrixWorld(true);const ray=new THREE.Raycaster(new THREE.Vector3(2,5,2),new THREE.Vector3(0,-1,0)),hits=ray.intersectObject(root,true);assert.ok(hits.length);assert.equal(hits[0].point.y,2);assert.ok(hits[0].face.normal.y>.99);root.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});
+});

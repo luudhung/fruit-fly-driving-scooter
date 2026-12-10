@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs/promises';
+import {orientLibertyPavement} from './orient-liberty-pavement.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {compactLibertySurfaces} from './build-liberty-navigation.mjs';
@@ -58,8 +59,9 @@ export async function buildProceduralRoads(directory,{surfaceDirectory='road-sur
  roads=rewrite(roads);walks=rewrite(walks);
  const indexCount=roads.length+walks.length,bytes=20+compactPositions.length*4+indexCount*4,buffer=Buffer.alloc(bytes);buffer.write('LCRD',0);buffer.writeUInt32LE(1,4);buffer.writeUInt32LE(compactPositions.length/3,8);buffer.writeUInt32LE(indexCount,12);buffer.writeUInt32LE(roads.length,16);
  let offset=20;for(const value of compactPositions){buffer.writeFloatLE(value,offset);offset+=4;}for(const value of [...roads,...walks]){buffer.writeUInt32LE(value,offset);offset+=4;}
+ const upwardFacesCorrected=orientLibertyPavement(buffer);
  await fs.writeFile(path.join(directory,output+'.bin'),buffer);
- const report={sealedHoles:sealed.map(s=>s.holes),sourceTriangles,polygons,vertices:compactPositions.length/3,preSimplificationTriangles:before,triangles:indexCount/3,roadTriangles:roads.length/3,walkTriangles:walks.length/3,maxSurfaceErrorMetres:.025,vertexWeldMetres:.01,coverage:coverageReport,bytes,geometry:'source-shaped floors, locked boundaries, original-face coverage repairs, grade-separated, small enclosed paved punctures sealed; no open-boundary infill'};
+ const report={upwardFacesCorrected,sealedHoles:sealed.map(s=>s.holes),sourceTriangles,polygons,vertices:compactPositions.length/3,preSimplificationTriangles:before,triangles:indexCount/3,roadTriangles:roads.length/3,walkTriangles:walks.length/3,maxSurfaceErrorMetres:.025,vertexWeldMetres:.01,coverage:coverageReport,bytes,geometry:'source-shaped floors, locked boundaries, original-face coverage repairs, grade-separated, small enclosed paved punctures sealed; no open-boundary infill'};
  await fs.writeFile(path.join(directory,output+'-report.json'),JSON.stringify(report,null,2));
  const manifestPath=path.join(directory,'manifest.json'),manifest=JSON.parse(await fs.readFile(manifestPath,'utf8'));manifest[output]={url:output+'.bin',bytes,triangles:indexCount/3};await fs.writeFile(manifestPath,JSON.stringify(manifest,null,2));return report;
 }
