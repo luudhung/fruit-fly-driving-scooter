@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createLibertyNavigation,unpackLibertyGraph} from '../worker/liberty-world.mjs';
 import {createLibertyFloorRouter} from './liberty-floor-router.mjs';
-import {roundMetroPath} from '../worker/liberty-metro.mjs';
+import {createMetroCorridorRouter} from './liberty-metro-corridors.mjs';
 import {LOCATIONS} from '../worker/city-map.mjs';
 const root=process.argv[2]||'work/liberty-exterior';
 const manifest=JSON.parse(await fs.readFile(path.join(root,'manifest.json')));
@@ -60,22 +60,17 @@ for(const station of stations.values()){
  if(!supported){let best=null,score=Infinity;for(let dx=-84;dx<=84;dx+=6)for(let dz=-84;dz<=84;dz+=6)for(const p of floorRouter.surfaces(station.x+dx,station.z+dz)){if(p.y>50)continue;const cost=Math.hypot(dx,dz)+(p.road?0:8);if(cost<score){score=cost;best=p;}}if(best){station.x=best.x;station.y=best.y;station.z=best.z;}}
 }
 const definitions=[['L1','Trục trung tâm',0xe45342,['south','civic','midtown','star','park-s','park-n','north']],['L2','Liên đảo · Sân bay',0x3f8bd1,['alderney','star','broker','dukes','airport']],['L3','Nhà tù · Cảng biển',0x62a85d,['prison','alderney-s','civic','broker','port']],['L4','Sân vận động · Bohan',0xe8ba48,['bohan','stadium','dukes']]];
-const lines=[],unconnected=[];
-for(const [id,name,color,ids]of definitions){let sequence=0,part=[];
- const flush=()=>{if(part.length>0)lines.push({id:sequence?id+'-'+sequence:id,name,color,segments:part});part=[];sequence++;};
- for(let i=1;i<ids.length;i++){
-  const a=stations.get(ids[i-1]),b=stations.get(ids[i]),points=await route(a,b);
-  if(points.length<2){unconnected.push({line:id,from:a.id,to:b.id,reason:'No verified source road/bridge route'});flush();continue;}
-  // Retain every bend and source grade. Remove only duplicate/collinear points.
-  const p=[];for(const q of points){const prev=p.at(-1);if(prev&&Math.hypot(q.x-prev.x,q.y-prev.y,q.z-prev.z)<.1)continue;if(p.length>1){const before=p.at(-2),ab=[prev.x-before.x,prev.y-before.y,prev.z-before.z],bc=[q.x-prev.x,q.y-prev.y,q.z-prev.z],cross=Math.hypot(ab[1]*bc[2]-ab[2]*bc[1],ab[2]*bc[0]-ab[0]*bc[2],ab[0]*bc[1]-ab[1]*bc[0]);if(cross<.005&&ab.reduce((s,v,j)=>s+v*bc[j],0)>0)p.pop();}p.push({x:q.x,y:q.y+9,z:q.z});}
-  floorRouter??=await createLibertyFloorRouter(root);const rounded=roundMetroPath(p,{clear:q=>floorRouter.surfaces(q.x,q.z).some(f=>Math.abs(f.y-(q.y-9))<2)});part.push({from:a.id,to:b.id,points:rounded});
- }flush();
-}
-// A one-segment branch is still a valid shuttle.
-for(const [id,name,color,ids]of definitions)if(!lines.some(l=>l.id===id||l.id.startsWith(id+'-'))){
- for(let i=1;i<ids.length;i++){const a=stations.get(ids[i-1]),b=stations.get(ids[i]),p=await route(a,b);if(p.length>1){lines.push({id,name,color,segments:[{from:a.id,to:b.id,points:p.map(q=>({x:q.x,y:q.y+9,z:q.z}))}]});break;}}
+const aliases=new Set(entrances.flatMap(e=>e.aliases||[e.buildingId]));
+const obstacles=source.objects.filter(o=>aliases.has(o.name)).map(o=>({minX:o.sourceMin[0]-source.sourceCenter[0],maxX:o.sourceMax[0]-source.sourceCenter[0],minZ:-o.sourceMax[1]+source.sourceCenter[1],maxZ:-o.sourceMin[1]+source.sourceCenter[1],minY:o.sourceMin[2],maxY:o.sourceMax[2]})).filter(b=>b.maxY-b.minY>7&&(b.maxX-b.minX)*(b.maxZ-b.minZ)<60000);
+const lines=[],unconnected=[],corridorAudit=[];
+for(const [index,[id,name,color,ids]]of definitions.entries()){
+ const height=[32,42,52,34][index],router=createMetroCorridorRouter({obstacles,height}),directions=ids.map((_,i)=>index===0?3:index===3?1:index===2&&i<2?3:index===2&&i===ids.length-1?1:0);
+ const anchors=ids.map((id,i)=>router.anchor(stations.get(id),directions[i]%2));
+ const segments=[];
+ for(let i=1;i<ids.length;i++)segments.push({from:ids[i-1],to:ids[i],points:router.route(anchors[i-1],anchors[i],directions[i-1],directions[i])});
+ lines.push({id,name,color,segments});corridorAudit.push({id,height,bends:segments.reduce((n,s)=>n+s.points.length-2,0),anchors:anchors.map((p,i)=>({stationId:ids[i],...p}))});
 }
 const used=new Set(lines.flatMap(l=>l.segments.flatMap(s=>[s.from,s.to])));
-const services={version:1,landmarks,bindings,metro:{stations:[...stations.values()].filter(s=>used.has(s.id)),lines},audit:{sourceLandmarks:landmarks.length,unconnected,method:'Actual source object inventory, authored entrances and verified road/bridge routes; no invented cross-water link'}};
+const services={version:1,landmarks,bindings,metro:{stations:[...stations.values()].filter(s=>used.has(s.id)),lines},audit:{sourceLandmarks:landmarks.length,unconnected,corridors:corridorAudit,method:'Level elevated twin-track corridors with straight cardinal sections, circular corner fillets, building clearance and dedicated rail bridges; pedestrian access stays on source floors'}};
 const file=path.join(root,'city-services.json');await fs.writeFile(file,JSON.stringify(services));manifest.services={url:'city-services.json',bytes:(await fs.stat(file)).size};await fs.writeFile(path.join(root,'manifest.json'),JSON.stringify(manifest,null,2));
 console.log(JSON.stringify({landmarks:landmarks.length,bindings:Object.keys(bindings).length,stations:used.size,lines:lines.map(l=>({id:l.id,segments:l.segments.length})),unconnected,bytes:manifest.services.bytes}));

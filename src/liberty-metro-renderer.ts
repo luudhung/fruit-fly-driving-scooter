@@ -31,14 +31,20 @@ export class LibertyMetroRenderer{
  private async build(map:LibertyMapRenderer){
   const staticRoot=new THREE.Group();staticRoot.name='Liberty rounded metro and interchanges';
   const collision:THREE.BufferGeometry[]=[],rails:THREE.BufferGeometry[]=[],decks:THREE.BufferGeometry[]=[];
-  const deck=new THREE.MeshLambertMaterial({color:0x50585f,side:THREE.DoubleSide}),rail=new THREE.MeshLambertMaterial({color:0x9ca5ad,side:THREE.DoubleSide}),platform=new THREE.MeshLambertMaterial({color:0xa4abb0}),canopy=new THREE.MeshLambertMaterial({color:0x35505b}),yellow=new THREE.MeshBasicMaterial({color:0xf4d36d});
+  const deck=new THREE.MeshLambertMaterial({color:0x697277,side:THREE.DoubleSide}),rail=new THREE.MeshLambertMaterial({color:0x555e64,side:THREE.DoubleSide}),platform=new THREE.MeshLambertMaterial({color:0xa4abb0}),canopy=new THREE.MeshLambertMaterial({color:0x35505b}),yellow=new THREE.MeshBasicMaterial({color:0xf4d36d});
   for(const material of [deck,rail,platform,canopy,yellow])this.owned.add(material);
   const box=(w:number,h:number,d:number,p:MetroPoint,material:THREE.Material,yaw=0,solid=false)=>{const g=new THREE.BoxGeometry(w,h,d),mesh=new THREE.Mesh(g,material);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=yaw;staticRoot.add(mesh);if(solid){mesh.updateMatrix();collision.push(g.clone().applyMatrix4(mesh.matrix));}return mesh;};
+  const sleeper=new THREE.MeshLambertMaterial({color:0x45423e});this.owned.add(sleeper);
   const platforms=new Map<string,Array<MetroPoint>>();
   for(const schedule of this.schedules){
-   decks.push(ribbon(schedule.path,0,9.4,-.42));collision.push(ribbon(schedule.path,0,9.4,-.42));
+   for(const side of [-1,1]){decks.push(ribbon(schedule.path,side*2.2,3.7,-.36));collision.push(ribbon(schedule.path,side*2.2,3.7,-.36));}
+   for(let at=0;at<schedule.path.length;at+=2.4)for(const side of [-1,1]){const p=sampleMetroPolyline(schedule.path,at,side*2.2);box(2.65,.12,.25,{...p,y:p.y-.18},sleeper,p.heading);}
    for(const direction of [-1,1])for(const side of [-1,1])rails.push(ribbon(schedule.path,direction*2.2+side*1.05,.18,-.08));
-   for(let at=22;at<schedule.path.length;at+=48){const p=sampleMetroPolyline(schedule.path,at,7.5),nativeGround=p.y-9;box(.6,8.3,.6,{x:p.x,y:nativeGround+4.1,z:p.z},deck,0,true);}
+   for(let at=24;at<schedule.path.length;at+=60){const center=sampleMetroPolyline(schedule.path,at);
+    for(const side of [-1,1]){const p=sampleMetroPolyline(schedule.path,at,side*7.2),ground=map.groundHeight(p.x*this.scale,p.z*this.scale,(p.y-4)*this.scale,true),foot=ground===null?-.5:ground/this.scale,height=p.y-.5-foot;
+     if(height>1)box(.5,height,.5,{x:p.x,y:foot+height/2,z:p.z},deck,0,false);
+    }box(15,.45,.65,{...center,y:center.y-.7},deck,center.heading);
+   }
    for(const stop of schedule.stops){const p=sampleMetroPolyline(schedule.path,stop.distance),list=platforms.get(stop.stationId)||[];list.push(p);platforms.set(stop.stationId,list);
     for(const side of [-1,1]){const at=sampleMetroPolyline(schedule.path,stop.distance,side*6),yaw=p.heading;
      box(3,.55,29,{...at,y:at.y-.35},platform,yaw,true);box(.18,.06,28,{...sampleMetroPolyline(schedule.path,stop.distance,side*4.65),y:at.y-.04},yellow,yaw);

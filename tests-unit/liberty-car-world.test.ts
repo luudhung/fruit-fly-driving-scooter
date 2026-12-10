@@ -20,3 +20,22 @@ test('procedural water rejects submerged riverbed support and exit while bridge 
  assert.equal(water.ground(0,0,-3),null);assert.equal(water.clear(0,0,0,-3),false);assert.equal(water.exit!({x:0,z:0,ground:-3,heading:0}),null);
  const bridge=createLibertyCarWorld({groundHeight:()=>12,segmentBlocked:()=>false},bounds,-.35);assert.equal(bridge.ground(0,0,12),12);assert.equal(bridge.clear(0,0,0,12),true);
 });
+
+test('the actual car crosses a continuous steep road ramp and its crest instead of treating the uphill floor as a wall',async()=>{
+ const THREE=await import('three'),{LibertyMapRenderer}=await import('../src/liberty-map-renderer.ts');const p:number[]=[];
+ for(const [z0,z1,y0,y1]of [[-30,0,0,0],[0,20,0,8],[20,85,8,8]])p.push(-20,y0,z0,-20,y1,z1,20,y0,z0,20,y0,z0,-20,y1,z1,20,y1,z1);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const floor=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+ const map=new LibertyMapRenderer(new THREE.Scene());await map.load({version:1,name:'ramp',bounds,spawn:{position:[0,1,-8]},tiles:[{id:'none',url:'none.glb',bytes:1,bounds}]},'https://test/map.json');await map.addStaticAsset(floor);
+ const world=createLibertyCarWorld(map,bounds),car=new PlayerCar(world);Object.assign(car,{x:0,z:-8,ground:0,heading:0});car.enter();run(car,7);assert.ok(car.z>25,'car must reach the upper street');assert.ok(Math.abs(car.ground-8)<.001);
+ Object.assign(car,{x:0,z:28,ground:8,heading:Math.PI,speed:0});run(car,7);assert.ok(car.z<0,'car must also descend through the ramp entry');assert.ok(Math.abs(car.ground)<.001);map.dispose();
+});
+
+test('ignoring ramp support still finds a wall behind it and blocks a low ceiling',async()=>{
+ const THREE=await import('three'),{LibertyMapRenderer}=await import('../src/liberty-map-renderer.ts');
+ const positions=[-5,0,0,-5,2,5,5,0,0,5,0,0,-5,2,5,5,2,5, -5,0,3,5,0,3,-5,5,3,5,0,3,5,5,3,-5,5,3];
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));const root=new THREE.Group();root.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})));
+ const map=new LibertyMapRenderer(new THREE.Scene());await map.load({version:1,name:'ramp-wall',bounds,spawn:{position:[0,1,0]},tiles:[{id:'none',url:'none.glb',bytes:1,bounds}]},'https://test/map.json');await map.addStaticAsset(root);
+ assert.equal(map.segmentBlocked({x:0,y:.5,z:0},{x:0,y:.5,z:4},true),true,'the first ramp hit cannot hide a later wall in the same mesh');
+ const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));ceiling.rotation.x=-Math.PI/2;ceiling.position.set(0,1,0);await map.addStaticAsset(ceiling);
+ assert.equal(map.segmentBlocked({x:0,y:.25,z:0},{x:0,y:1.5,z:0}),true,'headroom remains solid even with an upward-facing roof mesh');map.dispose();
+});

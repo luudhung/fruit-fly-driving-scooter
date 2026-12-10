@@ -1,3 +1,4 @@
+import {LibertyAviationRenderer} from './liberty-aviation.ts';
 import * as THREE from 'three';
 import {LibertyMapRenderer,type LibertyMapManifest} from './liberty-map-renderer.ts';
 import {LibertyLifeProjection,type LibertyEntrance,type LibertyPerson} from './liberty-life-projection.ts';
@@ -18,16 +19,18 @@ export class LibertyCityView {
  readonly map:LibertyMapRenderer;
  life:LibertyLifeRenderer|null=null;
  metro:LibertyMetroRenderer|null=null;
+ aviation:LibertyAviationRenderer|null=null;
  services:LibertyCityServices|null=null;
  active=false;
  readonly worldScale:number;
  get seaLevel(){return -.5*this.worldScale;}
  private actors:readonly LibertyPerson[]=[];
+ private readonly mobile:boolean;
  private gameNow=0;
  private navigation:LibertyNavigationClient|null=null;
  private water:THREE.Mesh|null=null;
  constructor(privateScene:THREE.Scene,mobile=false,prepareAsset?:(root:THREE.Object3D)=>Promise<void>,worldScale=.7){
-  this.worldScale=worldScale;
+  this.worldScale=worldScale;this.mobile=mobile;
   this.map=new LibertyMapRenderer(privateScene,{mobile,worldScale,lightweightMaterials:true,detailDistance:mobile?2500:3500,maxResidentBytes:(mobile?512:640)*1048576,maxLoadedTiles:mobile?60:80,maxTriangles:mobile?11000000:12000000,retainMilliseconds:6000,onPrepareAsset:prepareAsset,onError:(error,id)=>console.warn('[liberty tile]',id,error)});
   this.scene=privateScene;
  }
@@ -44,7 +47,7 @@ export class LibertyCityView {
    const ground=createLibertyRoads(buffer,greenery?{road:0x397d38,walk:0x397d38,greenery:true}:{});
    if(asset.bvh){const r=await fetch(new URL(asset.bvh.url,absolute));if(!r.ok)throw Error('Liberty prepared ground collision unavailable');const b=await r.arrayBuffer();if(b.byteLength!==asset.bvh.bytes||b.byteLength>64*1024*1024)throw Error('Invalid Liberty prepared collision size');await installLibertyGroundBVH(ground.groundGeometry,buffer,b);}
    await this.map.addStaticAsset(ground);
-   if(greenery){const park=createLibertyPark(ground.groundGeometry);if(park.trunks.length){await this.map.addStaticAsset(park.root);this.map.addTrunks(park.trunks);}}
+   if(greenery){const b=manifest.cartography?.bounds||manifest.bounds,park=createLibertyPark(ground.groundGeometry,300,{cityLimit:this.mobile?550:900,bounds:{minX:b.min[0]/this.worldScale,maxX:b.max[0]/this.worldScale,minZ:b.min[2]/this.worldScale,maxZ:b.max[2]/this.worldScale}});if(park.trunks.length){await this.map.addStaticAsset(park.root);this.map.addTrunks(park.trunks);}}
   }
   if(manifest.markings)await this.map.loadMarkings(manifest.markings);
   if(manifest.authoredMarkings)await this.map.loadMarkings(manifest.authoredMarkings);
@@ -74,6 +77,7 @@ export class LibertyCityView {
    this.life=new LibertyLifeRenderer(this.scene,projection);
    this.life.sync(this.actors,this.gameNow);
   }
+  this.aviation=new LibertyAviationRenderer(this.scene,this.worldScale);
   this.active=true;return manifest;
  }
  private async json(url:string,base:string,limit:number){
@@ -82,7 +86,7 @@ export class LibertyCityView {
   const text=await response.text();if(text.length>limit)throw Error('Liberty metadata exceeds memory budget');return JSON.parse(text);
  }
  sync(actors:readonly LibertyPerson[],gameNow:number){this.actors=actors;this.gameNow=gameNow;this.life?.sync(actors,gameNow);}
- update(camera:THREE.Camera,now:number,gameNow:number){this.gameNow=gameNow;this.map.update(camera,now);this.life?.update(camera,gameNow);this.metro?.update(camera,gameNow/120);}
+ update(camera:THREE.Camera,now:number,gameNow:number){this.gameNow=gameNow;this.map.update(camera,now);this.life?.update(camera,gameNow);this.metro?.update(camera,gameNow/120);this.aviation?.update(gameNow);}
  position(id:string){return this.life?.position(id)||null;}
  route(from:{x:number;y:number;z:number},to:{x:number;y:number;z:number},mode:'walk'|'car'='car'){return this.navigation?.route(from,to,mode)||[];}
  routeStatus(from:{x:number;y:number;z:number},to:{x:number;y:number;z:number},mode:'walk'|'car'='car'){return this.navigation?.routeStatus(from,to,mode)||'failed';}
@@ -102,11 +106,11 @@ export class LibertyCityView {
     if(length<.0001)return false;
     const ox=-dz/length*radius,oz=dx/length*radius;
     for(const side of [-1,0,1])for(const level of [.38,height*.75]){
-     if(this.map.segmentBlocked({x:from.x+side*ox,y:from.y+level,z:from.z+side*oz},{x:to.x+side*ox,y:to.y+level,z:to.z+side*oz}))return true;
+     if(this.map.segmentBlocked({x:from.x+side*ox,y:from.y+level,z:from.z+side*oz},{x:to.x+side*ox,y:to.y+level,z:to.z+side*oz},true))return true;
     }
     return false;
    },
   };
  }
- dispose(){this.active=false;this.metro?.dispose();this.metro=null;this.life?.dispose();this.life=null;this.navigation?.dispose();this.navigation=null;if(this.water){this.water.removeFromParent();this.water.geometry.dispose();const material=this.water.material as THREE.MeshStandardMaterial;material.map?.dispose();material.dispose();this.water=null;}this.map.dispose();}
+ dispose(){this.active=false;this.aviation?.dispose();this.aviation=null;this.metro?.dispose();this.metro=null;this.life?.dispose();this.life=null;this.navigation?.dispose();this.navigation=null;if(this.water){this.water.removeFromParent();this.water.geometry.dispose();const material=this.water.material as THREE.MeshStandardMaterial;material.map?.dispose();material.dispose();this.water=null;}this.map.dispose();}
 }

@@ -23,6 +23,6 @@ for key in ['roads','greenery']:
  for i,face in enumerate(indices):
   tr=p[face]
   if tr[:,1].max()<-.5:continue
-  fill='#426d4a' if key=='greenery' else '#333a40' if i*3<road_count else '#78817e'
+  fill='#344c32' if key=='greenery' else '#333a40' if i*3<road_count else '#78817e'
   d.polygon([point(float(v[0]),float(v[2])) for v in tr],fill=fill)
 out=root/'minimap.webp';im.save(out,format='WEBP',quality=85,method=4);m['cartography']={'url':'minimap.webp','bytes':out.stat().st_size,'bounds':b};(root/'manifest.json').write_text(json.dumps(m,indent=2));print(json.dumps({'pixels':[w,h],'bytes':out.stat().st_size}))

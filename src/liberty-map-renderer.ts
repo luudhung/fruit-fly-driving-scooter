@@ -347,14 +347,15 @@ export class LibertyMapRenderer{
  }
  private clearSupportCarry(){if(!this.supportCarry)return;this.release(this.supportCarry.resources);this.supportCarry=null;}
  /** Real imported surfaces only. Null means this position has no loaded ground. */
- groundHeight(x:number,z:number,maxY=10000):number|null{
+ groundHeight(x:number,z:number,maxY=10000,permanentOnly=false):number|null{
   this.lastGroundTileId=null;
+  this.raycaster.firstHitOnly=true;
   if(![x,z,maxY].every(Number.isFinite))return null;
   // Tile transforms are immutable and updated once when installed. Rewalking
   // the imported object hierarchy for every physics ray dominates frame time.
   this.raycaster.set(this.rayOrigin.set(x,maxY+.02,z),this.rayDirection.set(0,-1,0));this.raycaster.near=0;this.raycaster.far=Infinity;
   let height=-Infinity;
-  for(const asset of this.collisionAssets()){
+  for(const asset of permanentOnly?this.staticAssets:this.collisionAssets()){
    if(x<asset.box.min.x||x>asset.box.max.x||z<asset.box.min.z||z>asset.box.max.z)continue;
    this.hits.length=0;this.raycaster.intersectObjects(asset.collision,false,this.hits);
    for(const hit of this.hits){
@@ -367,7 +368,7 @@ export class LibertyMapRenderer{
  }
  /** Horizontal/eye-height rays supplied by the controller; endpoint contact is
   * ignored so a surface underfoot is not interpreted as an invisible wall. */
- segmentBlocked(from:Point,to:Point):boolean{
+ segmentBlocked(from:Point,to:Point,ignoreSupport=false):boolean{
   const dx=to.x-from.x,dz=to.z-from.z,length2=dx*dx+dz*dz;
   for(let x=Math.floor((Math.min(from.x,to.x)-1)/24);x<=Math.floor((Math.max(from.x,to.x)+1)/24);x++)for(let z=Math.floor((Math.min(from.z,to.z)-1)/24);z<=Math.floor((Math.max(from.z,to.z)+1)/24);z++)for(const t of this.trunks.get(`${x},${z}`)||[]){
    const f=length2?Math.max(0,Math.min(1,((t.x-from.x)*dx+(t.z-from.z)*dz)/length2)):0,y=from.y+(to.y-from.y)*f;
@@ -376,8 +377,13 @@ export class LibertyMapRenderer{
   this.rayDirection.set(to.x-from.x,to.y-from.y,to.z-from.z);const distance=this.rayDirection.length();if(distance<.01)return false;
   this.raycaster.set(this.rayOrigin.set(from.x,from.y,from.z),this.rayDirection.multiplyScalar(1/distance));this.raycaster.near=.005;this.raycaster.far=distance-.005;
   this.segmentBox.setFromPoints([this.rayOrigin,this.rayEnd.set(to.x,to.y,to.z)]).expandByScalar(.02);
+  this.raycaster.firstHitOnly=!ignoreSupport;
   for(const asset of this.collisionAssets())if(asset.box.intersectsBox(this.segmentBox)){
-   this.hits.length=0;this.raycaster.intersectObjects(asset.collision,false,this.hits);if(this.hits.some(hit=>hit.distance>.005&&hit.distance<distance-.005))return true;
+   this.hits.length=0;this.raycaster.intersectObjects(asset.collision,false,this.hits);if(this.hits.some(hit=>{
+    if(hit.distance<=.005||hit.distance>=distance-.005)return false;
+    if(ignoreSupport&&hit.face){this.normalMatrix.getNormalMatrix(hit.object.matrixWorld);this.scratch.copy(hit.face.normal).applyNormalMatrix(this.normalMatrix).normalize();if(this.scratch.y>.74)return false;}
+    return true;
+   }))return true;
   }
   return false;
  }

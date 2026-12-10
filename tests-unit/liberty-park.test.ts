@@ -11,3 +11,9 @@ test('shared tree trunks block walking and vehicle rays at scaled height without
  const map=new LibertyMapRenderer(new THREE.Scene(),{worldScale:.7});await map.load({version:1,name:'park',bounds:{min:[-10,-1,-10],max:[10,10,10]},spawn:{position:[0,1,0]},tiles:[{id:'a',url:'unused.glb',bytes:1,bounds:{min:[-10,-1,-10],max:[10,10,10]}}]},'http://example.com/map.json');
  map.addTrunks([{x:0,y:0,z:0,radius:1,height:4}]);assert.equal(map.segmentBlocked({x:-2,y:1,z:0},{x:2,y:1,z:0}),true);assert.equal(map.segmentBlocked({x:-2,y:3,z:0},{x:2,y:3,z:0}),false);assert.equal(map.segmentBlocked({x:-2,y:1,z:.8},{x:2,y:1,z:.8}),false);assert.equal(map.groundHeight(0,0,1),null);map.dispose();
 });
+
+test('city trees extend onto other real lawns while retaining just two instance batches',()=>{
+ const p:number[]=[];for(const [x0,z0]of [[980,650],[0,0],[2300,1500]])p.push(x0,5,z0,x0,5,z0+90,x0+90,5,z0,x0+90,5,z0,x0,5,z0+90,x0+90,5,z0+90);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.boundsTree=new MeshBVH(g);const {root,trunks}=createLibertyPark(g,15,{cityLimit:45});assert.ok(trunks.some(t=>t.x<90));assert.ok(trunks.some(t=>t.x>2300));assert.ok(trunks.length<=60);assert.equal(root.children.length,2);assert.ok(trunks.every(t=>t.y===5.025));
+ root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose();}});g.dispose();
+});

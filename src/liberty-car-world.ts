@@ -2,7 +2,7 @@ import {CAR_HALF_WIDTH,CAR_HALF_LENGTH,type CarWorld} from './player-car.ts';
 import {PLAYER_EYE} from './player-controller.ts';
 type Point={x:number;y:number;z:number};
 type Bounds={min:[number,number,number];max:[number,number,number]};
-export type LibertyCarSurfaces={groundHeight:(x:number,z:number,maxY:number)=>number|null;segmentBlocked:(from:Point,to:Point)=>boolean};
+export type LibertyCarSurfaces={groundHeight:(x:number,z:number,maxY:number)=>number|null;segmentBlocked:(from:Point,to:Point,ignoreSupport?:boolean)=>boolean};
 /** Imported-car physics uses the same visible mesh surfaces as walking. No
  * invisible legacy building, motorway or airport collision is consulted. */
 export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLevel=-Infinity):CarWorld{
@@ -16,9 +16,15 @@ export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLe
   clear(x,z,heading,y){
    const sin=Math.sin(heading),cos=Math.cos(heading),point=(side:number,along:number)=>({x:x+side*cos+along*sin,z:z-side*sin+along*cos});
    const corners=[point(-CAR_HALF_WIDTH,-CAR_HALF_LENGTH),point(CAR_HALF_WIDTH,-CAR_HALF_LENGTH),point(CAR_HALF_WIDTH,CAR_HALF_LENGTH),point(-CAR_HALF_WIDTH,CAR_HALF_LENGTH)];
-   for(const p of corners){const floor=ground(p.x,p.z,y);if(floor===null||Math.abs(floor-y)>.36)return false;}
+   // A car spans several metres. Its wheels must follow the ramp rather
+   // than requiring all four corners to remain within 36cm of the centre.
+   const floorAt=(p:{x:number;z:number},reach:number)=>{const floor=map.groundHeight(p.x,p.z,y+.35+reach*.65);return floor!==null&&floor>=seaLevel&&Math.abs(floor-y)<=.35+reach*.65?floor:null;};
+   const wheelFloors:number[]=[];for(const p of corners){const floor=floorAt(p,Math.hypot(p.x-x,p.z-z));if(floor===null)return false;wheelFloors.push(floor);}
+   let previousFloor:number|null=null;
+   for(let i=0;i<=6;i++){const along=-CAR_HALF_LENGTH+i*CAR_HALF_LENGTH/3,p=point(0,along),floor=i===3?y:floorAt(p,Math.abs(along));if(floor===null||previousFloor!==null&&Math.abs(floor-previousFloor)>.18+.65*CAR_HALF_LENGTH/3)return false;previousFloor=floor;}
+   if(map.segmentBlocked({x,y:y+.25,z},{x,y:y+1.5,z}))return false;
    for(const h of [.16,.65,1.1])for(let i=0;i<corners.length;i++){
-    const a=corners[i],b=corners[(i+1)%corners.length];if(map.segmentBlocked({...a,y:y+h},{...b,y:y+h}))return false;
+    const a=corners[i],b=corners[(i+1)%corners.length],next=(i+1)%corners.length;if(map.segmentBlocked({...a,y:wheelFloors[i]+h},{...b,y:wheelFloors[next]+h},true))return false;
    }
    return true;
   },
@@ -27,7 +33,7 @@ export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLe
    for(const side of [1,-1])for(const along of [0,-1.2,1.2]){
     const dx=side*(CAR_HALF_WIDTH+.85),px=x+dx*cos+along*sin,pz=z-dx*sin+along*cos;if(!inside(px,pz,.35))continue;
     const floor=map.groundHeight(px,pz,y+.4);if(floor===null||floor<seaLevel||Math.abs(floor-y)>.75)continue;
-    if(map.segmentBlocked({x,y:y+.9,z},{x:px,y:floor+.9,z:pz})||map.segmentBlocked({x,y:y+1.6,z},{x:px,y:floor+1.6,z:pz}))continue;
+    if(map.segmentBlocked({x,y:y+.9,z},{x:px,y:floor+.9,z:pz},true)||map.segmentBlocked({x,y:y+1.6,z},{x:px,y:floor+1.6,z:pz},true))continue;
     return{x:px,y:floor+PLAYER_EYE,z:pz};
    }
    return null;

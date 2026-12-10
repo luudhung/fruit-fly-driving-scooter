@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createLibertyGrassTexture,applyLibertyGrass} from './liberty-grass-material.ts';
 export class LibertyGround extends THREE.Group{
  readonly groundGeometry:THREE.BufferGeometry;
  constructor(groundGeometry:THREE.BufferGeometry){super();this.groundGeometry=groundGeometry;}
@@ -15,6 +16,7 @@ export function createLibertyRoads(buffer:ArrayBuffer,colors:{road?:number;walk?
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setIndex(new THREE.BufferAttribute(indices,1));geometry.computeVertexNormals();
  geometry.addGroup(0,roadCount,0);geometry.addGroup(roadCount,count-roadCount,1);
  const materials=[new THREE.MeshLambertMaterial({color:colors.road??0x565b5e}),new THREE.MeshLambertMaterial({color:colors.walk??0x95968f})];
+ if(colors.greenery){const texture=createLibertyGrassTexture();for(const material of materials)applyLibertyGrass(material,texture);}
  for(const material of materials)material.userData.libertyStreet=!colors.greenery;
  materials[0].userData.libertyStreetRole='road';materials[1].userData.libertyStreetRole='walk';
  // Keep one exact collision BVH, but split drawing into spatial chunks. Shared

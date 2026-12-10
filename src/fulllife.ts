@@ -85,11 +85,13 @@ import { MAP_VERSION, SKYLINE_PLOTS, SKY_LOUNGE, PETRONAS_TOWERS, WORLD_HALF, AI
 
 let libertyView:import('./liberty-city-view.ts').LibertyCityView|null=null;
 let libertyTaxi:import('./liberty-taxi.ts').LibertyTaxiController|null=null;
-const importedMapRequested=new URLSearchParams(location.search).get('map')==='liberty';
+const publicGtaOnly=import.meta.env.VITE_GTA_ONLY==='1';
+const importedMapRequested=publicGtaOnly||new URLSearchParams(location.search).get('map')==='liberty';
 const adaptiveBudget=new AdaptiveRenderBudget(70);
 const worldMapSelect=document.getElementById('world-map') as HTMLSelectElement|null;
 if(worldMapSelect){
  worldMapSelect.value=importedMapRequested?'liberty':'legacy';
+ if(publicGtaOnly){worldMapSelect.querySelector('option[value=legacy]')?.remove();worldMapSelect.disabled=true;const note=worldMapSelect.parentElement?.querySelector('.settings-note');if(note)note.textContent='Liberty City';}
  worldMapSelect.addEventListener('change',()=>{const next=new URL(location.href);if(worldMapSelect.value==='liberty')next.searchParams.set('map','liberty');else next.searchParams.delete('map');location.assign(next.href);});
 }
 const viewerBootStarted=performance.now();
@@ -853,7 +855,9 @@ function renderSnapshot(s: CivilizationSnapshot) {
   const actors=[...(s.flies||[]),...(s.cityVisitors?.visitors||[]),...(s.northF1?.foreignVisitors||[]),...(s.worldCup?.foreignVisitors||[])];
   latestFlyStates = new Map(actors.map((fly) => [fly.id, fly]));
   libertyView?.sync(actors,s.simulationAgeSeconds);
-  if(!libertyView?.active){
+  libertyView?.aviation?.sync(s.cityVisitors?.airportTraffic?.flights);
+  if(importedMapRequested)photoAlbum.sync(s.cityVisitors?.photos||[]);
+  if(!importedMapRequested){
   syncFlyMeshes(actors);
   updateHeliTourState(actors);
   updateMetroStationOccupancy(actors);
@@ -866,7 +870,7 @@ function renderSnapshot(s: CivilizationSnapshot) {
   const publicBoard=document.getElementById('public-service-activity');if(publicBoard&&s.publicServices)publicBoard.textContent=`Quân đội ${s.publicServices.army.count}/${s.publicServices.army.target} · Cảnh sát ${s.publicServices.police.count}/${s.publicServices.police.target} · ${s.publicServices.trainingFlights} chuyến huấn luyện`;
   const industryBoard=document.getElementById('industry-activity');if(industryBoard&&s.industrialEconomy)industryBoard.textContent=`Công nghiệp: ${s.industrialEconomy.companies.length}/${s.industrialEconomy.plants.length} xưởng hoạt động · ${s.industrialEconomy.delivered+(s.industrialEconomy.regionalFreight?.delivered||0)} đơn hàng đã giao · ${s.industrialEconomy.regionalFreight?.driving||0} xe tải liên vùng đang chạy`;
   const districtBoard=document.getElementById('district-economy');if(districtBoard&&s.districtEconomy)districtBoard.textContent=s.districtEconomy.map(d=>`${d.name}: ${d.residents} dân · lương ${Math.round(d.wage*100)}% · thuê nhà ${Math.round(d.housing*100)}% · không khí ${Math.round((1-d.pollution)*100)}/100`).join('\n');
-  if(!libertyView?.active){
+  if(!importedMapRequested){
   if(s.industrialEconomy)industrialVisuals.sync({...s.industrialEconomy,trucks:[...(s.international?.economy?.trucks||[]).map(t=>({...t,motionSpeed:t.speed,at:s.simulationAgeSeconds})),...s.industrialEconomy.trucks]});
   if(s.sportsLuxury){
     const roofs = new Map(BUILDINGS.map(building => [building.id, building]));
@@ -1111,7 +1115,7 @@ const residentCamera=new ResidentCamera(renderer,scene,camera,(record,origin,pho
  const previousLighting=visualLighting,previousWeather=activeWeather,previousVisualWeather=visualWeather,at=record.at%86400/3600;
  visualLighting='auto';visualWeather='auto';const photoWeather={...previousWeather,condition:record.weather||'clear',cloudCover:record.weather==='clear'?0:record.weather==='cloudy'?.4:.8,precipitation:/rain|storm/.test(record.weather||'')?.6:0};
  updateDayNight(Math.floor(at),(at%1)*60,photoWeather,Math.floor(record.at/86400));citySky.update(at,origin,photoWeather.cloudCover,Math.floor(record.at/86400));
- cityWater.update(record.at/120,visualPalette.daylight,photoWeather.cloudCover,visualPalette.zenith,visualPalette.horizon,sunDirection(at),visualPalette.sunColor);
+ if(!importedMapRequested)cityWater.update(record.at/120,visualPalette.daylight,photoWeather.cloudCover,visualPalette.zenith,visualPalette.horizon,sunDirection(at),visualPalette.sunColor);
  return()=>{visualLighting=previousLighting;visualWeather=previousVisualWeather;const hour=presentationClock.read(performance.now())%86400/3600;updateDayNight(Math.floor(hour),(hour%1)*60,previousWeather);citySky.update(renderedHour(hour),camera.position,activeWeather.cloudCover||0,Math.floor(presentationClock.read(performance.now())/86400));};
 },(scene,view)=>cityFrame.draw(scene,view));
 const photoAlbum=new ResidentPhotoAlbum(residentCamera.capture,()=>!document.hidden&&!playerCar.active);
@@ -1130,6 +1134,7 @@ function updateSocietyBoard(s:CivilizationSnapshot){
  if(sports&&s.worldCup)sports.textContent+=`\nWORLD CUP · ${s.worldCup.matches} trận · ${s.worldCup.event?.score.join('–')||'chưa bắt đầu'} · ${s.worldCup.event?.players||0} cầu thủ quốc tế · ${s.worldCup.event?.foreignFans||0}/350 khách · ${s.worldCup.event?.localFans||0}/150 cư dân · vé ${num(s.worldCup.revenue)} H$ · phí đăng cai ${num(s.worldCup.hostingRevenue)} H$`;
 }
 
+function createLegacyScene(){
 const cityRoot = new THREE.Group();
 const urbanVisuals=new UrbanWorldRenderer(cityRoot);
 const sportsVisuals=new SportsLuxuryRenderer(scene,makeCanvasSprite);
@@ -1531,9 +1536,13 @@ heliRotor.matrixAutoUpdate=true;
 heliRotorCross.matrixAutoUpdate=true;
 heliTailRotor.matrixAutoUpdate=true;
 
+return {urbanVisuals,refreshStreetSurfaceLayout,newYorkVisuals,storefrontVisuals,cityFacadeBatches,emergencyVisuals,civicVisuals,governmentVisuals,industrialVisuals,sportsVisuals,visitorVisuals,visitorAircraft,regionalAircraft,northF1Visuals,nationalDefenseVisuals,heliGuestCount,heliOccupancy,heliTarget,heliPadCenter,cityWater,metroVisuals,airportTerminalTrains,internationalVisuals,updateTrafficSignals,spaceportVisuals,updateParkWheel,aviationVisual,heliTourGroup,heliRotor,heliRotorCross,heliTailRotor};
+}
+let {urbanVisuals,refreshStreetSurfaceLayout,newYorkVisuals,storefrontVisuals,cityFacadeBatches,emergencyVisuals,civicVisuals,governmentVisuals,industrialVisuals,sportsVisuals,visitorVisuals,visitorAircraft,regionalAircraft,northF1Visuals,nationalDefenseVisuals,heliGuestCount,heliOccupancy,heliTarget,heliPadCenter,cityWater,metroVisuals,airportTerminalTrains,internationalVisuals,updateTrafficSignals,spaceportVisuals,updateParkWheel,aviationVisual,heliTourGroup,heliRotor,heliRotorCross,heliTailRotor}=importedMapRequested?{} as ReturnType<typeof createLegacyScene>:createLegacyScene();
+
 let snapshotReceivedAt=0;
 function updateMetroStationOccupancy(flies:FlyState[]){metroVisuals.syncOccupancy(flies);}
-function updateMetroTrains(now:number){if(libertyView?.active)return;metroVisuals.update(presentationClock.read(now)/Math.max(1,snapshot?.timeScale||120));airportTerminalTrains.update(presentationClock.read(now)/Math.max(1,snapshot?.timeScale||120));}
+function updateMetroTrains(now:number){if(importedMapRequested)return;metroVisuals.update(presentationClock.read(now)/Math.max(1,snapshot?.timeScale||120));airportTerminalTrains.update(presentationClock.read(now)/Math.max(1,snapshot?.timeScale||120));}
 
 // ---------- fly rendering ----------
 type FlyVisual = {
@@ -1581,7 +1590,7 @@ const residentView=new SceneViewBudget({enterDistance:360,leaveDistance:410,frus
 const airportPassengerView=new SceneViewBudget({enterDistance:1300,leaveDistance:1380,frustumMargin:18,retainedMargin:35});
 let nextResidentViewAt=0;
 const flyVisuals = new Map<string, FlyVisual>();
-governmentVisuals.setMemberPositionSource(id=>{const v=flyVisuals.get(id);return v?.group.visible?v.current:null;});
+governmentVisuals?.setMemberPositionSource(id=>{const v=flyVisuals.get(id);return v?.group.visible?v.current:null;});
 const residentBodies=new InstancedResidents(scene,640);
 const flyPickables=residentBodies.pickables;
 
@@ -1700,7 +1709,7 @@ function updateDayNight(hour: number, minute: number, weather: WeatherState = {}
   sun.position.copy(sunDirection(t)).multiplyScalar(400);
   sunFill.color.copy(palette.fill);sunFill.intensity=(.12+daylight*.34)*(1-cloud*.35);
   moon.intensity=.16+night*.65*(1-cloud*.28);
-  if(!libertyView?.active){cityFacadeBatches.setNight(night);updateLandmarkLighting(night);internationalVisuals.updateLighting(night);updatePetronasLighting(night);updateKhalifaLighting(night);updateBridgeLighting(night);updateRoadLighting(night);
+  if(!importedMapRequested){cityFacadeBatches.setNight(night);updateLandmarkLighting(night);internationalVisuals.updateLighting(night);updatePetronasLighting(night);updateKhalifaLighting(night);updateBridgeLighting(night);updateRoadLighting(night);
   for(const material of windowMaterials)material.color.setScalar(.72+night*.28);}
   if(libertyView?.active){
    (scene.fog as THREE.Fog).near=3000;(scene.fog as THREE.Fog).far=11000;
@@ -1748,6 +1757,7 @@ function leavePlayerCar(){
  cameraSprint.reset();player.resetInput();syncCarButton();return true;
 }
 playerCarButton?.addEventListener("click",()=>{
+ if(importedMapRequested&&!libertyView?.active)return;
  if(residentEyeSession.actorId)leaveResidentEyes();
  if(playerCar.active){leavePlayerCar();return;}
  followSelected=false;cameraSprint.reset();player.resetInput();playerCar.enter();player.flying=false;
@@ -2003,6 +2013,7 @@ function animate(now = performance.now()) {
     citySky.update(renderedHour(visualHour),camera.position,activeWeather.cloudCover||0,Math.floor(gameNow/86400));
     finishCityFrame(now,frameWorkStarted);return;
   }
+  if(importedMapRequested){citySky.update(12,camera.position,0,0);finishCityFrame(now,frameWorkStarted);return;}
   const signalSeconds=gameNow/Math.max(1,snapshot?.timeScale||120);
   if(Math.floor(signalSeconds)!==lastSignalSecond){lastSignalSecond=Math.floor(signalSeconds);updateTrafficSignals(signalSeconds);}
   if(now>=nextResidentViewAt){nextResidentViewAt=now+180;syncFlyMeshes([...latestFlyStates.values()]);}
@@ -2109,22 +2120,22 @@ function finishCityFrame(now:number,frameWorkStarted:number){
     renderer.domElement.dataset.drawCalls=String(renderer.info.render.calls);
     renderer.domElement.dataset.residentVisuals=String(libertyView?.active?libertyView.life?.stats.people||0:flyVisuals.size);
     renderer.domElement.dataset.carVisuals=String(libertyView?.active?libertyView.life?.stats.cars||0:personalCars.stats.cached);
-    renderer.domElement.dataset.activeFacadeInstances=String(cityFacadeBatches.viewStats.activeInstances);
-    renderer.domElement.dataset.metroVisibleInstances=String(metroVisuals.stats.visibleStaticInstances);
-    renderer.domElement.dataset.metroVisibleTrains=String(libertyView?.active?libertyView.metro?.stats.visibleTrains||0:metroVisuals.stats.visibleTrains);
+    renderer.domElement.dataset.activeFacadeInstances=String(cityFacadeBatches?.viewStats.activeInstances||0);
+    renderer.domElement.dataset.metroVisibleInstances=String(metroVisuals?.stats.visibleStaticInstances||0);
+    renderer.domElement.dataset.metroVisibleTrains=String(libertyView?.active?libertyView.metro?.stats.visibleTrains||0:metroVisuals?.stats.visibleTrains||0);
     if(libertyView?.active){
       const budget=adaptiveBudget.sample({...stats,cpuMs,gpuMs,loading:libertyView.map.stats.loadingTiles>0,now});
       if(budget){libertyView.map.setDetailScale(budget.detailScale);renderer.setPixelRatio(renderPixelRatio());renderer.setSize(innerWidth,innerHeight);cityFrame.resize();}
       renderer.domElement.dataset.mapTiles=String(libertyView.map.stats.loadedTiles);
       renderer.domElement.dataset.metroPassengers=String(libertyView.life?.stats.metroPassengers||0);renderer.domElement.dataset.mapResidents=String(libertyView.life?.stats.actors||0);renderer.domElement.dataset.mapTravelling=String(libertyView.life?.stats.travelling||0);renderer.domElement.dataset.mapUnreachable=String(libertyView.life?.stats.unreachable||0);renderer.domElement.dataset.metroLines=String(libertyView.metro?.stats.lines||0);renderer.domElement.dataset.metroStations=String(libertyView.metro?.stats.stations||0);renderer.domElement.dataset.metroInterchanges=String(libertyView.metro?.stats.interchanges||0);
+      renderer.domElement.dataset.airportPlanes=String(libertyView.aviation?.visible||0);
       renderer.domElement.dataset.mapGpuMiB=(libertyView.map.stats.residentBytes/1048576).toFixed(1);
     }
     renderer.domElement.dataset.frameCpuMs=cpuMs.toFixed(2);renderer.domElement.dataset.frameGpuMs=gpuMs===null?'unavailable':gpuMs.toFixed(2);renderer.domElement.dataset.triangles=String(renderer.info.render.triangles);
   }
 }
 async function loadImportedCity(){
-  // The legacy map remains the default and its source/assets are never removed.
-  // An explicit map URL selects this isolated preview until its full audit passes.
+  // Production constructs only GTA scenery; the legacy scene factory stays in source.
   if(!importedMapRequested)return;
   const loading=document.createElement('div');
   loading.textContent='Đang tải Liberty City…';
@@ -2147,6 +2158,7 @@ async function loadImportedCity(){
     libertyView=view;view.map.root.visible=false;
     const manifest=await view.load();
     view.sync([...latestFlyStates.values()],snapshot?.simulationAgeSeconds||0);
+    view.aviation?.sync(snapshot?.cityVisitors?.airportTraffic?.flights);
     // Detach old render objects to avoid traversing their matrices every frame.
     // Only GPU resources are released; all legacy source/map files stay intact.
     const retired:THREE.Object3D[]=[];
@@ -2170,8 +2182,8 @@ async function loadImportedCity(){
     loading.remove();
   }catch(error){
     console.error('[Liberty City preview]',error);libertyView?.dispose();libertyView=null;
-    loading.textContent='Chưa tải được bản GTA IV · City cũ vẫn được giữ nguyên';
-    renderer.domElement.dataset.cityMap='legacy';
+    loading.textContent='Chưa tải được Liberty City · Tải lại trang để thử lại';
+    renderer.domElement.dataset.cityMap='load-error';
     window.setTimeout(()=>loading.remove(),10000);
   }
 }

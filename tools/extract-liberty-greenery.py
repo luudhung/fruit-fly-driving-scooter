@@ -14,7 +14,7 @@ for tile,objects in exporter.groups.items():
  triangles=[]
  for obj in objects:
   mesh=exporter.meshblocks[obj['mesh']];exporter.scope(obj['mesh']);count=exporter.b.read(mesh,'totcol');mats=exporter.block_array(exporter.b.read(mesh,'mat'),'<u8',count).tolist() if count else []
-  eligible={i:names.get(a,'') for i,a in enumerate(mats) if re.search(r'grass|lawn|turf',names.get(a,''),re.I) and not re.search(r'glue|leaf|decal|edge|blend|curb|weed|cutout|test|rock|painting',names.get(a,''),re.I)}
+  eligible={i:names.get(a,'') for i,a in enumerate(mats) if re.search(r'grass|lawn|turf',names.get(a,''),re.I) and not re.search(r'glue|leaf|decal|edge|blend|curb|weed|cutout|test|rock|painting|grass[y_]*(?:road|path)',names.get(a,''),re.I)}
   if obj['name'].startswith('parkpiece'):
    eligible.update({i:names.get(a,'') for i,a in enumerate(mats) if names.get(a,'').lower()=='hash_edb1c264'})
   if not eligible:continue
