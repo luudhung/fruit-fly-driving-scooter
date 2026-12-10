@@ -53,3 +53,9 @@ test('checkpoint flat-record decoding retains escapes, exact receipt paths and c
  }
  await assert.rejects(readJsonStream(pieces('{"state":{"rows":[{"id":1,}]}}',1024),{nativeRecords:true}),SyntaxError);
 });
+
+test('bounded nested records and shared string values keep exact private values across chunk boundaries',async()=>{
+ const state={worldId:'W',flies:Array.from({length:30},(_,i)=>({id:'R'+i,alive:true,brain:{id:'B'+i,memory:[{text:'a repeated private memory { \\" }',value:i/7}]},name:'Cư dân 🌈',health:88})),event:{guests:Array.from({length:40},(_,i)=>({id:'G'+i,brain:{reward:i/9},visits:[{name:'Công viên',at:123.123456789}]}))}};
+ const text=JSON.stringify({observer:{note:'unchanged'},state});for(const width of [1,97,65536]){let header=0,actors=0;const result=await readJsonStream(pieces(text,width),{nativeRecords:true,nativeObjects:true,internStrings:true,onContainer(path){if(path.join('.')==='state.flies')header++;},onValue(path){if(path.length===3&&path[0]==='state'&&path[1]==='flies')actors++;}});assert.deepEqual(result,{observer:{note:'unchanged'},state});assert.equal(header,1);assert.equal(actors,30);}
+ await assert.rejects(readJsonStream(pieces('{"state":{"rows":[{"id":1,"nested":[1,]}]}}',65536),{nativeObjects:true,internStrings:true}),SyntaxError);
+});

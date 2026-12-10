@@ -46,16 +46,19 @@ export function jsonValueStream(value){
 /** Incrementally decode ordinary JSON, including legacy unbroken world headers.
  * Only one scalar token is retained as text. Ignored root projections never
  * allocate their object graph; nesting, delimiters and strings remain checked. */
-export async function readJsonStream(stream,{skipRootKeys=[],keepRootKeys=null,stopBeforeRootKey=null,nativeRecords=false,onContainer=()=>{},onValue=()=>{},onChunk=()=>{},afterChunk=()=>{}}={}){
+export async function readJsonStream(stream,{skipRootKeys=[],keepRootKeys=null,stopBeforeRootKey=null,nativeRecords=false,nativeObjects=false,internStrings=false,onContainer=()=>{},onValue=()=>{},onChunk=()=>{},afterChunk=()=>{}}={}){
  const ignored=new Set(skipRootKeys),kept=keepRootKeys&&new Set(keepRootKeys),stop=Symbol('partial JSON header'),stack=[];let result,rootSet=false,done=false,bytes=0;
  let mode=null,parts=[],escaped=false,unicodeLeft=0,retain=true,scalar='';
- const decoder=new TextDecoder();
+ const decoder=new TextDecoder(),strings=internStrings?new Map():null;
+ const sharedString=v=>{if(!strings||v.length<4||v.length>4096)return v;const previous=strings.get(v);if(previous!==undefined)return previous;if(strings.size<131072)strings.set(v,v);return v;};
+ function shareRecord(value){if(typeof value==='string')return sharedString(value);if(value&&typeof value==='object')for(const key of Object.keys(value))value[key]=shareRecord(value[key]);return value;}
  const fail=()=>{throw SyntaxError('Invalid streamed JSON');};
  const parent=()=>stack.at(-1);
  const ignores=f=>stack.length===1&&f.kind==='object'&&(ignored.has(f.key)||kept&&!kept.has(f.key));
  const willSkip=()=>{const f=parent();return Boolean(f&&(f.skip||f.phase==='value'&&ignores(f)));};
  const pathFor=f=>f.kind==='array'?[...f.path,f.count]:[...f.path,f.key];
  function attach(value,container=false){
+  if(strings&&typeof value==='string')value=sharedString(value);
   const f=parent();let path=[];
   if(!f){if(rootSet)fail();rootSet=true;result=value;}
   else{
@@ -120,6 +123,17 @@ export async function readJsonStream(stream,{skipRootKeys=[],keepRootKeys=null,s
    if(i>=text.length)break;
    const c=text[i++];if(c===' '||c==='\t'||c==='\r'||c==='\n')continue;if(done)fail();
    if(c==='"'){mode='string';parts=[];escaped=false;unicodeLeft=0;retain=!willSkip()&&!parent()?.skip;continue;}
+   if(c==='{'&&nativeObjects&&stack.length>=2&&!willSkip()){
+    // Parse one bounded complete nested record natively. V8 can retain compact
+    // object shapes instead of allocating a dictionary table per guest/brain.
+    // Callers opt in only when descendant callbacks are unnecessary.
+    let quoted=false,escape=false,end=0,depth=1;
+    for(let j=i;j<Math.min(text.length,i+65536);j++){
+     const q=text[j];if(quoted){if(escape)escape=false;else if(q==='\\')escape=true;else if(q==='"')quoted=false;continue;}
+     if(q==='"')quoted=true;else if(q==='{'||q==='['){depth++;if(depth+stack.length>256)throw RangeError('JSON nesting exceeds bounds');}else if(q==='}'||q===']'){if(--depth===0){end=j+1;break;}}
+    }
+    if(end){attach(strings?shareRecord(JSON.parse(text.slice(i-1,end))):JSON.parse(text.slice(i-1,end)));i=end;continue;}
+   }
    if(c==='{'&&nativeRecords&&stack.length>=2&&!willSkip()){
     // Optional checkpoint fast path. Flat records have no descendant container
     // callbacks; their complete record still emits onValue at its exact path.
@@ -128,7 +142,7 @@ export async function readJsonStream(stream,{skipRootKeys=[],keepRootKeys=null,s
      const q=text[j];if(quoted){if(escape)escape=false;else if(q==='\\')escape=true;else if(q==='"')quoted=false;continue;}
      if(q==='"')quoted=true;else if(q==='{'||q==='[')break;else if(q==='}'){end=j+1;break;}
     }
-    if(end){attach(JSON.parse(text.slice(i-1,end)));i=end;continue;}
+    if(end){attach(strings?shareRecord(JSON.parse(text.slice(i-1,end))):JSON.parse(text.slice(i-1,end)));i=end;continue;}
    }
    if('{[}]:,'.includes(c)){token(c);continue;}
    if(c==='-'||c>='0'&&c<='9'||'tfn'.includes(c)){mode='scalar';scalar=c;continue;}fail();

@@ -36,8 +36,8 @@ export function localHostClaimStream(state,lease){
  const {flies,locations,...world}=state;
  return jsonValueStream({granted:true,lease,state:{...world,flies:flies.filter(f=>f.alive)}});
 }
-/** The live document is immutable while it is owned by a device; export streams
- * read that accepted step, without materializing a second complete JSON string. */
+/** Encode the accepted private step in bounded JSON chunks. Adapters holding a
+ * mutable document keep their mutation lock until its encoding has completed. */
 export function localHostCheckpointStream(state,metadata){
  const {locations,...world}=state;
  return jsonValueStream({...metadata,state:world});
@@ -45,7 +45,7 @@ export function localHostCheckpointStream(state,metadata){
 export async function readLocalHostCheckpoint(stream,onProgress=()=>{},{includeObserver=true,onState=()=>{}}={}){
  let header=false;
  const envelope=await readJsonStream(stream,{
-  nativeRecords:true,
+  nativeRecords:true,nativeObjects:true,internStrings:true,
   skipRootKeys:includeObserver?[]:['observer'],
   onContainer(path,value,bytes){
    if(path.length===2&&path[0]==='state'&&path[1]==='flies'){

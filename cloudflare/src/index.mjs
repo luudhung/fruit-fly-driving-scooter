@@ -421,7 +421,7 @@ export class CivilizationWorld extends DurableObject {
       const stream=checkpoint?request.body.pipeThrough(new DecompressionStream('gzip')):request.body;
       let bytes=0;const limit=checkpoint?12*1024*1024:4096;
       const bounded=stream.pipeThrough(new TransformStream({transform(chunk,controller){bytes+=chunk.byteLength;if(bytes>limit)throw Error('local request too large');controller.enqueue(chunk);}}));
-      body=await readJsonStream(bounded,{nativeRecords:checkpoint});
+      body=await readJsonStream(bounded,{nativeRecords:checkpoint,nativeObjects:checkpoint,internStrings:checkpoint});
       if(checkpoint&&body.observer)body.observer=validateCheckpointObserver(body.observer);
     }catch(error){
       if(checkpoint){this.lastCheckpointError={at:Date.now(),error:String(error)};console.warn(JSON.stringify({event:'local_checkpoint_decode_rejected',...this.lastCheckpointError}));}

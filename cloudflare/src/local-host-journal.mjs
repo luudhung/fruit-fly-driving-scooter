@@ -40,7 +40,7 @@ export async function loadLocalHostJournal(storage,base,baseSavedAtMs=0,onStage=
  overlay=null;parts.length=0;
  for(const entry of meta.entries){
   const packed=await storage.get(entry.key,{noCache:true});if(!packed)throw Error('missing local save delta');
-  const delta=await readJsonStream(unpack(packed),{skipRootKeys:includeObserver?[]:['observer']});
+  const delta=await readJsonStream(unpack(packed),{nativeRecords:true,nativeObjects:true,internStrings:true,skipRootKeys:includeObserver?[]:['observer']});
   if(delta.baseSequence!==sequence||delta.sequence!==sequence+1)throw Error('non-contiguous local save journal');
   viewLocalDelta(document,delta.patch);document=commitLocalDelta(document,delta.patch);sequence=delta.sequence;if(includeObserver)observer=delta.observer||observer;onStage('delta applied',{sequence});
  }
