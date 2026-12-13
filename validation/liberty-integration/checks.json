@@ -39,6 +39,16 @@
       "suite": "Cloudflare observer fixture",
       "passed": 7,
       "failed": 0
+    },
+    {
+      "suite": "final private-brain boundary save regression",
+      "passed": 96,
+      "failed": 0
+    },
+    {
+      "suite": "compact asset tests included in CI unit glob",
+      "passed": 19,
+      "failed": 0
     }
   ],
   "broadRuns": [

@@ -61,7 +61,7 @@ function flatRecords(value){
  const packed=[3,keys,rows];return JSON.stringify(packed).length+32<JSON.stringify([0,value]).length?packed:null;
 }
 function compactRoutes(patch,path=[]){
- if(!patch)return patch;if(patch[0]===0)return routeFields.has(path.at(-1))?flatRecords(patch[1])||patch:patch;
+ if(!patch||path.at(-1)==='brain')return patch;if(patch[0]===0)return routeFields.has(path.at(-1))?flatRecords(patch[1])||patch:patch;
  if(patch[0]===1)return[1,patch[1].map(([k,p])=>[k,compactRoutes(p,[...path,k])]),patch[2]];
  if(patch[0]===2)return[2,patch[1],patch[2].map(([i,p])=>[i,compactRoutes(p,[...path,i])])];return patch;
 }
