@@ -1,5 +1,14 @@
 # Liberty City integration — active work, 2026-12-13
 
+Latest staged simulation evidence: `validation/liberty-integration/native-facilities/`.
+All 1,050 source routines completed a mechanical/financial 24-hour audit with
+865 workplace assignments, 863 physical workers, 843 wage recipients and 881
+actual metro boardings. Money is conserved including one settled death estate.
+The new 15× physiology calibration and source facilities remain unactivated;
+24 contracts have no reachable worksite, and global lifecycle/car/server migration
+are still unfinished. User priority is now complete code geometry and iPad loading;
+do not activate native simulation merely because this partial audit passes.
+
 The user's goal is to finish the full living, source-faithful city and deploy it.
 The verified code checkpoint `165400b` is now an **incremental production release**
 (13 December, 15:20 UTC), not a completed procedural rebuild. Do not reset/reseed

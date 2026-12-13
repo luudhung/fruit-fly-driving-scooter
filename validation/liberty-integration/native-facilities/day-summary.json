@@ -1,0 +1,70 @@
+{
+  "status": "passed-staged-native-day-mechanical-and-money-checks",
+  "productionTouched": false,
+  "release": "5f8bb748e5c8642b",
+  "population": 1050,
+  "migration": {
+    "migrated": 1050,
+    "deferred": 0,
+    "unmapped": 0,
+    "retiredSiteHomeHandover": 5,
+    "assignedHouseholds": 1050
+  },
+  "employment": {
+    "assigned": 865,
+    "unavailable": 24,
+    "unavailableByContract": {
+      "riverside-hotel": 3,
+      "marina-bay": 5,
+      "school": 2,
+      "power": 2,
+      "clinic": 1,
+      "heliport": 1,
+      "military-base": 5,
+      "hospital-central": 1,
+      "island-airport": 3,
+      "island-resort": 1
+    },
+    "deferred": 0,
+    "sharedCompanySitesInThisFixture": 0
+  },
+  "day": {
+    "gameSeconds": 86400,
+    "timeScale": 15,
+    "ticks": 6048000,
+    "livingAtEnd": 1049,
+    "workersWithPhysicalWork": 863,
+    "residentsPaid": 843,
+    "residentsWhoSlept": 1040,
+    "arrivals": 4935,
+    "metroBoardings": 881,
+    "metroTransfers": 291,
+    "unsettledEstates": 0,
+    "finiteMoney": {
+      "before": 8515356.349759221,
+      "after": 8515356.349759215,
+      "netExternal": 0,
+      "printed": 0,
+      "error": -5.587935447692871e-09
+    },
+    "noTeleportOrBrainReplacementChecks": "passed",
+    "milliseconds": 2190699.088916
+  },
+  "focusedTests": {
+    "passed": 214,
+    "failed": 0
+  },
+  "scope": "All migrated synthetic resident routines for 24 game hours on source geography. Optional actual source facility sampling and utility finance are enabled; other global services, social/birth lifecycle and host restore remain unactivated.",
+  "globalNativeTickActivated": false,
+  "remaining": [
+    "24 existing employment contracts have no verified reachable source worksite; no phantom workplace is created.",
+    "Global social/birth/facility lifecycle, native car/curb trips and host restore are still unactivated.",
+    "The source day took 36.5 minutes offline, so full scheduling/routing performance still needs work.",
+    "Browser, physical iPad, 3000 citywide actors and Cloudflare 128 MiB are not established by this test."
+  ],
+  "geographyFingerprints": {
+    "navigation": "e9ee1b10a220257cdb3e9f36bc98f101977c7b709b87c048a05d7c3f8ead11fe",
+    "catalog": "adfa0bfa43b008b30afff1ea4dee071ae22d20a4ee9a79375d728f8ad62e333b",
+    "buildingBounds": "db1d0a1f6de96e7418b710f98772be150821d5b2f9eeaaefc3a9655638bac055"
+  }
+}
