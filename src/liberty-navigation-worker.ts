@@ -5,6 +5,7 @@ import{LibertyRoadRepairs}from'./liberty-road-repairs.ts';
 import{createLibertyAnchorAccess,type LibertyAnchorAccessData}from'../worker/liberty-anchor-access.mjs';
 import{buildLibertyRoutingTables,createLibertyTableNavigation,routingTableIndex,routingTableNode}from'../worker/liberty-routing-tables.mjs';
 import{readLibertyRoutingSource}from'./liberty-routing-source.ts';
+import{mergeLibertyMetroAccess}from'../worker/liberty-metro-access.mjs';
 let roadFloor:Awaited<ReturnType<typeof loadLibertyRouteSurfaces>>|null=null,worldScale=1;
 import {unpackLibertyGraph,libertyGraphFromSurfaces,type LibertyPoint} from '../worker/liberty-world.mjs';
 let navigation:ReturnType<typeof createLibertyTableNavigation>|null=null;
@@ -17,7 +18,7 @@ port.onmessage=async({data})=>{
    const accessReady=data.anchorAccessURL?readLibertyCompactResponse(await fetch(data.anchorAccessURL),{maxStoredBytes:4*1024*1024,maxDecodedBytes:4*1024*1024}).then(b=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b)) as LibertyAnchorAccessData):null;void accessReady?.catch(()=>{});
    const floorReady=data.surfaces?loadLibertyRouteSurfaces({...data.surfaces,...(repairs?{repairs:repairs.data}:{})}):null;worldScale=data.surfaces?.worldScale||1;
    void floorReady?.catch(()=>{});
-   let tables:ReturnType<typeof buildLibertyRoutingTables>;const accessData=await accessReady;
+   let tables:ReturnType<typeof buildLibertyRoutingTables>;const originalAccess=await accessReady,accessData=originalAccess?mergeLibertyMetroAccess(originalAccess):null;
    if(data.url){
     const url=new URL(data.url);if(!['https:','http:'].includes(url.protocol))throw Error('Unsupported navigation URL');
     const loaded=await readLibertyRoutingSource(await fetch(url),{extraEdges:get=>repairs?.edgesFor(get)||[]},{expectedFingerprint:accessData?.fingerprints.navigation});

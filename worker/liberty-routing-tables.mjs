@@ -73,6 +73,9 @@ export function createLibertyTableNavigation(t,{anchorDistance=30,levelTolerance
  // Facility eligibility must use the same approved endpoint choices as route(),
  // rather than nearest(), which intentionally also supports dynamic positions.
  function anchors(p,mode='walk',{verifiedOnly=false}={}){return access(p,mode,verifiedOnly).filter(c=>verify(p,c.node,mode)).map(c=>({...c.node,distance:c.distance,component:String(t.components[mode][c.index])}));}
+ // Diagnosis only: these are not approved access legs. The offline compiler
+ // checks their full floor/body corridor before adding an explicit policy row.
+ function candidateAnchors(p,mode='walk'){return candidates(p,mode).map(c=>({...c.node,distance:c.distance,component:String(t.components[mode][c.index])}));}
  function route(from,to,mode='walk'){
   const starts=access(from,mode),ends=access(to,mode);if(!starts.length||!ends.length)return[];const a={x:from.x,y:Number.isFinite(from.y)?from.y:starts[0].node.y,z:from.z},b={x:to.x,y:Number.isFinite(to.y)?to.y:ends[0].node.y,z:to.z},pairs=[];
   for(const s of starts)for(const e of ends)if(t.components[mode][s.index]===t.components[mode][e.index])pairs.push({s,e,cost:s.distance+e.distance+(mode==='walk'&&s.node.modes.includes('car')?6:0)+(mode==='walk'&&e.node.modes.includes('car')?6:0)});
@@ -90,5 +93,5 @@ export function createLibertyTableNavigation(t,{anchorDistance=30,levelTolerance
    const result=[a,...path,b].filter((p,i,all)=>!i||dist(p,all[i-1])>.001);if(result.some((p,i)=>i&&!verify(result[i-1],p,mode)))continue;return result.map(p=>({...p,mode,stage:mode==='walk'?'sidewalk':'road'}));
   }return[];
  }
- return{route,nearest,anchors,nodeById(id){const index=routingTableIndex(t,id);return index<0?null:node(index);},stats:()=>({nodes:n,edges:t.edges,cachedRoutes:cache.size,cachedPoints,components:t.componentCounts,largestComponentNodes:t.largestComponentNodes,componentRejections,searchExpansions,tableBytes:t.byteLength,searchBytes:costs.byteLength+parents.byteLength+parentArcs.byteLength+seen.byteLength+closed.byteLength})};
+ return{route,nearest,anchors,candidateAnchors,nodeById(id){const index=routingTableIndex(t,id);return index<0?null:node(index);},stats:()=>({nodes:n,edges:t.edges,cachedRoutes:cache.size,cachedPoints,components:t.componentCounts,largestComponentNodes:t.largestComponentNodes,componentRejections,searchExpansions,tableBytes:t.byteLength,searchBytes:costs.byteLength+parents.byteLength+parentArcs.byteLength+seen.byteLength+closed.byteLength})};
 }

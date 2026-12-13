@@ -41,6 +41,9 @@ export class LibertyCityView {
  private actors:readonly LibertyPerson[]=[];
  private readonly mobile:boolean;
  private gameNow=0;
+ private timeScale=120;
+ private lifeProjection:LibertyLifeProjection|null=null;
+ private metroPlanner:LibertyMetroJourneyPlanner|null=null;
  private residentCamera:{target:THREE.Vector3;offset:THREE.Vector3;at:number}|null=null;
  private navigation:LibertyNavigationClient|null=null;
  private tunnelRouting:LibertyTunnelRouting|null=null;
@@ -107,12 +110,12 @@ export class LibertyCityView {
    onProgress?.('navigation');const navigation=graph||new LibertyNavigationClient(undefined,{worldScale:this.worldScale,maxCachedRoutes:4096,maxCachedPoints:200000});this.navigation=navigation;
    const navigationURL=typeof source==='string'?source:typeof source.url==='string'?source.url:null;
    if(navReady)await navReady;else await navigation.load(navigationURL?{url:new URL(navigationURL,absolute).href}:{graph:source});
-   const metro=this.services?new LibertyMetroJourneyPlanner(this.services,this.worldScale,(a,b)=>navigation.route(a,b,'walk')):undefined;
+   const metro=this.services?new LibertyMetroJourneyPlanner(this.services,this.worldScale,(a,b)=>navigation.route(a,b,'walk'),undefined,this.timeScale,manifest.release):undefined;this.metroPlanner=metro||null;
    const facilityPools:Record<string,string[]>={};for(const [id,physical]of Object.entries(this.services?.bindings||{})){const kind=this.services?.landmarks.find(l=>l.entranceId===physical)?.kind;if(kind&&/hospital|police|fire|harbor|cargo|tennis|prison|stadium|airport/.test(kind))facilityPools[id]=this.services!.landmarks.filter(l=>l.kind===kind).map(l=>l.entranceId);}
    if(manifest.buildingUses)this.buildingDirectory=new LibertyBuildingDirectory(parseLibertyBuildingUses(await this.json(manifest.buildingUses.url,absolute,8*1024*1024)),entrances);
    const legacyLocations=manifest.buildingUses?[]:(await import('../worker/city-map.mjs')).LOCATIONS;
-   const projection=new LibertyLifeProjection({buildingDirectory:this.buildingDirectory||undefined,entrances,facilityPools,navigation:{route:(a,b,mode)=>this.residentRoute(a,b,mode),routeStatus:(a,b,mode)=>this.tunnelRouting?.status(a,b,mode)||this.navigation?.routeStatus(a,b,mode,mode!=='walk')||'failed'},bindings:this.services?.bindings,metro,neighborhoodLife:true,localFacilities:legacyLocations.filter(l=>(/cafe|market|grocery|bakery|restaurant|corner-shop|office|school|library|gym|arcade|music|nightclub|tea-house|park/.test(l.id)||['job','country-work','production','industrial','storefront','wellness'].includes(l.type))&&!/(?:airport|stadium|f1|prison|space|military|power|police|hospital|fire)/.test(l.id)).map(l=>l.id)});
-   this.life=new LibertyLifeRenderer(this.scene,projection,{personScale:1,prioritizeResidents:true,maxPeople:this.mobile?320:500,maxCars:this.mobile?240:400,projectionBudget:this.mobile?24:36});
+   const projection=new LibertyLifeProjection({timeScale:this.timeScale,buildingDirectory:this.buildingDirectory||undefined,entrances,facilityPools,navigation:{route:(a,b,mode)=>this.residentRoute(a,b,mode),routeStatus:(a,b,mode)=>this.tunnelRouting?.status(a,b,mode)||this.navigation?.routeStatus(a,b,mode,mode!=='walk')||'failed'},bindings:this.services?.bindings,metro,neighborhoodLife:true,localFacilities:legacyLocations.filter(l=>(/cafe|market|grocery|bakery|restaurant|corner-shop|office|school|library|gym|arcade|music|nightclub|tea-house|park/.test(l.id)||['job','country-work','production','industrial','storefront','wellness'].includes(l.type))&&!/(?:airport|stadium|f1|prison|space|military|power|police|hospital|fire)/.test(l.id)).map(l=>l.id)});
+   this.lifeProjection=projection;this.life=new LibertyLifeRenderer(this.scene,projection,{personScale:1,prioritizeResidents:true,maxPeople:this.mobile?320:500,maxCars:this.mobile?240:400,projectionBudget:this.mobile?24:36});
    this.life.sync(this.actors,this.gameNow);
   }
   this.aviation=new LibertyAviationRenderer(this.scene,this.worldScale,this.services?.airport);
@@ -123,8 +126,8 @@ export class LibertyCityView {
   const bytes=await readLibertyCompactResponse(response,{maxStoredBytes:limit,maxDecodedBytes:limit});
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  }
- sync(actors:readonly LibertyPerson[],gameNow:number){this.actors=actors;this.gameNow=gameNow;this.life?.sync(actors,gameNow);}
- update(camera:THREE.Camera,now:number,gameNow:number){this.gameNow=gameNow;this.map.update(camera,now);this.life?.update(camera,gameNow);this.metro?.update(camera,gameNow/120);this.railway?.update(camera,gameNow/120);this.aviation?.update(gameNow);}
+ sync(actors:readonly LibertyPerson[],gameNow:number,timeScale=120){if(!Number.isFinite(timeScale)||timeScale<=0)throw Error('Invalid city clock');this.timeScale=timeScale;this.lifeProjection?.setTimeScale(timeScale);this.metroPlanner?.setTimeScale(timeScale);this.actors=actors;this.gameNow=gameNow;this.life?.sync(actors,gameNow);}
+ update(camera:THREE.Camera,now:number,gameNow:number){this.gameNow=gameNow;this.map.update(camera,now);this.life?.update(camera,gameNow);this.metro?.update(camera,gameNow/this.timeScale);this.railway?.update(camera,gameNow/this.timeScale);this.aviation?.update(gameNow);}
  position(id:string){return this.life?.position(id)||null;}
  residentViewpoint(target:THREE.Vector3){
   const cached=this.residentCamera,now=performance.now();

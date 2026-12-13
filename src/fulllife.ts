@@ -736,6 +736,7 @@ function renderSnapshot(s: CivilizationSnapshot) {
   presentationClock.setLocalMode(s.runtime?.platform==='browser-worker');
   if(!presentationClock.accept(s.simulationAgeSeconds,performance.now(),s.timeScale||120))return;
   snapshot = s;
+  const clockScale=document.getElementById('city-time-scale');if(clockScale)clockScale.textContent=`1 giây thật = ${s.timeScale||120} giây trong thành phố`;
   militaryCrewShips.clear();for(const ship of s.publicServices?.military?.ships||[])for(const id of ship.crewIds)militaryCrewShips.set(id,ship);
   snapshotReceivedAt=performance.now();
   const neuralLive = Boolean(s.neuralBridge?.allBrainsReady && s.neuralBridge?.independentDynamicState);
@@ -856,7 +857,7 @@ function renderSnapshot(s: CivilizationSnapshot) {
 
   const actors=[...(s.flies||[]),...(s.cityVisitors?.visitors||[]),...(importedMapRequested?[]:s.northF1?.foreignVisitors||[]),...(importedMapRequested?[]:s.worldCup?.foreignVisitors||[])];
   latestFlyStates = new Map(actors.map((fly) => [fly.id, fly]));
-  libertyView?.sync(actors,s.simulationAgeSeconds);
+  libertyView?.sync(actors,s.simulationAgeSeconds,s.timeScale||120);
   libertyView?.aviation?.sync(s.cityVisitors?.airportTraffic?.flights);
   if(importedMapRequested)photoAlbum.sync(s.cityVisitors?.photos||[]);
   if(!importedMapRequested){

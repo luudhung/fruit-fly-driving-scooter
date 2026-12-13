@@ -1,0 +1,14 @@
+{
+  "status": "passed-focused-staged-checkpoint",
+  "focusedTests": 180,
+  "focusedFailures": 0,
+  "build": "passed-typecheck-and-current-map-build",
+  "sourceTrains": 50,
+  "trainsPerLinePerDirection": 5,
+  "sourceSpeed": 21,
+  "nativeClock": 15,
+  "globalNativeLifecycleActivated": false,
+  "productionDeploy": false,
+  "populationCapacity": "failed-save-and-planning-budget-see-population-capacity-failure.json",
+  "knownBroadSuiteFailures": "Six pre-existing reference-city cases recorded in earlier integration checks; no full-suite pass is claimed."
+}

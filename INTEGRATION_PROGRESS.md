@@ -264,6 +264,78 @@ old map releases. No production world or deploy was accessed. Next work remains
 canonical source metro/curb boarding, native services/restore, finite tourism,
 actual geometry reduction and final production verification/deployment.
 
+## Canonical source metro and the approved 15× clock — staged
+
+The user explicitly selected **one real second = 15 game seconds**. Native
+migration now changes the rate without rewinding simulation age or replacing
+brains. Renderer fleet sampling, resident itineraries and the clock label use
+that same rate. Regular existing worlds retain 120× until the coordinated native
+host/restore rollout; this is not an already-published clock change.
+
+The canonical engine now owns each resident's serializable source metro journey:
+verified street path, physical lifts/platforms, actual line/slot/train ID,
+interchange, alighting and the final source door. Fare comes from existing money
+or savings once per journey; transfers do not charge again. An unaffordable
+passenger exits along the real station access instead of attaching to a train.
+Public markers omit the private plan/event ledger. A real local-save journal
+base plus acknowledged delta is cold-replayed mid-train in the regression test;
+subsequent boardings, fares and destination arrival remain consistent. The full
+native `restoreState`/global tick guard is still present pending lifecycle work.
+
+Both platform directions now have source-clear lift landings. Bohan's former
+bridge-approach stop was moved onto its actual housing-side walk component;
+using a nearby isolated sidewalk sliver had been insufficient. The code layout
+signature is `07d13d27ec4b11db`. The source body audit sampled 46,396 train poses
+and checked 471 support/access feet with zero recorded source conflicts; 22
+unsafe support slots remain omitted. The station entrance compiler accepted
+65/77 legs at 19/20 street stations after full-width non-driving floor and body
+checks. Airport street access stays blocked. These are endpoint/sampled checks,
+not proof of all static platform spans, boarding gaps, inter-line geometry or
+interior source sidewalk edges.
+
+Five actual engine trips, one from every borough, reached real cross-borough
+source destinations on the shared train timetable. Mid-train reconstruction
+preserved the itinerary, and IDs/jobs/ownership plus total finite money were
+preserved. The five sample plans occupy 25–54 KB each before further route
+representation work; this is a capacity concern, not a saving claim.
+
+The native routine also estimates actual walking/metro duration before a shift,
+departs early, waits at its source workplace and earns nothing before the shift.
+Old private venue account IDs missing from the metadata now have explicit
+purpose aliases to verified GTA sites (hotel, utility and civic services). No
+old map building is recreated. The synthetic 1,050-resident handover maps every
+resident; five idle people with no reachable replacement for their removed
+venue start at their assigned verified home with a recorded handover receipt.
+Committed paid/flight/train journeys still remain deferred rather than reset.
+
+The 24-hour sample runs 57,600 actual resident ticks for ten people at 15× with
+source metro enabled. It records commuting, work and real home sleep; some
+employment destinations/shifts remain uncovered. It does **not** advance global
+services or establish a working whole-city lifecycle. A larger one-step source
+trial exposed the next concrete limits: all 1,050 residents require ~9.1 seconds
+to plan at the synchronized morning boundary and create a 23,702,059-byte save
+delta, above the unchanged 12 MiB decoded limit. This fails the activation
+capacity check. Do not remove the guards or raise the upload limit to hide it.
+Next work must bound planning and store exact source route references instead
+of repeating large waypoint records.
+
+180 focused checks and the production build passed. The built legacy-compatible
+full game test with a fresh 1,050-resident fixture received nine checkpoint
+acknowledgements, no console errors/warnings, 50 trains (five each direction on
+five lines), seven interchanges, 60.0 FPS and p95 16.8 ms on the tested Mac view.
+It does not prove native population/iPad performance. Source meshes are still
+present; a complete lightweight procedural reconstruction remains unfinished.
+
+Evidence: `validation/liberty-integration/native-metro/`. Reproduce with Node 24:
+
+- `node tools/build-liberty-metro-access.mjs`
+- `node tools/check-liberty-native-metro.mjs`
+- `node tools/check-liberty-native-residents.mjs --day --metro`
+- `node tools/check-liberty-native-residents.mjs --population-step --metro`
+
+No production state, lease, credentials or deployment were accessed by these
+trials. Frontend changes remain in the integration branch/PR, not deployed.
+
 ## Durable progress fixes
 
 Repeated field names in long route arrays pushed browser save deltas above the

@@ -7,7 +7,7 @@ export function setCityProfile(profile){setUnifiedCityMode(profile==='liberty');
 let residentGeography=null;
 let activeNativeResident=null;
 export function setResidentGeography(runtime){residentGeography=runtime;}
-export function migrateResidentGeography(){if(!residentGeography||!unifiedCity())throw Error('Native geography must be explicitly installed in Liberty mode');return residentGeography.migrate(state);}
+export function migrateResidentGeography(){if(!residentGeography||!unifiedCity())throw Error('Native geography must be explicitly installed in Liberty mode');const result=residentGeography.migrate(state);GAME_SECONDS_PER_REAL_SECOND=residentGeography.timeScale;state.timeScale=GAME_SECONDS_PER_REAL_SECOND;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;return result;}
 function nativeGeographyFor(fly){if(!residentGeography||fly.nativeGeography.revision!==residentGeography.revision)throw Error('Source-native resident requires matching geography');return residentGeography;}
 import {urbanDayRhythm,urbanChoiceBias,taxiLeisureEligible} from './urban-day-rhythm.mjs';
 import {createWorldCup} from './world-cup.mjs';
@@ -60,7 +60,8 @@ const ENV = globalThis.process?.env || {};
 const WORLD_ID = ENV.CIV_WORLD_ID || "WORLD-A";
 const EXPERIMENT_ID = ENV.CIV_EXPERIMENT_ID || "EXP-0001";
 const WORLD_SEED = Number(ENV.CIV_WORLD_SEED || 948291);
-const GAME_SECONDS_PER_REAL_SECOND = Number(ENV.CIV_TIME_SCALE || 120);
+const DEFAULT_GAME_SECONDS_PER_REAL_SECOND=Number(ENV.CIV_TIME_SCALE||120);
+let GAME_SECONDS_PER_REAL_SECOND=DEFAULT_GAME_SECONDS_PER_REAL_SECOND;
 const TARGET_POPULATION = RESIDENT_TARGET;
 const RECOVERY_POPULATION = 500;
 const WELFARE_VERSION = 3;
@@ -1265,6 +1266,7 @@ function restoreState(persistedState) {
   // The host capability and geography loader are not rolled out yet. Refuse
   // this staged format before any old city migration can mutate a native save.
   if(persistedState.libertyGeography||persistedState.flies.some(f=>f.nativeGeography))throw Error('Source-native world restore awaits host capability rollout');
+  GAME_SECONDS_PER_REAL_SECOND=DEFAULT_GAME_SECONDS_PER_REAL_SECOND;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;
   state = persistedState;
   const previousMapVersion=Number(state.mapVersion||0);
   state.timeScale = GAME_SECONDS_PER_REAL_SECOND;
@@ -1561,6 +1563,7 @@ function getRawState() {
 }
 
 function freshState() {
+  GAME_SECONDS_PER_REAL_SECOND=DEFAULT_GAME_SECONDS_PER_REAL_SECOND;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;
   const s = {
     cityName: CITY_NAME,
     currency: { code: CURRENCY_CODE, name: CURRENCY_NAME },
@@ -3063,8 +3066,16 @@ function nativeWorkStatus(fly,clock){
  const business=state.enterprises?.[fly.businessId||fly.businessEmployeeOf],job=JOBS.find(j=>j.id===fly.jobId);
  const id=fly.facilityEmployment?.buildingId||fly.internationalWork?.locationId||business?.locationId||job?.locationId;
  const site=id?nativeGeographyFor(fly).locationFor(id,fly):null,schedule=residentWorkSchedule(fly,job),hour=clock.hour+clock.minute/60;
- const onShift=Boolean(site&&fly.ageYears>=18&&fly.ageYears<=75&&circularHourInWindow(hour,schedule.start,schedule.hours));
- return{id,site,job,schedule,onShift,endIn:((schedule.start+schedule.hours-hour+24)%24)*3600};
+ const eligible=Boolean(site&&fly.ageYears>=18&&fly.ageYears<=75),onShift=eligible&&circularHourInWindow(hour,schedule.start,schedule.hours),startsIn=((schedule.start-hour+24)%24)*3600;
+ let soon=false,commute=null;
+ if(eligible&&!onShift&&startsIn<=6*3600){
+  const atWork=site.physicalId===fly.nativeGeography.currentId&&!fly.traveling;
+  commute=atWork?{gameSeconds:0,realSeconds:0,mode:'walk'}:nativeGeographyFor(fly).estimate(fly,id,state.simulationAgeSeconds,{walkingSpeed:nativeWalkingSpeed(fly)});
+  // Two game minutes absorb the bounded timetable-estimate refresh; movement
+  // and fares still follow a fresh physical itinerary at actual departure.
+  soon=Boolean(commute&&startsIn<=commute.gameSeconds+120);
+ }
+ return{id,site,job,schedule,onShift,soon,commute,startsIn,endIn:((schedule.start+schedule.hours-hour+24)%24)*3600};
 }
 function nativeBrainChoice(fly,clock){
  perceiveResident(fly,clock);updateBrainDynamics(fly);const runtime=nativeGeographyFor(fly),brain=fly.brain,candidates=[],hour=clock.hour+clock.minute/60,now=state.simulationAgeSeconds,work=nativeWorkStatus(fly,clock);
@@ -3072,7 +3083,7 @@ function nativeBrainChoice(fly,clock){
   const site=id&&runtime.locationFor(id,fly);if(!site)return;
   if((fly.nativeGeography.unreachable||[]).some(p=>p.fromId===fly.nativeGeography.currentId&&p.targetId===site.physicalId&&p.retryAt>now))return;
   const hours=site.openHours||[0,24],open=hours[0]===0&&hours[1]===24||circularHourInWindow(hour,hours[0],(hours[1]-hours[0]+24)%24);
-  if(id!==fly.homeId&&!open)return;
+  if(id!==fly.homeId&&!open&&!(id===work.id&&(work.onShift||work.soon)))return;
   const courses=fly.lifeSkills?.completed||[];if(courses.includes('home')&&id===fly.homeId)utility+=Math.max(0,55-fly.energy)*.12;
   if(courses.includes('nutrition')&&/eating|meal|food/.test(action))utility+=Math.max(0,fly.hunger-25)*.12;
   const learned=Number(brain.memory.locationReward[id]||0)*4,novelty=brain.dynamic.curiosity*brain.plasticity.noveltyBias*brainRange(fly,-1.2,2.4),noise=brainRange(fly,-2.5,2.5);
@@ -3082,7 +3093,7 @@ function nativeBrainChoice(fly,clock){
  const night=hour>=22||hour<6,rhythm=urbanDayRhythm(fly,clock);
  add(fly.homeId,'sleeping',(100-fly.energy)*.88+fly.sleepDebt*.72+(night?82:-12)-fly.caffeine*.42);
  add(fly.homeId,'resting at home',(100-fly.energy)*.42+fly.stress*.2+(night?20:0)+(rhythm.needsRest?35:0));
- if(work.onShift&&!rhythm.needsRest&&fly.hunger<78&&fly.thirst<82)add(work.id,`working as ${fly.jobTitle||work.job?.title||'employee'}`,145+fly.traits.ambition*25-fly.stress*.16);
+ if((work.onShift||work.soon)&&!rhythm.needsRest&&fly.hunger<78&&fly.thirst<82)add(work.id,work.onShift?`working as ${fly.jobTitle||work.job?.title||'employee'}`:'waiting for work shift',145+fly.traits.ambition*25-fly.stress*.16);
  for(const id of['market','grocery','bakery','restaurant'])add(id,'getting a meal',fly.hunger*.95+18+(fly.hunger>72?90:0));
  add('cafe','drinking Hansdrex coffee',(100-fly.energy)*.58+fly.sleepDebt*.46+fly.thirst*.18+(fly.money>5?8:-30));
  add('cafe','socializing',fly.loneliness*.62+fly.traits.sociability*28+fly.excitement*.18+brain.plasticity.socialBias*12);
@@ -3099,12 +3110,13 @@ function nativeBrainChoice(fly,clock){
 }
 function chooseNativeDestination(fly,clock){
  if(!fly.alive||fly.traveling)return;const runtime=nativeGeographyFor(fly),work=nativeWorkStatus(fly,clock),now=state.simulationAgeSeconds;
- if(fly.actionUntil>now&&fly.hunger<78&&fly.thirst<82&&!(String(fly.action).startsWith('working')&&!work.onShift)&&!(work.onShift&&fly.currentLocationId!==work.id))return;
+ const workDue=(work.onShift||work.soon)&&(fly.currentLocationId!==work.id||work.onShift&&!String(fly.action).startsWith('working'));
+ if(fly.actionUntil>now&&fly.hunger<78&&fly.thirst<82&&!(String(fly.action).startsWith('working')&&!work.onShift)&&!workDue)return;
  const chosen=nativeBrainChoice(fly,clock);if(!chosen){fly.action='waiting for an available city destination';fly.actionUntil=now+120;return;}
  if(chosen.physicalLocationId===fly.nativeGeography.currentId){
-  fly.currentLocationId=chosen.id;fly.targetLocationId=chosen.id;fly.action=chosen.action;fly.pendingAction=null;fly.indoors=runtime.isIndoors(chosen.id,fly);fly.sleeping=chosen.id===fly.homeId&&chosen.action==='sleeping';fly.actionUntil=now+(chosen.action.startsWith('working')?Math.max(60,work.endIn):brainRange(fly,1200,4200));return;
+  fly.currentLocationId=chosen.id;fly.targetLocationId=chosen.id;fly.action=chosen.action;fly.pendingAction=null;fly.indoors=runtime.isIndoors(chosen.id,fly);fly.sleeping=chosen.id===fly.homeId&&chosen.action==='sleeping';fly.actionUntil=now+(chosen.action==='waiting for work shift'?Math.max(15,work.startsIn):chosen.action.startsWith('working')?Math.max(60,work.endIn):brainRange(fly,1200,4200));return;
  }
- if(!startJourney(fly,{...chosen,mode:'walk'})){
+ if(!startJourney(fly,chosen)){
   const old=(fly.nativeGeography.unreachable||[]).filter(p=>p.retryAt>now&&p.targetId!==chosen.physicalLocationId);fly.nativeGeography.unreachable=[...old,{fromId:fly.nativeGeography.currentId,targetId:chosen.physicalLocationId,retryAt:now+3600}].slice(-16);fly.action='waiting for a reachable city destination';fly.actionUntil=now+120;
  }
 }
@@ -3217,7 +3229,7 @@ function residentGroundTravelPlan(fly,dest,mode){
   return {...plan,allowed:true};
 }
 function startJourney(fly,chosen) {
-  if(fly.nativeGeography){const result=nativeGeographyFor(fly).start(fly,chosen,state.simulationAgeSeconds);return result.started;}
+  if(fly.nativeGeography){const result=nativeGeographyFor(fly).start(fly,chosen,state.simulationAgeSeconds,{walkingSpeed:nativeWalkingSpeed(fly)});return result.started;}
   if(unifiedCity()&&/north-f1|grand-prix|paddock/i.test(chosen?.id||''))return false;
   if(fly.onTrain||fly.onPlane||fly.onPrivateHelicopter||fly.heliPassenger||fly.onFireEngine||fly.onAmbulance)return false;
   if(urbanWorld.isUnavailable(chosen.id,fly)){
@@ -3344,13 +3356,16 @@ function residentCountryAdmission(fly,next){
   }
   return false;
 }
+function nativeWalkingSpeed(fly){const fc=fly.brain?.fullConnectome,neuralMotor=fc?.connected?clamp(Number(fc.motorDrive||0),0,1):.5;return Math.max(.08,(1.8+fly.energy/150+neuralMotor*.65)*(1-weatherDanger()*.58));}
 function moveFly(fly,waypointHops=0,movementSeconds=activeGameStepSeconds/GAME_SECONDS_PER_REAL_SECOND) {
   if(fly.nativeGeography){
-    const fc=fly.brain?.fullConnectome,neuralMotor=fc?.connected?clamp(Number(fc.motorDrive||0),0,1):.5;
-    const speed=Math.max(.08,(1.8+fly.energy/150+neuralMotor*.65)*(1-weatherDanger()*.58));
-    const result=nativeGeographyFor(fly).advance(fly,movementSeconds,speed);
-    if(result.arrived){fly.actionUntil=state.simulationAgeSeconds+brainRange(fly,1200,4200);brainRemember(fly,'arrived',{locationId:fly.currentLocationId,physicalLocationId:fly.nativeGeography.currentId,action:fly.action,transitMode:'walk'});}
-    return {...result,movementSeconds:result.moved/speed};
+    const speed=nativeWalkingSpeed(fly),result=nativeGeographyFor(fly).advance(fly,movementSeconds,speed,{now:state.simulationAgeSeconds,
+     onFare:ride=>{if(ride.transfer||fly.transitPass)return true;const fare=.5,recipient=state.businesses.transit||state.treasury;if(Number(fly.money||0)+Number(fly.savings||0)<fare||!recipient)return false;if(fly.money<fare){const withdrawal=fare-fly.money;fly.savings-=withdrawal;fly.money+=withdrawal;}if(!spend(fly,fare,recipient))return false;brainRemember(fly,'metro_fare',{lineId:ride.lineId,trainId:ride.trainId,physicalLocationId:ride.fromStation,fare,at:ride.at});return true;},
+     onBoard:ride=>{fly.metroBoardingsThisTrip=Number(fly.metroBoardingsThisTrip||0)+1;state.transit||={boardings:0,completedTrips:0};state.transit.boardings=Number(state.transit.boardings||0)+1;if(ride.transfer)state.transit.transfers=Number(state.transit.transfers||0)+1;brainRemember(fly,'metro_boarding',{lineId:ride.lineId,trainId:ride.trainId,physicalLocationId:ride.fromStation,at:ride.at});},
+     onAlight:ride=>{state.transit||={boardings:0,completedTrips:0};state.transit.completedTrips=Number(state.transit.completedTrips||0)+1;brainRemember(fly,'metro_alighting',{lineId:ride.lineId,trainId:ride.trainId,physicalLocationId:ride.toStation,at:ride.at});}
+    });
+    if(result.arrived){fly.actionUntil=state.simulationAgeSeconds+brainRange(fly,1200,4200);brainRemember(fly,'arrived',{locationId:fly.currentLocationId,physicalLocationId:fly.nativeGeography.currentId,action:fly.action,transitMode:result.completedMode||'walk'});}
+    return {...result,movementSeconds:result.movementSeconds??result.moved/speed};
   }
   if(fly.northAccessRouteReplan&&resumeNorthAccessJourney(fly,{replanResident:(f,chosen)=>startJourney(f,chosen)}))return;
   if(!fly.traveling){fly.vx=fly.vz=0;return;}
@@ -4701,9 +4716,10 @@ function tickFly(fly, clock) {
   fly.movementTrace=[...(fly.movementTrace||[]),{x:fly.x,y:fly.y,z:fly.z,t:state.simulationAgeSeconds}].slice(-8);
 }
 
+function nativeGeographySummary(g){if(!g)return null;const{metroItinerary,metroClock,metroEvents,unreachable,...marker}=g;return marker;}
 function compactFly(f) {
   return {
-    nativeGeography:f.nativeGeography?{...f.nativeGeography}:null,
+    nativeGeography:nativeGeographySummary(f.nativeGeography),
     ...(f.nativeGeography?{homeId:f.nativeGeography.homeId}:{}),
     playerTaxi:f.playerTaxi||null,
     citizenshipCountryId:f.citizenshipCountryId||null,residencyCountryId:f.residencyCountryId||null,legalResidency:f.legalResidency||null,countryAirTrip:f.countryAirTrip||null,
@@ -4879,7 +4895,7 @@ function motionPlan(f,compact=false){
 }
 function observerFly(f,selectedId,compactObserver=false){
  if(f.id===selectedId)return {...compactFly(f),ownsHome:Boolean(ownsCountryHome(state,f,f.residencyCountryId)),relationships:f.kind==='visitor'?null:residentRelationships.profile(f),awareness:f.selfModel?residentSelfModel.snapshot(f):null,vision:f.vision||null,motion:motionPlan(f),movementTrace:(f.movementTrace||[]).slice(-8)};
- const record={brainId:f.brain?.id,...(f.nativeGeography?{nativeGeography:{...f.nativeGeography}}:{})};
+ const record={brainId:f.brain?.id,...(f.nativeGeography?{nativeGeography:nativeGeographySummary(f.nativeGeography)}:{})};
  for(const key of ['playerTaxi','onFireEngine','onAmbulance','homeDistrict','kind','visitorPhase','arrivalFlightId','airportFlightId','entryAirportId','taxiPassenger','onPrivateHelicopter','privateHelicopterId','id','name','sex','ageYears','generation','alive','x','y','z','vx','vz','action','traveling','indoors','onTrain','onPlane','sleeping','vehicle','vehicleCondition','vehicleHeading','transitMode','transitStage','currentLocationId','targetLocationId','metroLineId','metroTrainId','metroTrainDirection','heliPassenger','heliTourStartedAt','heliTourUntil','wheelRideUntil','wheelSeat','money','savings','health','hunger','energy','stress','happiness','excitement','loneliness','illness','mentalHealthCrisis','smoking','exercising','flirtingWith','householdId','housingUnitId','homeId','facilityEmployment','militaryRank','militaryCommanderId','militaryShipId','citizenshipCountryId','residencyCountryId','publicServiceRole','publicServiceCountryId']){
   const value=f[key];
   if(compactObserver&&value===null)continue;

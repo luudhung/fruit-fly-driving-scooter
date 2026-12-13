@@ -1,0 +1,16 @@
+{
+  "status": "passed-source-clearance",
+  "sourceRelease": "5f8bb748e5c8642b",
+  "sourceServicesSha256": "495a954df1f96ffd9c4c972ffcecc389b9aac29048ec7ea19464360c2fad0312",
+  "bodyChecks": 46396,
+  "feet": 471,
+  "stations": 20,
+  "supports": 271,
+  "omitted": 22,
+  "problemCount": 0,
+  "problems": [],
+  "geometry": {
+    "tiles": 194,
+    "queries": 90858
+  }
+}

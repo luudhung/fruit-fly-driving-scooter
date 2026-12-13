@@ -2,6 +2,7 @@
  * Does not publish assets, read world state or deploy. */
 import fs from'node:fs/promises';import path from'node:path';import{createHash}from'node:crypto';import * as THREE from'three';
 import{decodeLibertyCompactAssetNode}from'./liberty-compact-assets.mjs';import{createMetroSupportLayout}from'./liberty-metro-support-layout.mjs';import{createMetroGeometryOracle}from'./liberty-metro-geometry.mjs';import{createLibertyFloorRouter}from'./liberty-floor-router.mjs';import{createMetroSchedule}from'../worker/liberty-metro.mjs';import{createMetroCorridorRouter}from'./liberty-metro-corridors.mjs';
+import{readLibertyRoutingSource}from'../src/liberty-routing-source.ts';import{createLibertyTableNavigation, routingTableIndex,routingTableNode}from'../worker/liberty-routing-tables.mjs';import{createLibertyAnchorAccess}from'../worker/liberty-anchor-access.mjs';
 const sceneDirectory=process.argv[2];if(!sceneDirectory)throw Error('Usage: node tools/build-liberty-metro-layout.mjs <complete-source-scene-directory> [--write-runtime]');
 const root='public/maps/liberty-city',manifest=JSON.parse(await fs.readFile(path.join(root,'manifest.json'))),serviceBytes=await decodeLibertyCompactAssetNode(await fs.readFile(path.join(root,manifest.services.url))),services=JSON.parse(serviceBytes);
 
@@ -10,8 +11,14 @@ console.log('Loading geometry');const city=await createMetroGeometryOracle(scene
 const groups=JSON.parse(await fs.readFile('validation/liberty-integration/source-catalog/building-groups.json')),obstacles=groups.filter(g=>!g.aliases.some(n=>/bridge|brdg|brg|road|embank|ground|terrain|rail/i.test(n))).filter(g=>g.bounds.max[1]-g.bounds.min[1]>5).map(g=>({minX:g.bounds.min[0],maxX:g.bounds.max[0],minZ:g.bounds.min[2],maxZ:g.bounds.max[2],minY:g.bounds.min[1],maxY:g.bounds.max[1]}));
 const router=createMetroCorridorRouter({obstacles,height:64,bounds:{minX:-600,maxX:600,minZ:0,maxZ:2400},geometryClear:city.corridorClear});
 services.metro.lines=services.metro.lines.map(l=>l.id==='L5'?{...l,segments:l.segments.map(s=>({...s,points:router.route({...s.points[0],y:64},{...s.points.at(-1),y:64},1,1)}))}:l);
+// The old "Bohan" platform sat on the west bridge approach outside the actual
+// Bohan housing sidewalk component. Place its same-ID service in the district.
+const bohanRouter=createMetroCorridorRouter({obstacles,height:34,bounds:{minX:1900,maxX:3200,minZ:-400,maxZ:1500},geometryClear:city.corridorClear}),bohanAnchor=bohanRouter.anchor({id:'bohan',x:2436,z:-12},1);
+services.metro.lines=services.metro.lines.map(l=>l.id==='L4'?{...l,segments:l.segments.map((s,i)=>i?s:{...s,points:bohanRouter.route(bohanAnchor,s.points.at(-1),1,1)})}:l);
 console.log('Placing source-safe supports and lifts');
-const layout=createMetroSupportLayout(services.metro.lines,services.metro.stations,floors,city);services.metro.supports=layout.supports;await fs.writeFile('work/metro-frequency/proposed-services.json',JSON.stringify(services));
+const originalAccess=JSON.parse(await decodeLibertyCompactAssetNode(await fs.readFile(path.join(root,manifest.anchorAccess.url)))),loaded=await readLibertyRoutingSource(new Response(await fs.readFile(path.join(root,manifest.navigation.url))),{},{expectedFingerprint:originalAccess.fingerprints.navigation}),t=loaded.tables,access=createLibertyAnchorAccess(originalAccess,{nodeById:id=>{const i=routingTableIndex(t,id);return i<0?null:routingTableNode(t,i);}}),nav=createLibertyTableNavigation(t,{anchorAllowed:access.allowed,maxCachedRoutes:0});
+const bohanResidence={x:2436.004,y:9.893,z:-11.563},bohanComponents=new Set(nav.anchors(bohanResidence,'walk',{verifiedOnly:true}).map(n=>n.component));if(!bohanComponents.size)throw Error('Bohan reference residence has no verified street access');
+const layout=createMetroSupportLayout(services.metro.lines,services.metro.stations,floors,city,{bothPlatforms:true,stationAccessFilter:(station,p)=>station.id!=='bohan'||nav.candidateAnchors(p,'walk').some(n=>bohanComponents.has(n.component))});services.metro.supports=layout.supports;await fs.writeFile('work/metro-frequency/proposed-services.json',JSON.stringify(services));
 const problems=[];let bodyChecks=0,feet=0;
 for(const l of services.metro.lines){const s=createMetroSchedule(l);for(let at=12;at<s.path.length-12;at+=.75)for(const direction of[-1,1]){const p=s.trackAt(at,direction);bodyChecks++;if(city.intersectsTrain(p))problems.push({kind:'train-source',line:l.id,at,p});}}
 for(const s of layout.supports)for(const p of s.feet){feet++;const box=new THREE.Box3(new THREE.Vector3(p.x-.25,p.y+.15,p.z-.25),new THREE.Vector3(p.x+.25,s.center.y-.5,p.z+.25));if(floors.intersectsRoad(box))problems.push({kind:'pillar-road',p});if(city.intersects(box.clone().expandByScalar(-.01)))problems.push({kind:'pillar-building',p});}

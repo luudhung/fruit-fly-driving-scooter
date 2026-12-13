@@ -1,4 +1,6 @@
 const purposes=new Set(['housing','food','shopping','work','leisure','industrial','hotel','service','health','government','transport','education','park','civic']);
+import{LIBERTY_GAME_SECONDS_PER_REAL_SECOND}from'./liberty-clock.mjs';
+import{LIBERTY_CONTRACT_SITE_PURPOSES}from'./liberty-contract-sites.mjs';
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const finite=p=>p&&[p.x,p.y,p.z].every(Number.isFinite);
@@ -9,12 +11,13 @@ const ground=p=>({x:p.x,y:p.y,z:p.z});
 const indoors=p=>p.purpose!=='park'&&p.outdoors!==true;
 
 /** Authoritative, opt-in source geography. This module owns physical addresses
- * and walking progress only. Existing job/business/lease IDs remain contracts;
+ * and source walking/metro progress. Existing job/business/lease IDs remain contracts;
  * brains, wallets, histories and ownership records are never copied or reset.
- * Car/metro/flight migration is deliberately rejected until their canonical
+ * Car/flight migration is deliberately rejected until their canonical
  * source adapters are ready. The production host does not enable this yet. */
-export function createLibertyResidentGeography({catalog,navigation,revision,logicalPurposes={},buildingGroups=[],worldScale=.7,groundOffset=.9}){
- if(!/^[a-f0-9]{16,64}$/.test(revision)||!navigation?.anchors||!navigation?.route||!(worldScale>0&&worldScale<=1)||!(groundOffset>=0&&groundOffset<3)||catalog?.version!==1||catalog.coordinateSpace!=='native-y-up'||catalog.worldScaleApplied!==1||!Array.isArray(catalog.locations)||catalog.locations.length>20000)throw Error('Invalid native resident geography');
+export function createLibertyResidentGeography({catalog,navigation,revision,logicalPurposes={},buildingGroups=[],metro=null,worldScale=.7,groundOffset=.9,timeScale=LIBERTY_GAME_SECONDS_PER_REAL_SECOND}){
+ if(!Number.isFinite(timeScale)||timeScale<=0||!/^[a-f0-9]{16,64}$/.test(revision)||!navigation?.anchors||!navigation?.route||!(worldScale>0&&worldScale<=1)||!(groundOffset>=0&&groundOffset<3)||catalog?.version!==1||catalog.coordinateSpace!=='native-y-up'||catalog.worldScaleApplied!==1||!Array.isArray(catalog.locations)||catalog.locations.length>20000)throw Error('Invalid native resident geography');
+ logicalPurposes={...LIBERTY_CONTRACT_SITE_PURPOSES,...logicalPurposes};
  const locations=new Map(),pools=new Map(),rejected=[],seen=new Set();
  for(const source of catalog.locations){
   if(!source.id||seen.has(source.id)||!finite(source)||!purposes.has(source.purpose)||!source.entranceId||!Number.isInteger(source.capacity)||source.capacity<1||source.capacity>100000)throw Error('Invalid native source location');seen.add(source.id);
@@ -24,6 +27,7 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
   const record=Object.freeze({...source,name,components:Object.freeze([...new Set(anchors.map(a=>a.component))]),anchors:Object.freeze(anchors.map(a=>a.id))});
   locations.set(record.id,record);const pool=pools.get(record.purpose)||[];pool.push(record);pools.set(record.purpose,pool);
  }
+ if(metro){if(metro.revision!==revision||metro.timeScale!==timeScale)throw Error('Metro/resident source revision mismatch');for(const station of metro.stations){const anchors=navigation.anchors(station,'walk',{verifiedOnly:true});if(!anchors.length)continue;const id='METRO:'+station.id,record=Object.freeze({id,entranceId:id,buildingId:id,name:station.name||'Metro station',type:'transit',purpose:'transport',outdoors:true,x:station.x,y:station.y,z:station.z,capacity:240,openHours:[0,24],components:anchors.map(n=>n.component)});locations.set(id,record);const pool=pools.get('transport')||[];pool.push(record);pools.set('transport',pool);}}
  for(const pool of pools.values())pool.sort((a,b)=>a.id.localeCompare(b.id));
  if(!Array.isArray(buildingGroups)||buildingGroups.length>20000)throw Error('Invalid source perception geometry');
  const names=new Map([...locations.values()].map(l=>[l.buildingId,l.name]));
@@ -33,6 +37,10 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
  });
  const homes=(pools.get('housing')||[]).filter(h=>['food','shopping'].every(p=>(pools.get(p)||[]).some(l=>sameComponent(h,l))));
  const scaled=p=>({x:p.x*worldScale,y:p.y*worldScale,z:p.z*worldScale});
+ const metroComponents=metro?.stationComponents(navigation)||new Set(),viaMetro=(a,b)=>a.components.some(c=>metroComponents.has(c))&&b.components.some(c=>metroComponents.has(c));
+ const validatedPlans=new WeakSet();
+ const commuteEstimates=new Map();
+ function validateMetro(plan){if(validatedPlans.has(plan))return;metro.validate(plan);const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){for(const v of Object.values(o))freeze(v);Object.freeze(o);}};freeze(plan);validatedPlans.add(plan);}
  function marker(f){const g=f.nativeGeography;if(!g||g.version!==1||g.revision!==revision||g.worldScale!==worldScale||g.groundOffset!==groundOffset)throw Error('Native resident source revision mismatch');return g;}
  function resolve(id,f){
   const g=marker(f),home=locations.get(g.homeId);if(!home)return null;
@@ -42,17 +50,17 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
   // residences. They resolve to a physical residential branch, never grant a
   // second home unit or change the person's original ownership contract.
   const purpose=logicalPurposes[id];if(!purposes.has(purpose))return null;
-  const pool=(pools.get(purpose)||[]).filter(l=>sameComponent(home,l));
+  const pool=(pools.get(purpose)||[]).filter(l=>sameComponent(home,l)||metro&&viaMetro(home,l));
   pool.sort((a,b)=>distance(a,home)-distance(b,home)||a.id.localeCompare(b.id));
   return pool.length?pool[hash(id+'@'+home.id)%Math.min(3,pool.length)]:null;
  }
  function migrate(world){
-  if(world.libertyGeography&&(world.libertyGeography.version!==1||world.libertyGeography.revision!==revision||world.libertyGeography.worldScale!==worldScale||!world.libertyGeography.units||typeof world.libertyGeography.units!=='object'||Array.isArray(world.libertyGeography.units)))throw Error('World source geography mismatch');
-  const registry=world.libertyGeography||{version:1,revision,worldScale,units:{}};
+  if(world.libertyGeography&&(world.libertyGeography.version!==1||world.libertyGeography.revision!==revision||world.libertyGeography.worldScale!==worldScale||world.libertyGeography.timeScale!==timeScale||!world.libertyGeography.units||typeof world.libertyGeography.units!=='object'||Array.isArray(world.libertyGeography.units)))throw Error('World source geography mismatch');
+  const registry=world.libertyGeography||{version:1,revision,worldScale,timeScale,units:{}};
   const groups=new Map();for(const f of world.flies.filter(f=>f.alive)){const key=household(f),members=groups.get(key)||[];members.push(f);groups.set(key,members);}
   const occupied=new Map();for(const[key,unit]of Object.entries(registry.units)){const home=locations.get(unit.locationId);if(!home||home.purpose!=='housing'||typeof unit.unitId!=='string')throw Error('Invalid saved source residence');occupied.set(home.id,(occupied.get(home.id)||0)+(groups.get(key)?.length||0));}
   for(const[id,count]of occupied)if(count>locations.get(id).capacity)throw Error('Source residence is over capacity');
-  const units=Object.assign(Object.create(null),registry.units),report={migrated:[],deferred:[],unmapped:[],assignedHouseholds:0},adoptions=[];
+  const units=Object.assign(Object.create(null),registry.units),relocations={...registry.retiredSiteHandover},report={migrated:[],deferred:[],unmapped:[],relocatedFromRetiredSite:[],assignedHouseholds:0},adoptions=[];
   for(const f of world.flies)if(f.nativeGeography)marker(f);
   for(const[key,members]of [...groups].sort(([a],[b])=>a.localeCompare(b))){
    let unit=units[key];
@@ -64,27 +72,73 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
     const home=locations.get(unit.locationId),g={version:1,revision,worldScale,groundOffset,homeId:home.id,homeEntranceId:home.entranceId,homeUnitId:unit.unitId,currentId:home.id,currentEntranceId:home.entranceId,targetId:null,targetEntranceId:null,heading:0};
     // A one-time map handover places idle actors at the mapped equivalent of
     // their existing location. It never cancels a committed paid journey.
-    const current=resolve(f.currentLocationId,{...f,nativeGeography:g});if(!current){report.unmapped.push(f.id);continue;}
-    const p=scaled(current);g.currentId=current.id;g.currentEntranceId=current.entranceId;adoptions.push({f,fields:{nativeGeography:g,x:p.x,y:p.y+groundOffset,z:p.z,homeX:home.x*worldScale,homeZ:home.z*worldScale,targetX:p.x,targetZ:p.z,finalTargetX:p.x,finalTargetZ:p.z,vx:0,vz:0,routeWaypoints:[],routeIndex:0,movementTrace:[]}});report.migrated.push(f.id);
+    let current=resolve(f.currentLocationId,{...f,nativeGeography:g});
+    // A removed old venue has no physical position in the new map. At this
+    // explicit one-time handover an idle resident can move into their verified
+    // assigned home, with an audit receipt. Committed trips were excluded
+    // above; ordinary unknown locations still fail instead of silently moving.
+    if(!current&&Object.hasOwn(LIBERTY_CONTRACT_SITE_PURPOSES,f.currentLocationId)){
+     current=home;relocations[f.id]={from:f.currentLocationId,to:home.id,at:Number(world.simulationAgeSeconds||0),reason:'retired-site-has-no-reachable-source-replacement'};report.relocatedFromRetiredSite.push(f.id);
+    }
+    if(!current){report.unmapped.push(f.id);continue;}
+    const p=scaled(current);g.currentId=current.id;g.currentEntranceId=current.entranceId;adoptions.push({f,fields:{...(relocations[f.id]?{currentLocationId:f.homeId,targetLocationId:f.homeId,action:'resting at home',pendingAction:null,actionUntil:0}:{}),nativeGeography:g,x:p.x,y:p.y+groundOffset,z:p.z,homeX:home.x*worldScale,homeZ:home.z*worldScale,targetX:p.x,targetZ:p.z,finalTargetX:p.x,finalTargetZ:p.z,vx:0,vz:0,routeWaypoints:[],routeIndex:0,movementTrace:[]}});report.migrated.push(f.id);
    }
   }
-  for(const{f,fields}of adoptions)Object.assign(f,fields);world.libertyGeography={...registry,units};return report;
+  for(const{f,fields}of adoptions)Object.assign(f,fields);world.libertyGeography={...registry,units,...(Object.keys(relocations).length?{retiredSiteHandover:relocations}:{})};return report;
  }
- function start(f,chosen,now){
-  const g=marker(f);if(committed({...f,traveling:false})||f.traveling)return{started:false,reason:'committed-journey'};
-  if(chosen.mode&&chosen.mode!=='walk')return{started:false,reason:'native-mode-not-ready'};
-  const target=resolve(chosen.id,f);if(!target)return{started:false,reason:'unmapped-destination'};
+ function optionsFor(f,target,now,walkingSpeed,mode){
   const from={x:f.x/worldScale,y:(f.y-groundOffset)/worldScale,z:f.z/worldScale};
   if(!finite(from)||!Number.isFinite(now))throw Error('Invalid native journey origin');
-  const path=navigation.route(from,target,'walk');
+  const path=navigation.route(from,target,'walk'),toWorld=scaled(target),walkLength=path.slice(1).reduce((s,p,i)=>s+distance(path[i],p)*worldScale,0),plan=metro&&mode!=='walk'?metro.plan({x:f.x,y:f.y-groundOffset,z:f.z},toWorld,now,{walkingSpeed}):null;
+  const useMetro=Boolean(plan&&(mode==='metro'||!path.length||plan.arrivesAt-now<walkLength/walkingSpeed*timeScale*.92));
+  return{from,path,toWorld,walkLength,plan:useMetro?plan:null};
+ }
+ function estimate(f,id,now,{walkingSpeed=2.5}={}){
+  marker(f);const target=resolve(id,f);if(!target||!finite(f)||!Number.isFinite(now)||!Number.isFinite(walkingSpeed)||walkingSpeed<=0)return null;
+  // Only a duration is retained. Exact saved itineraries are still created at
+  // departure against the current timetable, never reused from this estimate.
+  const key=[f.x,f.y,f.z,target.id,walkingSpeed,Math.floor(now/300)].join('|');
+  if(commuteEstimates.has(key))return commuteEstimates.get(key);
+  const{path,plan,walkLength}=optionsFor(f,target,now,walkingSpeed),seconds=plan?plan.arrivesAt-now:path.length?walkLength/walkingSpeed*timeScale:null,result=seconds===null?null:{gameSeconds:seconds,realSeconds:seconds/timeScale,mode:plan?'metro':'walk'};
+  commuteEstimates.set(key,result);if(commuteEstimates.size>1024)commuteEstimates.delete(commuteEstimates.keys().next().value);return result;
+ }
+ function start(f,chosen,now,{walkingSpeed=2.5}={}){
+  const g=marker(f);if(committed({...f,traveling:false})||f.traveling)return{started:false,reason:'committed-journey'};
+  if(chosen.mode&&!['walk','metro'].includes(chosen.mode))return{started:false,reason:'native-mode-not-ready'};
+  const target=resolve(chosen.id,f);if(!target)return{started:false,reason:'unmapped-destination'};
+  const{from,path,toWorld,plan}=optionsFor(f,target,now,walkingSpeed,chosen.mode);
+  if(plan){
+   validateMetro(plan);Object.assign(f,{targetLocationId:chosen.id,pendingAction:chosen.action,action:chosen.action,traveling:true,indoors:false,sleeping:false,routeWaypoints:[],routeIndex:0,targetX:f.x,targetZ:f.z,finalTargetX:toWorld.x,finalTargetZ:toWorld.z,transitMode:'walk',transitStage:plan.legs[0].stage,travelStartedAt:now,travelStuckTicks:0,travelLastDistance:null,vx:0,vz:0,onTrain:false,metroBoardingsThisTrip:0,metroLineId:null,metroTrainId:null});g.targetId=target.id;g.targetEntranceId=target.entranceId;g.metroItinerary=plan;g.metroClock=now;g.metroEvents=[];return{started:true,reason:null,mode:'metro'};
+  }
+  if(chosen.mode==='metro')return{started:false,reason:'unreachable-metro-destination'};
   if(!path.length||path.length>50000||path.some(p=>!finite(p))||distance(path[0],from)>.01||distance(path.at(-1),target)>.01)return{started:false,reason:'unreachable-destination'};
   const route=path.map(p=>{const v=scaled(p);return{...v,y:v.y+groundOffset,mode:'walk',stage:'source-walk'};});
   Object.assign(f,{targetLocationId:chosen.id,pendingAction:chosen.action,action:chosen.action,traveling:true,indoors:false,sleeping:false,smoking:chosen.action==='smoke break',exercising:chosen.action==='exercising',routeWaypoints:route,routeIndex:0,targetX:route[0].x,targetZ:route[0].z,finalTargetX:route.at(-1).x,finalTargetZ:route.at(-1).z,transitMode:'walk',transitStage:'source-walk',travelStartedAt:now,travelStuckTicks:0,travelLastDistance:null,vx:0,vz:0});
   g.targetId=target.id;g.targetEntranceId=target.entranceId;return{started:true,reason:null};
  }
- function advance(f,seconds,speed){
+ function complete(f,g,target){g.currentId=target.id;g.currentEntranceId=target.entranceId;g.targetId=null;g.targetEntranceId=null;delete g.metroItinerary;delete g.metroClock;delete g.metroEvents;Object.assign(f,{currentLocationId:f.targetLocationId,traveling:false,indoors:indoors(target),sleeping:f.pendingAction==='sleeping'&&f.targetLocationId===f.homeId,action:f.pendingAction||f.action,pendingAction:null,routeWaypoints:[],routeIndex:0,transitStage:null,vx:0,vz:0,travelStuckTicks:0,travelLastDistance:null,travelGoalId:null,onTrain:false,metroLineId:null,metroTrainId:null});}
+ function advanceMetro(f,g,seconds,speed,{now,onFare=()=>false,onBoard=()=>{},onAlight=()=>{}}){
+  if(!metro)throw Error('Saved source metro journey requires its provider');const plan=g.metroItinerary;validateMetro(plan);const previous=g.metroClock;
+  if(!Number.isFinite(previous)||previous<plan.startedAt||previous>plan.arrivesAt||!Array.isArray(g.metroEvents)||new Set(g.metroEvents).size!==g.metroEvents.length)throw Error('Invalid saved metro progress');
+  if(Number.isFinite(now)&&now<previous-.01)throw Error('Native metro clock moved backwards');
+  const end=Math.min(plan.arrivesAt,previous+seconds*plan.timeScale,Number.isFinite(now)?Math.max(previous,now):Infinity),rides=metro.boardings(plan),events=rides.flatMap((ride,i)=>[{kind:'fare',at:ride.boardingStart,ride,index:i},{kind:'board',at:ride.boardsAt,ride,index:i},{kind:'alight',at:ride.arrivesAt,ride,index:i}]).sort((a,b)=>a.at-b.at||a.index-b.index),processed=new Set(g.metroEvents),origin={x:f.x,y:f.y,z:f.z};
+  if(g.metroEvents.some(key=>!events.some(e=>e.kind+':'+e.index===key)))throw Error('Invalid metro event receipt');
+  for(const event of events){const key=event.kind+':'+event.index;if(event.at>end||processed.has(key))continue;if(event.at<previous-.01)throw Error('Saved metro event ledger is incomplete');
+   const atEvent=metro.sample(plan,event.at);Object.assign(f,{x:atEvent.x,y:atEvent.y+groundOffset,z:atEvent.z,onTrain:atEvent.onTrain,metroTrainId:atEvent.trainId||null,metroLineId:atEvent.lineId||null});g.heading=atEvent.heading;
+   if(event.kind==='fare'&&!onFare({...event.ride,index:event.index,at:event.at,transfer:event.index>0})){
+    const exit=metro.exitPlan(event.ride.fromStation,event.ride.lineId,event.ride.direction,event.at,{walkingSpeed:plan.walkingSpeed}),target=locations.get('METRO:'+event.ride.fromStation);if(!exit||!target)throw Error('Unavailable fare exit from source platform');validateMetro(exit);g.metroItinerary=exit;g.metroClock=exit.startedAt;g.metroEvents=[];g.targetId=target.id;g.targetEntranceId=target.entranceId;Object.assign(f,{targetLocationId:target.id,pendingAction:'leaving the station because the fare is unavailable',onTrain:false,metroLineId:null,metroTrainId:null,transitMode:'walk',transitStage:'platform'});const p=metro.sample(exit,exit.startedAt);f.x=p.x;f.y=p.y+groundOffset;f.z=p.z;g.heading=p.heading;return{arrived:false,moved:distance(origin,f),movementSeconds:(event.at-previous)/plan.timeScale,fareUnavailable:true};
+   }
+   if(event.kind==='board')onBoard({...event.ride,index:event.index,at:event.at,transfer:event.index>0});if(event.kind==='alight')onAlight({...event.ride,index:event.index,at:event.at,transfer:event.index>0});processed.add(key);
+  }
+  const pose=metro.sample(plan,end);Object.assign(f,{x:pose.x,y:pose.y+groundOffset,z:pose.z,onTrain:pose.onTrain,metroTrainId:pose.trainId||null,metroLineId:pose.lineId||null,transitMode:pose.onTrain?'metro':'walk',transitStage:pose.stage,motionSpeed:pose.onTrain?21*worldScale:speed,targetX:pose.x,targetZ:pose.z});g.heading=pose.heading;g.metroClock=end;g.metroEvents=[...processed];
+  const elapsed=(end-previous)/plan.timeScale;f.vx=elapsed>0?(f.x-origin.x)/elapsed:0;f.vz=elapsed>0?(f.z-origin.z)/elapsed:0;
+  const result={arrived:end>=plan.arrivesAt,moved:distance(origin,f),movementSeconds:elapsed,completedMode:rides.length?'metro':'walk'};
+  if(result.arrived){const target=locations.get(g.targetId);if(!target||distance({x:f.x,y:f.y-groundOffset,z:f.z},scaled(target))>.05)throw Error('Metro did not reach its source destination');complete(f,g,target);}return result;
+ }
+ function advance(f,seconds,speed,options={}){
   const g=marker(f);if(!f.traveling)return{arrived:false,moved:0};
   if(!(Number.isFinite(seconds)&&seconds>=0&&Number.isFinite(speed)&&speed>0)||!finite(f))throw Error('Invalid native movement budget');
+  if(g.metroItinerary)return advanceMetro(f,g,seconds,speed,options);
   const route=f.routeWaypoints;if(!Array.isArray(route)||!route.length||!Number.isInteger(f.routeIndex)||f.routeIndex<0||f.routeIndex>=route.length||!locations.has(g.targetId))throw Error('Invalid saved native itinerary');
   let remaining=speed*seconds,moved=0,index=f.routeIndex;
   while(index<route.length){const p=route[index];if(!finite(p)||p.mode!=='walk'||p.stage!=='source-walk')throw Error('Invalid native route waypoint');const length=distance(f,p),step=Math.min(remaining,length);if(length>1e-9&&step>0){const u=step/length,dx=p.x-f.x,dz=p.z-f.z;if(dx||dz)g.heading=Math.atan2(dx,dz);f.x+=dx*u;f.y+=(p.y-f.y)*u;f.z+=dz*u;moved+=step;remaining-=step;}
@@ -93,7 +147,7 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
   f.vx=seconds>0?Math.sin(g.heading)*moved/seconds:0;f.vz=seconds>0?Math.cos(g.heading)*moved/seconds:0;f.motionSpeed=speed;
   if(index<route.length){f.routeIndex=index;f.targetX=route[index].x;f.targetZ=route[index].z;return{arrived:false,moved};}
   const target=locations.get(g.targetId),p=scaled(target);if(distance(f,{...p,y:p.y+groundOffset})>.01)throw Error('Native itinerary does not reach its source door');
-  g.currentId=g.targetId;g.currentEntranceId=g.targetEntranceId;g.targetId=null;g.targetEntranceId=null;Object.assign(f,{currentLocationId:f.targetLocationId,traveling:false,indoors:indoors(target),sleeping:f.pendingAction==='sleeping'&&f.targetLocationId===f.homeId,action:f.pendingAction||f.action,pendingAction:null,routeWaypoints:[],routeIndex:0,transitStage:null,vx:0,vz:0,travelStuckTicks:0,travelLastDistance:null,travelGoalId:null});return{arrived:true,moved};
+  complete(f,g,target);return{arrived:true,moved};
  }
- return{revision,worldScale,groundOffset,migrate,resolve,start,advance,isIndoors(id,f){const place=resolve(id,f);return place?indoors(place):false;},visionBuildings:()=>visionGeometry,publicLocations:()=>[...locations.values()].map(({id,name,type,purpose,buildingId,entranceId,district,capacity,openHours,x,y,z})=>({id,name,type,purpose,buildingId,entranceId,district,capacity,openHours,...scaled({x,y,z})})),locationFor(id,f){const record=resolve(id,f);return record?{...record,...scaled(record),id,physicalId:record.id}:null;},stats:()=>({eligible:locations.size,rejected:rejected.length,viableHomes:homes.length,visionBuildingBounds:visionGeometry.length,bedCapacity:homes.reduce((s,h)=>s+h.capacity,0),byPurpose:Object.fromEntries([...pools].map(([p,rows])=>[p,rows.length]))})};
+ return{revision,worldScale,groundOffset,timeScale,migrate,resolve,start,estimate,advance,isIndoors(id,f){const place=resolve(id,f);return place?indoors(place):false;},visionBuildings:()=>visionGeometry,publicLocations:()=>[...locations.values()].map(({id,name,type,purpose,buildingId,entranceId,district,capacity,openHours,x,y,z})=>({id,name,type,purpose,buildingId,entranceId,district,capacity,openHours,...scaled({x,y,z})})),locationFor(id,f){const record=resolve(id,f);return record?{...record,...scaled(record),id,physicalId:record.id}:null;},stats:()=>({eligible:locations.size,rejected:rejected.length,viableHomes:homes.length,visionBuildingBounds:visionGeometry.length,bedCapacity:homes.reduce((s,h)=>s+h.capacity,0),byPurpose:Object.fromEntries([...pools].map(([p,rows])=>[p,rows.length]))})};
 }

@@ -4,7 +4,7 @@ export type LibertyBounds={min:LibertyVector;max:LibertyVector};
 export type LibertyAsset={url:string;bytes:number;gpuBytes?:number;triangles?:number;compact?:LibertyCompactMetadata};
 export type LibertyTile=LibertyAsset&{id:string;bounds:LibertyBounds;streamingBounds?:LibertyBounds};
 export type LibertyMapManifest={
- version:1;name:string;bounds:LibertyBounds;spawn:{position:LibertyVector;heading?:number;tileId?:string};
+ version:1;name:string;release?:string;bounds:LibertyBounds;spawn:{position:LibertyVector;heading?:number;tileId?:string};
  buildingUses?:LibertyAsset;
  roadRepairs?:LibertyAsset;
  anchorAccess?:LibertyAsset;
@@ -43,6 +43,7 @@ export function parseLibertyManifest(value:unknown):LibertyMapManifest{
  if(!value||typeof value!=='object')throw Error('Invalid Liberty City manifest');
  const m=value as LibertyMapManifest;
  if(m.version!==1||typeof m.name!=='string'||!bounds(m.bounds)||!vector(m.spawn?.position)
+  ||m.release!==undefined&&(typeof m.release!=='string'||!/^[a-f0-9]{16}$/.test(m.release))
   ||m.spawn.heading!==undefined&&!finite(m.spawn.heading)||!Array.isArray(m.tiles)||m.tiles.length===0||m.tiles.length>10000
   ||m.anchorAccess!==undefined&&!asset(m.anchorAccess)||m.roadRepairs!==undefined&&!asset(m.roadRepairs)||m.buildingUses!==undefined&&!asset(m.buildingUses)||m.tunnels!==undefined&&!asset(m.tunnels)||m.facadeRecipes!==undefined&&!asset(m.facadeRecipes)||m.overview!==undefined&&!asset(m.overview)||m.roads!==undefined&&!asset(m.roads)||m.greenery!==undefined&&!asset(m.greenery)||m.markings!==undefined&&!asset(m.markings)
   ||m.roads?.drivingMask!==undefined&&!asset(m.roads.drivingMask)

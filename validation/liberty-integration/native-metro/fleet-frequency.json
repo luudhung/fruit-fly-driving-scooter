@@ -1,0 +1,73 @@
+{
+  "status": "passed-source-metro-frequency",
+  "productionTouched": false,
+  "release": "5f8bb748e5c8642b",
+  "trains": 50,
+  "instancedDraws": 15,
+  "scope": "All five published metro lines. Uniform phases, shared boarding timetable, sampled same-line body overlap every 0.25 real seconds; not a proof of all inter-line clearances or canonical native resident transit.",
+  "checkedFrames": 8141,
+  "lines": [
+    {
+      "id": "L1",
+      "trains": 10,
+      "perDirection": 5,
+      "speed": 21,
+      "oldSpeed": 14,
+      "cycleSeconds": 339.59268509897805,
+      "headwaySeconds": 33.959268509897804,
+      "maximumSampledBoardingWait": 31.84078474817011,
+      "boardingCases": 8160,
+      "crossovers": 2
+    },
+    {
+      "id": "L2",
+      "trains": 10,
+      "perDirection": 5,
+      "speed": 21,
+      "oldSpeed": 14,
+      "cycleSeconds": 543.5771456551705,
+      "headwaySeconds": 54.35771456551705,
+      "maximumSampledBoardingWait": 52.25348537769082,
+      "boardingCases": 8704,
+      "crossovers": 2
+    },
+    {
+      "id": "L3",
+      "trains": 10,
+      "perDirection": 5,
+      "speed": 21,
+      "oldSpeed": 14,
+      "cycleSeconds": 506.2200730055983,
+      "headwaySeconds": 50.62200730055983,
+      "maximumSampledBoardingWait": 48.51676688824813,
+      "boardingCases": 8104,
+      "crossovers": 2
+    },
+    {
+      "id": "L4",
+      "trains": 10,
+      "perDirection": 5,
+      "speed": 21,
+      "oldSpeed": 14,
+      "cycleSeconds": 231.97905603135712,
+      "headwaySeconds": 23.197905603135712,
+      "maximumSampledBoardingWait": 21.09581120627142,
+      "boardingCases": 1856,
+      "crossovers": 2
+    },
+    {
+      "id": "L5",
+      "trains": 10,
+      "perDirection": 5,
+      "speed": 21,
+      "oldSpeed": 14,
+      "cycleSeconds": 413.40895323783894,
+      "headwaySeconds": 41.3408953237839,
+      "maximumSampledBoardingWait": 39.23779871605694,
+      "boardingCases": 9924,
+      "crossovers": 2
+    }
+  ],
+  "collisionEvents": 0,
+  "collisions": []
+}

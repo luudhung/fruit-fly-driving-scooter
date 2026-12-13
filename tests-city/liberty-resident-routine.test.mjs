@@ -16,7 +16,7 @@ test('one actual brain commutes before earning wages, eats at arrival, and walks
  const{world,f}=fixture();try{
   const brain=f.brain,identity=brain.id,contract=[f.jobId,f.housingUnitId],salary=f.salaryLifetime,supply=liquidMoneySupply();
   at(world,f,8*3600);assert.equal(f.traveling,true);assert.equal(f.targetLocationId,'market');assert.equal(f.workMinutesToday,0);assert.ok(f.z>700&&f.z<770);assert.equal(f.brain,brain);assert.ok(brain.decisionCount>0);let arrival=null;
-  for(let t=8*3600+120;t<16*3600;t+=120){at(world,f,t);if(!arrival&&!f.traveling&&f.currentLocationId==='market')arrival=t;if(!arrival)assert.equal(f.workMinutesToday,0);}
+  for(let t=8*3600+world.timeScale;t<16*3600;t+=world.timeScale){at(world,f,t);if(!arrival&&!f.traveling&&f.currentLocationId==='market')arrival=t;if(!arrival)assert.equal(f.workMinutesToday,0);}
   assert.ok(arrival>8*3600);assert.ok(f.workMinutesToday>300&&f.workMinutesToday<480,'commuting time cannot count as work');assert.equal(f.salaryLifetime,salary);f.hunger=90;const inventory=world.businesses.market.inventory;at(world,f,16*3600);assert.ok(f.salaryLifetime>salary);assert.equal(f.lastPaidDay,1);assert.ok(Math.abs(liquidMoneySupply()-supply)<1e-6,'payroll transfers existing funds');
   assert.equal(f.traveling,false);assert.ok(f.hunger<45);assert.equal(world.businesses.market.inventory,inventory-1);assert.equal(f.nativeGeography.currentId,'M');
   Object.assign(f,{energy:45,sleepDebt:35,hunger:10,thirst:5,actionUntil:0});at(world,f,22*3600);assert.equal(f.traveling,true);assert.equal(f.targetLocationId,f.homeId);assert.equal(f.sleeping,false);const departureEnergy=f.energy;let t=22*3600;
@@ -29,6 +29,17 @@ test('same legacy hospital label cannot treat a patient in another physical sour
   Object.assign(doctor,{jobId:'doctor',currentLocationId:'hospital-central',action:'working as doctor',traveling:false,indoors:true,x:770,y:3,z:784,professionSkills:{medicine:1}});doctor.nativeGeography.currentId='C1';
   const patient=structuredClone(doctor);Object.assign(patient,{id:'PATIENT',jobId:null,health:50,illness:'viral fatigue',action:'seeking care',z:798});patient.nativeGeography.currentId='C2';world.flies.push(patient);
   professionalService(doctor);assert.equal(patient.health,50,'no treatment across different source clinics even only 14 metres apart');patient.nativeGeography.currentId='C1';patient.z=doctor.z;professionalService(doctor);assert.ok(patient.health>50);
+ }finally{cleanup();}
+});
+test('a resident leaves before the shift using actual commute duration and waits on site without earning early wages',()=>{
+ const{world,f}=fixture();try{
+  Object.assign(world.weather,{precipitation:0,wind:0,lightning:0});
+  const start=f.preferredWorkStart*3600,workBefore=f.workMinutesToday,salary=f.salaryLifetime;
+  Object.assign(f,{action:'resting at home',actionUntil:start+3600});
+  at(world,f,start-600);assert.equal(f.traveling,false);assert.notEqual(f.targetLocationId,'market');
+  at(world,f,start-480);assert.equal(f.traveling,true);assert.equal(f.targetLocationId,'market');assert.equal(f.pendingAction,'waiting for work shift');
+  for(let t=start-465;t<start;t+=15){at(world,f,t);assert.equal(f.workMinutesToday,workBefore);assert.equal(f.salaryLifetime,salary);}
+  assert.equal(f.traveling,false);assert.equal(f.nativeGeography.currentId,'M');assert.equal(f.action,'waiting for work shift');at(world,f,start);assert.ok(f.action.startsWith('working as'));assert.ok(f.workMinutesToday>workBefore);
  }finally{cleanup();}
 });
 test('actual co-located source treatment bills one payment and expense even across compatible old service aliases',()=>{

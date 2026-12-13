@@ -3,7 +3,7 @@ import {createMetroSchedule,sampleMetroPolyline} from '../worker/liberty-metro.m
 const box=(x,y,z,r,top)=>new THREE.Box3(new THREE.Vector3(x-r,y,z-r),new THREE.Vector3(x+r,top,z+r));
 /** Every dry-land foot must be on authored sidewalk, with the entire pillar
  * footprint outside carriageways and its shaft outside visible city geometry. */
-export function createMetroSupportLayout(lines,stations,floors,city){
+export function createMetroSupportLayout(lines,stations,floors,city,{bothPlatforms=false,stationAccessFilter=()=>true}={}){
  const schedules=lines.map(line=>createMetroSchedule(line,{trainsPerDirection:1})),supports=[];let omitted=0;
  const surface=(x,z,top)=>floors.surfaces(x,z).filter(p=>p.y<top-3).sort((a,b)=>Math.abs(b.y-a.y)<.12?Number(a.road)-Number(b.road):b.y-a.y)[0]||null;
  function foot(x,z,top,radius=.45){
@@ -34,14 +34,14 @@ export function createMetroSupportLayout(lines,stations,floors,city){
   const anchor=stops[0],top=Math.max(...stops.map(p=>p.y))+4.2;let access=null;
   let landings=[],debug={foot:0,landing:0,concourse:0};
   for(let radius=8;radius<=120&&!access;radius+=1)for(let n=0;n<32;n++){
-   const angle=n*Math.PI/16,x=anchor.x+Math.cos(angle)*radius,z=anchor.z+Math.sin(angle)*radius,p=foot(x,z,top,.9);if(!p)continue;debug.foot++;
-   const candidates=stops.map(q=>[-1,1].map(side=>({...q,x:q.x+Math.cos(q.heading)*side*6,z:q.z-Math.sin(q.heading)*side*6})).filter(q=>beamClear(p,q,top,1.15)&&!city.intersects(box(q.x,q.y+.5,q.z,.9,top+3.1))).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]);
+   const angle=n*Math.PI/16,x=anchor.x+Math.cos(angle)*radius,z=anchor.z+Math.sin(angle)*radius,p=foot(x,z,top,.9);if(!p||!stationAccessFilter(station,p))continue;debug.foot++;
+   const candidates=stops.flatMap(q=>{const sides=[-1,1].map(side=>({...q,side,x:q.x+Math.cos(q.heading)*side*6,z:q.z-Math.sin(q.heading)*side*6})),safe=q=>beamClear(p,q,top,1.15)&&!city.intersects(box(q.x,q.y+.5,q.z,.9,top+3.1));return bothPlatforms?sides.map(q=>safe(q)?q:null):[sides.filter(safe).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]];});
    if(candidates.every(Boolean))debug.landing++;if(stops.every(q=>beamClear(p,q,top,1.2)))debug.concourse++;
    if(candidates.every(Boolean)&&stops.every(q=>beamClear(p,q,top,1.2))){access=p;landings=candidates;break;}
   }
   if(!access)throw Error('No clear sidewalk access for metro station '+station.id+' '+JSON.stringify({anchor,top,debug}));
   station.x=access.x;station.y=access.y;station.z=access.z;
-  station.landings=landings.map((p,i)=>({x:p.x,y:p.y-.075,z:p.z,lineId:schedules.filter(s=>s.stops.some(q=>q.stationId===station.id))[i].line.id}));
+  station.landings=landings.map((p,i)=>({x:p.x,y:p.y-.075,z:p.z,lineId:schedules.filter(s=>s.stops.some(q=>q.stationId===station.id))[bothPlatforms?Math.floor(i/2):i].line.id,...(bothPlatforms?{side:p.side}:{})}));
  }
  return{supports,omitted};
 }

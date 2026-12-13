@@ -1,0 +1,149 @@
+{
+  "status": "passed-offline-source-canonical-metro",
+  "productionTouched": false,
+  "scope": "Fresh synthetic 1050-resident world; one actual engine metro trip from each borough, source-verified street station anchors, actual shared train IDs, one finite fare, JSON mid-train reconstruction. Global native service tick and native world restore remain guarded.",
+  "timeScale": 15,
+  "sourceRelease": "5f8bb748e5c8642b",
+  "layoutSignature": "07d13d27ec4b11db",
+  "navigationSha256": "e9ee1b10a220257cdb3e9f36bc98f101977c7b709b87c048a05d7c3f8ead11fe",
+  "approvedStreetStations": 19,
+  "registry": {
+    "eligible": 570,
+    "rejected": 169,
+    "viableHomes": 230,
+    "visionBuildingBounds": 0,
+    "bedCapacity": 20428,
+    "byPurpose": {
+      "housing": 233,
+      "service": 3,
+      "government": 12,
+      "food": 67,
+      "work": 81,
+      "leisure": 45,
+      "industrial": 5,
+      "shopping": 82,
+      "hotel": 7,
+      "education": 6,
+      "health": 6,
+      "transport": 22,
+      "park": 1
+    }
+  },
+  "migration": {
+    "migrated": 1050,
+    "unmapped": 0,
+    "retiredSiteHomeHandover": 5,
+    "deferred": 0
+  },
+  "trips": [
+    {
+      "district": "algonquin",
+      "residentId": "FLY-00001",
+      "brainId": "BRAIN-000001",
+      "targetId": "LC:nj01retail_6x14.model.002:food",
+      "targetDistrict": "alderney",
+      "pathHash": "229a6c969444ee70f4d84663b82e9434f4caf6ce7efc16e34e6d6af288aa002b",
+      "itineraryBytes": 25465,
+      "streetWaypoints": 387,
+      "boardingCount": 3,
+      "trainIds": [
+        "L1-1",
+        "L2-9",
+        "L5-8"
+      ],
+      "realSeconds": 612,
+      "plannedRealSeconds": 611.5636891842262,
+      "maxDisplacement": 15.568146533235693,
+      "coldResumed": true,
+      "fare": 0,
+      "arrived": true
+    },
+    {
+      "district": "alderney",
+      "residentId": "FLY-00004",
+      "brainId": "BRAIN-000004",
+      "targetId": "LC:em15a_mh3.model.001:food",
+      "targetDistrict": "algonquin",
+      "pathHash": "a9b5f4d3743e9f66d890a2c67fd62081f1b8afbb7dadae3552c1ff908ab2d050",
+      "itineraryBytes": 54016,
+      "streetWaypoints": 946,
+      "boardingCount": 3,
+      "trainIds": [
+        "L5-8",
+        "L2-7",
+        "L1-7"
+      ],
+      "realSeconds": 1179,
+      "plannedRealSeconds": 1178.4975465812008,
+      "maxDisplacement": 15.544332494631549,
+      "coldResumed": true,
+      "fare": 0.5,
+      "arrived": true
+    },
+    {
+      "district": "broker",
+      "residentId": "FLY-00008",
+      "brainId": "BRAIN-000008",
+      "targetId": "LC:qw2_cjblk1_b2.model.001:food",
+      "targetDistrict": "dukes",
+      "pathHash": "41eb9aed94dcf78f921f1f1d7a2c833308012512addfc1c9cc783df55502c501",
+      "itineraryBytes": 37363,
+      "streetWaypoints": 643,
+      "boardingCount": 1,
+      "trainIds": [
+        "L2-3"
+      ],
+      "realSeconds": 777,
+      "plannedRealSeconds": 776.6246963455808,
+      "maxDisplacement": 15.44047959625046,
+      "coldResumed": true,
+      "fare": 0.5,
+      "arrived": true
+    },
+    {
+      "district": "dukes",
+      "residentId": "FLY-00088",
+      "brainId": "BRAIN-000088",
+      "targetId": "LC:bkn2_bshit.model.001:food",
+      "targetDistrict": "broker",
+      "pathHash": "5463c1f3c0f06acd26c41b6b3f852517399e841c8fbe5abf346c39da8d11342a",
+      "itineraryBytes": 39327,
+      "streetWaypoints": 671,
+      "boardingCount": 1,
+      "trainIds": [
+        "L2-5"
+      ],
+      "realSeconds": 709,
+      "plannedRealSeconds": 708.6570913489015,
+      "maxDisplacement": 15.530870599422425,
+      "coldResumed": true,
+      "fare": 0.5,
+      "arrived": true
+    },
+    {
+      "district": "bohan",
+      "residentId": "FLY-00105",
+      "brainId": "BRAIN-000105",
+      "targetId": "LC:22_build01_mh5.model.001:food",
+      "targetDistrict": "algonquin",
+      "pathHash": "02c2996743f1abcb7a1a464cd5032f56016a04f6fdc51f60f0fd9bf1b189ea5e",
+      "itineraryBytes": 31023,
+      "streetWaypoints": 463,
+      "boardingCount": 3,
+      "trainIds": [
+        "L4-1",
+        "L2-6",
+        "L1-7"
+      ],
+      "realSeconds": 890,
+      "plannedRealSeconds": 889.9382920689144,
+      "maxDisplacement": 15.583788189950033,
+      "coldResumed": true,
+      "fare": 0.5,
+      "arrived": true
+    }
+  ],
+  "attempts": [],
+  "moneySupplyPreserved": true,
+  "brainIdsJobsOwnershipPreserved": true
+}

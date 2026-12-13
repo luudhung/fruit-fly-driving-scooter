@@ -7,7 +7,7 @@ export type LibertyEntrance=LibertyPosition&{id:string;buildingId?:string;name?:
 export type LibertyNavigation={route:(from:LibertyPosition,to:LibertyPosition,mode?:'walk'|'car'|'scooter')=>Array<LibertyPosition&{mode?:string;stage?:string}>;routeStatus?:(from:LibertyPosition,to:LibertyPosition,mode:'walk'|'car'|'scooter')=>string};
 export type LibertyTaxiRide={rideId:string;driverId:string;status:'reserved'|'aboard';pickup:LibertyPosition;waiting?:LibertyPosition;destination:LibertyPosition;targetLocationId:string;fare:number;expiresAt:number};
 export type LibertyNativeResident={version:1;revision:string;worldScale:number;groundOffset:number;homeId:string;homeEntranceId:string;homeUnitId:string;currentId:string;currentEntranceId:string;targetId:string|null;targetEntranceId:string|null;heading:number};
-export type LibertyPerson={id:string;x?:number;y?:number;z?:number;nativeGeography?:LibertyNativeResident|null;name?:string;ageYears?:number;health?:number;energy?:number;illness?:string|null;action?:string;recoveringEnergy?:boolean;money?:number;playerTaxi?:LibertyTaxiRide|null;alive?:boolean;kind?:string;presenceScope?:'device-session';originLocationId?:string;brainId?:string;currentLocationId?:string|null;targetLocationId?:string|null;housingUnitId?:string|null;homeId?:string|null;citizenshipCountryId?:string|null;residencyCountryId?:string|null;homeDistrict?:string|null;traveling?:boolean;indoors?:boolean;sleeping?:boolean;onPlane?:boolean;onTrain?:boolean;vehicle?:string|null;transitMode?:string;motion?:{speed?:number;blocked?:boolean;at?:number;mode?:string}|null};
+export type LibertyPerson={id:string;x?:number;y?:number;z?:number;nativeGeography?:LibertyNativeResident|null;name?:string;ageYears?:number;health?:number;energy?:number;illness?:string|null;action?:string;recoveringEnergy?:boolean;money?:number;playerTaxi?:LibertyTaxiRide|null;alive?:boolean;kind?:string;presenceScope?:'device-session';originLocationId?:string;brainId?:string;currentLocationId?:string|null;targetLocationId?:string|null;housingUnitId?:string|null;homeId?:string|null;citizenshipCountryId?:string|null;residencyCountryId?:string|null;homeDistrict?:string|null;traveling?:boolean;indoors?:boolean;sleeping?:boolean;onPlane?:boolean;onTrain?:boolean;metroTrainId?:string|null;vehicle?:string|null;transitMode?:string;motion?:{speed?:number;blocked?:boolean;at?:number;mode?:string}|null};
 export type LibertyProjectedPerson=LibertyPosition&{onMetro?:boolean;metroTrainId?:string;id:string;heading:number;visible:boolean;indoors:boolean;home:LibertyEntrance|null;entrance:LibertyEntrance|null;mode:'walk'|'car'|'scooter';status:'at-building'|'travelling'|'routing'|'unreachable'|'unmapped';path:LibertyPosition[];seated?:boolean;trip?:{fromId:string;targetId:string;purpose:string}};
 type Trip={goal:string;from:LibertyEntrance;target:LibertyEntrance;path:LibertyPosition[];lengths:number[];length:number;startedAt:number;duration:number;mode:'walk'|'car'|'scooter';pausedAt:number|null;driven:number;lastDrivenAt:number;speed:number};
 const hash=(text:string)=>{let h=2166136261;for(let n=0;n<text.length;n++)h=Math.imul(h^text.charCodeAt(n),16777619);return h>>>0;};
@@ -23,7 +23,7 @@ export class LibertyLifeProjection{
  private readonly entranceById=new Map<string,LibertyEntrance>();
  private readonly navigation:LibertyNavigation;
  private readonly neighborhoods:LibertyNeighborhoodLife|null;
- private readonly timeScale:number;
+ private timeScale:number;
  private readonly buildingDirectory?:LibertyBuildingDirectory;
  private readonly bindings=new Map<string,LibertyEntrance>();
  private readonly facilityPools=new Map<string,LibertyEntrance[]>();
@@ -32,6 +32,7 @@ export class LibertyLifeProjection{
  private readonly trips=new Map<string,Trip>();
  private readonly parking=new Map<string,LibertyPosition&{heading:number}>();
  get parkedVehicles(){return this.parking;}
+ setTimeScale(value:number){if(!Number.isFinite(value)||value<=0)throw Error('Invalid city presentation clock');if(value===this.timeScale)return;this.timeScale=value;this.trips.clear();this.metroTrips.clear();this.taxiTransfers.clear();}
  private readonly drivingPoses=new LibertyTrafficIndex();
  private readonly taxiPoses=new Map<string,LibertyPosition&{heading?:number}>();
  private readonly taxiTransfers=new Map<string,{from:LibertyPosition;to:LibertyPosition;start:number;duration:number;holdForTaxi:boolean}>();
@@ -92,7 +93,7 @@ export class LibertyLifeProjection{
    const g=person.nativeGeography,valid=g.version===1&&/^[a-f0-9]{16,64}$/.test(g.revision)&&Number.isFinite(g.worldScale)&&g.worldScale>0&&g.worldScale<=1&&Number.isFinite(g.groundOffset)&&g.groundOffset>=0&&g.groundOffset<3&&[person.x,person.y,person.z,g.heading].every(Number.isFinite);
    const home=this.entranceById.get(g.homeEntranceId)||null,entrance=this.entranceById.get(person.traveling?g.targetEntranceId||'':g.currentEntranceId)||null;
    this.trips.delete(person.id);this.metroTrips.delete(person.id);this.drivingPoses.delete(person.id);this.parking.delete(person.id);this.lastEntrances.delete(person.id);this.taxiTransfers.delete(person.id);
-   return{id:person.id,x:valid?person.x!:0,y:valid?person.y!-g.groundOffset:0,z:valid?person.z!:0,heading:valid?g.heading:0,visible:valid&&person.alive!==false&&!person.indoors&&!person.onPlane&&!person.onTrain,indoors:Boolean(person.indoors),home,entrance,mode:modeFor(person),status:valid?(person.traveling?'travelling':'at-building'):'unmapped',path:[]};
+   return{id:person.id,x:valid?person.x!:0,y:valid?person.y!-g.groundOffset:0,z:valid?person.z!:0,heading:valid?g.heading:0,visible:valid&&person.alive!==false&&!person.indoors&&!person.onPlane&&!person.onTrain,indoors:Boolean(person.indoors),home,entrance,mode:modeFor(person),onMetro:Boolean(person.onTrain),metroTrainId:person.metroTrainId||undefined,status:valid?(person.traveling?'travelling':'at-building'):'unmapped',path:[]};
   }
   this.lastNow=gameNow;const home=this.entranceFor(homeKey(person),person),current=this.entranceFor(person.currentLocationId||homeKey(person),person),target=this.entranceFor(person.targetLocationId||person.currentLocationId||homeKey(person),person);
   const mode=modeFor(person),fallback=current||home||target,visible=person.alive!==false&&!person.onPlane&&!person.onTrain;
