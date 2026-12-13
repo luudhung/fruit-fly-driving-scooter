@@ -100,9 +100,61 @@ Wrangler's `dev --config work/routing-local-qa/wrangler.jsonc --local --port 187
 `node tools/check-liberty-routing-local-qa.mjs`. This isolated entry point and its
 ignored configuration are test-only, not a production deployment target.
 
-Next implementation work is the source-native facility registry and canonical
-resident journey/movement adapter, including renderer pass-through of those
-real positions. Loading source routing next to an engine is not that migration.
+The source-native address/walking adapter is now implemented as the explicitly
+staged checkpoint below. Production host/lifecycle activation remains pending.
+
+## Canonical source addresses and walking — staged, not activated
+
+`worker/liberty-resident-geography.mjs` allocates physical source residences
+with separate per-household units and bounded resident capacity. It preserves
+existing private job/business/ownership contract IDs, every brain, and money.
+Shared old residential addresses can be visited without granting another unit.
+The catalogue's capacity/purpose assignments are simulation estimates; this
+does not prove individual segmentation or the real use of every source house.
+
+Eligibility uses the router's actual **explicitly approved** access candidates,
+including alternate anchors, rather than nearest-node or stale catalogue
+component labels. 551 of 720 prototype locations qualify; 169 remain excluded.
+230 source housing addresses share walk components with food and shopping.
+The reported 20,428 bed estimate is an allocation bound, not a population target.
+
+The engine's `startJourney` / `moveFly` now dispatch marked native actors to
+source-coordinate itineraries, consume real 3D path distance over corners and
+grades, and record arrival only at the source door. Unsupported car/metro modes
+fail closed. Committed train/plane/taxi/service journeys are deferred unchanged.
+Normal engine hosts never install or invoke this new provider yet.
+
+In the offline 1,050-resident synthetic fixture, 1,000 addresses were migrated
+across all five boroughs. The remaining 50 are at the retired military-base
+location and have no source service replacement yet. All complete brain
+documents were unchanged by address migration; IDs, wallets, savings, debts,
+jobs and ownership contracts remained unchanged through ten actual engine
+walking journeys (two per borough). Saved mid-trip itinerary copies reached
+the same physical door. This is a mechanical walking proof, **not a running
+native city day/schedule or a production-world migration**.
+
+Native observer records use physical source location IDs and positions. The
+renderer displays those positions directly, without another hashed home or
+independent visual trip/arrival clock. Native UI location records omit technical
+source mesh names. No invented decorative residents are added.
+
+126 focused tests, typecheck/default build and the full 48-pair source routing
+parity check passed. Map inventory still includes only release
+`5f8bb748e5c8642b`, zero old map releases. Evidence:
+`validation/liberty-integration/native-residents/`. Reproduce offline with
+`node tools/check-liberty-native-residents.mjs` using Node 24; that tool forbids
+network requests and operates only on freshly synthesized residents.
+
+**Next required activation work:** native brain destination selection and
+service/work/school/clinic scheduling; replacement of the 50 retired military
+destinations; source lane/curb walking-to-driving and actual metro/airport
+handover; sidewalk/motorway restrictions; host capability/save protocol and
+coordinated source-world restore. Global `tick`, direct `tickFly`, and restore
+intentionally reject this staged native format before old geometry/services
+can modify it. Do not remove those guards just to activate it. Existing regular
+worlds and the current host protocol are unchanged. No native-city FPS, 3,000
+resident capacity, iPad performance, full procedural geometry completion, or
+production deployment is claimed.
 
 ## Durable progress fixes
 

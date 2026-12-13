@@ -4,6 +4,14 @@ const entrances:LibertyEntrance[]=[{id:'A',x:0,y:2,z:0,kind:'apartment',countryI
 const navigation={route:(a:LibertyPosition,b:LibertyPosition)=>[{x:a.x,y:a.y,z:a.z},{x:0,y:3,z:10},{x:b.x,y:b.y,z:b.z}]};
 const person={id:'RESIDENT',alive:true,housingUnitId:'HOME',currentLocationId:'HOME',targetLocationId:'SHOP',traveling:false,indoors:false,residencyCountryId:'hansdrex',money:91,brain:{id:'BRAIN-UNCHANGED'}};
 const fixture=()=>new LibertyLifeProjection({entrances,navigation,bindings:{HOME:'A',SHOP:'B'}});
+test('source-native snapshots render their actual saved position and never start a second visual journey',()=>{
+ let routes=0;const p=new LibertyLifeProjection({entrances,navigation:{route:()=>{routes++;throw Error('Native residents must not be routed again');}}});
+ const nativeGeography={version:1 as const,revision:'1234567890abcdef',worldScale:.7,groundOffset:.9,homeId:'LC:home:housing',homeEntranceId:'A',homeUnitId:'LC:home:unit:1',currentId:'LC:home:housing',currentEntranceId:'A',targetId:'LC:shop:food',targetEntranceId:'B',heading:1.2};
+ const resident={...person,x:4.25,y:6.3,z:9.75,traveling:true,nativeGeography},before=JSON.stringify(resident),at=p.project(resident,0),later=p.project(resident,1000000);
+ assert.deepEqual(later,at);assert.deepEqual([at.x,at.y,at.z],[4.25,5.3999999999999995,9.75]);assert.equal(at.status,'travelling');assert.equal(at.home?.id,'A');assert.equal(at.entrance?.id,'B');assert.equal(at.heading,1.2);assert.equal(routes,0);assert.equal(JSON.stringify(resident),before);
+ const arrived=p.project({...resident,traveling:false,indoors:true,nativeGeography:{...nativeGeography,currentId:nativeGeography.targetId,currentEntranceId:'B',targetId:null,targetEntranceId:null}},1000001);assert.equal(arrived.status,'at-building');assert.equal(arrived.visible,false);assert.equal(arrived.x,resident.x);
+ const invalid=p.project({...resident,x:NaN},1000002);assert.equal(invalid.status,'unmapped');assert.equal(invalid.visible,false);
+});
 
 test('canonical people keep identity and private state while projected paths use real imported street turns',()=>{
  const p=fixture(),resident={...person,traveling:true,motion:{speed:1}},before=JSON.stringify(resident),start=p.project(resident,1000),later=p.project(resident,2200);

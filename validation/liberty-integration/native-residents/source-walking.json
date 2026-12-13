@@ -1,0 +1,209 @@
+{
+  "status": "passed-staged-native-resident-walking",
+  "productionTouched": false,
+  "scope": "Synthetic engine address migration and actual startJourney/moveFly on approved source access; production activation, global lifecycle, car/metro/airport and native save protocol remain pending.",
+  "release": "5f8bb748e5c8642b",
+  "navigationSha256": "e9ee1b10a220257cdb3e9f36bc98f101977c7b709b87c048a05d7c3f8ead11fe",
+  "catalogSha256": "adfa0bfa43b008b30afff1ea4dee071ae22d20a4ee9a79375d728f8ad62e333b",
+  "residents": 1050,
+  "registry": {
+    "eligible": 551,
+    "rejected": 169,
+    "viableHomes": 230,
+    "bedCapacity": 20428,
+    "byPurpose": {
+      "housing": 233,
+      "service": 3,
+      "government": 12,
+      "food": 67,
+      "work": 81,
+      "leisure": 45,
+      "industrial": 5,
+      "shopping": 82,
+      "hotel": 7,
+      "education": 6,
+      "health": 6,
+      "transport": 3,
+      "park": 1
+    }
+  },
+  "migration": {
+    "migrated": 1000,
+    "deferred": 0,
+    "unmapped": 50,
+    "assignedHouseholds": 1050
+  },
+  "districts": {
+    "algonquin": 523,
+    "bohan": 67,
+    "alderney": 133,
+    "broker": 234,
+    "dukes": 43
+  },
+  "journeys": [
+    {
+      "id": "FLY-00001",
+      "district": "algonquin",
+      "homeId": "LC:aprts_02d2_mh4.model.001:housing",
+      "sourceDoorId": "LC:24_nitewins01_mh5.model.001:food",
+      "waypoints": 346,
+      "pathSha256": "50941c391cf573782bfa1fab916b9fa80ca2c7dbc5cd7081c617b511eb9089c2",
+      "arrival": {
+        "x": 607.9458,
+        "y": 9.2111,
+        "z": 409.3649
+      },
+      "brainId": "BRAIN-000001",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00002",
+      "district": "algonquin",
+      "homeId": "LC:soho02_ngt_mh2.model.001:housing",
+      "sourceDoorId": "LC:lty01_ngt_mh2.model.001:food",
+      "waypoints": 105,
+      "pathSha256": "d73be00179d008f762d88f40fcd43a8499b53eedf2f4d33fcdd6e2052f0929cb",
+      "arrival": {
+        "x": 856.8895999999999,
+        "y": 9.8404,
+        "z": 1409.1293999999998
+      },
+      "brainId": "BRAIN-000002",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00003",
+      "district": "bohan",
+      "homeId": "LC:ind_5grnd3.model.001:housing",
+      "sourceDoorId": "LC:ind6_ind_buildnu.model.001:food",
+      "waypoints": 89,
+      "pathSha256": "763978f1b67886e4d50c63d4fcc44e1aec464a8c5b2b3d5dea777e8fa2a52469",
+      "arrival": {
+        "x": 1771.4067,
+        "y": 11.6352,
+        "z": 174.62759999999997
+      },
+      "brainId": "BRAIN-000003",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00004",
+      "district": "alderney",
+      "homeId": "LC:nj03ac3439.model.001:housing",
+      "sourceDoorId": "LC:nj03_blk3_graf2.model.001:food",
+      "waypoints": 434,
+      "pathSha256": "e3bb94f129509ec2a1ea70f068dcdffcaae025cca1fc1bd669292f49e0fd4500",
+      "arrival": {
+        "x": -135.9967,
+        "y": 13.8955,
+        "z": 854.4088
+      },
+      "brainId": "BRAIN-000004",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00006",
+      "district": "alderney",
+      "homeId": "LC:nj03ac2005.model.001:housing",
+      "sourceDoorId": "LC:ld03_11.model.001:food",
+      "waypoints": 167,
+      "pathSha256": "7af360136cc42076823a9d768a9d3f4875c659bf3d95217924f10e6c26b74afd",
+      "arrival": {
+        "x": -356.7802,
+        "y": 11.5169,
+        "z": 1093.9026
+      },
+      "brainId": "BRAIN-000006",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00008",
+      "district": "broker",
+      "homeId": "LC:og_bs3blk06buildout.model.001:housing",
+      "sourceDoorId": "LC:ci3a_ksun_01.model.001:food",
+      "waypoints": 556,
+      "pathSha256": "e1aaab9c86e29de7074a4dc33d9455545d8cd71a9c95243ea49ac4716d8ccf57",
+      "arrival": {
+        "x": 1573.9661,
+        "y": 10.054599999999999,
+        "z": 1643.2192
+      },
+      "brainId": "BRAIN-000008",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00009",
+      "district": "broker",
+      "homeId": "LC:build88_ksun_01.model.001:housing",
+      "sourceDoorId": "LC:og_bs3park_leaves.model.001:food",
+      "waypoints": 306,
+      "pathSha256": "af2c96da32e4b531b9759a29a20823d82d4a5f16c1257f7049ef65cb48b87eb5",
+      "arrival": {
+        "x": 1692.2492999999997,
+        "y": 14.6949,
+        "z": 1421.4871999999998
+      },
+      "brainId": "BRAIN-000009",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00014",
+      "district": "dukes",
+      "homeId": "LC:am_fh4_stanbltp2_e.model.001:housing",
+      "sourceDoorId": "LC:am_qm_drips_gl.model.001:food",
+      "waypoints": 73,
+      "pathSha256": "6526e97ee7c44d871659e4e53f4f60c20e387b0bcab694b0af9f6736193f0e6d",
+      "arrival": {
+        "x": 2110.1171,
+        "y": 20.538499999999996,
+        "z": 851.9958999999999
+      },
+      "brainId": "BRAIN-000014",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00033",
+      "district": "dukes",
+      "homeId": "LC:qm_dvillaa_i_ix.model.002:housing",
+      "sourceDoorId": "LC:am_qm_drips_gl.model.001:food",
+      "waypoints": 257,
+      "pathSha256": "6aa337a13b9140a679298ebb7ccddcf36d57e63848262577e58ad2586249fc91",
+      "arrival": {
+        "x": 2110.1171,
+        "y": 20.538499999999996,
+        "z": 851.9958999999999
+      },
+      "brainId": "BRAIN-000033",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00044",
+      "district": "bohan",
+      "homeId": "LC:lodbxe2_hiwaysin07.model.001:housing",
+      "sourceDoorId": "LC:niteshops03.model.001:food",
+      "waypoints": 67,
+      "pathSha256": "49c836bf489542a1df3e99297ee4dce762071a0f61094247ede30c6722b7a020",
+      "arrival": {
+        "x": 1723.1717999999998,
+        "y": 11.831900000000001,
+        "z": 111.6185
+      },
+      "brainId": "BRAIN-000044",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    }
+  ],
+  "attemptedUnreachable": 0,
+  "identityAndContractsPreserved": true,
+  "wholeBrainPreservedDuringHandover": true,
+  "milliseconds": 4601.711666
+}

@@ -1,0 +1,36 @@
+{
+  "status": "passed-focused-native-integration-checks",
+  "productionTouched": false,
+  "tests": {
+    "passed": 126,
+    "failed": 0,
+    "scope": "native residents, original source routing/compact transport, renderer/client, taxi, unified city/wellness, local-host session/recovery/journal/delta"
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "includesTypecheck": true,
+    "warning": "Existing chunks above 500 kB"
+  },
+  "mapInventory": {
+    "version": 1,
+    "release": "5f8bb748e5c8642b",
+    "mapDependencies": 492,
+    "mapBytes": 180973608,
+    "legacyMapReleasesIncluded": 0,
+    "sourceAssetsMutated": false
+  },
+  "sourceRoutingParity": {
+    "status": "passed-exact-source-routing-and-memory",
+    "completeRoutePairs": 48,
+    "directAndJsonWholeColumnsEqual": true
+  },
+  "limits": [
+    "No production activation or native save protocol rollout",
+    "No global native lifecycle/service tick yet",
+    "Walking only; native driving/rail/flight pending",
+    "Source graph modes are retained; not a new proof of sidewalk-only traffic",
+    "No native full-game FPS or physical iPad measurement",
+    "Six preexisting reference-city failures remain outside this focused run"
+  ]
+}
