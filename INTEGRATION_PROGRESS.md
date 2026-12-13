@@ -336,6 +336,65 @@ Evidence: `validation/liberty-integration/native-metro/`. Reproduce with Node 24
 No production state, lease, credentials or deployment were accessed by these
 trials. Frontend changes remain in the integration branch/PR, not deployed.
 
+## Exact source route references — population save bottleneck fixed
+
+This checkpoint supersedes the save-size failure immediately above. Canonical
+native walking and metro street legs now save references to exact node/via
+columns in the verified source graph, plus exact literal endpoints. No Float32
+conversion, coordinate rounding, resampling, widened roads or invented links is
+used. A source/release revision is required before durable references are
+produced; a mismatched table or invalid reference is rejected. Ordinary reference
+worlds and existing waypoints retain their previous representation. Public
+resident markers omit these private walking routes too.
+
+All 48 full source walk/car routes still match the independent object router,
+including waypoint order, endpoints, nearest records and one-way/mode behavior.
+The router cache now retains integer references rather than copied coordinate
+objects. Metro walking samples use cached cumulative lengths and a binary search;
+the five actual source trip ETAs and train IDs are unchanged. The five private
+metro plans now occupy about 8–13 KB instead of 25–54 KB.
+
+On the same synthetic 1,050-person synchronized departure, save deltas fell from
+23,702,059 to 6,533,753 bytes without increasing the 12 MiB decoded limit. There
+are still 1,003 actual departing residents and 169 metro plans. A conservative
+street-access lower bound skips metro searches only when access alone cannot
+beat walking; it never acts as a route. Repeated destination access searches
+within a plan are shared. With a bounded 256-route source cache the last Node
+trial takes ~6.4 seconds for the initial planning burst. Its next 60 resident
+steps have p50 24.9 ms / p95 38.0 ms; the last five-step save delta is 1,554,444
+bytes. The initial burst still needs preload/budget treatment before activation.
+These are resident routines, not a completed global service lifecycle or FPS.
+
+An isolated **local workerd/SQLite** Durable Object also migrated all 1,050
+synthetic residents, ran their source routines at 15× and durably saved a
+7,092,101-byte delta after 60 steps. Reading the journal retained canonical
+private-brain, finance, exact-position and source-itinerary signatures. Its
+measured warm routine steps were p50 19 ms / p95 30 ms in the last run. The
+historical archive fixture is empty. After stopping and restarting local
+Wrangler/workerd with the same SQLite directory, a separate cold read retained
+the same signatures and validated 749 ongoing source walks plus 169 metro
+itineraries. This does not establish the production
+128 MB memory limit, private-world archives, complete native engine restore or
+production capacity. The native global tick and `restoreState` guards remain.
+
+184 focused checks, typecheck/default build and the five source metro trips
+passed. The latest built legacy-compatible Chromium run acknowledged eight
+synthetic checkpoints with zero errors/warnings, 50 trains, seven interchanges,
+60.0 FPS and p95 16.7 ms at the tested Mac view. The only map payload remains the
+current release; no production deployment or live/private state was touched.
+
+Evidence: `validation/liberty-integration/source-route-references/`. Local DO
+reproduction (never deploy this fixture):
+
+- `node tools/prepare-liberty-native-local-qa.mjs`
+- `node_modules/.bin/wrangler dev --config work/native-local-qa/wrangler.jsonc --local --port 18792 --persist-to work/native-local-qa/state`
+- `node tools/check-liberty-native-local-qa.mjs`
+- Restart that local Wrangler process with the same persisted directory, then
+  `node tools/check-liberty-native-local-qa.mjs --cold`.
+
+Full source services, car/airport/taxi integration, finite tourism, large geometry
+reduction, authoritative host activation and public deployment remain required.
+
 ## Durable progress fixes
 
 Repeated field names in long route arrays pushed browser save deltas above the

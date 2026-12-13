@@ -1,0 +1,14 @@
+{
+  "status": "passed-focused-source-reference-checkpoint",
+  "focusedTests": 184,
+  "focusedFailures": 0,
+  "build": "passed-typecheck-current-map-build",
+  "routingParityPairs": 48,
+  "sourceCoordinates": "unchanged-exact-Float64-node-and-via-references",
+  "nativeInitialDeltaBytes": 6533753,
+  "decodedDeltaLimit": 12582912,
+  "nativeClock": 15,
+  "nativeGlobalTickActivated": false,
+  "productionDeployed": false,
+  "remaining": "Initial planning burst; global facilities/services/host restore; car/airport/taxi/tourism integration; actual source geometry reduction; final production verification."
+}

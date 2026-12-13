@@ -1,0 +1,560 @@
+✔ an already paid M12 rider keeps its actual train and pose while its future alighting stairs move clear of the airport ramp (1356.24675ms)
+✔ a saved M12 climber retreats once from its actual position and then uses the new clear staircase without losing its fare or restarting each restore (952.409917ms)
+✔ station street access is pinned to all four source inputs and the exact built lift layout (1.254625ms)
+✔ elevated metro keeps long level straights and rounds only the corners around a tall building (43.350875ms)
+✔ a right-angle metro corner is a true circular fillet tangent to both straight sections (0.137458ms)
+✔ five trains per direction are uniformly phased and metro travel speed is exactly 1.5x (24.740625ms)
+✔ each source train remains continuous at stations, terminal crossovers and cycle wrap (1.6245ms)
+✔ the next physical departure uses every train and leaves enough actual door-open time to board (40.47625ms)
+✔ serialized source itinerary boards actual trains, crosses built lifts and concourses, and survives cold reconstruction (25.36075ms)
+✔ blocked street stations and absent physical platform lifts cannot create a ride (4.914792ms)
+✔ source-reference metro streets retain the exact timetable and walking geometry through cold reconstruction (19.858583ms)
+✔ access lower bound never promises a route or exceeds the duration of an actual physical ride (17.134542ms)
+✔ saved clock/source changes fail before they can teleport a resident or attach to another train (5.751458ms)
+✔ the reviewed source layout keeps every station/interchange and pins its input without mutating the map (128.073125ms)
+✔ metro supports and street lifts stay on sidewalks outside the carriageway (3.207958ms)
+✔ unsafe column slots are omitted instead of placing posts in a road (2.402667ms)
+✔ rounded metro corners retain endpoints and give the train the same continuous rail path (6.836791ms)
+✔ opposing trains stop at shared interchange stations without teleporting at departure (2.273208ms)
+✔ authored GTA train paths retain the original bends, elevations and track center (0.537208ms)
+✔ a source station remains attached to its own authored path occurrence when later track revisits the same place (0.641916ms)
+✔ a canonical resident pays once, boards both physical trains, cold-resumes and arrives only after alighting and walking out (1982.277041ms)
+✔ an unavailable fare leaves the same passenger on a real exit path rather than attaching to a departed train (1428.069042ms)
+✔ actual engine dispatches native movement and preserves the resident brain; food consumption waits for physical arrival (2138.210833ms)
+✔ eligibility requires explicitly verified access; dynamic nearest cannot admit blocked or unknown doors (2.228875ms)
+✔ physical households get bounded bed capacity and distinct units without changing legal ownership or brains (12.174791ms)
+✔ all in-flight, rail, taxi and other committed residents retain their exact journey during handover (4.384375ms)
+✔ a curved sloping native trip consumes real distance and only completes at its actual source door (2.225834ms)
+✔ many short movement steps and one background step have equal distance and never cut across a corner (0.580917ms)
+✔ a saved native walk uses pinned source references with exactly the same corner, slope and arrival as full waypoint records (0.959959ms)
+✔ a visit to a shared old residential address maps to housing without assigning another owned unit (0.196042ms)
+✔ retired private venue contracts use verified source replacements without resurrecting their old map buildings (0.306584ms)
+✔ an idle resident at a removed venue with no reachable equivalent starts at the verified home once, with a handover receipt (0.3175ms)
+✔ a late invalid household record cannot partially migrate earlier residents (0.42575ms)
+✔ unreachable facilities, unsupported transport, revision mismatch and over-capacity homes fail without teleporting (0.331792ms)
+✔ one actual brain commutes before earning wages, eats at arrival, and walks home to sleep at night (1320.492ms)
+✔ same legacy hospital label cannot treat a patient in another physical source clinic (1089.278708ms)
+✔ a resident leaves before the shift using actual commute duration and waits on site without earning early wages (1026.189292ms)
+✔ actual co-located source treatment bills one payment and expense even across compatible old service aliases (952.636375ms)
+✔ an idle person already at the verified home door can enter to rest but cannot consume remote store inventory (975.684125ms)
+✔ integer adjacency preserves source coordinates, exact via order, modes, weak components and one-way travel (6.443916ms)
+✔ packed numeric identities retain sparse source labels without keeping source row objects (0.3985ms)
+✔ source waypoint references cold-reconstruct every exact coordinate, mode and via in both directions without changing cached routes (3.043208ms)
+✔ verified alternate anchors preserve wall/water/grade guards and recheck cached routes (0.611875ms)
+✔ route cache owns no caller coordinates and remains bounded by points as well as route count (0.303083ms)
+✔ only explicit reviewed additional links can connect components and must obey original mode geometry (0.249584ms)
+✔ invalid endpoints, duplicate identities, nonfinite coordinates and invalid mode links fail closed (0.272542ms)
+✔ retiring missing venues releases residents, removes old crowds, merges budgets once and preserves complete brains and history (1.251833ms)
+✔ one city has no visa fees, closed borders, passport work limits or conflict queue (0.837125ms)
+✔ retired race services never tick, reserve guests, recreate events or charge a resident (0.209041ms)
+✔ unified airport paths bypass old immigration kiosks and emigration stages (1.147125ms)
+✔ five-second changes preserve private brain arrays and send only changed fields (6.295ms)
+✔ negotiated route records preserve every exact coordinate, optional field, receipt and brain identity (10.884167ms)
+✔ route compaction is opt-in and never packs private brain/history documents (5.106375ms)
+✔ malformed compact records cannot pollute prototypes, exceed bounds or partially update an earlier field (4.872209ms)
+✔ births, deaths, null values, field deletion and changed arrays survive JSON transport (3.702ms)
+✔ malformed/prototype-mutating deltas are rejected without touching the agreed base (1.367792ms)
+✔ changing a nested visitor in a saved tour patches its array index and preserves every other brain and transaction (17.64ms)
+✔ indexed arrays support trim, append, insertion, reorder and nested array edits across JSON transport (0.735583ms)
+✔ array opcodes reject holes, duplicate or invalid indices, excessive lengths and recursive patches without mutating the base (1.083167ms)
+✔ preexisting arrays above the indexed length cap retain legacy replacement compatibility (92.946583ms)
+✔ sliding dense route windows choose the smaller exact representation without resending a private brain (5.814792ms)
+✔ a lazy private delta serializes exactly while the agreed document changes only after durable publication (6.638458ms)
+✔ lazy validation rejects an invalid late node or overlapping edits before touching any earlier private field (2.280833ms)
+✔ an engine handoff separates shared references exactly as ordinary JSON before later in-place publication (1.248375ms)
+✔ a five-real-second delta is durable before acknowledgement and cold restore retains archives, deaths, births and money (33.811208ms)
+✔ compact route records survive durable replay and rolling overlay compaction with exact money and archived brains (850.16025ms)
+✔ a rejected atomic write leaves the previous complete save and lease visible after a crash (1.631875ms)
+✔ rolling living overlays bound journal rows and preserve the exact latest save across many compactions (13.664542ms)
+✔ capture time survives both delta writes and rolling compaction independently of receipt time (98.469167ms)
+✔ a final release checkpoint compacts with its actual sequence and clears ownership atomically (8.134708ms)
+✔ header-only cold resume retains current money, deaths and births while archival compaction preserves every historical brain (7.454084ms)
+✔ background cold resume omits the duplicate observer graph without losing the accepted world or its actors (26.922833ms)
+✔ background restart replays accepted deltas before pruning past tour caches, visitor indices or settled deaths (5.777083ms)
+✔ a newer acknowledged map overlay cold-resumes over the older archive without discarding progress, money or brain identities (0.937ms)
+✔ map compatibility still rejects an unacknowledged older schema or inconsistent overlay metadata (0.569875ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":1,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ cold background startup always streams only living residents while retaining the full durable archive (4.73425ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":0,"journalBytes":0,"sequence":0}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":203}
+{"event":"city_boot","stage":"journal header","elapsedMs":2,"headerBytes":243}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":2,"actors":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":3,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":3,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ thirty-two recent deaths compact in their own alarm work unit and prune only after durable publication (34.807ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ failed archive publication retains the journal and all recent brain records for a safe retry (4.563584ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a live browser owner prevents background history compaction even above its threshold (5.858959ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ an active browser lease pauses idle simulation and excludes a second writer (3.488625ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ checkpoint release journals progress, preserves archived identities and fences late browser writes (5.187625ms)
+{"event":"local_checkpoint_rejected","at":1797156749814,"error":"Error: resident brain identity changed"}
+{"event":"local_checkpoint_rejected","at":1797156749815,"error":"Error: local clock outside session bounds"}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ retries are idempotent and expired owners cannot overwrite the next owner (10.418541ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ heartbeats persist ownership and a closing tab shortens the fallback deadline (3.210917ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ heartbeats cannot keep an unsaved browser owner alive forever and background resumes the last durable progress (4.663167ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a new durable checkpoint restores heartbeat grace even when the original browser claim is old (3.503625ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":1,"journalBytes":245,"sequence":1}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":289}
+{"event":"city_boot","stage":"journal header","elapsedMs":0,"headerBytes":427}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":0,"actors":1}
+{"event":"city_boot","stage":"journal delta applied","elapsedMs":1,"sequence":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":1}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ sparse visitor and tour array saves replay through the durable journal and a cold restart without losing payments or brains (4.693ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ the same closing tab resumes immediately with clock catch-up, while other tabs cannot replace the owner (6.121917ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a hard reload with the same private credential resumes even when its leave beacon was lost (4.781625ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":1,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+✔ claiming an expired session hands exact durable state and bounded real catch-up to its new device owner (9.195541ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ checkpoint clock tracks the captured simulation step, including upload latency, rather than resetting to receipt time (2.575667ms)
+{"event":"local_checkpoint_decode_rejected","at":1797156749857,"error":"TypeError"}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ invalid bodies and checkpoint sequences do not evict a valid host (3.576459ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":0,"journalBytes":0,"sequence":0}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":0,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":0,"actors":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a durable lease survives instance rehydration without resuming background ticks (2.476542ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ gameplay commands accepted during hosting are delivered to the browser and retained across checkpoints (3.020417ms)
+✔ the neural coordinator does no background brain work while a browser owns the city (1.338958ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ older viewers remain observers and cannot trigger a buffered whole-world upload (2.934667ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":1,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+✔ old or unknown map engines stay observers and cannot claim a current world even with the delta protocol (1.853834ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":1,"journalBytes":140,"sequence":1}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":0,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":0,"actors":1}
+{"event":"city_boot","stage":"journal delta applied","elapsedMs":1,"sequence":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":1}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ an acknowledged browser save is replayed before a later map migration and the old owner is fenced (3.984875ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":1,"journalBytes":143,"sequence":1}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":0,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":1,"actors":1}
+{"event":"city_boot","stage":"journal delta applied","elapsedMs":1,"sequence":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":1}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ map migration immediately rejects old heartbeats and deltas instead of retrying a missing delta base (5.239375ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+✔ a missing in-memory delta base fences its authenticated owner without extending a stalled lease (3.532208ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":1,"journalBytes":144,"sequence":1}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":0,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":0,"actors":1}
+{"event":"city_boot","stage":"journal delta applied","elapsedMs":0,"sequence":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":1}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a lost receipt can retry the identical delta without duplicating finance or losing the next five-second update (4.265667ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a failed initial durable claim cannot leave a phantom local owner or mutable delta base (2.83825ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":0,"journalBytes":0,"sequence":1}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":226}
+{"event":"city_boot","stage":"journal header","elapsedMs":1,"headerBytes":310}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":1,"actors":2}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":1}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ recent deaths before claim survive deferred engine adoption without reviving the old base resident (3.579292ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ full exports retain archived identities, models and history while overlaying the latest living checkpoint (3.889291ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ an expired host adopts living progress before neural persistence without loading or recompressing archived brains (3.421042ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ release acknowledges before engine adoption and the next alarm resumes without loading the dead archive (4.439541ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":1,"journalBytes":123,"sequence":1}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":0,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":0,"actors":1}
+{"event":"city_boot","stage":"journal delta applied","elapsedMs":0,"sequence":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":1}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ queued commands survive a durable release and a cold restart before deferred engine adoption (2.949708ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a live export freezes only current identities without claiming ownership, loading archives or writing a checkpoint (1.615417ms)
+✔ automatic death cleanup checkpoints a counted death and ancestor name without resurrecting the omitted private actor (0.293792ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":1,"journalBytes":124,"sequence":1}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":0,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":0,"actors":1}
+{"event":"city_boot","stage":"journal delta applied","elapsedMs":0,"sequence":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":1}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+✔ a long-outage device claim is bounded and never invokes a failing background tick (3.981459ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":0,"journalBytes":0,"sequence":0}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":17567}
+{"event":"city_boot","stage":"journal header","elapsedMs":1,"headerBytes":16384}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":12,"actors":2}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":13,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":13,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a cold active owner never clones or initializes an engine, and its first journal checkpoint keeps the exact accepted brain baseline (55.192083ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":0,"journalBytes":0,"sequence":0}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":0,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":0,"actors":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a compatible same-tab cold reload rotates the lease directly and accepts its first checkpoint without service normalization (3.049958ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":0,"journalBytes":0,"sequence":0}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":1,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":1,"actors":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a failed same-tab cold handoff retains the previous accepted owner document and credentials for a safe retry (3.395417ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":0,"journalBytes":0,"sequence":0}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":0,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":0,"actors":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":1,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":1,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":1,"living":1}
+✔ a cold owner missing its observer projection serves safe health rather than normalizing or exposing private brain state (2.725167ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":1,"journalBytes":143,"sequence":1}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":1,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":1,"actors":1}
+{"event":"city_boot","stage":"journal delta applied","elapsedMs":2,"sequence":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":2,"journalSequence":1}
+{"event":"city_boot","stage":"ready","elapsedMs":2,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a map upgrade skips the obsolete owner observer graph but replays the exact acknowledged journal before service initialization (5.205333ms)
+{"event":"local_checkpoint_decode_rejected","at":1797156750001,"error":"TypeError"}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ large checkpoint decoding is serialized while heartbeats remain responsive and retries stay idempotent (17.62175ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a background live export captures its mutable engine before a later tick can change the streamed response (1.29625ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ fresh durable checkpoints cover heartbeats without redundant SQL writes, while an unsaved lease still renews durably (1.918708ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ background gzip publication and city decisions occupy separate CPU work units after a cold restore (1.17175ms)
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":0,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal metadata","elapsedMs":0,"overlayChunks":1,"deltaCount":1,"journalBytes":541,"sequence":1}
+{"event":"city_boot","stage":"journal overlay read","elapsedMs":0,"compressedBytes":205}
+{"event":"city_boot","stage":"journal header","elapsedMs":0,"headerBytes":268}
+{"event":"city_boot","stage":"journal overlay parsed","elapsedMs":0,"actors":1}
+{"event":"city_boot","stage":"journal delta applied","elapsedMs":0,"sequence":1}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":1}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ dictionary guest reports decode before checkpoint publication and survive durable replay without changing resident brains (4.033958ms)
+{"event":"local_checkpoint_rejected","at":1797156750012,"error":"Error: disk unavailable"}
+{"event":"city_boot","stage":"reading durable snapshot","elapsedMs":0}
+{"event":"city_boot","stage":"snapshot decoded","elapsedMs":0,"living":1,"compressedBytes":0}
+{"event":"city_boot","stage":"reading save journal","elapsedMs":0}
+{"event":"city_boot","stage":"journal decoded","elapsedMs":0,"journalSequence":0}
+{"event":"city_boot","stage":"ready","elapsedMs":0,"living":1}
+✔ a failed durable append leaves the private baseline unchanged before the same upload retries (2.891ms)
+✔ a journal-owned live export keeps its captured private step after a later durable update (5.188041ms)
+✔ v19 ground and mid-stair saves migrate through the actual sidewalk access without teleporting or resetting fares (1686.893958ms)
+✔ a saved platform waiter walks to the new platform before boarding the matching scheduled train (576.472ms)
+✔ an onboard save retains its train and paid fare while replacing the exit stairs and future interchange (543.138916ms)
+✔ boarding guard repairs a stale road-center entry even when the global migration version is already current (505.443792ms)
+✔ a last-line onboard save alights through the rendered switchback stairs without paying again (527.486959ms)
+✔ nearby Riverside journeys never encode an impossible direction-zero train (2.752666ms)
+✔ a deployed direction-zero platform queue exits once and reaches its destination without paying (739.952208ms)
+✔ 3D progress survives a long vertical concourse climb in severe weather without replanning from the street (450.22025ms)
+✔ all lines board residents in both directions, keep their physical train, and finish in bad weather (503.770792ms)
+✔ coarse background ticks catch a missed platform visit and destination on the same pinned train (461.542125ms)
+✔ the actual resident tick keeps a committed metro staircase during heavy rain instead of restarting a shelter route (463.163292ms)
+✔ every physical station approach and descent reaches its platform or sidewalk without cancelling the journey (616.28825ms)
+✔ an elevated station walkway clears a low roof while a wall and ground route remain solid (494.155958ms)
+✔ every logical line operates two distinct physical trains in opposite directions on separated tracks (60.784333ms)
+✔ both platforms have clearance from their track and share a real sidewalk access and above-train crossover (0.341333ms)
+✔ coarse-time service query returns an actual boardable visit for every valid direction at each stop (0.759667ms)
+✔ different-height lines reserve separate clear ground switchback footprints (1.149083ms)
+✔ upper station approaches remain beside stair flights and clear building solids (133.502333ms)
+✔ all platform decks clear both rail envelopes and corner platforms fit existing facades (94.618208ms)
+✔ the thin observer record carries physical train and direction for riders outside the inspector selection (594.201125ms)
+✔ a platform waiter publishes the requested direction before boarding (505.178584ms)
+✔ compact observer skips unused traces, keeps the announced route and preserves selected inspector details (555.065833ms)
+✔ compact airport observations keep absolute walking and scan times even for an indoor passenger with no street journey (502.421542ms)
+✔ actual engine restore upgrades a map30 N1 farm-branch rider once without changing the paid ticket, brain or wallet (812.073208ms)
+✔ N1 ends at the residential edge with no track, platform or stair inside any North farm fields (166.029666ms)
+✔ map30 N1 riders and removed-platform visitors safely leave at a retained North station with all identities and paid history intact (67.000625ms)
+✔ a traveller already on an unchanged North train finishes that real paid leg before the cancelled N1 transfer is replaced (19.289708ms)
+✔ a ground-level N1 approach is replanned from its existing location rather than moving the walker to another station (3.537084ms)
+✔ M13 leaves no rail or interchange; its old riders and ground approaches resume without changing their identities or fares (208.088208ms)
+✔ removing a future M13 transfer preserves the occupied M4 train and its paid leg until its retained exit (19.838625ms)
+✔ M12 stairs and all rendered metro supports leave the complete airport vehicle corridor clear (633.203583ms)
+✔ source-native snapshots render their actual saved position and never start a second visual journey (9.132458ms)
+✔ canonical people keep identity and private state while projected paths use real imported street turns (1.001375ms)
+✔ camera absence does not restart an existing traveller and every imported entrance remains available (0.340542ms)
+✔ unreachable destination never teleports a living person across disconnected shores (0.145208ms)
+✔ a blocked trip waits without using the camera refresh to renew or advance its itinerary (0.176458ms)
+✔ canonical arrival indoors cannot teleport or hide a traveller before the imported route finishes (0.122292ms)
+✔ a changed canonical goal completes the existing physical leg then departs from its actual destination (0.102667ms)
+✔ a driver starts and ends at the street curb instead of driving up building access steps (0.223833ms)
+✔ two actual resident drivers keep headway and never make up progress while waiting in a queue (0.585666ms)
+✔ an owned car does not turn an ordinary pedestrian into a driver (0.1335ms)
+✔ a real taxi passenger walks into the car, remains present aboard, and walks out without a replacement identity (0.153542ms)
+✔ ten complete three-car trains use only three instanced meshes and cull without leaving ghost instances (7.031375ms)
+✔ train bodies stay in place when the cab changes direction at the terminal (2.630834ms)
+✔ a passenger boards scheduled physical trains and transfers only through a shared interchange (9.372709ms)
+✔ the chosen 15-second game clock preserves physical metro duration and uses no fixed 120x train clock (11.811084ms)
+✔ render-side route requests are asynchronous, deduplicated and reuse completed physical routes (1.122042ms)
+✔ pending routes and completed paths stay bounded, including unreachable destinations (4.172583ms)
+✔ worker crash after ready clears every pending request and stops retry storms (0.476333ms)
+✔ hung loads and route requests time out, and disposal rejects an in-flight load (0.504875ms)
+✔ synchronous post failures also release the route budget (0.104625ms)
+✔ world scale converts route endpoints to native navigation and returns scaled streets (0.185333ms)
+✔ player GPS retains four request slots when background resident routes are full (0.205959ms)
+✔ map picks resolve real scaled street points and settle on disposal instead of leaving a pending tap (0.174667ms)
+✔ graphics detail changes windows, never removes physical carriages (2078.7665ms)
+✔ rail infrastructure remains visible from across the map while nearby trains resume their current poses (551.962666ms)
+✔ metro lines retain two physical trains and two separately labeled platforms per stop (470.306209ms)
+✔ renderer follows both fixed directional services and hides the depot turnover (552.991209ms)
+✔ a terminal arrival retains its incoming rail heading instead of rotating a stopped train (476.9655ms)
+✔ ridership is counted by physical train and waiting is counted by direction and platform (519.589875ms)
+✔ M7 rail beds align with the exact mitered station polyline in both directions (570.08175ms)
+✔ interchange walkways include both source and destination directions (0.387291ms)
+✔ unreadably distant station labels fade out while all physical tracks and services remain available (517.3075ms)
+ℹ tests 184
+ℹ suites 0
+ℹ pass 184
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23363.194167

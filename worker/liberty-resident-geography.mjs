@@ -39,8 +39,10 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
  const scaled=p=>({x:p.x*worldScale,y:p.y*worldScale,z:p.z*worldScale});
  const metroComponents=metro?.stationComponents(navigation)||new Set(),viaMetro=(a,b)=>a.components.some(c=>metroComponents.has(c))&&b.components.some(c=>metroComponents.has(c));
  const validatedPlans=new WeakSet();
+ const validatedRoutes=new WeakSet();
  const commuteEstimates=new Map();
  function validateMetro(plan){if(validatedPlans.has(plan))return;metro.validate(plan);const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){for(const v of Object.values(o))freeze(v);Object.freeze(o);}};freeze(plan);validatedPlans.add(plan);}
+ function validateRoute(route){if(validatedRoutes.has(route))return;navigation.validateReferences(route);if(route.mode!=='walk')throw Error('Source resident reference route must use sidewalks');for(const p of route.points)if(typeof p==='object')Object.freeze(p);Object.freeze(route.points);Object.freeze(route);validatedRoutes.add(route);}
  function marker(f){const g=f.nativeGeography;if(!g||g.version!==1||g.revision!==revision||g.worldScale!==worldScale||g.groundOffset!==groundOffset)throw Error('Native resident source revision mismatch');return g;}
  function resolve(id,f){
   const g=marker(f),home=locations.get(g.homeId);if(!home)return null;
@@ -89,9 +91,9 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
  function optionsFor(f,target,now,walkingSpeed,mode){
   const from={x:f.x/worldScale,y:(f.y-groundOffset)/worldScale,z:f.z/worldScale};
   if(!finite(from)||!Number.isFinite(now))throw Error('Invalid native journey origin');
-  const path=navigation.route(from,target,'walk'),toWorld=scaled(target),walkLength=path.slice(1).reduce((s,p,i)=>s+distance(path[i],p)*worldScale,0),plan=metro&&mode!=='walk'?metro.plan({x:f.x,y:f.y-groundOffset,z:f.z},toWorld,now,{walkingSpeed}):null;
+  const sourceRoute=navigation.referenceRevision?navigation.routeReferences(from,target,'walk'):null,path=sourceRoute?navigation.expandReferences(sourceRoute):navigation.referenceRevision?[]:navigation.route(from,target,'walk'),toWorld=scaled(target),walkLength=path.slice(1).reduce((s,p,i)=>s+distance(path[i],p)*worldScale,0),plan=metro&&mode!=='walk'&&(mode==='metro'||!path.length||!metro.minimumAccessSeconds||metro.minimumAccessSeconds({x:f.x,y:f.y-groundOffset,z:f.z},toWorld,{walkingSpeed})<walkLength/walkingSpeed*.92)?metro.plan({x:f.x,y:f.y-groundOffset,z:f.z},toWorld,now,{walkingSpeed}):null;
   const useMetro=Boolean(plan&&(mode==='metro'||!path.length||plan.arrivesAt-now<walkLength/walkingSpeed*timeScale*.92));
-  return{from,path,toWorld,walkLength,plan:useMetro?plan:null};
+  return{from,path,toWorld,walkLength,sourceRoute,plan:useMetro?plan:null};
  }
  function estimate(f,id,now,{walkingSpeed=2.5}={}){
   marker(f);const target=resolve(id,f);if(!target||!finite(f)||!Number.isFinite(now)||!Number.isFinite(walkingSpeed)||walkingSpeed<=0)return null;
@@ -106,17 +108,18 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
   const g=marker(f);if(committed({...f,traveling:false})||f.traveling)return{started:false,reason:'committed-journey'};
   if(chosen.mode&&!['walk','metro'].includes(chosen.mode))return{started:false,reason:'native-mode-not-ready'};
   const target=resolve(chosen.id,f);if(!target)return{started:false,reason:'unmapped-destination'};
-  const{from,path,toWorld,plan}=optionsFor(f,target,now,walkingSpeed,chosen.mode);
+  const{from,path,toWorld,sourceRoute,plan}=optionsFor(f,target,now,walkingSpeed,chosen.mode);
   if(plan){
    validateMetro(plan);Object.assign(f,{targetLocationId:chosen.id,pendingAction:chosen.action,action:chosen.action,traveling:true,indoors:false,sleeping:false,routeWaypoints:[],routeIndex:0,targetX:f.x,targetZ:f.z,finalTargetX:toWorld.x,finalTargetZ:toWorld.z,transitMode:'walk',transitStage:plan.legs[0].stage,travelStartedAt:now,travelStuckTicks:0,travelLastDistance:null,vx:0,vz:0,onTrain:false,metroBoardingsThisTrip:0,metroLineId:null,metroTrainId:null});g.targetId=target.id;g.targetEntranceId=target.entranceId;g.metroItinerary=plan;g.metroClock=now;g.metroEvents=[];return{started:true,reason:null,mode:'metro'};
   }
   if(chosen.mode==='metro')return{started:false,reason:'unreachable-metro-destination'};
   if(!path.length||path.length>50000||path.some(p=>!finite(p))||distance(path[0],from)>.01||distance(path.at(-1),target)>.01)return{started:false,reason:'unreachable-destination'};
   const route=path.map(p=>{const v=scaled(p);return{...v,y:v.y+groundOffset,mode:'walk',stage:'source-walk'};});
-  Object.assign(f,{targetLocationId:chosen.id,pendingAction:chosen.action,action:chosen.action,traveling:true,indoors:false,sleeping:false,smoking:chosen.action==='smoke break',exercising:chosen.action==='exercising',routeWaypoints:route,routeIndex:0,targetX:route[0].x,targetZ:route[0].z,finalTargetX:route.at(-1).x,finalTargetZ:route.at(-1).z,transitMode:'walk',transitStage:'source-walk',travelStartedAt:now,travelStuckTicks:0,travelLastDistance:null,vx:0,vz:0});
+  if(sourceRoute){validateRoute(sourceRoute);g.walkRoute=sourceRoute;}
+  Object.assign(f,{targetLocationId:chosen.id,pendingAction:chosen.action,action:chosen.action,traveling:true,indoors:false,sleeping:false,smoking:chosen.action==='smoke break',exercising:chosen.action==='exercising',routeWaypoints:sourceRoute?[]:route,routeIndex:0,targetX:route[0].x,targetZ:route[0].z,finalTargetX:route.at(-1).x,finalTargetZ:route.at(-1).z,transitMode:'walk',transitStage:'source-walk',travelStartedAt:now,travelStuckTicks:0,travelLastDistance:null,vx:0,vz:0});
   g.targetId=target.id;g.targetEntranceId=target.entranceId;return{started:true,reason:null};
  }
- function complete(f,g,target){g.currentId=target.id;g.currentEntranceId=target.entranceId;g.targetId=null;g.targetEntranceId=null;delete g.metroItinerary;delete g.metroClock;delete g.metroEvents;Object.assign(f,{currentLocationId:f.targetLocationId,traveling:false,indoors:indoors(target),sleeping:f.pendingAction==='sleeping'&&f.targetLocationId===f.homeId,action:f.pendingAction||f.action,pendingAction:null,routeWaypoints:[],routeIndex:0,transitStage:null,vx:0,vz:0,travelStuckTicks:0,travelLastDistance:null,travelGoalId:null,onTrain:false,metroLineId:null,metroTrainId:null});}
+ function complete(f,g,target){g.currentId=target.id;g.currentEntranceId=target.entranceId;g.targetId=null;g.targetEntranceId=null;delete g.walkRoute;delete g.metroItinerary;delete g.metroClock;delete g.metroEvents;Object.assign(f,{currentLocationId:f.targetLocationId,traveling:false,indoors:indoors(target),sleeping:f.pendingAction==='sleeping'&&f.targetLocationId===f.homeId,action:f.pendingAction||f.action,pendingAction:null,routeWaypoints:[],routeIndex:0,transitStage:null,vx:0,vz:0,travelStuckTicks:0,travelLastDistance:null,travelGoalId:null,onTrain:false,metroLineId:null,metroTrainId:null});}
  function advanceMetro(f,g,seconds,speed,{now,onFare=()=>false,onBoard=()=>{},onAlight=()=>{}}){
   if(!metro)throw Error('Saved source metro journey requires its provider');const plan=g.metroItinerary;validateMetro(plan);const previous=g.metroClock;
   if(!Number.isFinite(previous)||previous<plan.startedAt||previous>plan.arrivesAt||!Array.isArray(g.metroEvents)||new Set(g.metroEvents).size!==g.metroEvents.length)throw Error('Invalid saved metro progress');
@@ -139,13 +142,13 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
   const g=marker(f);if(!f.traveling)return{arrived:false,moved:0};
   if(!(Number.isFinite(seconds)&&seconds>=0&&Number.isFinite(speed)&&speed>0)||!finite(f))throw Error('Invalid native movement budget');
   if(g.metroItinerary)return advanceMetro(f,g,seconds,speed,options);
-  const route=f.routeWaypoints;if(!Array.isArray(route)||!route.length||!Number.isInteger(f.routeIndex)||f.routeIndex<0||f.routeIndex>=route.length||!locations.has(g.targetId))throw Error('Invalid saved native itinerary');
+  const compact=g.walkRoute;if(compact)validateRoute(compact);const route=compact?compact.points:f.routeWaypoints,at=index=>{if(!compact)return route[index];const p=scaled(navigation.routePoint(compact,index));return{...p,y:p.y+groundOffset,mode:'walk',stage:'source-walk'};};if(!Array.isArray(route)||!route.length||!Number.isInteger(f.routeIndex)||f.routeIndex<0||f.routeIndex>=route.length||!locations.has(g.targetId))throw Error('Invalid saved native itinerary');
   let remaining=speed*seconds,moved=0,index=f.routeIndex;
-  while(index<route.length){const p=route[index];if(!finite(p)||p.mode!=='walk'||p.stage!=='source-walk')throw Error('Invalid native route waypoint');const length=distance(f,p),step=Math.min(remaining,length);if(length>1e-9&&step>0){const u=step/length,dx=p.x-f.x,dz=p.z-f.z;if(dx||dz)g.heading=Math.atan2(dx,dz);f.x+=dx*u;f.y+=(p.y-f.y)*u;f.z+=dz*u;moved+=step;remaining-=step;}
-   if(length-step>1e-8)break;Object.assign(f,ground(p));index++;if(remaining<=0&&index<route.length&&distance(f,route[index])>1e-8)break;
+  while(index<route.length){const p=at(index);if(!finite(p)||p.mode!=='walk'||p.stage!=='source-walk')throw Error('Invalid native route waypoint');const length=distance(f,p),step=Math.min(remaining,length);if(length>1e-9&&step>0){const u=step/length,dx=p.x-f.x,dz=p.z-f.z;if(dx||dz)g.heading=Math.atan2(dx,dz);f.x+=dx*u;f.y+=(p.y-f.y)*u;f.z+=dz*u;moved+=step;remaining-=step;}
+   if(length-step>1e-8)break;Object.assign(f,ground(p));index++;if(remaining<=0&&index<route.length&&distance(f,at(index))>1e-8)break;
   }
   f.vx=seconds>0?Math.sin(g.heading)*moved/seconds:0;f.vz=seconds>0?Math.cos(g.heading)*moved/seconds:0;f.motionSpeed=speed;
-  if(index<route.length){f.routeIndex=index;f.targetX=route[index].x;f.targetZ=route[index].z;return{arrived:false,moved};}
+  if(index<route.length){const next=at(index);f.routeIndex=index;f.targetX=next.x;f.targetZ=next.z;return{arrived:false,moved};}
   const target=locations.get(g.targetId),p=scaled(target);if(distance(f,{...p,y:p.y+groundOffset})>.01)throw Error('Native itinerary does not reach its source door');
   complete(f,g,target);return{arrived:true,moved};
  }

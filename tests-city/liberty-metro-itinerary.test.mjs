@@ -1,5 +1,5 @@
 import test from'node:test';import assert from'node:assert/strict';
-import{createLibertyMetroItineraryPlanner}from'../worker/liberty-metro-itinerary.mjs';import{metroFixture}from'./fixtures/liberty-metro.mjs';
+import{createLibertyMetroItineraryPlanner}from'../worker/liberty-metro-itinerary.mjs';import{metroFixture,metroSourceNavigation}from'./fixtures/liberty-metro.mjs';import{createLibertySourcePaths}from'../worker/liberty-source-paths.mjs';
 const point=(x,z,y=0)=>({x,y,z}),revision='1234567890abcdef';
 test('serialized source itinerary boards actual trains, crosses built lifts and concourses, and survives cold reconstruction',()=>{
  const services=metroFixture(),options={services,revision,routeWalk:(a,b)=>[a,b],stationAllowed:()=>true},planner=createLibertyMetroItineraryPlanner(options),trip=planner.plan(point(-20,0),point(1000,1020),0);assert.ok(trip);assert.equal(planner.validate(trip),true);assert.equal(planner.boardings(trip).length,2);const copy=JSON.parse(JSON.stringify(trip)),resumed=createLibertyMetroItineraryPlanner(options);assert.equal(resumed.validate(copy),true);
@@ -10,6 +10,17 @@ test('serialized source itinerary boards actual trains, crosses built lifts and 
 test('blocked street stations and absent physical platform lifts cannot create a ride',()=>{
  const services=metroFixture();assert.equal(createLibertyMetroItineraryPlanner({services,revision,routeWalk:(a,b)=>[a,b]}).plan(point(-20,0),point(1000,1020),0),null);
  for(const station of services.metro.stations)station.landings=[];assert.equal(createLibertyMetroItineraryPlanner({services,revision,routeWalk:(a,b)=>[a,b],stationAllowed:()=>true}).plan(point(-20,0),point(1000,1020),0),null);
+});
+test('source-reference metro streets retain the exact timetable and walking geometry through cold reconstruction',()=>{
+ const navigation=metroSourceNavigation(),options={services:metroFixture(),revision,routeWalk:navigation.route,stationAllowed:()=>true},plain=createLibertyMetroItineraryPlanner(options),packed=createLibertyMetroItineraryPlanner({...options,sourcePaths:createLibertySourcePaths(navigation,1)}),a=plain.plan(point(-20,0),point(1000,1020),0),b=packed.plan(point(-20,0),point(1000,1020),0);assert.ok(a&&b);assert.equal(b.arrivesAt,a.arrivesAt);assert.deepEqual(b.rides,a.rides);assert.ok(b.legs.filter(l=>l.stage==='street').every(l=>l.sourceRoute&&!l.points));
+ const copy=JSON.parse(JSON.stringify(b)),cold=createLibertyMetroItineraryPlanner({...options,sourcePaths:createLibertySourcePaths(metroSourceNavigation(),1)});assert.equal(cold.validate(copy),true);
+ for(let t=0;t<=b.arrivesAt;t+=15){const expected=plain.sample(a,t),actual=cold.sample(copy,t);for(const k of['x','y','z'])assert.ok(Math.abs(actual[k]-expected[k])<1e-8);assert.equal(actual.trainId,expected.trainId);}
+ assert.throws(()=>plain.validate(copy),/requires its navigation/);const bad=structuredClone(b);bad.legs.find(l=>l.sourceRoute).sourceRoute.points[1]=999999;assert.throws(()=>cold.validate(bad),/reference/);
+});
+test('access lower bound never promises a route or exceeds the duration of an actual physical ride',()=>{
+ const planner=createLibertyMetroItineraryPlanner({services:metroFixture(),revision,routeWalk:(a,b)=>[a,b],stationAllowed:()=>true});
+ for(const from of[point(-20,0),point(500,30),point(990,900)])for(const to of[point(1000,1020),point(10,10),point(940,600)])for(const walkingSpeed of[1,2.5,4]){const trip=planner.plan(from,to,1234,{walkingSpeed});if(trip)assert.ok(planner.minimumAccessSeconds(from,to,{walkingSpeed})<=(trip.arrivesAt-trip.startedAt)/trip.timeScale+1e-9);}
+ assert.equal(createLibertyMetroItineraryPlanner({services:metroFixture(),revision,routeWalk:(a,b)=>[a,b]}).minimumAccessSeconds(point(0,0),point(1000,1000)),Infinity);
 });
 test('saved clock/source changes fail before they can teleport a resident or attach to another train',()=>{
  const services=metroFixture(),planner=createLibertyMetroItineraryPlanner({services,revision,routeWalk:(a,b)=>[a,b],stationAllowed:()=>true}),trip=planner.plan(point(-20,0),point(1000,1020),0);

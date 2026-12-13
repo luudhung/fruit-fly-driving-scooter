@@ -1,0 +1,3473 @@
+{
+  "status": "passed-exact-source-routing-and-memory",
+  "scope": "Same published source coordinates/topology, approved repair edges and verified door access. Separate Node processes; not GPU or full game memory.",
+  "reference": {
+    "phase": "reference",
+    "columnProof": null,
+    "sourceFormat": "source-json",
+    "loadMs": 2268.265079000001,
+    "retained": {
+      "heapUsed": 469767704,
+      "arrayBuffers": 2518424,
+      "external": 2518464,
+      "rss": 852131840
+    },
+    "routes": [
+      {
+        "mode": "car",
+        "hash": "f8bb24644986933e8c762fab1579f977969c4362ad12862aca45a4fe83bd9ca3",
+        "points": 381
+      },
+      {
+        "mode": "walk",
+        "hash": "e54760ce0b86357f2680959261107ccddd135145fe6d845d8e80c7ce1491febc",
+        "points": 237
+      },
+      {
+        "mode": "car",
+        "hash": "d568987f0013ab851999c5dd3fe72881379e1b8041d6e3c41080973ccf2f8f37",
+        "points": 361
+      },
+      {
+        "mode": "car",
+        "hash": "31dff947a6354eb35357b670df298d6cad32296b145fc622852732d5788d851a",
+        "points": 404
+      },
+      {
+        "mode": "car",
+        "hash": "b28ff56b9409fb82a2dd5be2c7a5c662283433e8ca07363ea4e0013f445aaf5c",
+        "points": 22
+      },
+      {
+        "mode": "car",
+        "hash": "75c18a02e4768d9301632915632f96c06137e269c87a5bb30794f34ee3db3b12",
+        "points": 20
+      },
+      {
+        "mode": "car",
+        "hash": "d7cc31f316114559436248858abcd2794bb3d65ecc0644a2d41562d0e9ef5ca0",
+        "points": 25
+      },
+      {
+        "mode": "car",
+        "hash": "262952c884bf28c3fae2bc3bb3d879520da9bf0836acd249b7b047817bf14444",
+        "points": 494
+      },
+      {
+        "mode": "car",
+        "hash": "30f7bc297a54b1fe65f024ff95fd92a1110ab620f84db40fbabf3a7c578de003",
+        "points": 11
+      },
+      {
+        "mode": "car",
+        "hash": "40fab2330d846013a09cc29cdd31fcf94642a2be4cb2882bfce328c510dc32a4",
+        "points": 15
+      },
+      {
+        "mode": "car",
+        "hash": "bfde086332109fe85c66e2aebaf3bc60db6f74ed489f5cff279d6db8b4aef56a",
+        "points": 11
+      },
+      {
+        "mode": "car",
+        "hash": "40fab2330d846013a09cc29cdd31fcf94642a2be4cb2882bfce328c510dc32a4",
+        "points": 15
+      },
+      {
+        "mode": "car",
+        "hash": "b3589635a25161404884c58019a4ace54c5381869c463c9e88a0ce7bbc2a3e76",
+        "points": 19
+      },
+      {
+        "mode": "car",
+        "hash": "5f0c6b3b8235ccd8b853f22f6c531893f7114dd4d2ef5e5b94b02d0a8f9209a5",
+        "points": 14
+      },
+      {
+        "mode": "walk",
+        "hash": "72638493407dd5db85a48d9952b677c8cb9232e8ed07da2b7869ff0973a836a2",
+        "points": 9
+      },
+      {
+        "mode": "car",
+        "hash": "f15cd824ffc8d277db867da5a7309ac5fc0ec6100665ca744d5c146465edc3bc",
+        "points": 545
+      },
+      {
+        "mode": "car",
+        "hash": "f15cd824ffc8d277db867da5a7309ac5fc0ec6100665ca744d5c146465edc3bc",
+        "points": 545
+      },
+      {
+        "mode": "car",
+        "hash": "4dcf1a215f1001e5fe0a075fdf1ab8bde1c6142a93e6112015989fba017a2177",
+        "points": 361
+      },
+      {
+        "mode": "car",
+        "hash": "d5d86529e39a086d438c7121c200c426a243d392453062015cc90df7429c9d66",
+        "points": 48
+      },
+      {
+        "mode": "car",
+        "hash": "45c75f3d2904cded3f9d694efde061a08408b83d43f9c42926a01afeee6702d2",
+        "points": 20
+      },
+      {
+        "mode": "car",
+        "hash": "d870c28629c958dedacb3c06ae3296fdff5ec58d9fd195b5a0af13e2fb944604",
+        "points": 20
+      },
+      {
+        "mode": "car",
+        "hash": "71b1a2c3a55f2d019f2e20b115e2efb98b67c06ca7692f3fe097af799e568da3",
+        "points": 16
+      },
+      {
+        "mode": "car",
+        "hash": "f4f2095d6d2c26d38125dc24a1f4bb8eb2d178d6bdb086d42aa7b9c873b0bd19",
+        "points": 26
+      },
+      {
+        "mode": "car",
+        "hash": "ad7e695dd51867c09fb7f923bd305c0481606c4458def98ad634f025b348119b",
+        "points": 32
+      },
+      {
+        "mode": "car",
+        "hash": "fbeaf62e8407c007e196a2b3c0f9011126d9be3261b6ae0e15c0ab2f59181e26",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "9e109fa27c1bddef4ad127059bd0d85749adae47fa844d5341461023a1a92922",
+        "points": 187
+      },
+      {
+        "mode": "car",
+        "hash": "be0e5f5d5b57c8a64d843ee5ba44d1f3f43804966e7a2a0779af3c963e35a989",
+        "points": 52
+      },
+      {
+        "mode": "car",
+        "hash": "2efbb3fa8a225ee9c843544125da4af5ae38734572d5b6f218ca5c718193dd23",
+        "points": 32
+      },
+      {
+        "mode": "walk",
+        "hash": "11e87f6c36bbabc7a80de2d4c6ec9e31b34e0add78dfb5db4a10cbf61da73ffc",
+        "points": 274
+      },
+      {
+        "mode": "car",
+        "hash": "9f9eb5d48b87bb55bd94f2b0fa6d2f6c86496d1d996b8c1dceae51469ff1a6ae",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "e89bff6e112ef660007dd4f8f9f12602fd8ab5c255a5899edbbd03b1a71d9e03",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "46749b4ad0ffe8800df5d857a92a4d963e9c1e6b0c649d309cda74eb85359f1f",
+        "points": 11
+      },
+      {
+        "mode": "car",
+        "hash": "d1c8a6b4572ff5724bb3b82db35c4b3237f76d78f54889b4b484afe5e71fdbae",
+        "points": 510
+      },
+      {
+        "mode": "car",
+        "hash": "e858cea1f3d3e52aad24e64a2c49d8ffe403be71ad959a5dd4626da6c6a0269c",
+        "points": 64
+      },
+      {
+        "mode": "car",
+        "hash": "d9fce3814aae127c0d7ff7c78847da2ed370e4964f05556d992cc0327c35ade9",
+        "points": 34
+      },
+      {
+        "mode": "car",
+        "hash": "d53f533f8ffb08d2749b42ab82ae4eddf72f3f55e4286c56c64ccd6d92e7760d",
+        "points": 38
+      },
+      {
+        "mode": "car",
+        "hash": "bbfcefb31cda0af414e5b7b203afb630b1bc940892248caa81522ddd9af91b4e",
+        "points": 22
+      },
+      {
+        "mode": "car",
+        "hash": "e926ab63c1a749a022bf996c2eca4c054cfaf2919212202c2a61875970052412",
+        "points": 16
+      },
+      {
+        "mode": "car",
+        "hash": "e9224e8edaef3c94d953b7c0b823407185cdc75e01891e7e6b6ef637f1352d9f",
+        "points": 24
+      },
+      {
+        "mode": "car",
+        "hash": "79de711592a0b69d4a7be1a1c4e903dc0564193866c457dfeb0e9e2e460ee9a3",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "cac7617bea2fc6d526b3581621155a1b6c651f0f6d9b9e817c6639631870741d",
+        "points": 28
+      },
+      {
+        "mode": "car",
+        "hash": "abac734e9c9954ab9c2cc405e443d4fe32ccfa1ad2041abfd64f50ee36fff7c7",
+        "points": 24
+      },
+      {
+        "mode": "car",
+        "hash": "cac7617bea2fc6d526b3581621155a1b6c651f0f6d9b9e817c6639631870741d",
+        "points": 28
+      },
+      {
+        "mode": "car",
+        "hash": "032e488c31d0a9fd3234a37739ad51cc73b0200fe624373279d51a7feae2d9e6",
+        "points": 19
+      },
+      {
+        "mode": "car",
+        "hash": "015730a79679095f003ce62e215c574873a4dedd0c2c64b202adfb50ac0c2c85",
+        "points": 96
+      },
+      {
+        "mode": "car",
+        "hash": "df0a7d6331df469159166b56b5b0dab281033b6a435fc3bd214406aff50230b4",
+        "points": 68
+      },
+      {
+        "mode": "car",
+        "hash": "793605aa1109779d9d8648803deb3e1949b701e530aaf3039ff17208e559115e",
+        "points": 25
+      },
+      {
+        "mode": "car",
+        "hash": "a94ed4d51d8f6f5e68a17fad02502928e201ce36effc80e5b97a1b3589865aac",
+        "points": 22
+      }
+    ],
+    "nearest": [
+      [
+        {
+          "id": "31912",
+          "x": -861.516,
+          "y": 7.018,
+          "z": 1738.248,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "ek9",
+          "x": -727.636,
+          "y": 6.065,
+          "z": 1790.02,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "ek5",
+          "x": -822.072,
+          "y": 6.467,
+          "z": 1772.118,
+          "distance": 0,
+          "component": "31957"
+        },
+        {
+          "id": "ek1",
+          "x": -885.775,
+          "y": 5.905,
+          "z": 1780.339,
+          "distance": 0,
+          "component": "31957"
+        }
+      ],
+      [
+        {
+          "id": "epd",
+          "x": -532.66,
+          "y": 21.266,
+          "z": 1364.821,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "20672",
+          "x": -489.46,
+          "y": 24.286,
+          "z": 1452.265,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "27785",
+          "x": -706.983,
+          "y": 7.515,
+          "z": 1709.036,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29535",
+          "x": -707.556,
+          "y": 5.733,
+          "z": 1786.769,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "28092",
+          "x": -596.232,
+          "y": 5.939,
+          "z": 1663.069,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "27992",
+          "x": -607.643,
+          "y": 10.607,
+          "z": 1596.88,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "28090",
+          "x": -597.047,
+          "y": 6.422,
+          "z": 1655.316,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "27992",
+          "x": -607.643,
+          "y": 10.607,
+          "z": 1596.88,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "28226",
+          "x": -565.251,
+          "y": 5.578,
+          "z": 1751.127,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "28092",
+          "x": -596.232,
+          "y": 5.939,
+          "z": 1663.069,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29437",
+          "x": -633.069,
+          "y": 5.572,
+          "z": 1855.886,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "30009",
+          "x": -658.238,
+          "y": 1.455,
+          "z": 1948.253,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29900",
+          "x": -716.73,
+          "y": 2.008,
+          "z": 2035.87,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29908",
+          "x": -706.783,
+          "y": 1.988,
+          "z": 2035.268,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29900",
+          "x": -716.73,
+          "y": 2.008,
+          "z": 2035.87,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29908",
+          "x": -706.783,
+          "y": 1.988,
+          "z": 2035.268,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "30829",
+          "x": -678.728,
+          "y": 1.958,
+          "z": 2087.103,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29908",
+          "x": -706.783,
+          "y": 1.988,
+          "z": 2035.268,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "25879",
+          "x": -508.334,
+          "y": 1.959,
+          "z": 2113.926,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "30703",
+          "x": -553.309,
+          "y": 1.958,
+          "z": 2113.214,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "eow",
+          "x": -283.901,
+          "y": 24.443,
+          "z": 1140.439,
+          "distance": 0,
+          "component": "91061"
+        },
+        {
+          "id": "eou",
+          "x": -283.949,
+          "y": 24.436,
+          "z": 1100.132,
+          "distance": 0,
+          "component": "91061"
+        }
+      ],
+      [
+        {
+          "id": "19277",
+          "x": -380.106,
+          "y": 24.33,
+          "z": 1265.569,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "e126",
+          "x": -459.432,
+          "y": 25.929,
+          "z": 1139.231,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "19277",
+          "x": -380.106,
+          "y": 24.33,
+          "z": 1265.569,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "e126",
+          "x": -459.432,
+          "y": 25.929,
+          "z": 1139.231,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "20672",
+          "x": -489.46,
+          "y": 24.286,
+          "z": 1452.265,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "epd",
+          "x": -532.66,
+          "y": 21.266,
+          "z": 1364.821,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "21623",
+          "x": -403.035,
+          "y": 19.441,
+          "z": 1550.226,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "21757",
+          "x": -479.383,
+          "y": 14.019,
+          "z": 1631.509,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "22211",
+          "x": -284.029,
+          "y": 11.864,
+          "z": 1556.723,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "10897",
+          "x": -212.356,
+          "y": 10.672,
+          "z": 1532.421,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "23292",
+          "x": -390.717,
+          "y": 1.991,
+          "z": 2001.471,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "23264",
+          "x": -438.891,
+          "y": 4.017,
+          "z": 1987.668,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "23301",
+          "x": -398.148,
+          "y": 2.653,
+          "z": 1989.089,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "23264",
+          "x": -438.891,
+          "y": 4.017,
+          "z": 1987.668,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "26229",
+          "x": -427.474,
+          "y": 1.75,
+          "z": 2221.748,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "26202",
+          "x": -385.756,
+          "y": 1.75,
+          "z": 2251.076,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "34104",
+          "x": -25.702,
+          "y": 26.506,
+          "z": 74.622,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "34774",
+          "x": 10.783,
+          "y": 27.819,
+          "z": 151.542,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "36150",
+          "x": 17.319,
+          "y": 20.161,
+          "z": 410.032,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "36223",
+          "x": 35.66,
+          "y": 18.642,
+          "z": 354.479,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "38731",
+          "x": -20.162,
+          "y": 15.947,
+          "z": 615.685,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "37337",
+          "x": 51.055,
+          "y": 20.62,
+          "z": 516.083,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "6133",
+          "x": -122.205,
+          "y": 19.751,
+          "z": 1023.545,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "5330",
+          "x": -106.029,
+          "y": 18.481,
+          "z": 983.424,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "7935",
+          "x": -189.572,
+          "y": 18.457,
+          "z": 1219.062,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "7743",
+          "x": -202.951,
+          "y": 19.279,
+          "z": 1179.024,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "6486",
+          "x": -72.771,
+          "y": 14.153,
+          "z": 1222.396,
+          "distance": 5.444065117171308,
+          "component": "6482"
+        },
+        {
+          "id": "em6",
+          "x": 21.641,
+          "y": 14.566,
+          "z": 1271.046,
+          "distance": 0,
+          "component": "91061"
+        }
+      ],
+      [
+        {
+          "id": "11663",
+          "x": -63.934,
+          "y": 7.232,
+          "z": 1595.896,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "12663",
+          "x": -64.717,
+          "y": 6.126,
+          "z": 1662.156,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "12663",
+          "x": -64.717,
+          "y": 6.126,
+          "z": 1662.156,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "11663",
+          "x": -63.934,
+          "y": 7.232,
+          "z": 1595.896,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "eq6",
+          "x": -103.783,
+          "y": 7.679,
+          "z": 1838.827,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "epw",
+          "x": -109.603,
+          "y": 28.801,
+          "z": 1762.069,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "13676",
+          "x": -12.869,
+          "y": 2.298,
+          "z": 1966.236,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "47336",
+          "x": 87.272,
+          "y": 1.925,
+          "z": 1995.893,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "12876",
+          "x": -195.321,
+          "y": 8.711,
+          "z": 1959.769,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "13956",
+          "x": -121.321,
+          "y": 5.095,
+          "z": 1862.503,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "15378",
+          "x": -65.404,
+          "y": 1.89,
+          "z": 2278.452,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "15735",
+          "x": -83.916,
+          "y": 1.75,
+          "z": 2228.008,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "15509",
+          "x": -195.673,
+          "y": 1.796,
+          "z": 2315.438,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "15695",
+          "x": -150.512,
+          "y": 2.011,
+          "z": 2229.693,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "15526",
+          "x": -198.556,
+          "y": 1.828,
+          "z": 2325.164,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "15897",
+          "x": -181.292,
+          "y": 1.837,
+          "z": 2287.885,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "34747",
+          "x": 43.581,
+          "y": 29.525,
+          "z": 177.346,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "34774",
+          "x": 10.783,
+          "y": 27.819,
+          "z": 151.542,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "35627",
+          "x": 87.068,
+          "y": 21.766,
+          "z": 296.652,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "34844",
+          "x": 84.701,
+          "y": 22.597,
+          "z": 250.816,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "36223",
+          "x": 35.66,
+          "y": 18.642,
+          "z": 354.479,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "36150",
+          "x": 17.319,
+          "y": 20.161,
+          "z": 410.032,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "39929",
+          "x": 107.585,
+          "y": 22.615,
+          "z": 513.14,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "38203",
+          "x": 134.532,
+          "y": 22.033,
+          "z": 472.01,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "39939",
+          "x": 112.088,
+          "y": 22.615,
+          "z": 507.422,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "38203",
+          "x": 134.532,
+          "y": 22.033,
+          "z": 472.01,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "39929",
+          "x": 107.585,
+          "y": 22.615,
+          "z": 513.14,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "38203",
+          "x": 134.532,
+          "y": 22.033,
+          "z": 472.01,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "esg",
+          "x": 5.925,
+          "y": 18.453,
+          "z": 930.528,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "esf",
+          "x": -39.534,
+          "y": 18.508,
+          "z": 979.794,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "45804",
+          "x": 25.829,
+          "y": 14.352,
+          "z": 1270.768,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "45561",
+          "x": 69.903,
+          "y": 3.506,
+          "z": 1305.977,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "44752",
+          "x": 188.021,
+          "y": 3.403,
+          "z": 1363.604,
+          "distance": 0,
+          "component": "46513"
+        },
+        {
+          "id": "44716",
+          "x": 189.285,
+          "y": 3.403,
+          "z": 1261.633,
+          "distance": 0,
+          "component": "46513"
+        }
+      ],
+      [
+        {
+          "id": "48381",
+          "x": 256.748,
+          "y": 1.876,
+          "z": 2048.244,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "97702",
+          "x": 313.515,
+          "y": 1.794,
+          "z": 2008.627,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "48283",
+          "x": 10.318,
+          "y": 1.867,
+          "z": 2114.692,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "47893",
+          "x": 53.814,
+          "y": 2.019,
+          "z": 2127.935,
+          "distance": 0,
+          "component": "91115"
+        }
+      ]
+    ],
+    "routeMs": 104.69117099999903,
+    "components": {
+      "walk": 5286,
+      "car": 4728,
+      "scooter": 4728
+    },
+    "edges": 391557,
+    "stats": {
+      "nodes": 215333,
+      "edges": 391557,
+      "cachedRoutes": 1,
+      "components": {
+        "walk": 5286,
+        "car": 4728,
+        "scooter": 4728
+      },
+      "largestComponentNodes": {
+        "walk": 37130,
+        "car": 91349,
+        "scooter": 91349
+      },
+      "componentRejections": 0,
+      "searchExpansions": 99268
+    }
+  },
+  "tables": {
+    "phase": "tables",
+    "columnProof": {
+      "positions": "4ae34f9e1749632081a62288773a03aa578593d7c3d05f51c0f6a1a8ba2c6f1f",
+      "nodeModes": "614b2609d53bf9c69b4e08ab66b0489dae67fb9efa4cc0995f39d67a0b278297",
+      "viaOffsets": "24e1a8734624d5c28234cf3ba6801bfcf4a9565f379a70bca41563767ea47e09",
+      "viaPositions": "b466cdcfe19bb00b0fdd3eb66b227d35191f3d58b76fec0442c1b11e3a92d412",
+      "edgeModes": "61fffd9aeeb4c68f700847c42b7222ba27b8b632fd4e5a2b77c881eece24424b",
+      "costs": "b88155590de227aee08564d11c707a299345c8b322508c27694313bef76781a9",
+      "offsets": "158e1d8e76d6c2d7394807ef202a7c0fbe60b9a6d0276e9e88f2ca516981991c",
+      "neighbors": "9dc0f20bbd39bafd57043cc49b30fcb7169fce162244beddf21188a726231b26",
+      "arcEdges": "beed5d217c5f3318e25f905d3e8da858ee8e3cd6bd6ea8925946a13ffe8f0847",
+      "component:walk": "d1ad8f98e8a13cb70a7a52518f9b018ea6012dc0158789338ea4a4027935ce8f",
+      "component:car": "8dab0e29bf9ae0821448ebd40784b4bfbd5cdee994f5480239abf1a3026c37ac",
+      "component:scooter": "8dab0e29bf9ae0821448ebd40784b4bfbd5cdee994f5480239abf1a3026c37ac",
+      "labels": "cd1189ecac566d4135b50966bd4780fc20c0ea0850cdfafa9794ceab36090eb3",
+      "bins": "639afa32a67868c255e9e1cd1a3d210f8872504a2c39956383f8facadde30ee8"
+    },
+    "sourceFormat": "source-json",
+    "loadMs": 1343.5113319999994,
+    "retained": {
+      "heapUsed": 3897616,
+      "arrayBuffers": 37177010,
+      "external": 37177050,
+      "rss": 473530368
+    },
+    "routes": [
+      {
+        "mode": "car",
+        "hash": "f8bb24644986933e8c762fab1579f977969c4362ad12862aca45a4fe83bd9ca3",
+        "points": 381
+      },
+      {
+        "mode": "walk",
+        "hash": "e54760ce0b86357f2680959261107ccddd135145fe6d845d8e80c7ce1491febc",
+        "points": 237
+      },
+      {
+        "mode": "car",
+        "hash": "d568987f0013ab851999c5dd3fe72881379e1b8041d6e3c41080973ccf2f8f37",
+        "points": 361
+      },
+      {
+        "mode": "car",
+        "hash": "31dff947a6354eb35357b670df298d6cad32296b145fc622852732d5788d851a",
+        "points": 404
+      },
+      {
+        "mode": "car",
+        "hash": "b28ff56b9409fb82a2dd5be2c7a5c662283433e8ca07363ea4e0013f445aaf5c",
+        "points": 22
+      },
+      {
+        "mode": "car",
+        "hash": "75c18a02e4768d9301632915632f96c06137e269c87a5bb30794f34ee3db3b12",
+        "points": 20
+      },
+      {
+        "mode": "car",
+        "hash": "d7cc31f316114559436248858abcd2794bb3d65ecc0644a2d41562d0e9ef5ca0",
+        "points": 25
+      },
+      {
+        "mode": "car",
+        "hash": "262952c884bf28c3fae2bc3bb3d879520da9bf0836acd249b7b047817bf14444",
+        "points": 494
+      },
+      {
+        "mode": "car",
+        "hash": "30f7bc297a54b1fe65f024ff95fd92a1110ab620f84db40fbabf3a7c578de003",
+        "points": 11
+      },
+      {
+        "mode": "car",
+        "hash": "40fab2330d846013a09cc29cdd31fcf94642a2be4cb2882bfce328c510dc32a4",
+        "points": 15
+      },
+      {
+        "mode": "car",
+        "hash": "bfde086332109fe85c66e2aebaf3bc60db6f74ed489f5cff279d6db8b4aef56a",
+        "points": 11
+      },
+      {
+        "mode": "car",
+        "hash": "40fab2330d846013a09cc29cdd31fcf94642a2be4cb2882bfce328c510dc32a4",
+        "points": 15
+      },
+      {
+        "mode": "car",
+        "hash": "b3589635a25161404884c58019a4ace54c5381869c463c9e88a0ce7bbc2a3e76",
+        "points": 19
+      },
+      {
+        "mode": "car",
+        "hash": "5f0c6b3b8235ccd8b853f22f6c531893f7114dd4d2ef5e5b94b02d0a8f9209a5",
+        "points": 14
+      },
+      {
+        "mode": "walk",
+        "hash": "72638493407dd5db85a48d9952b677c8cb9232e8ed07da2b7869ff0973a836a2",
+        "points": 9
+      },
+      {
+        "mode": "car",
+        "hash": "f15cd824ffc8d277db867da5a7309ac5fc0ec6100665ca744d5c146465edc3bc",
+        "points": 545
+      },
+      {
+        "mode": "car",
+        "hash": "f15cd824ffc8d277db867da5a7309ac5fc0ec6100665ca744d5c146465edc3bc",
+        "points": 545
+      },
+      {
+        "mode": "car",
+        "hash": "4dcf1a215f1001e5fe0a075fdf1ab8bde1c6142a93e6112015989fba017a2177",
+        "points": 361
+      },
+      {
+        "mode": "car",
+        "hash": "d5d86529e39a086d438c7121c200c426a243d392453062015cc90df7429c9d66",
+        "points": 48
+      },
+      {
+        "mode": "car",
+        "hash": "45c75f3d2904cded3f9d694efde061a08408b83d43f9c42926a01afeee6702d2",
+        "points": 20
+      },
+      {
+        "mode": "car",
+        "hash": "d870c28629c958dedacb3c06ae3296fdff5ec58d9fd195b5a0af13e2fb944604",
+        "points": 20
+      },
+      {
+        "mode": "car",
+        "hash": "71b1a2c3a55f2d019f2e20b115e2efb98b67c06ca7692f3fe097af799e568da3",
+        "points": 16
+      },
+      {
+        "mode": "car",
+        "hash": "f4f2095d6d2c26d38125dc24a1f4bb8eb2d178d6bdb086d42aa7b9c873b0bd19",
+        "points": 26
+      },
+      {
+        "mode": "car",
+        "hash": "ad7e695dd51867c09fb7f923bd305c0481606c4458def98ad634f025b348119b",
+        "points": 32
+      },
+      {
+        "mode": "car",
+        "hash": "fbeaf62e8407c007e196a2b3c0f9011126d9be3261b6ae0e15c0ab2f59181e26",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "9e109fa27c1bddef4ad127059bd0d85749adae47fa844d5341461023a1a92922",
+        "points": 187
+      },
+      {
+        "mode": "car",
+        "hash": "be0e5f5d5b57c8a64d843ee5ba44d1f3f43804966e7a2a0779af3c963e35a989",
+        "points": 52
+      },
+      {
+        "mode": "car",
+        "hash": "2efbb3fa8a225ee9c843544125da4af5ae38734572d5b6f218ca5c718193dd23",
+        "points": 32
+      },
+      {
+        "mode": "walk",
+        "hash": "11e87f6c36bbabc7a80de2d4c6ec9e31b34e0add78dfb5db4a10cbf61da73ffc",
+        "points": 274
+      },
+      {
+        "mode": "car",
+        "hash": "9f9eb5d48b87bb55bd94f2b0fa6d2f6c86496d1d996b8c1dceae51469ff1a6ae",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "e89bff6e112ef660007dd4f8f9f12602fd8ab5c255a5899edbbd03b1a71d9e03",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "46749b4ad0ffe8800df5d857a92a4d963e9c1e6b0c649d309cda74eb85359f1f",
+        "points": 11
+      },
+      {
+        "mode": "car",
+        "hash": "d1c8a6b4572ff5724bb3b82db35c4b3237f76d78f54889b4b484afe5e71fdbae",
+        "points": 510
+      },
+      {
+        "mode": "car",
+        "hash": "e858cea1f3d3e52aad24e64a2c49d8ffe403be71ad959a5dd4626da6c6a0269c",
+        "points": 64
+      },
+      {
+        "mode": "car",
+        "hash": "d9fce3814aae127c0d7ff7c78847da2ed370e4964f05556d992cc0327c35ade9",
+        "points": 34
+      },
+      {
+        "mode": "car",
+        "hash": "d53f533f8ffb08d2749b42ab82ae4eddf72f3f55e4286c56c64ccd6d92e7760d",
+        "points": 38
+      },
+      {
+        "mode": "car",
+        "hash": "bbfcefb31cda0af414e5b7b203afb630b1bc940892248caa81522ddd9af91b4e",
+        "points": 22
+      },
+      {
+        "mode": "car",
+        "hash": "e926ab63c1a749a022bf996c2eca4c054cfaf2919212202c2a61875970052412",
+        "points": 16
+      },
+      {
+        "mode": "car",
+        "hash": "e9224e8edaef3c94d953b7c0b823407185cdc75e01891e7e6b6ef637f1352d9f",
+        "points": 24
+      },
+      {
+        "mode": "car",
+        "hash": "79de711592a0b69d4a7be1a1c4e903dc0564193866c457dfeb0e9e2e460ee9a3",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "cac7617bea2fc6d526b3581621155a1b6c651f0f6d9b9e817c6639631870741d",
+        "points": 28
+      },
+      {
+        "mode": "car",
+        "hash": "abac734e9c9954ab9c2cc405e443d4fe32ccfa1ad2041abfd64f50ee36fff7c7",
+        "points": 24
+      },
+      {
+        "mode": "car",
+        "hash": "cac7617bea2fc6d526b3581621155a1b6c651f0f6d9b9e817c6639631870741d",
+        "points": 28
+      },
+      {
+        "mode": "car",
+        "hash": "032e488c31d0a9fd3234a37739ad51cc73b0200fe624373279d51a7feae2d9e6",
+        "points": 19
+      },
+      {
+        "mode": "car",
+        "hash": "015730a79679095f003ce62e215c574873a4dedd0c2c64b202adfb50ac0c2c85",
+        "points": 96
+      },
+      {
+        "mode": "car",
+        "hash": "df0a7d6331df469159166b56b5b0dab281033b6a435fc3bd214406aff50230b4",
+        "points": 68
+      },
+      {
+        "mode": "car",
+        "hash": "793605aa1109779d9d8648803deb3e1949b701e530aaf3039ff17208e559115e",
+        "points": 25
+      },
+      {
+        "mode": "car",
+        "hash": "a94ed4d51d8f6f5e68a17fad02502928e201ce36effc80e5b97a1b3589865aac",
+        "points": 22
+      }
+    ],
+    "nearest": [
+      [
+        {
+          "id": "31912",
+          "x": -861.516,
+          "y": 7.018,
+          "z": 1738.248,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "ek9",
+          "x": -727.636,
+          "y": 6.065,
+          "z": 1790.02,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "ek5",
+          "x": -822.072,
+          "y": 6.467,
+          "z": 1772.118,
+          "distance": 0,
+          "component": "31957"
+        },
+        {
+          "id": "ek1",
+          "x": -885.775,
+          "y": 5.905,
+          "z": 1780.339,
+          "distance": 0,
+          "component": "31957"
+        }
+      ],
+      [
+        {
+          "id": "epd",
+          "x": -532.66,
+          "y": 21.266,
+          "z": 1364.821,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "20672",
+          "x": -489.46,
+          "y": 24.286,
+          "z": 1452.265,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "27785",
+          "x": -706.983,
+          "y": 7.515,
+          "z": 1709.036,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29535",
+          "x": -707.556,
+          "y": 5.733,
+          "z": 1786.769,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "28092",
+          "x": -596.232,
+          "y": 5.939,
+          "z": 1663.069,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "27992",
+          "x": -607.643,
+          "y": 10.607,
+          "z": 1596.88,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "28090",
+          "x": -597.047,
+          "y": 6.422,
+          "z": 1655.316,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "27992",
+          "x": -607.643,
+          "y": 10.607,
+          "z": 1596.88,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "28226",
+          "x": -565.251,
+          "y": 5.578,
+          "z": 1751.127,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "28092",
+          "x": -596.232,
+          "y": 5.939,
+          "z": 1663.069,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29437",
+          "x": -633.069,
+          "y": 5.572,
+          "z": 1855.886,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "30009",
+          "x": -658.238,
+          "y": 1.455,
+          "z": 1948.253,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29900",
+          "x": -716.73,
+          "y": 2.008,
+          "z": 2035.87,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29908",
+          "x": -706.783,
+          "y": 1.988,
+          "z": 2035.268,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29900",
+          "x": -716.73,
+          "y": 2.008,
+          "z": 2035.87,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29908",
+          "x": -706.783,
+          "y": 1.988,
+          "z": 2035.268,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "30829",
+          "x": -678.728,
+          "y": 1.958,
+          "z": 2087.103,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29908",
+          "x": -706.783,
+          "y": 1.988,
+          "z": 2035.268,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "25879",
+          "x": -508.334,
+          "y": 1.959,
+          "z": 2113.926,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "30703",
+          "x": -553.309,
+          "y": 1.958,
+          "z": 2113.214,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "eow",
+          "x": -283.901,
+          "y": 24.443,
+          "z": 1140.439,
+          "distance": 0,
+          "component": "91061"
+        },
+        {
+          "id": "eou",
+          "x": -283.949,
+          "y": 24.436,
+          "z": 1100.132,
+          "distance": 0,
+          "component": "91061"
+        }
+      ],
+      [
+        {
+          "id": "19277",
+          "x": -380.106,
+          "y": 24.33,
+          "z": 1265.569,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "e126",
+          "x": -459.432,
+          "y": 25.929,
+          "z": 1139.231,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "19277",
+          "x": -380.106,
+          "y": 24.33,
+          "z": 1265.569,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "e126",
+          "x": -459.432,
+          "y": 25.929,
+          "z": 1139.231,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "20672",
+          "x": -489.46,
+          "y": 24.286,
+          "z": 1452.265,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "epd",
+          "x": -532.66,
+          "y": 21.266,
+          "z": 1364.821,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "21623",
+          "x": -403.035,
+          "y": 19.441,
+          "z": 1550.226,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "21757",
+          "x": -479.383,
+          "y": 14.019,
+          "z": 1631.509,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "22211",
+          "x": -284.029,
+          "y": 11.864,
+          "z": 1556.723,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "10897",
+          "x": -212.356,
+          "y": 10.672,
+          "z": 1532.421,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "23292",
+          "x": -390.717,
+          "y": 1.991,
+          "z": 2001.471,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "23264",
+          "x": -438.891,
+          "y": 4.017,
+          "z": 1987.668,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "23301",
+          "x": -398.148,
+          "y": 2.653,
+          "z": 1989.089,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "23264",
+          "x": -438.891,
+          "y": 4.017,
+          "z": 1987.668,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "26229",
+          "x": -427.474,
+          "y": 1.75,
+          "z": 2221.748,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "26202",
+          "x": -385.756,
+          "y": 1.75,
+          "z": 2251.076,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "34104",
+          "x": -25.702,
+          "y": 26.506,
+          "z": 74.622,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "34774",
+          "x": 10.783,
+          "y": 27.819,
+          "z": 151.542,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "36150",
+          "x": 17.319,
+          "y": 20.161,
+          "z": 410.032,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "36223",
+          "x": 35.66,
+          "y": 18.642,
+          "z": 354.479,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "38731",
+          "x": -20.162,
+          "y": 15.947,
+          "z": 615.685,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "37337",
+          "x": 51.055,
+          "y": 20.62,
+          "z": 516.083,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "6133",
+          "x": -122.205,
+          "y": 19.751,
+          "z": 1023.545,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "5330",
+          "x": -106.029,
+          "y": 18.481,
+          "z": 983.424,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "7935",
+          "x": -189.572,
+          "y": 18.457,
+          "z": 1219.062,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "7743",
+          "x": -202.951,
+          "y": 19.279,
+          "z": 1179.024,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "6486",
+          "x": -72.771,
+          "y": 14.153,
+          "z": 1222.396,
+          "distance": 5.444065117171308,
+          "component": "6482"
+        },
+        {
+          "id": "em6",
+          "x": 21.641,
+          "y": 14.566,
+          "z": 1271.046,
+          "distance": 0,
+          "component": "91061"
+        }
+      ],
+      [
+        {
+          "id": "11663",
+          "x": -63.934,
+          "y": 7.232,
+          "z": 1595.896,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "12663",
+          "x": -64.717,
+          "y": 6.126,
+          "z": 1662.156,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "12663",
+          "x": -64.717,
+          "y": 6.126,
+          "z": 1662.156,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "11663",
+          "x": -63.934,
+          "y": 7.232,
+          "z": 1595.896,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "eq6",
+          "x": -103.783,
+          "y": 7.679,
+          "z": 1838.827,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "epw",
+          "x": -109.603,
+          "y": 28.801,
+          "z": 1762.069,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "13676",
+          "x": -12.869,
+          "y": 2.298,
+          "z": 1966.236,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "47336",
+          "x": 87.272,
+          "y": 1.925,
+          "z": 1995.893,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "12876",
+          "x": -195.321,
+          "y": 8.711,
+          "z": 1959.769,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "13956",
+          "x": -121.321,
+          "y": 5.095,
+          "z": 1862.503,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "15378",
+          "x": -65.404,
+          "y": 1.89,
+          "z": 2278.452,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "15735",
+          "x": -83.916,
+          "y": 1.75,
+          "z": 2228.008,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "15509",
+          "x": -195.673,
+          "y": 1.796,
+          "z": 2315.438,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "15695",
+          "x": -150.512,
+          "y": 2.011,
+          "z": 2229.693,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "15526",
+          "x": -198.556,
+          "y": 1.828,
+          "z": 2325.164,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "15897",
+          "x": -181.292,
+          "y": 1.837,
+          "z": 2287.885,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "34747",
+          "x": 43.581,
+          "y": 29.525,
+          "z": 177.346,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "34774",
+          "x": 10.783,
+          "y": 27.819,
+          "z": 151.542,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "35627",
+          "x": 87.068,
+          "y": 21.766,
+          "z": 296.652,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "34844",
+          "x": 84.701,
+          "y": 22.597,
+          "z": 250.816,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "36223",
+          "x": 35.66,
+          "y": 18.642,
+          "z": 354.479,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "36150",
+          "x": 17.319,
+          "y": 20.161,
+          "z": 410.032,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "39929",
+          "x": 107.585,
+          "y": 22.615,
+          "z": 513.14,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "38203",
+          "x": 134.532,
+          "y": 22.033,
+          "z": 472.01,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "39939",
+          "x": 112.088,
+          "y": 22.615,
+          "z": 507.422,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "38203",
+          "x": 134.532,
+          "y": 22.033,
+          "z": 472.01,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "39929",
+          "x": 107.585,
+          "y": 22.615,
+          "z": 513.14,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "38203",
+          "x": 134.532,
+          "y": 22.033,
+          "z": 472.01,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "esg",
+          "x": 5.925,
+          "y": 18.453,
+          "z": 930.528,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "esf",
+          "x": -39.534,
+          "y": 18.508,
+          "z": 979.794,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "45804",
+          "x": 25.829,
+          "y": 14.352,
+          "z": 1270.768,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "45561",
+          "x": 69.903,
+          "y": 3.506,
+          "z": 1305.977,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "44752",
+          "x": 188.021,
+          "y": 3.403,
+          "z": 1363.604,
+          "distance": 0,
+          "component": "46513"
+        },
+        {
+          "id": "44716",
+          "x": 189.285,
+          "y": 3.403,
+          "z": 1261.633,
+          "distance": 0,
+          "component": "46513"
+        }
+      ],
+      [
+        {
+          "id": "48381",
+          "x": 256.748,
+          "y": 1.876,
+          "z": 2048.244,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "97702",
+          "x": 313.515,
+          "y": 1.794,
+          "z": 2008.627,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "48283",
+          "x": 10.318,
+          "y": 1.867,
+          "z": 2114.692,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "47893",
+          "x": 53.814,
+          "y": 2.019,
+          "z": 2127.935,
+          "distance": 0,
+          "component": "91115"
+        }
+      ]
+    ],
+    "routeMs": 49.39858400000071,
+    "components": {
+      "walk": 5286,
+      "car": 4728,
+      "scooter": 4728
+    },
+    "edges": 391557,
+    "stats": {
+      "nodes": 215333,
+      "edges": 391557,
+      "cachedRoutes": 0,
+      "cachedPoints": 0,
+      "components": {
+        "walk": 5286,
+        "car": 4728,
+        "scooter": 4728
+      },
+      "largestComponentNodes": {
+        "walk": 37130,
+        "car": 91349,
+        "scooter": 91349
+      },
+      "componentRejections": 0,
+      "searchExpansions": 119092,
+      "tableBytes": 32146154,
+      "searchBytes": 5167992
+    }
+  },
+  "direct": {
+    "phase": "direct",
+    "columnProof": {
+      "positions": "4ae34f9e1749632081a62288773a03aa578593d7c3d05f51c0f6a1a8ba2c6f1f",
+      "nodeModes": "614b2609d53bf9c69b4e08ab66b0489dae67fb9efa4cc0995f39d67a0b278297",
+      "viaOffsets": "24e1a8734624d5c28234cf3ba6801bfcf4a9565f379a70bca41563767ea47e09",
+      "viaPositions": "b466cdcfe19bb00b0fdd3eb66b227d35191f3d58b76fec0442c1b11e3a92d412",
+      "edgeModes": "61fffd9aeeb4c68f700847c42b7222ba27b8b632fd4e5a2b77c881eece24424b",
+      "costs": "b88155590de227aee08564d11c707a299345c8b322508c27694313bef76781a9",
+      "offsets": "158e1d8e76d6c2d7394807ef202a7c0fbe60b9a6d0276e9e88f2ca516981991c",
+      "neighbors": "9dc0f20bbd39bafd57043cc49b30fcb7169fce162244beddf21188a726231b26",
+      "arcEdges": "beed5d217c5f3318e25f905d3e8da858ee8e3cd6bd6ea8925946a13ffe8f0847",
+      "component:walk": "d1ad8f98e8a13cb70a7a52518f9b018ea6012dc0158789338ea4a4027935ce8f",
+      "component:car": "8dab0e29bf9ae0821448ebd40784b4bfbd5cdee994f5480239abf1a3026c37ac",
+      "component:scooter": "8dab0e29bf9ae0821448ebd40784b4bfbd5cdee994f5480239abf1a3026c37ac",
+      "labels": "cd1189ecac566d4135b50966bd4780fc20c0ea0850cdfafa9794ceab36090eb3",
+      "bins": "639afa32a67868c255e9e1cd1a3d210f8872504a2c39956383f8facadde30ee8"
+    },
+    "sourceFormat": "packed-columns",
+    "loadMs": 805.6985019999996,
+    "retained": {
+      "heapUsed": 6478864,
+      "arrayBuffers": 37243474,
+      "external": 38780671,
+      "rss": 146685952
+    },
+    "routes": [
+      {
+        "mode": "car",
+        "hash": "f8bb24644986933e8c762fab1579f977969c4362ad12862aca45a4fe83bd9ca3",
+        "points": 381
+      },
+      {
+        "mode": "walk",
+        "hash": "e54760ce0b86357f2680959261107ccddd135145fe6d845d8e80c7ce1491febc",
+        "points": 237
+      },
+      {
+        "mode": "car",
+        "hash": "d568987f0013ab851999c5dd3fe72881379e1b8041d6e3c41080973ccf2f8f37",
+        "points": 361
+      },
+      {
+        "mode": "car",
+        "hash": "31dff947a6354eb35357b670df298d6cad32296b145fc622852732d5788d851a",
+        "points": 404
+      },
+      {
+        "mode": "car",
+        "hash": "b28ff56b9409fb82a2dd5be2c7a5c662283433e8ca07363ea4e0013f445aaf5c",
+        "points": 22
+      },
+      {
+        "mode": "car",
+        "hash": "75c18a02e4768d9301632915632f96c06137e269c87a5bb30794f34ee3db3b12",
+        "points": 20
+      },
+      {
+        "mode": "car",
+        "hash": "d7cc31f316114559436248858abcd2794bb3d65ecc0644a2d41562d0e9ef5ca0",
+        "points": 25
+      },
+      {
+        "mode": "car",
+        "hash": "262952c884bf28c3fae2bc3bb3d879520da9bf0836acd249b7b047817bf14444",
+        "points": 494
+      },
+      {
+        "mode": "car",
+        "hash": "30f7bc297a54b1fe65f024ff95fd92a1110ab620f84db40fbabf3a7c578de003",
+        "points": 11
+      },
+      {
+        "mode": "car",
+        "hash": "40fab2330d846013a09cc29cdd31fcf94642a2be4cb2882bfce328c510dc32a4",
+        "points": 15
+      },
+      {
+        "mode": "car",
+        "hash": "bfde086332109fe85c66e2aebaf3bc60db6f74ed489f5cff279d6db8b4aef56a",
+        "points": 11
+      },
+      {
+        "mode": "car",
+        "hash": "40fab2330d846013a09cc29cdd31fcf94642a2be4cb2882bfce328c510dc32a4",
+        "points": 15
+      },
+      {
+        "mode": "car",
+        "hash": "b3589635a25161404884c58019a4ace54c5381869c463c9e88a0ce7bbc2a3e76",
+        "points": 19
+      },
+      {
+        "mode": "car",
+        "hash": "5f0c6b3b8235ccd8b853f22f6c531893f7114dd4d2ef5e5b94b02d0a8f9209a5",
+        "points": 14
+      },
+      {
+        "mode": "walk",
+        "hash": "72638493407dd5db85a48d9952b677c8cb9232e8ed07da2b7869ff0973a836a2",
+        "points": 9
+      },
+      {
+        "mode": "car",
+        "hash": "f15cd824ffc8d277db867da5a7309ac5fc0ec6100665ca744d5c146465edc3bc",
+        "points": 545
+      },
+      {
+        "mode": "car",
+        "hash": "f15cd824ffc8d277db867da5a7309ac5fc0ec6100665ca744d5c146465edc3bc",
+        "points": 545
+      },
+      {
+        "mode": "car",
+        "hash": "4dcf1a215f1001e5fe0a075fdf1ab8bde1c6142a93e6112015989fba017a2177",
+        "points": 361
+      },
+      {
+        "mode": "car",
+        "hash": "d5d86529e39a086d438c7121c200c426a243d392453062015cc90df7429c9d66",
+        "points": 48
+      },
+      {
+        "mode": "car",
+        "hash": "45c75f3d2904cded3f9d694efde061a08408b83d43f9c42926a01afeee6702d2",
+        "points": 20
+      },
+      {
+        "mode": "car",
+        "hash": "d870c28629c958dedacb3c06ae3296fdff5ec58d9fd195b5a0af13e2fb944604",
+        "points": 20
+      },
+      {
+        "mode": "car",
+        "hash": "71b1a2c3a55f2d019f2e20b115e2efb98b67c06ca7692f3fe097af799e568da3",
+        "points": 16
+      },
+      {
+        "mode": "car",
+        "hash": "f4f2095d6d2c26d38125dc24a1f4bb8eb2d178d6bdb086d42aa7b9c873b0bd19",
+        "points": 26
+      },
+      {
+        "mode": "car",
+        "hash": "ad7e695dd51867c09fb7f923bd305c0481606c4458def98ad634f025b348119b",
+        "points": 32
+      },
+      {
+        "mode": "car",
+        "hash": "fbeaf62e8407c007e196a2b3c0f9011126d9be3261b6ae0e15c0ab2f59181e26",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "9e109fa27c1bddef4ad127059bd0d85749adae47fa844d5341461023a1a92922",
+        "points": 187
+      },
+      {
+        "mode": "car",
+        "hash": "be0e5f5d5b57c8a64d843ee5ba44d1f3f43804966e7a2a0779af3c963e35a989",
+        "points": 52
+      },
+      {
+        "mode": "car",
+        "hash": "2efbb3fa8a225ee9c843544125da4af5ae38734572d5b6f218ca5c718193dd23",
+        "points": 32
+      },
+      {
+        "mode": "walk",
+        "hash": "11e87f6c36bbabc7a80de2d4c6ec9e31b34e0add78dfb5db4a10cbf61da73ffc",
+        "points": 274
+      },
+      {
+        "mode": "car",
+        "hash": "9f9eb5d48b87bb55bd94f2b0fa6d2f6c86496d1d996b8c1dceae51469ff1a6ae",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "e89bff6e112ef660007dd4f8f9f12602fd8ab5c255a5899edbbd03b1a71d9e03",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "46749b4ad0ffe8800df5d857a92a4d963e9c1e6b0c649d309cda74eb85359f1f",
+        "points": 11
+      },
+      {
+        "mode": "car",
+        "hash": "d1c8a6b4572ff5724bb3b82db35c4b3237f76d78f54889b4b484afe5e71fdbae",
+        "points": 510
+      },
+      {
+        "mode": "car",
+        "hash": "e858cea1f3d3e52aad24e64a2c49d8ffe403be71ad959a5dd4626da6c6a0269c",
+        "points": 64
+      },
+      {
+        "mode": "car",
+        "hash": "d9fce3814aae127c0d7ff7c78847da2ed370e4964f05556d992cc0327c35ade9",
+        "points": 34
+      },
+      {
+        "mode": "car",
+        "hash": "d53f533f8ffb08d2749b42ab82ae4eddf72f3f55e4286c56c64ccd6d92e7760d",
+        "points": 38
+      },
+      {
+        "mode": "car",
+        "hash": "bbfcefb31cda0af414e5b7b203afb630b1bc940892248caa81522ddd9af91b4e",
+        "points": 22
+      },
+      {
+        "mode": "car",
+        "hash": "e926ab63c1a749a022bf996c2eca4c054cfaf2919212202c2a61875970052412",
+        "points": 16
+      },
+      {
+        "mode": "car",
+        "hash": "e9224e8edaef3c94d953b7c0b823407185cdc75e01891e7e6b6ef637f1352d9f",
+        "points": 24
+      },
+      {
+        "mode": "car",
+        "hash": "79de711592a0b69d4a7be1a1c4e903dc0564193866c457dfeb0e9e2e460ee9a3",
+        "points": 29
+      },
+      {
+        "mode": "car",
+        "hash": "cac7617bea2fc6d526b3581621155a1b6c651f0f6d9b9e817c6639631870741d",
+        "points": 28
+      },
+      {
+        "mode": "car",
+        "hash": "abac734e9c9954ab9c2cc405e443d4fe32ccfa1ad2041abfd64f50ee36fff7c7",
+        "points": 24
+      },
+      {
+        "mode": "car",
+        "hash": "cac7617bea2fc6d526b3581621155a1b6c651f0f6d9b9e817c6639631870741d",
+        "points": 28
+      },
+      {
+        "mode": "car",
+        "hash": "032e488c31d0a9fd3234a37739ad51cc73b0200fe624373279d51a7feae2d9e6",
+        "points": 19
+      },
+      {
+        "mode": "car",
+        "hash": "015730a79679095f003ce62e215c574873a4dedd0c2c64b202adfb50ac0c2c85",
+        "points": 96
+      },
+      {
+        "mode": "car",
+        "hash": "df0a7d6331df469159166b56b5b0dab281033b6a435fc3bd214406aff50230b4",
+        "points": 68
+      },
+      {
+        "mode": "car",
+        "hash": "793605aa1109779d9d8648803deb3e1949b701e530aaf3039ff17208e559115e",
+        "points": 25
+      },
+      {
+        "mode": "car",
+        "hash": "a94ed4d51d8f6f5e68a17fad02502928e201ce36effc80e5b97a1b3589865aac",
+        "points": 22
+      }
+    ],
+    "nearest": [
+      [
+        {
+          "id": "31912",
+          "x": -861.516,
+          "y": 7.018,
+          "z": 1738.248,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "ek9",
+          "x": -727.636,
+          "y": 6.065,
+          "z": 1790.02,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "ek5",
+          "x": -822.072,
+          "y": 6.467,
+          "z": 1772.118,
+          "distance": 0,
+          "component": "31957"
+        },
+        {
+          "id": "ek1",
+          "x": -885.775,
+          "y": 5.905,
+          "z": 1780.339,
+          "distance": 0,
+          "component": "31957"
+        }
+      ],
+      [
+        {
+          "id": "epd",
+          "x": -532.66,
+          "y": 21.266,
+          "z": 1364.821,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "20672",
+          "x": -489.46,
+          "y": 24.286,
+          "z": 1452.265,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "27785",
+          "x": -706.983,
+          "y": 7.515,
+          "z": 1709.036,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29535",
+          "x": -707.556,
+          "y": 5.733,
+          "z": 1786.769,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "28092",
+          "x": -596.232,
+          "y": 5.939,
+          "z": 1663.069,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "27992",
+          "x": -607.643,
+          "y": 10.607,
+          "z": 1596.88,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "28090",
+          "x": -597.047,
+          "y": 6.422,
+          "z": 1655.316,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "27992",
+          "x": -607.643,
+          "y": 10.607,
+          "z": 1596.88,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "28226",
+          "x": -565.251,
+          "y": 5.578,
+          "z": 1751.127,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "28092",
+          "x": -596.232,
+          "y": 5.939,
+          "z": 1663.069,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29437",
+          "x": -633.069,
+          "y": 5.572,
+          "z": 1855.886,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "30009",
+          "x": -658.238,
+          "y": 1.455,
+          "z": 1948.253,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29900",
+          "x": -716.73,
+          "y": 2.008,
+          "z": 2035.87,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29908",
+          "x": -706.783,
+          "y": 1.988,
+          "z": 2035.268,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29900",
+          "x": -716.73,
+          "y": 2.008,
+          "z": 2035.87,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "29908",
+          "x": -706.783,
+          "y": 1.988,
+          "z": 2035.268,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29910",
+          "x": -717.99,
+          "y": 1.455,
+          "z": 1982.644,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "30829",
+          "x": -678.728,
+          "y": 1.958,
+          "z": 2087.103,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "29908",
+          "x": -706.783,
+          "y": 1.988,
+          "z": 2035.268,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "25879",
+          "x": -508.334,
+          "y": 1.959,
+          "z": 2113.926,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "30703",
+          "x": -553.309,
+          "y": 1.958,
+          "z": 2113.214,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "eow",
+          "x": -283.901,
+          "y": 24.443,
+          "z": 1140.439,
+          "distance": 0,
+          "component": "91061"
+        },
+        {
+          "id": "eou",
+          "x": -283.949,
+          "y": 24.436,
+          "z": 1100.132,
+          "distance": 0,
+          "component": "91061"
+        }
+      ],
+      [
+        {
+          "id": "19277",
+          "x": -380.106,
+          "y": 24.33,
+          "z": 1265.569,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "e126",
+          "x": -459.432,
+          "y": 25.929,
+          "z": 1139.231,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "19277",
+          "x": -380.106,
+          "y": 24.33,
+          "z": 1265.569,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "e126",
+          "x": -459.432,
+          "y": 25.929,
+          "z": 1139.231,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "20672",
+          "x": -489.46,
+          "y": 24.286,
+          "z": 1452.265,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "epd",
+          "x": -532.66,
+          "y": 21.266,
+          "z": 1364.821,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "21623",
+          "x": -403.035,
+          "y": 19.441,
+          "z": 1550.226,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "21757",
+          "x": -479.383,
+          "y": 14.019,
+          "z": 1631.509,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "22211",
+          "x": -284.029,
+          "y": 11.864,
+          "z": 1556.723,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "10897",
+          "x": -212.356,
+          "y": 10.672,
+          "z": 1532.421,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "23292",
+          "x": -390.717,
+          "y": 1.991,
+          "z": 2001.471,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "23264",
+          "x": -438.891,
+          "y": 4.017,
+          "z": 1987.668,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "23301",
+          "x": -398.148,
+          "y": 2.653,
+          "z": 1989.089,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "23264",
+          "x": -438.891,
+          "y": 4.017,
+          "z": 1987.668,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "26229",
+          "x": -427.474,
+          "y": 1.75,
+          "z": 2221.748,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "26202",
+          "x": -385.756,
+          "y": 1.75,
+          "z": 2251.076,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "34104",
+          "x": -25.702,
+          "y": 26.506,
+          "z": 74.622,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "34774",
+          "x": 10.783,
+          "y": 27.819,
+          "z": 151.542,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "36150",
+          "x": 17.319,
+          "y": 20.161,
+          "z": 410.032,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "36223",
+          "x": 35.66,
+          "y": 18.642,
+          "z": 354.479,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "38731",
+          "x": -20.162,
+          "y": 15.947,
+          "z": 615.685,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "37337",
+          "x": 51.055,
+          "y": 20.62,
+          "z": 516.083,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "6133",
+          "x": -122.205,
+          "y": 19.751,
+          "z": 1023.545,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "5330",
+          "x": -106.029,
+          "y": 18.481,
+          "z": 983.424,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "7935",
+          "x": -189.572,
+          "y": 18.457,
+          "z": 1219.062,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "7743",
+          "x": -202.951,
+          "y": 19.279,
+          "z": 1179.024,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "6486",
+          "x": -72.771,
+          "y": 14.153,
+          "z": 1222.396,
+          "distance": 5.444065117171308,
+          "component": "6482"
+        },
+        {
+          "id": "em6",
+          "x": 21.641,
+          "y": 14.566,
+          "z": 1271.046,
+          "distance": 0,
+          "component": "91061"
+        }
+      ],
+      [
+        {
+          "id": "11663",
+          "x": -63.934,
+          "y": 7.232,
+          "z": 1595.896,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "12663",
+          "x": -64.717,
+          "y": 6.126,
+          "z": 1662.156,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "12663",
+          "x": -64.717,
+          "y": 6.126,
+          "z": 1662.156,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "11663",
+          "x": -63.934,
+          "y": 7.232,
+          "z": 1595.896,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "eq6",
+          "x": -103.783,
+          "y": 7.679,
+          "z": 1838.827,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "epw",
+          "x": -109.603,
+          "y": 28.801,
+          "z": 1762.069,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "13676",
+          "x": -12.869,
+          "y": 2.298,
+          "z": 1966.236,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "47336",
+          "x": 87.272,
+          "y": 1.925,
+          "z": 1995.893,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "12876",
+          "x": -195.321,
+          "y": 8.711,
+          "z": 1959.769,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "13956",
+          "x": -121.321,
+          "y": 5.095,
+          "z": 1862.503,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "15378",
+          "x": -65.404,
+          "y": 1.89,
+          "z": 2278.452,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "15735",
+          "x": -83.916,
+          "y": 1.75,
+          "z": 2228.008,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "15509",
+          "x": -195.673,
+          "y": 1.796,
+          "z": 2315.438,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "15695",
+          "x": -150.512,
+          "y": 2.011,
+          "z": 2229.693,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "15526",
+          "x": -198.556,
+          "y": 1.828,
+          "z": 2325.164,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "15897",
+          "x": -181.292,
+          "y": 1.837,
+          "z": 2287.885,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "34747",
+          "x": 43.581,
+          "y": 29.525,
+          "z": 177.346,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "34774",
+          "x": 10.783,
+          "y": 27.819,
+          "z": 151.542,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "35627",
+          "x": 87.068,
+          "y": 21.766,
+          "z": 296.652,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "34844",
+          "x": 84.701,
+          "y": 22.597,
+          "z": 250.816,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "36223",
+          "x": 35.66,
+          "y": 18.642,
+          "z": 354.479,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "36150",
+          "x": 17.319,
+          "y": 20.161,
+          "z": 410.032,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "39929",
+          "x": 107.585,
+          "y": 22.615,
+          "z": 513.14,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "38203",
+          "x": 134.532,
+          "y": 22.033,
+          "z": 472.01,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "39939",
+          "x": 112.088,
+          "y": 22.615,
+          "z": 507.422,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "38203",
+          "x": 134.532,
+          "y": 22.033,
+          "z": 472.01,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "39929",
+          "x": 107.585,
+          "y": 22.615,
+          "z": 513.14,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "38203",
+          "x": 134.532,
+          "y": 22.033,
+          "z": 472.01,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "esg",
+          "x": 5.925,
+          "y": 18.453,
+          "z": 930.528,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "esf",
+          "x": -39.534,
+          "y": 18.508,
+          "z": 979.794,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "45804",
+          "x": 25.829,
+          "y": 14.352,
+          "z": 1270.768,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "45561",
+          "x": 69.903,
+          "y": 3.506,
+          "z": 1305.977,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "44752",
+          "x": 188.021,
+          "y": 3.403,
+          "z": 1363.604,
+          "distance": 0,
+          "component": "46513"
+        },
+        {
+          "id": "44716",
+          "x": 189.285,
+          "y": 3.403,
+          "z": 1261.633,
+          "distance": 0,
+          "component": "46513"
+        }
+      ],
+      [
+        {
+          "id": "48381",
+          "x": 256.748,
+          "y": 1.876,
+          "z": 2048.244,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "97702",
+          "x": 313.515,
+          "y": 1.794,
+          "z": 2008.627,
+          "distance": 0,
+          "component": "91115"
+        }
+      ],
+      [
+        {
+          "id": "48283",
+          "x": 10.318,
+          "y": 1.867,
+          "z": 2114.692,
+          "distance": 0,
+          "component": "91115"
+        },
+        {
+          "id": "47893",
+          "x": 53.814,
+          "y": 2.019,
+          "z": 2127.935,
+          "distance": 0,
+          "component": "91115"
+        }
+      ]
+    ],
+    "routeMs": 51.04103900000041,
+    "components": {
+      "walk": 5286,
+      "car": 4728,
+      "scooter": 4728
+    },
+    "edges": 391557,
+    "stats": {
+      "nodes": 215333,
+      "edges": 391557,
+      "cachedRoutes": 0,
+      "cachedPoints": 0,
+      "components": {
+        "walk": 5286,
+        "car": 4728,
+        "scooter": 4728
+      },
+      "largestComponentNodes": {
+        "walk": 37130,
+        "car": 91349,
+        "scooter": 91349
+      },
+      "componentRejections": 0,
+      "searchExpansions": 119092,
+      "tableBytes": 32146154,
+      "searchBytes": 5167992
+    }
+  },
+  "retainedBytesSaved": 431211502
+}

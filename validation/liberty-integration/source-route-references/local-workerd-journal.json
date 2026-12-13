@@ -1,0 +1,31 @@
+{
+  "status": "passed-local-workerd-native-routines-and-journal",
+  "productionTouched": false,
+  "scope": "Fresh synthetic source-native residents; isolated resident routines and durable base/delta replay. Empty historical archive fixture. Global native lifecycle/engine restore remain guarded; not a production 128 MB memory guarantee.",
+  "release": "5f8bb748e5c8642b",
+  "journalBase": {
+    "worldId": "WORLD-A",
+    "mapVersion": 50,
+    "simulationAgeSeconds": 0,
+    "flies": [],
+    "locations": []
+  },
+  "timeScale": 15,
+  "residents": 1050,
+  "migrated": 1050,
+  "firstStepMs": 4563,
+  "warm": {
+    "steps": 60,
+    "p50Ms": 19,
+    "p95Ms": 30,
+    "maxMs": 42
+  },
+  "deltaBytes": 7092101,
+  "decodedBudget": 12582912,
+  "signatures": {
+    "positions": "74fcb314287c97d3c75a967ccbbed9c9dfa45f3a360ce8e0c5024cd61b68db4d",
+    "finances": "a8f9d3fd14bb4580f5a15cbc5a4928adf0f23042d981e6390883cd38ed4b79c9",
+    "brains": "29dd495be60901afaf7134d2004b1968c8eadf4a4bc6839b174b0fabe80f4df5"
+  },
+  "milliseconds": 8483
+}

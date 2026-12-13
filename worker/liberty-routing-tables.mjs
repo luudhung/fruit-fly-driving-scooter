@@ -64,9 +64,18 @@ class Heap{
  push(score,node){if(this.length===this.scores.length){const scores=new Float64Array(this.length*2),nodes=new Uint32Array(this.length*2);scores.set(this.scores);nodes.set(this.nodes);this.scores=scores;this.nodes=nodes;}let at=this.length++;while(at){const p=(at-1)>>1;if(this.scores[p]<=score)break;this.scores[at]=this.scores[p];this.nodes[at]=this.nodes[p];at=p;}this.scores[at]=score;this.nodes[at]=node;}
  pop(){const node=this.nodes[0],last=--this.length,score=this.scores[last],value=this.nodes[last];if(last){let at=0;while(at*2+1<last){let child=at*2+1;if(child+1<last&&this.scores[child+1]<this.scores[child])child++;if(this.scores[child]>=score)break;this.scores[at]=this.scores[child];this.nodes[at]=this.nodes[child];at=child;}this.scores[at]=score;this.nodes[at]=value;}return node;}
 }
-export function createLibertyTableNavigation(t,{anchorDistance=30,levelTolerance=4,maxExpansions=60000,maxCachedRoutes=256,maxCachedPoints=200000,anchorAllowed=null,clearSegment=null}={}){
+export function createLibertyTableNavigation(t,{anchorDistance=30,levelTolerance=4,maxExpansions=60000,maxCachedRoutes=256,maxCachedPoints=200000,anchorAllowed=null,clearSegment=null,referenceRevision=null}={}){
+ if(referenceRevision!==null&&(typeof referenceRevision!=='string'||!/^[-a-zA-Z0-9:_.]{16,160}$/.test(referenceRevision)))throw Error('Invalid source route reference revision');
  const n=t.nodeModes.length,costs=new Float64Array(n),parents=new Int32Array(n),parentArcs=new Uint32Array(n),seen=new Uint32Array(n),closed=new Uint32Array(n),cache=new Map();let generation=0,cachedPoints=0,componentRejections=0,searchExpansions=0;
  const node=i=>routingTableNode(t,i),verify=clearSegment||(()=>true);
+ const referencePoint=ref=>typeof ref==='number'?ref>=0?{x:t.positions[ref*3],y:t.positions[ref*3+1],z:t.positions[ref*3+2]}:{x:t.viaPositions[(-ref-1)*3],y:t.viaPositions[(-ref-1)*3+1],z:t.viaPositions[(-ref-1)*3+2]}:{x:ref.x,y:ref.y,z:ref.z};
+ function validateReferences(record){
+  if(!referenceRevision||record?.version!==1||record.revision!==referenceRevision||!names.includes(record.mode)||!Array.isArray(record.points)||!record.points.length||record.points.length>50000)throw Error('Invalid saved source route references');
+  for(let i=0;i<record.points.length;i++){const ref=record.points[i];if(typeof ref==='number'){if(!Number.isSafeInteger(ref)||ref>=n||ref<0&&-ref>t.viaPositions.length/3||ref>=0&&!permits(t.nodeModes[ref],record.mode))throw Error('Invalid source waypoint reference');}else if((i!==0&&i!==record.points.length-1)||!finite(ref)||Object.keys(ref).length!==3)throw Error('Invalid literal source route endpoint');}
+  return true;
+ }
+ const routePoint=(record,index)=>{if(!Number.isInteger(index)||index<0||index>=record.points.length)throw Error('Invalid source route point index');return referencePoint(record.points[index]);};
+ function expandReferences(record){validateReferences(record);return record.points.map(ref=>({...referencePoint(ref),mode:record.mode,stage:record.mode==='walk'?'sidewalk':'road'}));}
  function candidates(p,mode,limit=anchorDistance){if(!p||![p.x,p.z].every(Number.isFinite)||!names.includes(mode))return[];const found=[],radius=Math.ceil(limit/32),cx=Math.floor(p.x/32),cz=Math.floor(p.z/32);for(let x=cx-radius;x<=cx+radius;x++)for(let z=cz-radius;z<=cz+radius;z++)for(const i of t.bins.get(x+','+z)||[]){if(!permits(t.nodeModes[i],mode)||Number.isFinite(p.y)&&Math.abs(p.y-t.positions[i*3+1])>levelTolerance)continue;const distance=Math.hypot(p.x-t.positions[i*3],p.z-t.positions[i*3+2]);if(distance<=limit)found.push({index:i,node:node(i),distance});}found.sort((a,b)=>(a.distance+(mode==='walk'&&a.node.modes.includes('car')?6:0))-(b.distance+(mode==='walk'&&b.node.modes.includes('car')?6:0))||a.node.id.localeCompare(b.node.id));return found.slice(0,4);}
  function nearest(p,mode='walk',limit=anchorDistance){const c=candidates(p,mode,Math.max(0,Math.min(200,limit)))[0];return c?{id:c.node.id,x:c.node.x,y:c.node.y,z:c.node.z,distance:c.distance,component:String(t.components[mode][c.index])}:null;}
  function access(p,mode,verifiedOnly=false){const near=candidates(p,mode);if(!anchorAllowed)return verifiedOnly?[]:clearSegment?near:near.slice(0,1);const decisions=near.map(c=>anchorAllowed(p,c.node,mode));return verifiedOnly||decisions.some(d=>d!==undefined)?near.filter((_,i)=>decisions[i]===true):near.slice(0,1);}
@@ -76,7 +85,8 @@ export function createLibertyTableNavigation(t,{anchorDistance=30,levelTolerance
  // Diagnosis only: these are not approved access legs. The offline compiler
  // checks their full floor/body corridor before adding an explicit policy row.
  function candidateAnchors(p,mode='walk'){return candidates(p,mode).map(c=>({...c.node,distance:c.distance,component:String(t.components[mode][c.index])}));}
- function route(from,to,mode='walk'){
+ function route(from,to,mode='walk',references=false){
+  if(references&&!referenceRevision)return null;
   const starts=access(from,mode),ends=access(to,mode);if(!starts.length||!ends.length)return[];const a={x:from.x,y:Number.isFinite(from.y)?from.y:starts[0].node.y,z:from.z},b={x:to.x,y:Number.isFinite(to.y)?to.y:ends[0].node.y,z:to.z},pairs=[];
   for(const s of starts)for(const e of ends)if(t.components[mode][s.index]===t.components[mode][e.index])pairs.push({s,e,cost:s.distance+e.distance+(mode==='walk'&&s.node.modes.includes('car')?6:0)+(mode==='walk'&&e.node.modes.includes('car')?6:0)});
   if(!pairs.length){componentRejections++;return[];}pairs.sort((x,y)=>x.cost-y.cost||x.s.node.id.localeCompare(y.s.node.id)||x.e.node.id.localeCompare(y.e.node.id));let budget=maxExpansions;
@@ -86,12 +96,14 @@ export function createLibertyTableNavigation(t,{anchorDistance=30,levelTolerance
     while(heap.length&&budget>0){const i=heap.pop();if(closed[i]===stamp)continue;closed[i]=stamp;budget--;searchExpansions++;if(i===target){found=true;break;}
      for(let arc=t.offsets[i];arc<t.offsets[i+1];arc++){const j=t.neighbors[arc],edge=Math.abs(t.arcEdges[arc])-1;if(!permits(t.edgeModes[edge],mode)||closed[j]===stamp)continue;const penalty=mode==='walk'&&(t.nodeModes[i]&2)&&(t.nodeModes[j]&2)?8:1,cost=costs[i]+t.costs[edge]*penalty;if(seen[j]===stamp&&cost>=costs[j])continue;seen[j]=stamp;costs[j]=cost;parents[j]=i;parentArcs[j]=arc;heap.push(cost+Math.hypot(t.positions[j*3]-e.node.x,t.positions[j*3+1]-e.node.y,t.positions[j*3+2]-e.node.z),j);}
     }
-    if(!found)continue;path=[node(target)];let cursor=target;
-    while(cursor!==origin){const arc=parentArcs[cursor],ref=t.arcEdges[arc],edge=Math.abs(ref)-1,lo=t.viaOffsets[edge],hi=t.viaOffsets[edge+1];for(let k=0;k<hi-lo;k++){const i=ref>0?hi-1-k:lo+k;path.push({x:t.viaPositions[i*3],y:t.viaPositions[i*3+1],z:t.viaPositions[i*3+2]});}cursor=parents[cursor];path.push(node(cursor));}path.reverse();path=path.map(({x,y,z})=>({x,y,z}));
+    if(!found)continue;path=[target];let cursor=target;
+    while(cursor!==origin){const arc=parentArcs[cursor],ref=t.arcEdges[arc],edge=Math.abs(ref)-1,lo=t.viaOffsets[edge],hi=t.viaOffsets[edge+1];for(let k=0;k<hi-lo;k++){const i=ref>0?hi-1-k:lo+k;path.push(-i-1);}cursor=parents[cursor];path.push(cursor);}path.reverse();
     if(maxCachedRoutes>0&&path.length<=maxCachedPoints){while(cache.size&&(cache.size>=maxCachedRoutes||cachedPoints+path.length>maxCachedPoints)){const first=cache.keys().next().value;cachedPoints-=cache.get(first).length;cache.delete(first);}cache.set(key,path);cachedPoints+=path.length;}
    }
-   const result=[a,...path,b].filter((p,i,all)=>!i||dist(p,all[i-1])>.001);if(result.some((p,i)=>i&&!verify(result[i-1],p,mode)))continue;return result.map(p=>({...p,mode,stage:mode==='walk'?'sidewalk':'road'}));
-  }return[];
+   const all=[a,...path,b],points=all.map(referencePoint),selected=all.filter((_p,i)=>!i||dist(points[i],points[i-1])>.001),result=selected.map(referencePoint);if(result.some((p,i)=>i&&!verify(result[i-1],p,mode)))continue;
+   if(references){const record={version:1,revision:referenceRevision,mode,points:selected};validateReferences(record);return record;}
+   return result.map(p=>({...p,mode,stage:mode==='walk'?'sidewalk':'road'}));
+  }return references?null:[];
  }
- return{route,nearest,anchors,candidateAnchors,nodeById(id){const index=routingTableIndex(t,id);return index<0?null:node(index);},stats:()=>({nodes:n,edges:t.edges,cachedRoutes:cache.size,cachedPoints,components:t.componentCounts,largestComponentNodes:t.largestComponentNodes,componentRejections,searchExpansions,tableBytes:t.byteLength,searchBytes:costs.byteLength+parents.byteLength+parentArcs.byteLength+seen.byteLength+closed.byteLength})};
+ return{referenceRevision,route:(from,to,mode='walk')=>route(from,to,mode),routeReferences:(from,to,mode='walk')=>{const record=route(from,to,mode,true);return record?.points?record:null;},validateReferences,routePoint,expandReferences,nearest,anchors,candidateAnchors,nodeById(id){const index=routingTableIndex(t,id);return index<0?null:node(index);},stats:()=>({nodes:n,edges:t.edges,cachedRoutes:cache.size,cachedPoints,components:t.componentCounts,largestComponentNodes:t.largestComponentNodes,componentRejections,searchExpansions,tableBytes:t.byteLength,searchBytes:costs.byteLength+parents.byteLength+parentArcs.byteLength+seen.byteLength+closed.byteLength})};
 }

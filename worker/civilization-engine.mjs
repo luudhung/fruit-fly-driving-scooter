@@ -4716,7 +4716,7 @@ function tickFly(fly, clock) {
   fly.movementTrace=[...(fly.movementTrace||[]),{x:fly.x,y:fly.y,z:fly.z,t:state.simulationAgeSeconds}].slice(-8);
 }
 
-function nativeGeographySummary(g){if(!g)return null;const{metroItinerary,metroClock,metroEvents,unreachable,...marker}=g;return marker;}
+function nativeGeographySummary(g){if(!g)return null;const{walkRoute,metroItinerary,metroClock,metroEvents,unreachable,...marker}=g;return marker;}
 function compactFly(f) {
   return {
     nativeGeography:nativeGeographySummary(f.nativeGeography),

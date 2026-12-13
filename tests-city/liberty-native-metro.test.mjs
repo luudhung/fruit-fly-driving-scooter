@@ -1,11 +1,12 @@
 import test from'node:test';import assert from'node:assert/strict';
 import{freshState,getRawState,getState,setCityProfile,setResidentGeography,migrateResidentGeography,startJourney,moveFly,liquidMoneySupply}from'../worker/civilization-engine.mjs';
-import{createLibertyResidentGeography}from'../worker/liberty-resident-geography.mjs';import{createLibertyMetroItineraryPlanner}from'../worker/liberty-metro-itinerary.mjs';import{metroFixture}from'./fixtures/liberty-metro.mjs';
+import{createLibertyResidentGeography}from'../worker/liberty-resident-geography.mjs';import{createLibertyMetroItineraryPlanner}from'../worker/liberty-metro-itinerary.mjs';import{metroFixture,metroSourceNavigation}from'./fixtures/liberty-metro.mjs';
+import{createLibertySourcePaths}from'../worker/liberty-source-paths.mjs';
 import{projectLocalDocument,diffLocalDocument,viewLocalDelta,commitLocalDelta}from'../worker/local-host-delta.mjs';
 import{saveLocalHostBase,appendLocalHostDelta,loadLocalHostJournal}from'../cloudflare/src/local-host-journal.mjs';
 const revision='1234567890abcdef';
 function fixture(){setCityProfile('liberty');freshState();const world=getRawState(),f=world.flies.find(f=>f.alive&&!f.traveling&&!f.onPlane&&!f.onTrain&&!f.cityService&&!f.urbanTask);world.flies=[f];f.currentLocationId=f.homeId;f.money=100;f.savings=10;f.transitPass=false;const row=(id,purpose,x,z)=>({id,entranceId:id,name:id,purpose,x,y:0,z,capacity:2000,openHours:[0,24]}),catalog={version:1,coordinateSpace:'native-y-up',worldScaleApplied:1,locations:[row('HOME','housing',-20,0),row('FOOD','food',1000,1020),row('SHOP','shopping',1010,1020)]};
- const navigation={anchors:()=>[{component:'walk'}],route:(a,b)=>[a,b]},services=metroFixture(),metro=createLibertyMetroItineraryPlanner({services,revision,routeWalk:navigation.route,stationAllowed:()=>true}),runtime=createLibertyResidentGeography({catalog,navigation,revision,logicalPurposes:{market:'food'},worldScale:1,metro});setResidentGeography(runtime);migrateResidentGeography();return{world,f,runtime,metro};}
+ const navigation=metroSourceNavigation(),services=metroFixture(),metro=createLibertyMetroItineraryPlanner({services,revision,routeWalk:navigation.route,sourcePaths:createLibertySourcePaths(navigation,1),stationAllowed:()=>true}),runtime=createLibertyResidentGeography({catalog,navigation,revision,logicalPurposes:{market:'food'},worldScale:1,metro});setResidentGeography(runtime);migrateResidentGeography();return{world,f,runtime,metro};}
 const cleanup=()=>{freshState();setResidentGeography(null);setCityProfile('reference');};
 test('a canonical resident pays once, boards both physical trains, cold-resumes and arrives only after alighting and walking out',async()=>{
  let{world,f,metro}=fixture();try{const brainId=f.brain.id,job=f.jobId,unit=f.housingUnitId,supply=liquidMoneySupply(),expenses=f.expensesLifetime;
