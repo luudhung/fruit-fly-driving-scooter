@@ -1,0 +1,47 @@
+{
+  "status": "incremental-production-rollout-verified",
+  "codeCommit": "165400b45a5413ffd936708927e9c526fd0643c1",
+  "frontend": {
+    "origin": "https://fruit-fly-driving-scooter.vercel.app",
+    "productionDeployment": "https://fruit-fly-fullbrain-94ab9z1ng-luuhungdocs-8855.vercel.app",
+    "vercelDeploymentId": "H1B5rsJ8zaQp6unTSkTqsyWRQBsm",
+    "githubDeploymentId": 8514674043,
+    "completedAt": "2026-12-13T15:20:07Z"
+  },
+  "backend": {
+    "worker": "fruit-fly-civilization-free",
+    "version": "6c1a9221-e0f1-4528-8707-96a02ea56f6c",
+    "deployment": "4e2b1436-5cbf-41fb-98b9-631f454abc93",
+    "deployedAt": "2026-12-13T15:18:21.672344Z",
+    "bindingsUnchanged": true,
+    "runtimeAndMigrationTagUnchanged": true,
+    "remoteOnlyVariablesPreserved": true,
+    "healthOk": true,
+    "simulationAgeNotRewound": true,
+    "journalSequenceNotRewound": true,
+    "lastCheckpointError": null,
+    "productionLeaseClaimedForQa": false,
+    "productionWorldImportedOrReset": false
+  },
+  "verification": {
+    "releaseTests": {
+      "passed": 89,
+      "failed": 0
+    },
+    "localSqliteColdSaveProof": "../../cloudflare-local-save.json",
+    "productionApiReads": "Health metadata only; no QA claim/checkpoint/import against the live world.",
+    "browserApi": "All civilization API calls intercepted with a fresh synthetic 1050-resident city; published assets loaded from the actual public domain."
+  },
+  "stagedNotActivated": [
+    "Native authoritative geography/facilities/global lifecycle",
+    "15 game seconds per real second",
+    "2000 session visitors / citywide 3000 people",
+    "Complete procedural geometry reconstruction/reduction"
+  ],
+  "remainingValidation": [
+    "Physical iPad performance and 70 FPS are not established.",
+    "Public cold asset readiness was 45.378 seconds in the recorded synthetic browser test.",
+    "Six documented legacy reference-city regression failures remain; the entire test suite is not claimed green."
+  ],
+  "rollback": "Retain flat-route-records-v1 decoder after its first accepted durable journal write, or materialize/verify a compatible base before rolling server code back."
+}

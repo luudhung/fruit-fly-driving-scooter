@@ -1,8 +1,19 @@
 # Liberty City integration — active work, 2026-12-13
 
 The user's goal is to finish the full living, source-faithful city and deploy it.
-This is a tested integration checkpoint, **not a completed procedural rebuild or
-a production release**. Do not reset/reseed the production world to test it.
+The verified code checkpoint `165400b` is now an **incremental production release**
+(13 December, 15:20 UTC), not a completed procedural rebuild. Do not reset/reseed
+the production world to test it. Older sections below describe their original
+pre-deployment checkpoints; this paragraph supersedes their deployment status.
+
+Rollout evidence: `validation/liberty-integration/rollouts/2026-12-13/README.md`.
+The Worker was deployed first, preserving bindings/runtime/remote-only variables;
+Vercel then deployed the fast-forward of `main`. All 492 public map dependencies
+respond, audited obsolete map URLs return 404, and published game QA passed with
+synthetic API interception, 50 metro trains, seven interchanges and 16 checkpoint
+acknowledgments. Native geography/lifecycle, the approved 15× clock and 2,000
+session visitors remain unactivated. The actual geometry reduction and full
+living-city goal are still in progress.
 
 ## Deployment contains only the current new map
 
