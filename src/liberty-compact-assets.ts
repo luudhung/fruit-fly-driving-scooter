@@ -12,6 +12,8 @@ export type LibertyCompactOptions = {
  maxDecodedBytes?:number;
  maxStoredBytes?:number;
  compact?:LibertyCompactMetadata;
+ /** Runs only after the canonical JSON bytes pass SHA-256 verification. */
+ onVerifiedNavigationPacked?:(packed:Uint8Array,header:LibertyCompactHeader)=>void;
 };
 export type LibertyCompactResponseOptions = LibertyCompactOptions & {expectedStoredBytes?:number};
 export type LibertyCompactHeader = {
@@ -107,6 +109,7 @@ export async function decodeLibertyCompactAsset(input:ArrayBuffer,options:Libert
  const output=header.transform==='navigation-v2'?decodeLibertyCompactNavigation(packed,header.decodedBytes):restoreWords(packed,header.transform,header.stride);
  const digest=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',output)));
  if(digest!==header.decodedSha256)throw Error('Liberty compact decoded fingerprint mismatch');
+ if(header.transform==='navigation-v2')options.onVerifiedNavigationPacked?.(packed,header);
  return output;
 }
 

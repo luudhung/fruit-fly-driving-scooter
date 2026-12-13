@@ -1,0 +1,277 @@
+{
+  "status": "passed-local-workerd-core-and-source-routing",
+  "scope": "Same 4.4 MB source route asset loaded alongside a fresh synthetic engine and one simulation tick. This does not claim source-native resident journeys.",
+  "productionTouched": false,
+  "sourceRelease": "5f8bb748e5c8642b",
+  "sourceFormat": "packed-columns",
+  "residents": 1050,
+  "engineAge": 120,
+  "milliseconds": 4530,
+  "sourceBytes": 4386451,
+  "stats": {
+    "nodes": 215333,
+    "edges": 391557,
+    "cachedRoutes": 8,
+    "cachedPoints": 301,
+    "components": {
+      "walk": 5286,
+      "car": 4728,
+      "scooter": 4728
+    },
+    "largestComponentNodes": {
+      "walk": 37130,
+      "car": 91349,
+      "scooter": 91349
+    },
+    "componentRejections": 0,
+    "searchExpansions": 99218,
+    "tableBytes": 32146154,
+    "searchBytes": 5167992
+  },
+  "routes": [
+    {
+      "mode": "car",
+      "points": 381,
+      "hash": "f8bb24644986933e8c762fab1579f977969c4362ad12862aca45a4fe83bd9ca3"
+    },
+    {
+      "mode": "walk",
+      "points": 237,
+      "hash": "e54760ce0b86357f2680959261107ccddd135145fe6d845d8e80c7ce1491febc"
+    },
+    {
+      "mode": "car",
+      "points": 361,
+      "hash": "d568987f0013ab851999c5dd3fe72881379e1b8041d6e3c41080973ccf2f8f37"
+    },
+    {
+      "mode": "car",
+      "points": 404,
+      "hash": "31dff947a6354eb35357b670df298d6cad32296b145fc622852732d5788d851a"
+    },
+    {
+      "mode": "car",
+      "points": 22,
+      "hash": "b28ff56b9409fb82a2dd5be2c7a5c662283433e8ca07363ea4e0013f445aaf5c"
+    },
+    {
+      "mode": "car",
+      "points": 20,
+      "hash": "75c18a02e4768d9301632915632f96c06137e269c87a5bb30794f34ee3db3b12"
+    },
+    {
+      "mode": "car",
+      "points": 25,
+      "hash": "d7cc31f316114559436248858abcd2794bb3d65ecc0644a2d41562d0e9ef5ca0"
+    },
+    {
+      "mode": "car",
+      "points": 494,
+      "hash": "262952c884bf28c3fae2bc3bb3d879520da9bf0836acd249b7b047817bf14444"
+    },
+    {
+      "mode": "car",
+      "points": 11,
+      "hash": "30f7bc297a54b1fe65f024ff95fd92a1110ab620f84db40fbabf3a7c578de003"
+    },
+    {
+      "mode": "car",
+      "points": 15,
+      "hash": "40fab2330d846013a09cc29cdd31fcf94642a2be4cb2882bfce328c510dc32a4"
+    },
+    {
+      "mode": "car",
+      "points": 11,
+      "hash": "bfde086332109fe85c66e2aebaf3bc60db6f74ed489f5cff279d6db8b4aef56a"
+    },
+    {
+      "mode": "car",
+      "points": 15,
+      "hash": "40fab2330d846013a09cc29cdd31fcf94642a2be4cb2882bfce328c510dc32a4"
+    },
+    {
+      "mode": "car",
+      "points": 19,
+      "hash": "b3589635a25161404884c58019a4ace54c5381869c463c9e88a0ce7bbc2a3e76"
+    },
+    {
+      "mode": "car",
+      "points": 14,
+      "hash": "5f0c6b3b8235ccd8b853f22f6c531893f7114dd4d2ef5e5b94b02d0a8f9209a5"
+    },
+    {
+      "mode": "walk",
+      "points": 9,
+      "hash": "72638493407dd5db85a48d9952b677c8cb9232e8ed07da2b7869ff0973a836a2"
+    },
+    {
+      "mode": "car",
+      "points": 545,
+      "hash": "f15cd824ffc8d277db867da5a7309ac5fc0ec6100665ca744d5c146465edc3bc"
+    },
+    {
+      "mode": "car",
+      "points": 545,
+      "hash": "f15cd824ffc8d277db867da5a7309ac5fc0ec6100665ca744d5c146465edc3bc"
+    },
+    {
+      "mode": "car",
+      "points": 361,
+      "hash": "4dcf1a215f1001e5fe0a075fdf1ab8bde1c6142a93e6112015989fba017a2177"
+    },
+    {
+      "mode": "car",
+      "points": 48,
+      "hash": "d5d86529e39a086d438c7121c200c426a243d392453062015cc90df7429c9d66"
+    },
+    {
+      "mode": "car",
+      "points": 20,
+      "hash": "45c75f3d2904cded3f9d694efde061a08408b83d43f9c42926a01afeee6702d2"
+    },
+    {
+      "mode": "car",
+      "points": 20,
+      "hash": "d870c28629c958dedacb3c06ae3296fdff5ec58d9fd195b5a0af13e2fb944604"
+    },
+    {
+      "mode": "car",
+      "points": 16,
+      "hash": "71b1a2c3a55f2d019f2e20b115e2efb98b67c06ca7692f3fe097af799e568da3"
+    },
+    {
+      "mode": "car",
+      "points": 26,
+      "hash": "f4f2095d6d2c26d38125dc24a1f4bb8eb2d178d6bdb086d42aa7b9c873b0bd19"
+    },
+    {
+      "mode": "car",
+      "points": 32,
+      "hash": "ad7e695dd51867c09fb7f923bd305c0481606c4458def98ad634f025b348119b"
+    },
+    {
+      "mode": "car",
+      "points": 29,
+      "hash": "fbeaf62e8407c007e196a2b3c0f9011126d9be3261b6ae0e15c0ab2f59181e26"
+    },
+    {
+      "mode": "car",
+      "points": 187,
+      "hash": "9e109fa27c1bddef4ad127059bd0d85749adae47fa844d5341461023a1a92922"
+    },
+    {
+      "mode": "car",
+      "points": 52,
+      "hash": "be0e5f5d5b57c8a64d843ee5ba44d1f3f43804966e7a2a0779af3c963e35a989"
+    },
+    {
+      "mode": "car",
+      "points": 32,
+      "hash": "2efbb3fa8a225ee9c843544125da4af5ae38734572d5b6f218ca5c718193dd23"
+    },
+    {
+      "mode": "walk",
+      "points": 274,
+      "hash": "11e87f6c36bbabc7a80de2d4c6ec9e31b34e0add78dfb5db4a10cbf61da73ffc"
+    },
+    {
+      "mode": "car",
+      "points": 29,
+      "hash": "9f9eb5d48b87bb55bd94f2b0fa6d2f6c86496d1d996b8c1dceae51469ff1a6ae"
+    },
+    {
+      "mode": "car",
+      "points": 29,
+      "hash": "e89bff6e112ef660007dd4f8f9f12602fd8ab5c255a5899edbbd03b1a71d9e03"
+    },
+    {
+      "mode": "car",
+      "points": 11,
+      "hash": "46749b4ad0ffe8800df5d857a92a4d963e9c1e6b0c649d309cda74eb85359f1f"
+    },
+    {
+      "mode": "car",
+      "points": 510,
+      "hash": "d1c8a6b4572ff5724bb3b82db35c4b3237f76d78f54889b4b484afe5e71fdbae"
+    },
+    {
+      "mode": "car",
+      "points": 64,
+      "hash": "e858cea1f3d3e52aad24e64a2c49d8ffe403be71ad959a5dd4626da6c6a0269c"
+    },
+    {
+      "mode": "car",
+      "points": 34,
+      "hash": "d9fce3814aae127c0d7ff7c78847da2ed370e4964f05556d992cc0327c35ade9"
+    },
+    {
+      "mode": "car",
+      "points": 38,
+      "hash": "d53f533f8ffb08d2749b42ab82ae4eddf72f3f55e4286c56c64ccd6d92e7760d"
+    },
+    {
+      "mode": "car",
+      "points": 22,
+      "hash": "bbfcefb31cda0af414e5b7b203afb630b1bc940892248caa81522ddd9af91b4e"
+    },
+    {
+      "mode": "car",
+      "points": 16,
+      "hash": "e926ab63c1a749a022bf996c2eca4c054cfaf2919212202c2a61875970052412"
+    },
+    {
+      "mode": "car",
+      "points": 24,
+      "hash": "e9224e8edaef3c94d953b7c0b823407185cdc75e01891e7e6b6ef637f1352d9f"
+    },
+    {
+      "mode": "car",
+      "points": 29,
+      "hash": "79de711592a0b69d4a7be1a1c4e903dc0564193866c457dfeb0e9e2e460ee9a3"
+    },
+    {
+      "mode": "car",
+      "points": 28,
+      "hash": "cac7617bea2fc6d526b3581621155a1b6c651f0f6d9b9e817c6639631870741d"
+    },
+    {
+      "mode": "car",
+      "points": 24,
+      "hash": "abac734e9c9954ab9c2cc405e443d4fe32ccfa1ad2041abfd64f50ee36fff7c7"
+    },
+    {
+      "mode": "car",
+      "points": 28,
+      "hash": "cac7617bea2fc6d526b3581621155a1b6c651f0f6d9b9e817c6639631870741d"
+    },
+    {
+      "mode": "car",
+      "points": 19,
+      "hash": "032e488c31d0a9fd3234a37739ad51cc73b0200fe624373279d51a7feae2d9e6"
+    },
+    {
+      "mode": "car",
+      "points": 96,
+      "hash": "015730a79679095f003ce62e215c574873a4dedd0c2c64b202adfb50ac0c2c85"
+    },
+    {
+      "mode": "car",
+      "points": 68,
+      "hash": "df0a7d6331df469159166b56b5b0dab281033b6a435fc3bd214406aff50230b4"
+    },
+    {
+      "mode": "car",
+      "points": 25,
+      "hash": "793605aa1109779d9d8648803deb3e1949b701e530aaf3039ff17208e559115e"
+    },
+    {
+      "mode": "car",
+      "points": 22,
+      "hash": "a94ed4d51d8f6f5e68a17fad02502928e201ce36effc80e5b97a1b3589865aac"
+    }
+  ],
+  "memoryInspection": {
+    "status": "not-measured",
+    "reason": "This fixture proves integrated execution, not the production 128 MB memory limit. Local workerd HeapProfiler did not provide a usable measurement."
+  }
+}

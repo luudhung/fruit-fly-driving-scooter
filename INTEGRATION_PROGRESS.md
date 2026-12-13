@@ -60,10 +60,49 @@ performance for 3,000 people, the entire map, private production brains or iPad.
 34 focused routing/client/repair tests, typecheck and the default build passed.
 
 Evidence: `validation/liberty-integration/indexed-routing/`. The authoritative
-resident migration is still pending: the next step is a precompiled, validated
-table format for loading the same graph on Cloudflare without first allocating
-the large JSON/object graph, followed by source-native services/journeys. Do not
-activate a migration while legacy travel and source travel disagree.
+resident migration is still pending. Do not activate a migration while legacy
+travel and source travel disagree.
+
+## Direct compact-source loading, browser and local workerd
+
+The existing 4,386,451-byte navigation asset is now read directly into the same
+numeric tables, without parsing a full source node/edge JSON graph. Its existing
+canonical JSON SHA-256 is still verified before packed columns are exposed; a
+wrong source fingerprint is rejected before table/repair allocation. No extra
+binary map file is shipped. Ordinary JSON and original packed-v1 fixtures retain
+their validated fallback. Immutable geometry, navigation bytes and map release
+are unchanged. The manifest's stale edge counter was corrected to its actual
+391,675 source records; the router still excludes the same zero-length edges as
+before and adds only the two separately reviewed source repairs.
+
+Independent JSON and direct-column decoders produced identical whole-array
+SHA-256 records for all 14 table/identity/bin columns, in addition to the 48 full
+walk/car route hashes and nearest-anchor/component checks. This proves the
+navigation-table conversion, not completion of source building segmentation or
+the full procedural geometry rebuild. 37 focused tests and the web build passed.
+
+Real Chromium confirmed `packed-columns` with the original asset and no errors.
+The built full game, using a synthetic 1,050-resident world and locally intercepted
+API, acknowledged seven saves with no warnings/errors; it reported 60.0 FPS and
+p95 16.8 ms at the tested Mac street view. This is not a citywide or iPad result.
+
+A dedicated local-only workerd Durable Object loaded the same source asset
+alongside the actual synthetic 1,050-resident engine, preserved all brain IDs and
+wallets during loading, ran one simulation tick and returned the same 48 route
+hashes. Production bindings, data and migrations were not touched. The local
+workerd heap inspector did not provide a usable measurement, so this does not
+prove the production 128 MB memory limit or private-world capacity.
+
+Evidence: `validation/liberty-integration/direct-routing/`. Reproduce the server
+fixture with `node tools/prepare-liberty-routing-local-qa.mjs`, then the pinned
+Wrangler's `dev --config work/routing-local-qa/wrangler.jsonc --local --port 18791
+--persist-to work/routing-local-qa/state`, and
+`node tools/check-liberty-routing-local-qa.mjs`. This isolated entry point and its
+ignored configuration are test-only, not a production deployment target.
+
+Next implementation work is the source-native facility registry and canonical
+resident journey/movement adapter, including renderer pass-through of those
+real positions. Loading source routing next to an engine is not that migration.
 
 ## Durable progress fixes
 

@@ -1,0 +1,25 @@
+import{assembleLibertyRoutingColumns,libertyRoutingIdentity,routingTableIndex,routingTableNode}from'./liberty-routing-tables.mjs';
+/** Read the existing exact LCJN columns directly. The outer transport verifies
+ * their canonical source fingerprint first. No source node/edge JSON is parsed,
+ * no extra asset is downloaded, and exceptional numeric tokens remain exact. */
+export function decodeLibertyPackedRouting(packed,decodedBytes,{extraEdges=[]}={}){
+ const fail=()=>{throw Error('Invalid packed Liberty routing columns');};
+ if(!(packed instanceof Uint8Array)||packed.byteLength<40||packed.byteLength>64*1024*1024||!Number.isSafeInteger(decodedBytes)||decodedBytes<=0||decodedBytes>64*1024*1024)fail();
+ const h=new DataView(packed.buffer,packed.byteOffset,packed.byteLength);if(h.getUint32(0,true)!==0x4a4e434c||h.getUint32(4,true)!==1||h.getUint32(36,true)!==0)fail();
+ const n=h.getUint32(8,true),e=h.getUint32(12,true),coordinates=h.getUint32(16,true),p=h.getUint32(20,true),b=h.getUint32(24,true),s=h.getUint32(28,true),escapeBytes=h.getUint32(32,true);
+ if(!n||n>2000000||e>4000000||coordinates<n*3||(coordinates-n*3)%3||n*8+e*9>decodedBytes||!p||!b||!s||p+b+s>2*1024*1024||40+p+b+s+n+e+e*12+coordinates*4+escapeBytes!==packed.byteLength)fail();
+ let at=40;const take=count=>{const a=packed.subarray(at,at+count);at+=count;return a;},prefix=take(p),between=take(b),suffix=take(s),nodeFlags=take(n),edgeFlags=take(e);
+ const text=new TextDecoder('utf-8',{fatal:true});let metadata;try{metadata=JSON.parse(text.decode(prefix)+text.decode(between)+text.decode(suffix));}catch{fail();}if(metadata?.version!==1||metadata.format!=='liberty-navigation-packed-v2'||metadata.coordinateSystem!==undefined&&metadata.coordinateSystem!=='y-up'||!Array.isArray(metadata.nodes)||metadata.nodes.length||!Array.isArray(metadata.edges)||metadata.edges.length)fail();
+ function column(count,operation,stride){const bytes=take(count*4),previous=new Uint32Array(stride);let i=0;return()=>{if(i>=count)fail();let v=(bytes[i]|bytes[count+i]<<8|bytes[count*2+i]<<16|bytes[count*3+i]<<24)>>>0;const slot=i%stride;if(i>=stride)v=operation==='xor'?(v^previous[slot])>>>0:(v+previous[slot])>>>0;previous[slot]=v;i++;return v;};}
+ const readFrom=column(e,'delta',1),readTo=column(e,'delta',1),readVia=column(e,'delta',1),readValue=column(coordinates,'xor',3),escapes=take(escapeBytes);let coordinate=0,escape=0;
+ function number(){coordinate++;const value=readValue()|0;if(value!==-2147483648)return value/1000;if(escape>=escapes.length)fail();const length=escapes[escape++];if(!length||length>escapes.length-escape)fail();const token=text.decode(escapes.subarray(escape,escape+length));escape+=length;if(!/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(token)||!Number.isFinite(Number(token)))fail();return Number(token);}
+ const positions=new Float64Array(n*3),nodeModes=new Uint8Array(n);for(let i=0;i<n;i++){if(nodeFlags[i]>7)fail();nodeModes[i]=nodeFlags[i]||3;positions[i*3]=number();positions[i*3+1]=number();positions[i*3+2]=number();}
+ const identity=libertyRoutingIdentity(positions,nodeModes,metadata.labels||{}),extra=typeof extraEdges==='function'?extraEdges(id=>{const i=routingTableIndex(identity,id);return i<0?null:routingTableNode(identity,i);}):extraEdges;
+ if(!Array.isArray(extra)||extra.length>10000||e+extra.length>4000000)fail();let extraCoordinates=0;const modes=['walk','car','scooter'];
+ const additions=extra.map(edge=>{const a=routingTableIndex(identity,edge.from),b=routingTableIndex(identity,edge.to),v=edge.via,points=!v?[]:Array.isArray(v)&&typeof v[0]!=='number'?v:[v];if(a<0||b<0||a===b||edge.modes&&(!Array.isArray(edge.modes)||!edge.modes.length||edge.modes.some(m=>!modes.includes(m))))fail();extraCoordinates+=points.length*3;return{a,b,points,mode:edge.modes?edge.modes.reduce((s,m)=>s|(1<<modes.indexOf(m)),0):0,oneWay:edge.oneWay?1:0};});
+ if(coordinates-n*3+extraCoordinates>24000000)fail();const total=e+extra.length,from=new Uint32Array(total),to=new Uint32Array(total),oneWay=new Uint8Array(total),edgeModes=new Uint8Array(total),viaOffsets=new Uint32Array(total+1),viaPositions=new Float64Array(coordinates-n*3+extraCoordinates);let cursor=0;
+ for(let i=0;i<e;i++){from[i]=readFrom();to[i]=readTo();if(from[i]>=n||to[i]>=n||edgeFlags[i]>7)fail();edgeModes[i]=edgeFlags[i];viaOffsets[i]=cursor/3;const count=readVia();if(count%3||count>coordinates-coordinate)fail();for(let j=0;j<count;j++)viaPositions[cursor++]=number();}
+ if(coordinate!==coordinates||escape!==escapes.length)fail();
+ additions.forEach((edge,j)=>{const i=e+j;from[i]=edge.a;to[i]=edge.b;oneWay[i]=edge.oneWay;edgeModes[i]=edge.mode;viaOffsets[i]=cursor/3;for(const p of edge.points){const point=Array.isArray(p)?p:[p.x,p.y,p.z];if(point.length!==3||!point.every(Number.isFinite))fail();viaPositions.set(point,cursor);cursor+=3;}});viaOffsets[total]=cursor/3;if(cursor!==viaPositions.length)fail();
+ return assembleLibertyRoutingColumns({...identity,from,to,oneWay,edgeModes,viaOffsets,viaPositions});
+}
