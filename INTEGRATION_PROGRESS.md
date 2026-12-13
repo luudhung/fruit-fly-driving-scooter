@@ -205,6 +205,65 @@ removing old folders is not proof that all old geography code is removed.
 That split, full native services/restore, full procedural geometry reduction
 and final production deployment remain part of the goal.
 
+## Metro frequency, speed and Jersey alignment — integrated frontend
+
+The user clarified that the **line is long**, and requested five trains in each
+direction and 1.5× speed, retaining the train length. The shared source schedule
+now runs ten three-car trains per metro line (50 across five lines), speed 21
+instead of 14 source units per real second. Each direction is uniformly phased.
+The authored source railway is separate and retains its previous one visible
+train per accepted segment. No extra decorative resident or duplicate brain
+was introduced to fill these services.
+
+The same schedule drives the rendered fleet and passenger journey planner.
+The planner considers all ten physical train IDs, includes the actual walk into
+the train while doors are open, and leaves a boarding margin. Sampled boarding
+waits are about 23–52 real seconds; scheduled headways are 25–54 seconds. This
+does not promise zero waiting or a full passenger-capacity/reservation system.
+Actual canonical native resident metro/curb/service integration is still pending.
+
+Two correctness issues were fixed alongside frequency: a stop now follows its
+own authored path occurrence rather than snapping to a later revisit, and
+terminal crossovers keep train positions/rails continuous when reversing. Tiny
+test branches use explicit one-train geometry fixtures; real source services
+all retain five per direction at the requested speed.
+
+Jersey's old 38-high route contained repeated corridors and short detours that
+caused overlapping trains with the larger fleet. Its replacement stays level
+at 64, uses straight cardinal sections and rounded corners, preserves all seven
+Jersey stop IDs and every network interchange, and shortens its path from about
+7.2 km to 3.34 km in source units. All five lines' sidewalk lift/support layouts
+were rebuilt against the complete visible export. The source audit checked
+46,894 train body poses, 473 support feet and 20 stations with zero reported
+source-building/road conflicts. Twenty-five unsupported sampled support slots
+remain omitted rather than placing a column in a road; this is not a structural
+engineering claim. Geometry is a source-pinned code overlay: immutable original
+map release files were not edited, and unexpected service inputs are rejected.
+
+Fifty trains use only 15 instanced fleet draws (three per line). The complete
+same-line fleet audit sampled 8,212 frames at 0.25-second steps and exercised
+36,892 boarding cases, with zero sampled body overlap. This is sampled evidence,
+not a continuous proof of all inter-line, body or passenger clearances.
+
+68 metro-related checks, typecheck and production build passed. A real built
+Chromium full-game run at 1280×720 on the Mac, with a fresh 1,050-resident fixture
+and all remote APIs intercepted, observed 50 total/35 nearby metro trains,
+five lines, seven interchanges, seven save acknowledgements, no console
+errors/warnings, 60.0 FPS and p95 16.7 ms at the tested street view. The existing
+projection still reports 725 unreachable resident journeys; this feature is
+**not** completion of native city geography or citywide/iPad performance.
+
+Evidence: `validation/liberty-integration/metro-frequency/`. Reproduction:
+
+- `node tools/build-liberty-metro-layout.mjs <complete-visible-source-export> --write-runtime`
+- `node tools/check-liberty-metro-frequency.mjs`
+- `node tools/check-liberty-game-offline.mjs http://127.0.0.1:18788 work/metro-frequency/full-game 20000`
+
+The map packaging audit still contains just the current new release and zero
+old map releases. No production world or deploy was accessed. Next work remains
+canonical source metro/curb boarding, native services/restore, finite tourism,
+actual geometry reduction and final production verification/deployment.
+
 ## Durable progress fixes
 
 Repeated field names in long route arrays pushed browser save deltas above the

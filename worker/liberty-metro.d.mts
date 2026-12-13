@@ -1,7 +1,14 @@
 export type MetroPoint={x:number;y:number;z:number};
-export type MetroLine={id:string;name:string;color:number;segments:Array<{from:string;to:string;points:MetroPoint[]}>};
+export type MetroLine={id:string;name:string;color:number;authored?:boolean;trackOffset?:number;segments:Array<{from:string;to:string;points:MetroPoint[]}>};
 export type MetroPath={points:MetroPoint[];lengths:number[];length:number};
+export type MetroPose=MetroPoint&{id:string;lineId:string;distance:number;trackOffset:number;direction:number;heading:number;dwelling:boolean;stationId:string|null;passengerSeconds:number};
+export type MetroRide={slot:number;trainId:string;boardAt:number;departure:number;arrival:number;direction:number};
+export const LIBERTY_METRO_TRAINS_PER_DIRECTION:5;
+export const LIBERTY_METRO_BASE_SPEED:14;
+export const LIBERTY_METRO_SPEED:21;
+export const LIBERTY_METRO_CARRIAGES:3;
+export const LIBERTY_METRO_CAR_SPACING:8.05;
 export function roundMetroPath(points:MetroPoint[],options?:{radius?:number;spacing?:number;clear?:(p:MetroPoint)=>boolean}):MetroPoint[];
 export function metroPolyline(points:MetroPoint[]):MetroPath;
 export function sampleMetroPolyline(path:MetroPath,at:number,offset?:number):MetroPoint&{heading:number};
-export function createMetroSchedule(line:MetroLine,options?:{speed?:number;dwell?:number}):{line:MetroLine;path:MetroPath;stops:Array<{stationId:string;distance:number}>;legs:Array<{start:number;end:number;from:number;to:number;direction:number;stationId?:string;fromStation?:string;toStation?:string}>;cycle:number;state:(seconds:number,slot?:number)=>MetroPoint&{id:string;lineId:string;distance:number;trackOffset:number;direction:number;heading:number;dwelling:boolean;stationId:string|null;passengerSeconds:number}};
+export function createMetroSchedule(line:MetroLine,options?:{speed?:number;dwell?:number;trainsPerDirection?:number}):{line:MetroLine;path:MetroPath;stops:Array<{stationId:string;distance:number}>;legs:Array<{start:number;end:number;from:number;to:number;direction:number;stationId?:string;fromStation?:string;toStation?:string}>;cycle:number;speed:number;dwell:number;slots:number[];trainsPerDirection:number;headway:number;phaseFor(slot:number):number;offsetAt(distance:number,direction:number):number;trackAt(distance:number,direction:number):MetroPoint&{heading:number};crossovers:MetroPath[];crossoverGaps:MetroPath[];state:(seconds:number,slot?:number)=>MetroPose;nextRide(fromStation:string,toStation:string,earliest:number,options?:{boardingMargin?:number;boardingSeconds?:number}):MetroRide|null};

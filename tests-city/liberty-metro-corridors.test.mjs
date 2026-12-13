@@ -7,7 +7,7 @@ test('elevated metro keeps long level straights and rounds only the corners arou
  assert.ok(points.length<=8,'long straight corridors avoid repeated road wiggles');assert.ok(points.every(p=>p.y===32));
  for(let i=1;i<points.length;i++)assert.ok(points[i].x===points[i-1].x||points[i].z===points[i-1].z);
  for(const p of roundMetroPath(points))assert.equal(router.clear(p.x,p.z),true);
- const schedule=createMetroSchedule({id:'L',segments:[{from:'A',to:'B',points}]});for(let t=0;t<schedule.cycle;t+=.5)for(const slot of [0,1])assert.equal(schedule.state(t,slot).y,32);
+ const schedule=createMetroSchedule({id:'L',segments:[{from:'A',to:'B',points}]},{trainsPerDirection:1});for(let t=0;t<schedule.cycle;t+=.5)for(const slot of [0,1])assert.equal(schedule.state(t,slot).y,32);
 });
 test('a right-angle metro corner is a true circular fillet tangent to both straight sections',()=>{
  const p=roundMetroPath([{x:0,y:20,z:0},{x:100,y:20,z:0},{x:100,y:20,z:100}],{radius:16});

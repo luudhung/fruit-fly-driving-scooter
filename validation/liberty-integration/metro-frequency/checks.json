@@ -1,0 +1,29 @@
+{
+  "status": "passed-integrated-metro-frequency",
+  "productionTouched": false,
+  "tests": {
+    "tests": 68,
+    "pass": 68,
+    "fail": 0
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "typecheckIncluded": true,
+    "warning": "Existing chunks above 500 kB"
+  },
+  "mapInventory": {
+    "version": 1,
+    "release": "5f8bb748e5c8642b",
+    "mapDependencies": 492,
+    "mapBytes": 180973608,
+    "legacyMapReleasesIncluded": 0,
+    "sourceAssetsMutated": false
+  },
+  "limitations": [
+    "Canonical native resident metro boarding and global services are not activated",
+    "Full game still reports unreachable source resident journeys",
+    "No physical iPad or 3000-person performance proof",
+    "No production deploy yet"
+  ]
+}

@@ -3,7 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {batchStaticBoxes} from './static-box-batches.ts';
 import {LibertyCulledSurface} from './liberty-spatial-geometry.ts';
 import {createMetroSchedule,sampleMetroPolyline,type MetroPath} from '../worker/liberty-metro.mjs';
-import {METRO_CARRIAGES} from './metro-renderer.ts';
+import{LibertyMetroFleet}from'./liberty-metro-fleet.ts';
 import type {LibertyCityServices,MetroPoint} from './liberty-city-services.ts';
 import type {LibertyMapRenderer} from './liberty-map-renderer.ts';
 
@@ -17,9 +17,8 @@ function ribbon(path:MetroPath,offset:number,width:number,height:number){
 export class LibertyMetroRenderer{
  readonly root=new THREE.Group();
  readonly schedules:ReturnType<typeof createMetroSchedule>[];
- readonly stats={lines:0,stations:0,interchanges:0,visibleTrains:0,passengers:0};
- private readonly trains:Array<{schedule:ReturnType<typeof createMetroSchedule>;slot:number;body:THREE.InstancedMesh;windows:THREE.InstancedMesh;stripe:THREE.InstancedMesh}>=[];
- private readonly dummy=new THREE.Object3D();
+ readonly stats={lines:0,stations:0,interchanges:0,visibleTrains:0,trains:0,passengers:0};
+ private readonly fleet:LibertyMetroFleet;
  private readonly signs:THREE.Sprite[]=[];
  private readonly owned=new Set<THREE.Material>();
  private night=0;
@@ -27,7 +26,7 @@ export class LibertyMetroRenderer{
  private readonly cabins:Array<{mesh:THREE.Group;lift:number}>=[];
  private readonly culledSurfaces:LibertyCulledSurface[]=[];
  private constructor(private readonly scene:THREE.Scene,readonly services:LibertyCityServices,private readonly scale:number){
-  this.root.name='Liberty metro trains';this.root.scale.setScalar(scale);scene.add(this.root);this.schedules=services.metro.lines.map(l=>createMetroSchedule(l));
+  this.root.name='Liberty metro trains';this.root.scale.setScalar(scale);scene.add(this.root);this.schedules=services.metro.lines.map(l=>createMetroSchedule(l));this.fleet=new LibertyMetroFleet(this.schedules);this.root.add(this.fleet.root);this.stats.trains=this.fleet.trainCount;
  }
  static async create(scene:THREE.Scene,map:LibertyMapRenderer,services:LibertyCityServices,scale:number){
   const metro=new LibertyMetroRenderer(scene,services,scale);await metro.build(map);return metro;
@@ -36,7 +35,6 @@ export class LibertyMetroRenderer{
   const lines=services.railways?.lines||[];
   const fleet=new LibertyMetroRenderer(scene,{...services,metro:{stations:[],lines}},scale);
   fleet.root.name='Trains on original GTA railway';
-  for(const schedule of fleet.schedules)fleet.addTrain(schedule,0);
   fleet.stats.lines=lines.length;return fleet;
  }
  private async build(map:LibertyMapRenderer){
@@ -59,7 +57,8 @@ export class LibertyMetroRenderer{
     }
     const station=this.services.metro.stations.find(s=>s.id===stop.stationId)!;
    }
-   for(const slot of [0,1])this.addTrain(schedule,slot);
+   for(const gap of schedule.crossoverGaps){decks.push(ribbon(gap,0,.7,-.36));collision.push(ribbon(gap,0,.7,-.36));}
+   for(const crossover of schedule.crossovers)for(const side of[-1,1])rails.push(ribbon(crossover,side*1.05,.18,-.075));
   }
   for(const support of this.services.metro.supports||[]){
    const y=support.center.y-.75,[a,b]=support.beam;
@@ -106,28 +105,13 @@ export class LibertyMetroRenderer{
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=64;const c=canvas.getContext('2d')!;c.fillStyle='#122530';c.fillRect(0,0,512,64);c.fillStyle='#'+color.toString(16).padStart(6,'0');c.fillRect(0,0,10,64);c.fillStyle='#f1f3ee';c.font='bold 23px sans-serif';c.fillText(text,20,41,480);
   const texture=new THREE.CanvasTexture(canvas),material=new THREE.SpriteMaterial({map:texture,depthWrite:false});const sprite=new THREE.Sprite(material);sprite.position.set(p.x,p.y,p.z);sprite.scale.set(15,1.875,1);root.add(sprite);this.signs.push(sprite);
  }
- private addTrain(schedule:ReturnType<typeof createMetroSchedule>,slot:number){
-  const body=new THREE.MeshLambertMaterial({color:0xc6cbce}),glass=new THREE.MeshLambertMaterial({color:0x7aa7b8,emissive:0x6fa6b3,emissiveIntensity:.7}),stripeMaterial=new THREE.MeshBasicMaterial({color:schedule.line.color});
-  for(const m of [body,glass,stripeMaterial])this.owned.add(m);
-  const make=(g:THREE.BufferGeometry,m:THREE.Material,n:number)=>{const mesh=new THREE.InstancedMesh(g,m,n);mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.root.add(mesh);return mesh;};
-  this.trains.push({schedule,slot,body:make(new THREE.BoxGeometry(3.2,2.5,7.6),body,METRO_CARRIAGES),stripe:make(new THREE.BoxGeometry(3.24,.22,7.66),stripeMaterial,METRO_CARRIAGES),windows:make(new THREE.BoxGeometry(.055,.8,.75),glass,METRO_CARRIAGES*10)});
- }
  syncLiftPassenger(position:{x:number;y:number;z:number}){
   for(const {mesh,lift}of this.cabins){const p=this.lifts[lift],near=Math.hypot(position.x-p.x,position.z-p.z)<p.radius+.2;mesh.position.y=near?Math.max(p.levels[0],Math.min(p.levels.at(-1)!,position.y))/this.scale:p.levels[0]/this.scale;}
  }
  setNight(value:number){this.night=value;}
  update(camera:THREE.Camera,seconds:number){
   for(const surface of this.culledSurfaces)surface.update(camera);
-  let visible=0;const d=this.dummy;
-  for(const train of this.trains){const pose=train.schedule.state(seconds,train.slot),show=Math.hypot(camera.position.x-pose.x*this.scale,camera.position.z-pose.z*this.scale)<1100;
-   for(const mesh of [train.body,train.stripe,train.windows])mesh.visible=show;if(!show)continue;visible++;
-   for(let car=0;car<METRO_CARRIAGES;car++){const p=sampleMetroPolyline(train.schedule.path,pose.distance+(1-car)*8.05*pose.direction,pose.trackOffset),heading=p.heading+(pose.direction<0?Math.PI:0);d.rotation.set(0,heading,0);d.scale.setScalar(1);d.position.set(p.x,p.y+1.3,p.z);d.updateMatrix();train.body.setMatrixAt(car,d.matrix);d.position.y-=.52;d.updateMatrix();train.stripe.setMatrixAt(car,d.matrix);
-    let index=car*10;for(const side of [-1,1])for(let w=-2;w<=2;w++){const x=side*1.63,z=w*1.25;d.position.set(p.x+x*Math.cos(heading)+z*Math.sin(heading),p.y+1.7,p.z-x*Math.sin(heading)+z*Math.cos(heading));d.updateMatrix();train.windows.setMatrixAt(index++,d.matrix);}
-   }
-   (train.windows.material as THREE.MeshLambertMaterial).emissiveIntensity=.18+this.night*.72;
-   for(const mesh of [train.body,train.stripe,train.windows])mesh.instanceMatrix.needsUpdate=true;
-  }
-  this.stats.visibleTrains=visible;
+  this.stats.visibleTrains=this.fleet.update(camera.position,seconds,this.scale,this.night);
  }
- dispose(){this.root.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});this.root.removeFromParent();for(const m of this.owned)m.dispose();for(const s of this.signs){s.removeFromParent();s.material.map?.dispose();s.material.dispose();}}
+ dispose(){this.fleet.dispose();this.root.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});this.root.removeFromParent();for(const m of this.owned)m.dispose();for(const s of this.signs){s.removeFromParent();s.material.map?.dispose();s.material.dispose();}}
 }

@@ -2,7 +2,7 @@ import{LibertyTrafficIndex}from'./liberty-traffic-index.ts';
 import type{LibertyBuildingDirectory}from'./liberty-building-uses.ts';
 import {LibertyNeighborhoodLife} from './liberty-neighborhood-life.ts';
 export type LibertyPosition={x:number;y:number;z:number};
-export type LibertyMetroJourney={arrivesAt:number;sample:(at:number)=>LibertyPosition&{heading:number;visible:boolean;onMetro:boolean;metroTrainId?:string}};
+export type LibertyMetroJourney={arrivesAt:number;rides?:Array<{lineId:string;trainId:string;fromStation:string;toStation:string;boardsAt:number;departsAt:number;arrivesAt:number}>;sample:(at:number)=>LibertyPosition&{heading:number;visible:boolean;onMetro:boolean;metroTrainId?:string}};
 export type LibertyEntrance=LibertyPosition&{id:string;buildingId?:string;name?:string;kind?:string;countryId?:string;district?:string;nodeId?:string;walkComponent?:string|null;walkComponentSize?:number;carAccess?:LibertyPosition|null;carComponent?:string|null;carComponentSize?:number};
 export type LibertyNavigation={route:(from:LibertyPosition,to:LibertyPosition,mode?:'walk'|'car'|'scooter')=>Array<LibertyPosition&{mode?:string;stage?:string}>;routeStatus?:(from:LibertyPosition,to:LibertyPosition,mode:'walk'|'car'|'scooter')=>string};
 export type LibertyTaxiRide={rideId:string;driverId:string;status:'reserved'|'aboard';pickup:LibertyPosition;waiting?:LibertyPosition;destination:LibertyPosition;targetLocationId:string;fare:number;expiresAt:number};

@@ -1,3 +1,4 @@
+import{applyLibertyMetroLayout}from'../worker/liberty-metro-layout.mjs';
 import{LibertyTunnelRouting}from'./liberty-tunnel-routing.ts';
 import{LibertyBuildingDirectory,parseLibertyBuildingUses}from'./liberty-building-uses.ts';
 import{libertyHourFactors}from'./liberty-day-night.ts';
@@ -94,7 +95,7 @@ export class LibertyCityView {
   // Geometry is already world-scaled XZ with its sea-level Y; do not rotate/scale twice.
   material.map!.repeat.set((bounds.max[0]-bounds.min[0]+4000)/64,(bounds.max[2]-bounds.min[2]+4000)/64);
   this.water.name='Liberty static sea';this.water.userData.visualOnly=true;this.map.root.add(this.water);
-  if(manifest.services){this.services=await this.json(manifest.services.url,absolute,8*1024*1024);for(const walk of this.services!.bridgeWalks||[])await this.map.addStaticAsset(createLibertyBridgeWalk(walk));this.metro=await LibertyMetroRenderer.create(this.scene,this.map,this.services!,this.worldScale);this.railway=LibertyMetroRenderer.trainsOnAuthoredRails(this.scene,this.services!,this.worldScale);}
+  if(manifest.services){this.services=applyLibertyMetroLayout(await this.json(manifest.services.url,absolute,8*1024*1024));for(const walk of this.services!.bridgeWalks||[])await this.map.addStaticAsset(createLibertyBridgeWalk(walk));this.metro=await LibertyMetroRenderer.create(this.scene,this.map,this.services!,this.worldScale);this.railway=LibertyMetroRenderer.trainsOnAuthoredRails(this.scene,this.services!,this.worldScale);}
   await this.map.prime({x:manifest.spawn.position[0],y:manifest.spawn.position[1],z:manifest.spawn.position[2]});
   const extra=manifest as Omit<LibertyMapManifest,'buildings'>&{entrances?:string|LibertyEntrance[];buildings?:Array<{id:string;entrance?:{x:number;y:number;z:number}}>};
   let entrances:LibertyEntrance[]=Array.isArray(extra.entrances)?extra.entrances:[];

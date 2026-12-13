@@ -4,7 +4,7 @@ const box=(x,y,z,r,top)=>new THREE.Box3(new THREE.Vector3(x-r,y,z-r),new THREE.V
 /** Every dry-land foot must be on authored sidewalk, with the entire pillar
  * footprint outside carriageways and its shaft outside visible city geometry. */
 export function createMetroSupportLayout(lines,stations,floors,city){
- const schedules=lines.map(createMetroSchedule),supports=[];let omitted=0;
+ const schedules=lines.map(line=>createMetroSchedule(line,{trainsPerDirection:1})),supports=[];let omitted=0;
  const surface=(x,z,top)=>floors.surfaces(x,z).filter(p=>p.y<top-3).sort((a,b)=>Math.abs(b.y-a.y)<.12?Number(a.road)-Number(b.road):b.y-a.y)[0]||null;
  function foot(x,z,top,radius=.45){
   const p=surface(x,z,top);if(!p||p.road)return null;

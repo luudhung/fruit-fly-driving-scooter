@@ -1,0 +1,19 @@
+/** Actual published metro services; no live API, lease or world is accessed. */
+import fs from'node:fs/promises';import path from'node:path';import assert from'node:assert/strict';
+import{decodeLibertyCompactAssetNode}from'./liberty-compact-assets.mjs';
+import{createMetroSchedule,LIBERTY_METRO_CAR_SPACING}from'../worker/liberty-metro.mjs';
+import{LibertyMetroFleet}from'../src/liberty-metro-fleet.ts';
+import{applyLibertyMetroLayout}from'../worker/liberty-metro-layout.mjs';
+const root='public/maps/liberty-city',manifest=JSON.parse(await fs.readFile(path.join(root,'manifest.json'))),services=applyLibertyMetroLayout(JSON.parse(await decodeLibertyCompactAssetNode(await fs.readFile(path.join(root,manifest.services.url))))),schedules=services.metro.lines.map(l=>createMetroSchedule(l));
+function overlap(a,b){if(Math.abs(a.y-b.y)>2.5)return false;const side=p=>({x:Math.cos(p.heading),z:-Math.sin(p.heading)}),forward=p=>({x:Math.sin(p.heading),z:Math.cos(p.heading)}),sa=side(a),fa=forward(a),sb=side(b),fb=forward(b),dot=(p,q)=>p.x*q.x+p.z*q.z;
+ for(const axis of[sa,fa,sb,fb]){const gap=Math.abs((b.x-a.x)*axis.x+(b.z-a.z)*axis.z),ra=1.6*Math.abs(dot(sa,axis))+3.8*Math.abs(dot(fa,axis)),rb=1.6*Math.abs(dot(sb,axis))+3.8*Math.abs(dot(fb,axis));if(gap>=ra+rb-.01)return false;}return true;
+}
+const lines=[],collisions=[];let checkedFrames=0,collisionEvents=0;
+for(const s of schedules){assert.equal(s.speed,21);assert.equal(s.trainsPerDirection,5);assert.equal(s.slots.length,10);let maximumWait=0,boardings=0;
+ for(let at=.031;at<s.cycle;at+=.25){const trains=s.slots.map(slot=>{const pose=s.state(at,slot);return{pose,cars:[0,1,2].map(car=>s.trackAt(pose.distance+(1-car)*LIBERTY_METRO_CAR_SPACING*pose.direction,pose.direction))};});assert.equal(trains.filter(t=>t.pose.direction===1).length,5);assert.equal(trains.filter(t=>t.pose.direction===-1).length,5);checkedFrames++;
+  for(let i=0;i<trains.length;i++)for(let j=i+1;j<trains.length;j++){const a=trains[i],b=trains[j];if(Math.hypot(a.pose.x-b.pose.x,a.pose.z-b.pose.z)>30)continue;if(a.cars.some(p=>b.cars.some(q=>overlap(p,q)))){collisionEvents++;if(collisions.length<20)collisions.push({line:s.line.id,at,a:a.pose.id,b:b.pose.id});}}
+ }
+ for(let i=0;i<s.stops.length;i++)for(const delta of[-1,1]){const target=s.stops[i+delta];if(!target)continue;for(let at=0;at<s.cycle;at+=.5){const ride=s.nextRide(s.stops[i].stationId,target.stationId,at,{boardingSeconds:2.2});assert.ok(ride);const train=s.state(ride.boardAt,ride.slot);assert.equal(train.dwelling,true);assert.equal(train.stationId,s.stops[i].stationId);assert.ok(ride.boardAt+.5<=ride.departure+1e-8);maximumWait=Math.max(maximumWait,ride.boardAt-at);boardings++;}}
+ lines.push({id:s.line.id,trains:s.slots.length,perDirection:s.trainsPerDirection,speed:s.speed,oldSpeed:14,cycleSeconds:s.cycle,headwaySeconds:s.headway,maximumSampledBoardingWait:maximumWait,boardingCases:boardings,crossovers:s.crossovers.length});
+}
+const fleet=new LibertyMetroFleet(schedules);assert.equal(fleet.trainCount,schedules.length*10);assert.equal(fleet.root.children.length,schedules.length*3);const report={status:collisionEvents?'failed-sampled-train-overlap':'passed-source-metro-frequency',productionTouched:false,release:manifest.release,trains:fleet.trainCount,instancedDraws:fleet.root.children.length,scope:'All five published metro lines. Uniform phases, shared boarding timetable, sampled same-line body overlap every 0.25 real seconds; not a proof of all inter-line clearances or canonical native resident transit.',checkedFrames,lines,collisionEvents,collisions};fleet.dispose();await fs.mkdir('work/metro-frequency',{recursive:true});await fs.writeFile('work/metro-frequency/report.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({status:report.status,trains:report.trains,lines:report.lines,collisionEvents,examples:collisions.slice(0,3)}));assert.equal(collisionEvents,0);
