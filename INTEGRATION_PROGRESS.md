@@ -145,16 +145,65 @@ parity check passed. Map inventory still includes only release
 `node tools/check-liberty-native-residents.mjs` using Node 24; that tool forbids
 network requests and operates only on freshly synthesized residents.
 
-**Next required activation work:** native brain destination selection and
-service/work/school/clinic scheduling; replacement of the 50 retired military
+**Next required activation work:** global source services and staffing (the
+staged resident routine below is now implemented); replacement of the 50 retired military
 destinations; source lane/curb walking-to-driving and actual metro/airport
 handover; sidewalk/motorway restrictions; host capability/save protocol and
-coordinated source-world restore. Global `tick`, direct `tickFly`, and restore
-intentionally reject this staged native format before old geometry/services
-can modify it. Do not remove those guards just to activate it. Existing regular
+coordinated source-world restore. Global `tick` and restore intentionally reject
+this staged native format before old geometry/services can modify it. Direct
+`tickFly` now runs the isolated native routine below. Do not remove the global
+guards just to activate it. Existing regular
 worlds and the current host protocol are unchanged. No native-city FPS, 3,000
 resident capacity, iPad performance, full procedural geometry completion, or
 production deployment is claimed.
+
+## Clocked native resident routines — source commute gap measured
+
+Native `tickFly` now uses the same resident's saved brain, neural motor/bias
+outputs, individual work hours, needs, learning, finite food stock, payroll and
+bank/household accounts. Physical source sites and their opening hours filter
+choices. Work time starts after source arrival, excluding the movement portion
+of that tick. Night sleep requires entering the actual mapped home door. Old
+housing purchase geometry and old district-coordinate multipliers are bypassed
+for native actors; home ownership/history records are retained. In unified city
+mode, public payments use the shared treasury and do not grant old immigration
+benefits. Native home/work visits cannot consume remote store stock.
+
+School/medical presence also checks physical source facility identity, rather
+than just a shared old service alias. Treatment across compatible old aliases
+works only when clinician and patient are actually together. Clinic billing now
+records the one payment once instead of duplicating expense/transaction counts.
+
+Native semantic perception uses the 1,719 original source building bounding
+boxes and source actors. These are conservative semantic occluders, not exact
+triangle visibility. Legacy urban geometry/fleet are excluded. Public indoor
+patrons can see each other; private home units remain separate. New own-address
+and observation records carry a coordinate revision: old memories/milestones
+remain, but old-map fire coordinates cannot become a new-map fire.
+
+The offline `--day` audit ran 7,200 real engine resident ticks (ten residents,
+24 game hours, two per borough), with finite motion and unchanged brain IDs.
+Its result is **partial**, not a working native city day: walking-only travel
+with the current 120× clock consumes too much of many commutes. The next work
+must provide canonical metro/car/curb transfers rather than activating this
+walking-only mode. The source curb inventory found 223/230 used housing
+addresses with source curbs, 147 with approved car anchors, and **zero** with
+an explicitly approved walking anchor at that curb. Safe boarding legs still
+need compilation; do not assume a car endpoint proves pedestrian transfer.
+
+50 final focused native/perception/self-model/finance tests and the production
+build passed. A broader run reported 1,067/1,070 city/neural tests and 470/473
+unit tests passing, with the same six previously reproduced reference-city
+failures. The final focused run additionally covers the subsequent clinic and
+home-door refinements. Evidence and commands:
+`validation/liberty-integration/native-routines/`;
+`node tools/check-liberty-native-residents.mjs --day` (Node 24, offline only).
+
+Asset packaging still contains only the current new map release. The shared
+engine bundle **still includes legacy geographic constants for compatibility**;
+removing old folders is not proof that all old geography code is removed.
+That split, full native services/restore, full procedural geometry reduction
+and final production deployment remain part of the goal.
 
 ## Durable progress fixes
 

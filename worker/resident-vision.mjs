@@ -52,14 +52,14 @@ function inFov(eye,target,heading){
 }
 /** Semantic physical perception only: no pixels, player camera, remote APIs or
  * invisible resident attributes are passed to the decision model. */
-export function createResidentVision({world,buildings=BUILDINGS,clock}={}){
+export function createResidentVision({world,buildings=BUILDINGS,clock,includeUrban=true,includeLegacyTraffic=true,actorFilter=()=>true,indoorRoomFor=f=>f.householdId&&f.currentLocationId?JSON.stringify([f.householdId,f.currentLocationId]):null}={}){
  if(typeof world!=='function')throw TypeError('Resident vision requires a world getter');
  let indexedWorld,indexedAt,root=null,blockers=new Map();
  const stats={indexBuilds:0,nodeVisits:0,candidateChecks:0,occlusionTests:0,cacheHits:0,observations:0,budgetExhaustions:0};
  const now=(s,c)=>{const value=c??(typeof clock==='function'?clock():clock);return finite(value)?value:finite(value?.at)?value.at:finite(value?.simulationAgeSeconds)?value.simulationAgeSeconds:Number(s.simulationAgeSeconds||0);};
  function index(s,at){
   if(indexedWorld===s&&indexedAt===at)return;
-  indexedWorld=s;indexedAt=at;blockers=new Map();const entities=[],identities=new Set(),current=s.urbanWorld?.buildings||{},base=typeof buildings==='function'?buildings(s):buildings,merged=new Map();
+  indexedWorld=s;indexedAt=at;blockers=new Map();const entities=[],identities=new Set(),current=includeUrban?s.urbanWorld?.buildings||{}:{},base=typeof buildings==='function'?buildings(s):buildings,merged=new Map();
   for(const b of base||[])if(validId(b.id))merged.set(b.id,{...b,...current[b.id]});
   for(const b of Object.values(current))if(validId(b.id)&&!merged.has(b.id))merged.set(b.id,b);
   const add=record=>{if(validId(record.id)&&pos(record)&&!identities.has(record.kind+':'+record.id)){identities.add(record.kind+':'+record.id);entities.push(record);}};
@@ -74,18 +74,18 @@ export function createResidentVision({world,buildings=BUILDINGS,clock}={}){
    if((maxX-minX+1)*(maxZ-minZ+1)>4096){const list=blockers.get('*')||[];list.push(item);blockers.set('*',list);continue;}
    for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++){const key=x+':'+z,list=blockers.get(key)||[];list.push(item);blockers.set(key,list);}
   }
-  const raceGuests=[s.northF1?.event,...(s.northF1?.previousTours||[]),s.worldCup?.event,...(s.worldCup?.previousTours||[])].filter(Boolean).flatMap(event=>(event.charters||[]).filter(flight=>!flight.departed&&(flight.landed||finite(flight.inboundAt)&&flight.inboundAt<=at)).flatMap(flight=>(flight.guests||[]).filter(guest=>!['departed','denied','cancelled'].includes(guest.phase))));
+  const raceGuests=includeLegacyTraffic?[s.northF1?.event,...(s.northF1?.previousTours||[]),s.worldCup?.event,...(s.worldCup?.previousTours||[])].filter(Boolean).flatMap(event=>(event.charters||[]).filter(flight=>!flight.departed&&(flight.landed||finite(flight.inboundAt)&&flight.inboundAt<=at)).flatMap(flight=>(flight.guests||[]).filter(guest=>!['departed','denied','cancelled'].includes(guest.phase)))):[];
   const people=[...(s.flies||[]),...(s.cityVisitors?.visitors||[]),...raceGuests];
   for(const f of people){
-   if(!f?.alive||f.departed||!validId(f.id)||!pos(f))continue;
+   if(!f?.alive||f.departed||!validId(f.id)||!pos(f)||!actorFilter(f))continue;
    if(f.transitMode==='car'&&f.traveling&&!f.onTrain&&!f.onPlane){const p={x:f.x,y:(f.y??1.1)+.3,z:f.z};add({kind:'vehicle',id:'vehicle:'+f.id,...p,indoors:Boolean(f.indoors),bounds:pointBounds(p)});continue;}
    if(f.onPlane||f.onTrain||f.onPrivateHelicopter||f.heliPassenger||f.taxiPassenger||f.onFireEngine||f.onAmbulance)continue;
    const p={x:f.x,y:(f.y??1.1)+.35,z:f.z};
-   add({kind:'resident',id:f.id,name:f.name,...p,indoors:Boolean(f.indoors),householdId:f.householdId,currentLocationId:f.currentLocationId,bounds:pointBounds(p)});
+   add({kind:'resident',id:f.id,name:f.name,...p,indoors:Boolean(f.indoors),indoorRoomId:indoorRoomFor(f),householdId:f.householdId,currentLocationId:f.currentLocationId,bounds:pointBounds(p)});
   }
-  const fleet=[...(s.industrialEconomy?.trucks||[]),...(s.regionalFreight?.trucks||[]),...(s.urbanWorld?.fireService?.engines||[]),...(s.urbanWorld?.fireService?.ambulances||[])];
+  const fleet=includeLegacyTraffic?[...(s.industrialEconomy?.trucks||[]),...(s.regionalFreight?.trucks||[]),...(s.urbanWorld?.fireService?.engines||[]),...(s.urbanWorld?.fireService?.ambulances||[])]:[];
   for(const v of fleet)if(pos(v)&&!v.destroyed&&!v.retired){const p={x:v.x,y:(v.y??1.1)+.4,z:v.z};add({kind:'vehicle',id:v.id,...p,indoors:Boolean(v.indoors),bounds:pointBounds(p)});}
-  for(const fire of s.urbanWorld?.fires||[]){
+  for(const fire of includeUrban?s.urbanWorld?.fires||[]:[]){
    if(fire.containedAt||fire.intensity<=0)continue;const b=merged.get(fire.buildingId);if(!b||!pos(b))continue;
    const p={x:b.x,y:Number(b.y||0)+Math.max(1,Number(b.h||1))+.8,z:b.z};
    add({kind:'fire',id:fire.id,buildingId:b.id,...p,bounds:{minX:b.x-b.w/2,maxX:b.x+b.w/2,minY:Number(b.y||0)+.5,maxY:p.y,minZ:b.z-b.d/2,maxZ:b.z+b.d/2}});
@@ -126,11 +126,11 @@ export function createResidentVision({world,buildings=BUILDINGS,clock}={}){
   if(old&&old.available!==false&&old.lastObservedAt<=at&&at-old.lastObservedAt<RESIDENT_VISION_RULES.refreshSeconds&&Math.hypot(f.x-old.eyeX,eye.y-(old.eyeY??eye.y),f.z-old.eyeZ)<2&&Math.abs(Math.atan2(Math.sin(heading-old.heading),Math.cos(heading-old.heading)))<.15&&old.indoors===Boolean(f.indoors)){
    stats.cacheHits++;return old.observations;
   }
-  index(s,at);const indoors=Boolean(f.indoors),range=indoors?RESIDENT_VISION_RULES.indoorRange:RESIDENT_VISION_RULES.range;
+  index(s,at);const indoors=Boolean(f.indoors),room=indoors?indoorRoomFor(f):null,range=indoors?RESIDENT_VISION_RULES.indoorRange:RESIDENT_VISION_RULES.range;
   const candidates=nearest(root,eye,item=>{
    if(item.id===f.id||item.id==='vehicle:'+f.id)return false;
    const point=sightPoint(item,eye);if(Math.hypot(point.x-eye.x,point.y-eye.y,point.z-eye.z)>range||!inFov(eye,point,heading))return false;
-   if(indoors)return item.kind==='resident'&&item.indoors&&f.householdId&&item.householdId===f.householdId&&f.currentLocationId&&item.currentLocationId===f.currentLocationId;
+   if(indoors)return item.kind==='resident'&&item.indoors&&room&&item.indoorRoomId===room;
    return !item.indoors;
   },stats),observations=[],budget={tests:0};
   candidates.sort((a,b)=>(a.item.kind==='fire'?0:1)-(b.item.kind==='fire'?0:1)||a.d2-b.d2);

@@ -6,13 +6,14 @@ const committed=f=>f.traveling||f.onTrain||f.onPlane||f.onPrivateHelicopter||f.h
 const household=f=>f.householdId||'resident:'+f.id;
 const sameComponent=(a,b)=>a.components.some(c=>b.components.includes(c));
 const ground=p=>({x:p.x,y:p.y,z:p.z});
+const indoors=p=>p.purpose!=='park'&&p.outdoors!==true;
 
 /** Authoritative, opt-in source geography. This module owns physical addresses
  * and walking progress only. Existing job/business/lease IDs remain contracts;
  * brains, wallets, histories and ownership records are never copied or reset.
  * Car/metro/flight migration is deliberately rejected until their canonical
  * source adapters are ready. The production host does not enable this yet. */
-export function createLibertyResidentGeography({catalog,navigation,revision,logicalPurposes={},worldScale=.7,groundOffset=.9}){
+export function createLibertyResidentGeography({catalog,navigation,revision,logicalPurposes={},buildingGroups=[],worldScale=.7,groundOffset=.9}){
  if(!/^[a-f0-9]{16,64}$/.test(revision)||!navigation?.anchors||!navigation?.route||!(worldScale>0&&worldScale<=1)||!(groundOffset>=0&&groundOffset<3)||catalog?.version!==1||catalog.coordinateSpace!=='native-y-up'||catalog.worldScaleApplied!==1||!Array.isArray(catalog.locations)||catalog.locations.length>20000)throw Error('Invalid native resident geography');
  const locations=new Map(),pools=new Map(),rejected=[],seen=new Set();
  for(const source of catalog.locations){
@@ -24,6 +25,12 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
   locations.set(record.id,record);const pool=pools.get(record.purpose)||[];pool.push(record);pools.set(record.purpose,pool);
  }
  for(const pool of pools.values())pool.sort((a,b)=>a.id.localeCompare(b.id));
+ if(!Array.isArray(buildingGroups)||buildingGroups.length>20000)throw Error('Invalid source perception geometry');
+ const names=new Map([...locations.values()].map(l=>[l.buildingId,l.name]));
+ const visionGeometry=buildingGroups.filter(b=>['building','landmark'].includes(b.kind)).map(b=>{
+  const lo=b.bounds?.min,hi=b.bounds?.max;if(!b.id||!Array.isArray(lo)||!Array.isArray(hi)||lo.length!==3||hi.length!==3||![...lo,...hi].every(Number.isFinite)||lo.some((v,i)=>v>hi[i]))throw Error('Invalid source building bounds');
+  return Object.freeze({id:b.id,name:names.get(b.id)||'Liberty City building',kind:b.kind,x:(lo[0]+hi[0])*.5*worldScale,y:lo[1]*worldScale,z:(lo[2]+hi[2])*.5*worldScale,w:(hi[0]-lo[0])*worldScale,d:(hi[2]-lo[2])*worldScale,h:(hi[1]-lo[1])*worldScale});
+ });
  const homes=(pools.get('housing')||[]).filter(h=>['food','shopping'].every(p=>(pools.get(p)||[]).some(l=>sameComponent(h,l))));
  const scaled=p=>({x:p.x*worldScale,y:p.y*worldScale,z:p.z*worldScale});
  function marker(f){const g=f.nativeGeography;if(!g||g.version!==1||g.revision!==revision||g.worldScale!==worldScale||g.groundOffset!==groundOffset)throw Error('Native resident source revision mismatch');return g;}
@@ -72,7 +79,7 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
   const path=navigation.route(from,target,'walk');
   if(!path.length||path.length>50000||path.some(p=>!finite(p))||distance(path[0],from)>.01||distance(path.at(-1),target)>.01)return{started:false,reason:'unreachable-destination'};
   const route=path.map(p=>{const v=scaled(p);return{...v,y:v.y+groundOffset,mode:'walk',stage:'source-walk'};});
-  Object.assign(f,{targetLocationId:chosen.id,pendingAction:chosen.action,action:chosen.action,traveling:true,indoors:false,sleeping:false,routeWaypoints:route,routeIndex:0,targetX:route[0].x,targetZ:route[0].z,finalTargetX:route.at(-1).x,finalTargetZ:route.at(-1).z,transitMode:'walk',transitStage:'source-walk',travelStartedAt:now,travelStuckTicks:0,travelLastDistance:null,vx:0,vz:0});
+  Object.assign(f,{targetLocationId:chosen.id,pendingAction:chosen.action,action:chosen.action,traveling:true,indoors:false,sleeping:false,smoking:chosen.action==='smoke break',exercising:chosen.action==='exercising',routeWaypoints:route,routeIndex:0,targetX:route[0].x,targetZ:route[0].z,finalTargetX:route.at(-1).x,finalTargetZ:route.at(-1).z,transitMode:'walk',transitStage:'source-walk',travelStartedAt:now,travelStuckTicks:0,travelLastDistance:null,vx:0,vz:0});
   g.targetId=target.id;g.targetEntranceId=target.entranceId;return{started:true,reason:null};
  }
  function advance(f,seconds,speed){
@@ -86,7 +93,7 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
   f.vx=seconds>0?Math.sin(g.heading)*moved/seconds:0;f.vz=seconds>0?Math.cos(g.heading)*moved/seconds:0;f.motionSpeed=speed;
   if(index<route.length){f.routeIndex=index;f.targetX=route[index].x;f.targetZ=route[index].z;return{arrived:false,moved};}
   const target=locations.get(g.targetId),p=scaled(target);if(distance(f,{...p,y:p.y+groundOffset})>.01)throw Error('Native itinerary does not reach its source door');
-  g.currentId=g.targetId;g.currentEntranceId=g.targetEntranceId;g.targetId=null;g.targetEntranceId=null;Object.assign(f,{currentLocationId:f.targetLocationId,traveling:false,indoors:!['park','leisure'].includes(target.purpose),sleeping:f.pendingAction==='sleeping'&&f.targetLocationId===f.homeId,action:f.pendingAction||f.action,pendingAction:null,routeWaypoints:[],routeIndex:0,transitStage:null,vx:0,vz:0,travelStuckTicks:0,travelLastDistance:null,travelGoalId:null});return{arrived:true,moved};
+  g.currentId=g.targetId;g.currentEntranceId=g.targetEntranceId;g.targetId=null;g.targetEntranceId=null;Object.assign(f,{currentLocationId:f.targetLocationId,traveling:false,indoors:indoors(target),sleeping:f.pendingAction==='sleeping'&&f.targetLocationId===f.homeId,action:f.pendingAction||f.action,pendingAction:null,routeWaypoints:[],routeIndex:0,transitStage:null,vx:0,vz:0,travelStuckTicks:0,travelLastDistance:null,travelGoalId:null});return{arrived:true,moved};
  }
- return{revision,worldScale,groundOffset,migrate,resolve,start,advance,publicLocations:()=>[...locations.values()].map(({id,name,type,purpose,buildingId,entranceId,district,capacity,openHours,x,y,z})=>({id,name,type,purpose,buildingId,entranceId,district,capacity,openHours,...scaled({x,y,z})})),locationFor(id,f){const record=resolve(id,f);return record?{...record,...scaled(record),id,physicalId:record.id}:null;},stats:()=>({eligible:locations.size,rejected:rejected.length,viableHomes:homes.length,bedCapacity:homes.reduce((s,h)=>s+h.capacity,0),byPurpose:Object.fromEntries([...pools].map(([p,rows])=>[p,rows.length]))})};
+ return{revision,worldScale,groundOffset,migrate,resolve,start,advance,isIndoors(id,f){const place=resolve(id,f);return place?indoors(place):false;},visionBuildings:()=>visionGeometry,publicLocations:()=>[...locations.values()].map(({id,name,type,purpose,buildingId,entranceId,district,capacity,openHours,x,y,z})=>({id,name,type,purpose,buildingId,entranceId,district,capacity,openHours,...scaled({x,y,z})})),locationFor(id,f){const record=resolve(id,f);return record?{...record,...scaled(record),id,physicalId:record.id}:null;},stats:()=>({eligible:locations.size,rejected:rejected.length,viableHomes:homes.length,visionBuildingBounds:visionGeometry.length,bedCapacity:homes.reduce((s,h)=>s+h.capacity,0),byPurpose:Object.fromEntries([...pools].map(([p,rows])=>[p,rows.length]))})};
 }

@@ -43,22 +43,22 @@ export function createResidentSelfModel({world,remember:recordObservation,workpl
  function assignments(f,m,at){
   const work=workAssignment(f);
   for(const [id,x,z]of [[m.identity.homeId,f.homeX,f.homeZ],[m.identity.workplaceId,work?.x,work?.z]]){
-   if(!id||m.knownPlaces.some(p=>p.id===id))continue;
-   put(m.knownPlaces,{id,source:'own-assignment',lastSeenAt:at,confidence:.85,...(Number.isFinite(x)&&Number.isFinite(z)?{x,z}:{})},12);
+   if(!id)continue;const previous=m.knownPlaces.find(p=>p.id===id),revision=f.nativeGeography?.revision;if(previous&&(!revision||previous.coordinateRevision===revision))continue;
+   put(m.knownPlaces,{id,source:'own-assignment',lastSeenAt:at,confidence:.85,...(revision?{coordinateRevision:revision}:{}),...(Number.isFinite(x)&&Number.isFinite(z)?{x,z}:{})},12);
   }
  }
  function observe(f,vision,clock){
   const m=ensure(f),at=now(clock);assignments(f,m,at);
   for(const v of (Array.isArray(vision)?vision:vision?.observations||[]).slice(0,8)){
    if(v?.source!=='seen'||!text(v.id)||!Number.isFinite(v.x)||!Number.isFinite(v.z)||number(v.confidence)<=0||number(v.observedAt,at)>at+1)continue;
-   const entry={id:text(v.id),...(text(v.name)?{name:text(v.name)}:{}),x:v.x,z:v.z,source:'seen',lastSeenAt:Math.min(at,number(v.observedAt,at)),confidence:cap(v.confidence)};
+   const entry={id:text(v.id),...(text(v.name)?{name:text(v.name)}:{}),x:v.x,z:v.z,source:'seen',lastSeenAt:Math.min(at,number(v.observedAt,at)),confidence:cap(v.confidence),...(f.nativeGeography?.revision?{coordinateRevision:f.nativeGeography.revision}:{})};
    if(v.kind==='resident'){
     const known=m.seenPeople.find(p=>p.id===entry.id);
     put(m.seenPeople,{...(known?.name?{name:known.name}:{}),...entry},8);
    }
    else if(['building','landmark','fire'].includes(v.kind)){
     const before=m.knownPlaces.find(p=>p.id===entry.id);
-    put(m.knownPlaces,{...entry,...(v.kind==='fire'?{danger:1,dangerAt:at}:before?.danger?{danger:before.danger,dangerAt:before.dangerAt}:{})},12);
+    put(m.knownPlaces,{...entry,...(v.kind==='fire'?{danger:1,dangerAt:at}:before?.danger&&(!f.nativeGeography||before.coordinateRevision===f.nativeGeography.revision)?{danger:before.danger,dangerAt:before.dangerAt}:{})},12);
     if(v.kind==='fire'&&milestone(m,'noticed_fire',at,{locationId:entry.id}))recordObservation?.(f,'noticed_fire',{locationId:entry.id});
    }
   }
@@ -72,7 +72,8 @@ export function createResidentSelfModel({world,remember:recordObservation,workpl
   const locationId=text(payload.locationId||payload.buildingId||payload.siteId||f.currentLocationId);
   if(locationId){
    const prior=m.knownPlaces.find(p=>p.id===locationId);
-   put(m.knownPlaces,{...prior,id:locationId,source:'experienced',lastSeenAt:at,confidence:.95,
+   const base={...prior};if(f.nativeGeography&&prior?.coordinateRevision!==f.nativeGeography.revision){delete base.danger;delete base.dangerAt;}
+   put(m.knownPlaces,{...base,id:locationId,source:'experienced',lastSeenAt:at,confidence:.95,...(f.nativeGeography?.revision?{coordinateRevision:f.nativeGeography.revision}:{}),
     ...(locationId===f.currentLocationId&&Number.isFinite(f.x)&&Number.isFinite(f.z)?{x:f.x,z:f.z}:{}),
     ...(DANGER.test(kind)&&kind!=='war_alarm'?{danger:1,dangerAt:at}:{})},12);
   }
@@ -83,7 +84,7 @@ export function createResidentSelfModel({world,remember:recordObservation,workpl
  }
  function goals(f,m,at){
   const warning=m.milestones.filter(e=>e.kind==='war_alarm').reduce((max,e)=>Math.max(max,Math.exp(-Math.max(0,at-e.at)/21600)),0);
-  const threat=m.knownPlaces.reduce((max,p)=>Math.max(max,number(p.danger)*Math.exp(-Math.max(0,at-number(p.dangerAt))/21600)),warning);
+  const threat=m.knownPlaces.reduce((max,p)=>Math.max(max,f.nativeGeography&&p.coordinateRevision!==f.nativeGeography.revision?0:number(p.danger)*Math.exp(-Math.max(0,at-number(p.dangerAt))/21600)),warning);
   return [
    {kind:'safety',priority:cap(Math.max(threat,number(f.stress)/130,(45-number(f.health,100))/45))},
    {kind:'food',priority:cap(number(f.hunger)/100)},
@@ -98,6 +99,7 @@ export function createResidentSelfModel({world,remember:recordObservation,workpl
   if(!id||!place)return 0;
   const g=Object.fromEntries(goals(f,m,at).map(g=>[g.kind,g.priority])),a=String(action).toLowerCase();
   const danger=m.knownPlaces.reduce((risk,p)=>{
+   if(f.nativeGeography&&(place.coordinateRevision!==f.nativeGeography.revision||p.coordinateRevision!==f.nativeGeography.revision))return risk;
    const nearby=p.id===id||Number.isFinite(place.x)&&Number.isFinite(place.z)&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.hypot(place.x-p.x,place.z-p.z)<=18;
    return nearby?Math.max(risk,number(p.danger)*Math.exp(-Math.max(0,at-number(p.dangerAt))/21600)):risk;
   },0);

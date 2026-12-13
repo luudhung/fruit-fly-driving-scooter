@@ -1,0 +1,41 @@
+{
+  "status": "passed-staged-native-routine-focused-checks",
+  "productionTouched": false,
+  "finalFocused": {
+    "tests": 50,
+    "pass": 50,
+    "fail": 0
+  },
+  "broaderBeforeFinalClinicalRefinements": {
+    "cityNeural": {
+      "tests": 1070,
+      "pass": 1067,
+      "fail": 3
+    },
+    "unit": {
+      "tests": 473,
+      "pass": 470,
+      "fail": 3
+    },
+    "failures": "Same six reproduced reference-city failures documented in INTEGRATION_PROGRESS.md"
+  },
+  "finalBuild": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "typecheckIncluded": true
+  },
+  "inventory": {
+    "version": 1,
+    "release": "5f8bb748e5c8642b",
+    "mapDependencies": 492,
+    "mapBytes": 180973608,
+    "legacyMapReleasesIncluded": 0,
+    "sourceAssetsMutated": false
+  },
+  "limits": [
+    "Native global services and native restore are guarded and not activated",
+    "The 24-hour source audit is partial: native metro/car/curb transfers are still needed",
+    "No native 3000-person/full-game FPS or physical iPad proof",
+    "Legacy geographic code remains in shared engine until native compatibility split"
+  ]
+}

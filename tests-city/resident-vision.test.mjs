@@ -4,6 +4,15 @@ import {createResidentVision,RESIDENT_VISION_RULES} from '../worker/resident-vis
 const actor=(id,x,z,extra={})=>({id,name:'Person '+id,alive:true,x,y:1.1,z,vx:0,vz:1,indoors:false,...extra});
 const fixture=(flies,buildings=[])=>{const state={simulationAgeSeconds:120,timeScale:120,flies,urbanWorld:{buildings:{},fires:[]}};return{state,vision:createResidentVision({world:()=>state,buildings})};};
 const ids=sights=>sights.map(s=>s.id);
+test('source perception excludes legacy urban geometry, old fleet and actors from another coordinate space',()=>{
+ const me=actor('ME',0,0,{nativeGeography:{revision:'source'}}),native=actor('NATIVE',0,20,{nativeGeography:{revision:'source'}}),legacy=actor('OLD-PERSON',0,10);
+ const state={simulationAgeSeconds:120,flies:[me,native,legacy],urbanWorld:{buildings:{old:{id:'OLD-BUILDING',x:0,z:8,w:10,d:4,h:10}},fires:[],fireService:{engines:[{id:'OLD-ENGINE',x:0,z:5,y:1.1}]}},industrialEconomy:{trucks:[]}};
+ const vision=createResidentVision({world:()=>state,buildings:[],includeUrban:false,includeLegacyTraffic:false,actorFilter:f=>f.nativeGeography?.revision==='source'});assert.deepEqual(ids(vision.observe(me)),['NATIVE']);
+});
+test('source public indoor rooms admit actual patrons while private home units remain separate',()=>{
+ const me=actor('ME',0,0,{indoors:true,householdId:'A',room:'CAFE'}),customer=actor('CUSTOMER',0,5,{indoors:true,householdId:'B',room:'CAFE'}),neighbor=actor('NEIGHBOR',0,6,{indoors:true,householdId:'C',room:'HOME-UNIT'}),state={simulationAgeSeconds:120,flies:[me,customer,neighbor]},vision=createResidentVision({world:()=>state,buildings:[],includeUrban:false,includeLegacyTraffic:false,indoorRoomFor:f=>f.room});
+ assert.deepEqual(ids(vision.observe(me)),['CUSTOMER']);me.room='HOME-A';customer.room='HOME-B';state.simulationAgeSeconds+=120;assert.deepEqual(vision.observe(me),[]);
+});
 
 test('eyes respect horizontal FOV/range and retain a physical heading while stopped',()=>{
  const me=actor('ME',0,0),front=actor('FRONT',0,20),behind=actor('BACK',0,-15),side=actor('SIDE',30,0),far=actor('FAR',0,101);

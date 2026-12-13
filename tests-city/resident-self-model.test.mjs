@@ -8,6 +8,11 @@ function fixture(){
  return{world,f,model:createResidentSelfModel({world:()=>world})};
 }
 const seen=(id,kind='building',extra={})=>({id,kind,x:20,z:0,distance:20,confidence:.9,source:'seen',observedAt:1000,...extra});
+test('native source assignments refresh geographic knowledge while historical old-map danger cannot move to the new address',()=>{
+ const{world,f,model}=fixture();model.observe(f,[seen('OLD-FIRE','fire')]);model.remember(f,'lost_partner',{otherId:'PARTNER'});const history=JSON.stringify(f.selfModel.milestones),oldPlace=structuredClone(f.selfModel.knownPlaces.find(p=>p.id==='OLD-FIRE'));
+ f.nativeGeography={revision:'source'};f.homeX=500;f.homeZ=800;world.simulationAgeSeconds+=120;model.observe(f,[]);const source=model.snapshot(f),home=source.knownPlaces.find(p=>p.id==='HOME');assert.deepEqual([home.x,home.z],[500,800]);assert.equal(home.coordinateRevision,'source');assert.equal(JSON.stringify(f.selfModel.milestones),history);assert.deepEqual(f.selfModel.knownPlaces.find(p=>p.id==='OLD-FIRE'),oldPlace);assert.equal(source.modeledAffect.fear,0);assert.ok(source.modeledAffect.grief>0);
+ model.observe(f,[seen('SOURCE-FIRE','fire',{x:500,z:800,observedAt:world.simulationAgeSeconds})]);assert.ok(model.snapshot(f).modeledAffect.fear>0);
+});
 
 test('own identity comes from actual resident assignments, with no invented autobiography or hidden world knowledge',()=>{
  const {f,world,model}=fixture();model.observe(f,[]);

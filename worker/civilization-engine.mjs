@@ -5,6 +5,7 @@ export function setCityProfile(profile){setUnifiedCityMode(profile==='liberty');
 // Staged native geography: explicit installation only. Existing hosts keep
 // their current save protocol until source service/transport handover is ready.
 let residentGeography=null;
+let activeNativeResident=null;
 export function setResidentGeography(runtime){residentGeography=runtime;}
 export function migrateResidentGeography(){if(!residentGeography||!unifiedCity())throw Error('Native geography must be explicitly installed in Liberty mode');return residentGeography.migrate(state);}
 function nativeGeographyFor(fly){if(!residentGeography||fly.nativeGeography.revision!==residentGeography.revision)throw Error('Source-native resident requires matching geography');return residentGeography;}
@@ -575,11 +576,12 @@ const publicServices=createPublicServices({...cityServices,neuralDrive,urbanWorl
 const industrialEconomy=createIndustrialEconomy({...cityServices,neuralDrive,urbanWorld,freightProviders:()=>[countries.economy.freightProvider],countryAccount:id=>countries.countryAccount(id),interceptMovement:(f,from,to,options)=>countries.interceptMovement(f,from,to,options)});
 const residentRelationships=createResidentRelationships({...cityServices,urbanWorld,neuralDrive});
 const residentVision=createResidentVision({world:()=>state});
+const nativeResidentVision=createResidentVision({world:()=>state,buildings:()=>residentGeography?.visionBuildings()||[],includeUrban:false,includeLegacyTraffic:false,actorFilter:f=>f.nativeGeography?.revision===residentGeography?.revision,indoorRoomFor:f=>f.nativeGeography?(f.nativeGeography.currentId===f.nativeGeography.homeId?f.nativeGeography.homeUnitId:f.nativeGeography.currentId):null});
 const residentSelfModel=createResidentSelfModel({world:()=>state,workplaceFor:residentWorkplace});
 function perceiveResident(fly,clock){
  if(!fly?.alive||!fly.brain)return;
  const time={...clock,at:state.simulationAgeSeconds};
- residentSelfModel.observe(fly,residentVision.observe(fly,time),time);
+ residentSelfModel.observe(fly,(fly.nativeGeography?nativeResidentVision:residentVision).observe(fly,time),time);
 }
 function updateResidentPerception(clock,budget=96){
  const actors=neuralActors();if(!actors.length)return;
@@ -661,7 +663,12 @@ function clamp(v, min = 0, max = 100) {
 }
 
 function location(id) {
+  if(activeNativeResident){const source=nativeGeographyFor(activeNativeResident).locationFor(id,activeNativeResident);if(source)return source;}
   return LOCATIONS.find((l) => l.id === id) || LOCATIONS[0];
+}
+function samePhysicalVenue(a,b){
+ if(a.nativeGeography||b.nativeGeography)return Boolean(a.nativeGeography&&b.nativeGeography&&a.nativeGeography.revision===b.nativeGeography.revision&&a.nativeGeography.currentId===b.nativeGeography.currentId&&!a.traveling&&!b.traveling&&Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<40);
+ return a.currentLocationId===b.currentLocationId;
 }
 
 function homeLocations() {
@@ -872,11 +879,12 @@ function lawEnforcement(fly){
   return false;
 }
 function professionalService(fly){
-  if(fly.traveling||fly.sleeping||!fly.indoors||urbanWorld.isUnavailable(fly.currentLocationId,fly))return;
+  if(fly.traveling||fly.sleeping||!fly.indoors||!fly.nativeGeography&&urbanWorld.isUnavailable(fly.currentLocationId,fly))return;
+  if(fly.nativeGeography&&nativeGeographyFor(fly).resolve(fly.nativeGeography.currentId,fly)?.purpose!=='health')return;
   ensureProfessionalTraining(fly);
-  if(fly.jobId==="doctor"&&fly.currentLocationId==="hospital-central"){
+  if(fly.nativeGeography?Number(fly.professionSkills?.medicine||0)>.5&&/^working|treating/.test(fly.action||''):fly.jobId==="doctor"&&fly.currentLocationId==="hospital-central"){
     const skill=Number(fly.professionSkills?.medicine||0.8);
-    const patient=state.flies.find((p)=>p.alive&&!p.traveling&&p.indoors&&p.id!==fly.id&&p.currentLocationId==="hospital-central"&&(p.health<82||p.illness));
+    const patient=state.flies.find((p)=>p.alive&&!p.traveling&&p.indoors&&p.id!==fly.id&&(fly.nativeGeography||p.currentLocationId==="hospital-central")&&samePhysicalVenue(fly,p)&&(p.health<82||p.illness));
     if(patient){patient.health=clamp(patient.health+0.12*skill);patient.stress=clamp(patient.stress-0.08*skill);if(patient.health>88&&brainRand(fly)<0.02*skill)patient.illness=null;fly.brainDecision=`treating ${patient.id}`;}
   }
 }
@@ -1664,10 +1672,12 @@ function financialCountryAccount(countryId='hansdrex') {
   return countryId==='hansdrex'?state.treasury:countries.countryAccount(countryId);
 }
 function financialLocationCountry(id,point) {
+  if(unifiedCity())return 'hansdrex';
   const site=point||LOCATIONS.find(l=>l.id===id);
   return economicCountryAt(site)||'hansdrex';
 }
 function financialHomeCountry(fly) {
+  if(unifiedCity())return 'hansdrex';
   const hh=state.housing?.households?.[fly.householdId];
   return economicHomeCountry(hh?.unitId||fly.housingUnitId,{x:hh?.homeX??fly.homeX,z:hh?.homeZ??fly.homeZ});
 }
@@ -2149,6 +2159,7 @@ function teacherAtSchool(id,clock){
   });
 }
 function localSchool(fly){
+  if(fly.nativeGeography){const runtime=nativeGeographyFor(fly),sites=[...new Set(['school','riverside-school','north-school',...MAIN_SCHOOL_IDS])].map(id=>runtime.locationFor(id,fly)).filter(p=>p?.purpose==='education');sites.sort((a,b)=>Math.hypot(a.x-fly.homeX,a.z-fly.homeZ)-Math.hypot(b.x-fly.homeX,b.z-fly.homeZ)||a.id.localeCompare(b.id));return sites[0]?.id||null;}
   if(economicCountryAt(fly)==='north-city')return 'north-school';
   if(fly.homeX>480)return 'riverside-school';
   const sites=MAIN_SCHOOL_IDS.map(id=>location(id)).filter(b=>!urbanWorld.isUnavailable(b.id,fly));
@@ -2168,7 +2179,7 @@ function educationTick(fly,clock,elapsed){
   if(!exchangeSchool&&fly.ageYears>=18&&(!fly.lifeSkillsOnboarding||fly.lifeSkills?.graduatedAt))return false;
   const schoolId=exchangeSchool||communitySchool||localSchool(fly);
   if(fly.traveling||fly.currentLocationId!==schoolId||!fly.indoors||!(/studying|attending a community school/.test(fly.action||'')))return false;
-  const teacher=teacherAtSchool(schoolId,clock),teacherPresent=Boolean(teacher&&Math.hypot(teacher.x-fly.x,teacher.z-fly.z)<40);
+  const teacher=fly.nativeGeography?state.flies.find(f=>f.alive&&!f.traveling&&!f.sleeping&&f.indoors&&Number(f.professionSkills?.teaching||0)>.5&&/^working|teaching/.test(f.action||'')&&samePhysicalVenue(fly,f)):teacherAtSchool(schoolId,clock),teacherPresent=Boolean(teacher&&samePhysicalVenue(fly,teacher)&&Math.hypot(teacher.x-fly.x,teacher.z-fly.z)<40);
   if(exchangeSchool&&!teacherPresent)return false;
   const completed=lifeSkillsLesson(fly,{now:state.simulationAgeSeconds,elapsed,schoolId,supervised:teacherPresent});
   if(completed)brainRemember(fly,'life_skills_lesson',{teacherId:teacher.id,subject:completed,locationId:schoolId});
@@ -2772,6 +2783,7 @@ function simulateEnterprises(clock) {
 
 function residentWorkplace(f){
   const business=state.enterprises?.[f.businessId||f.businessEmployeeOf];
+  if(f.nativeGeography){const id=f.facilityEmployment?.buildingId||f.internationalWork?.locationId||business?.locationId||JOBS.find(j=>j.id===f.jobId)?.locationId||(f.publicServiceRole==='police'?'police':null);return id?nativeGeographyFor(f).locationFor(id,f):null;}
   if(f.publicServiceCountryId==='north-city'){
     const id=NORTH_PUBLIC_WORKSITES[f.nationalServiceRole||f.publicServiceRole];
     return id?location(id):null;
@@ -2827,6 +2839,7 @@ function finishCentralApplication(f,clock){
   brainRemember(f,'job_change',{jobId:job.id,locationId:job.locationId});emit('job',`${f.id} accepted a job in Main City as ${job.title}.`,{flyId:f.id,jobId:job.id});
 }
 function brainChooseAction(fly, clock) {
+  if(fly.nativeGeography)return nativeBrainChoice(fly,clock);
   const age = fly.ageYears;
   perceiveResident(fly,clock);
   updateBrainDynamics(fly);
@@ -3046,7 +3059,70 @@ function brainChooseAction(fly, clock) {
   return chosen;
 }
 
+function nativeWorkStatus(fly,clock){
+ const business=state.enterprises?.[fly.businessId||fly.businessEmployeeOf],job=JOBS.find(j=>j.id===fly.jobId);
+ const id=fly.facilityEmployment?.buildingId||fly.internationalWork?.locationId||business?.locationId||job?.locationId;
+ const site=id?nativeGeographyFor(fly).locationFor(id,fly):null,schedule=residentWorkSchedule(fly,job),hour=clock.hour+clock.minute/60;
+ const onShift=Boolean(site&&fly.ageYears>=18&&fly.ageYears<=75&&circularHourInWindow(hour,schedule.start,schedule.hours));
+ return{id,site,job,schedule,onShift,endIn:((schedule.start+schedule.hours-hour+24)%24)*3600};
+}
+function nativeBrainChoice(fly,clock){
+ perceiveResident(fly,clock);updateBrainDynamics(fly);const runtime=nativeGeographyFor(fly),brain=fly.brain,candidates=[],hour=clock.hour+clock.minute/60,now=state.simulationAgeSeconds,work=nativeWorkStatus(fly,clock);
+ const add=(id,action,utility)=>{
+  const site=id&&runtime.locationFor(id,fly);if(!site)return;
+  if((fly.nativeGeography.unreachable||[]).some(p=>p.fromId===fly.nativeGeography.currentId&&p.targetId===site.physicalId&&p.retryAt>now))return;
+  const hours=site.openHours||[0,24],open=hours[0]===0&&hours[1]===24||circularHourInWindow(hour,hours[0],(hours[1]-hours[0]+24)%24);
+  if(id!==fly.homeId&&!open)return;
+  const courses=fly.lifeSkills?.completed||[];if(courses.includes('home')&&id===fly.homeId)utility+=Math.max(0,55-fly.energy)*.12;
+  if(courses.includes('nutrition')&&/eating|meal|food/.test(action))utility+=Math.max(0,fly.hunger-25)*.12;
+  const learned=Number(brain.memory.locationReward[id]||0)*4,novelty=brain.dynamic.curiosity*brain.plasticity.noveltyBias*brainRange(fly,-1.2,2.4),noise=brainRange(fly,-2.5,2.5);
+  const distancePenalty=Math.min(22,Math.hypot(site.x-fly.x,site.z-fly.z)/70),combined=applyFullConnectomeBias(fly,action,utility+urbanChoiceBias(fly,clock,id,action)+learned+novelty+noise-distancePenalty)+residentSelfModel.bias(fly,id,action);
+  candidates.push({id,action,utility:combined,physicalLocationId:site.physicalId});
+ };
+ const night=hour>=22||hour<6,rhythm=urbanDayRhythm(fly,clock);
+ add(fly.homeId,'sleeping',(100-fly.energy)*.88+fly.sleepDebt*.72+(night?82:-12)-fly.caffeine*.42);
+ add(fly.homeId,'resting at home',(100-fly.energy)*.42+fly.stress*.2+(night?20:0)+(rhythm.needsRest?35:0));
+ if(work.onShift&&!rhythm.needsRest&&fly.hunger<78&&fly.thirst<82)add(work.id,`working as ${fly.jobTitle||work.job?.title||'employee'}`,145+fly.traits.ambition*25-fly.stress*.16);
+ for(const id of['market','grocery','bakery','restaurant'])add(id,'getting a meal',fly.hunger*.95+18+(fly.hunger>72?90:0));
+ add('cafe','drinking Hansdrex coffee',(100-fly.energy)*.58+fly.sleepDebt*.46+fly.thirst*.18+(fly.money>5?8:-30));
+ add('cafe','socializing',fly.loneliness*.62+fly.traits.sociability*28+fly.excitement*.18+brain.plasticity.socialBias*12);
+ add('tea-house','drinking tea',fly.thirst*.48+fly.stress*.28+fly.loneliness*.12);
+ for(const id of['park','airport-park'])add(id,'taking a walk',fly.stress*.9+fly.traits.resilience*15+15+(fly.thirst>72?65:0));
+ add('gym','exercising',fly.stress*.34+(100-fly.health)*.25+fly.traits.ambition*18);
+ for(const id of['clinic','hospital-central','hospital-east'])add(id,'seeking care',(100-fly.health)*1.28+(fly.illness?100:0));
+ add('corner-shop','shopping',fly.excitement*.28+Math.min(25,fly.money/30));
+ if(fly.ageYears>=5&&(fly.ageYears<18||fly.lifeSkillsOnboarding&&!fly.lifeSkills?.graduatedAt)&&circularHourInWindow(hour,fly.chronotype==='early'?7:fly.chronotype==='late'?10:8,8))add(localSchool(fly),'studying practical skills',106+fly.learningRate*14+brain.dynamic.curiosity*12-fly.stress*.14-fly.sleepDebt*.12);
+ if(nightlifeOpen(clock)&&fly.ageYears>=18&&fly.money>8&&fly.energy>18)for(const id of['night-market','arcade','music-hall','nightclub','cinema'])add(id,'visiting the city at night',fly.stress*.35+fly.loneliness*.32+fly.excitement*.28+fly.traits.sociability*20+neuralDrive(fly,'socialDrive')*24-fly.sleepDebt*.3);
+ candidates.sort((a,b)=>b.utility-a.utility);const chosen=candidates[0];if(!chosen)return null;
+ fly.brainDecision=chosen.action;fly.brainConfidence=clamp((chosen.utility-(candidates[1]?.utility??0)+20)/60,0,1);brain.decisionCount++;brain.lastDecision=chosen.action;brain.lastConfidence=fly.brainConfidence;
+ brainRemember(fly,'decision',{action:chosen.action,destination:chosen.id,physicalLocationId:chosen.physicalLocationId,confidence:fly.brainConfidence});return chosen;
+}
+function chooseNativeDestination(fly,clock){
+ if(!fly.alive||fly.traveling)return;const runtime=nativeGeographyFor(fly),work=nativeWorkStatus(fly,clock),now=state.simulationAgeSeconds;
+ if(fly.actionUntil>now&&fly.hunger<78&&fly.thirst<82&&!(String(fly.action).startsWith('working')&&!work.onShift)&&!(work.onShift&&fly.currentLocationId!==work.id))return;
+ const chosen=nativeBrainChoice(fly,clock);if(!chosen){fly.action='waiting for an available city destination';fly.actionUntil=now+120;return;}
+ if(chosen.physicalLocationId===fly.nativeGeography.currentId){
+  fly.currentLocationId=chosen.id;fly.targetLocationId=chosen.id;fly.action=chosen.action;fly.pendingAction=null;fly.indoors=runtime.isIndoors(chosen.id,fly);fly.sleeping=chosen.id===fly.homeId&&chosen.action==='sleeping';fly.actionUntil=now+(chosen.action.startsWith('working')?Math.max(60,work.endIn):brainRange(fly,1200,4200));return;
+ }
+ if(!startJourney(fly,{...chosen,mode:'walk'})){
+  const old=(fly.nativeGeography.unreachable||[]).filter(p=>p.retryAt>now&&p.targetId!==chosen.physicalLocationId);fly.nativeGeography.unreachable=[...old,{fromId:fly.nativeGeography.currentId,targetId:chosen.physicalLocationId,retryAt:now+3600}].slice(-16);fly.action='waiting for a reachable city destination';fly.actionUntil=now+120;
+ }
+}
+function tickNativeResident(fly,clock){
+ if(!fly.alive)return;nativeGeographyFor(fly);const previous=activeNativeResident;activeNativeResident=fly;
+ try{
+  if(fly.health<=0){fly.alive=false;fly.causeOfDeath='fatal injuries or illness';state.deaths++;emit('death',`${fly.id} died after health reached zero.`,{flyId:fly.id});return;}
+  fly.ageYears=ageOf(fly);ensureCognitiveProfile(fly);ensureProfessionalTraining(fly);const before={happiness:fly.happiness,stress:fly.stress,hunger:fly.hunger,health:fly.health};
+  chooseNativeDestination(fly,clock);const wasTraveling=fly.traveling,movement=moveFly(fly),travelGames=wasTraveling?Math.min(activeGameStepSeconds,Number(movement?.movementSeconds||0)*GAME_SECONDS_PER_REAL_SECOND):0;
+  if(wasTraveling&&!fly.traveling){fly.traveling=true;try{if(travelGames>0)needsAndActivities(fly,clock,travelGames);}finally{fly.traveling=false;}if(activeGameStepSeconds>travelGames)needsAndActivities(fly,clock,activeGameStepSeconds-travelGames);}
+  else needsAndActivities(fly,clock,activeGameStepSeconds);
+  applyPowerEffects(fly,clock);const activitySeconds=fly.traveling?0:Math.max(0,activeGameStepSeconds-travelGames);if(activitySeconds>0)productionAndRetail(fly,clock,activitySeconds);payAndFinance(fly,clock);professionalService(fly);updateSocialClass(fly);mentalHealthAndMortality(fly);if(fly.alive)regulateEmotions(fly,clock);brainLearnFromOutcome(fly,before);
+  fly.movementTrace=[...(fly.movementTrace||[]),{x:fly.x,y:fly.y,z:fly.z,t:state.simulationAgeSeconds}].slice(-8);
+ }finally{activeNativeResident=previous;}
+}
+
 function chooseDestination(fly, clock) {
+  if(fly.nativeGeography)return chooseNativeDestination(fly,clock);
   if(!fly.alive)return;
   if(fly.onTrain||fly.onPlane||fly.onPrivateHelicopter||fly.heliPassenger||fly.onFireEngine||fly.onAmbulance)return;
   const work=workCommitment(fly,clock),healthy=fly.energy>=25&&fly.health>=45&&!fly.illness&&!fly.recoveringEnergy&&!fly.sleeping&&fly.hunger<75&&fly.thirst<80;
@@ -3274,7 +3350,7 @@ function moveFly(fly,waypointHops=0,movementSeconds=activeGameStepSeconds/GAME_S
     const speed=Math.max(.08,(1.8+fly.energy/150+neuralMotor*.65)*(1-weatherDanger()*.58));
     const result=nativeGeographyFor(fly).advance(fly,movementSeconds,speed);
     if(result.arrived){fly.actionUntil=state.simulationAgeSeconds+brainRange(fly,1200,4200);brainRemember(fly,'arrived',{locationId:fly.currentLocationId,physicalLocationId:fly.nativeGeography.currentId,action:fly.action,transitMode:'walk'});}
-    return;
+    return {...result,movementSeconds:result.moved/speed};
   }
   if(fly.northAccessRouteReplan&&resumeNorthAccessJourney(fly,{replanResident:(f,chosen)=>startJourney(f,chosen)}))return;
   if(!fly.traveling){fly.vx=fly.vz=0;return;}
@@ -3509,12 +3585,14 @@ function moveFly(fly,waypointHops=0,movementSeconds=activeGameStepSeconds/GAME_S
 }
 
 function productionAndRetail(fly, clock, gameSeconds=activeGameStepSeconds) {
-  if (!fly.alive || fly.traveling || urbanWorld.isUnavailable(fly.currentLocationId,fly)) return;
+  if (!fly.alive || fly.traveling || !fly.nativeGeography&&urbanWorld.isUnavailable(fly.currentLocationId,fly)) return;
+  if(fly.nativeGeography&&nativeGeographyFor(fly).resolve(fly.currentLocationId,fly)?.id!==fly.nativeGeography.currentId)return;
   const business = state.businesses?.[fly.currentLocationId];
 
   if(String(fly.action||"").startsWith("working as") || String(fly.action||"").includes("teaching at Hansdrex Academy")){
     const workLoc=fly.businessEmployeeOf?state.enterprises?.[fly.businessEmployeeOf]?.locationId:(fly.jobId?JOBS.find((j)=>j.id===fly.jobId)?.locationId:null);
-    if(workLoc && fly.currentLocationId===workLoc){
+    const physicallyWorking=!fly.nativeGeography||nativeGeographyFor(fly).resolve(workLoc,fly)?.id===fly.nativeGeography.currentId&&nativeWorkStatus(fly,clock).onShift;
+    if(workLoc && fly.currentLocationId===workLoc&&physicallyWorking){
       fly.workMinutesToday=Number(fly.workMinutesToday||0)+gameSeconds/60;
       if(fly.lastWorkEventDay!==clock.day){fly.lastWorkEventDay=clock.day;brainRemember(fly,"shift_started",{job:fly.jobTitle,locationId:workLoc});if(brainRand(fly)<0.25)emit("work",`${fly.id} started work as ${fly.jobTitle||"worker"} on a self-chosen schedule.`,{flyId:fly.id,jobTitle:fly.jobTitle,start:fly.preferredWorkStart});}
     }
@@ -3549,7 +3627,7 @@ function payAndFinance(fly, clock=gameClock()) {
     if(crossed(payHour)&&fly.lastPaidDay!==day&&fly.ageYears>=18&&fly.ageYears<=75){
       const workedHours=Math.min(12,Number(fly.workMinutesToday||0)/60);
       if(workedHours>=1){
-        const base=fly.wage*workedHours*districtProfile(location(salaryJob.locationId)).wage;
+        const base=fly.wage*workedHours*(fly.nativeGeography?1:districtProfile(location(salaryJob.locationId)).wage);
         const bonus=base*fly.traits.ambition*randRange(0,0.14);
         const countryId=financialLocationCountry(salaryJob.locationId),account=salaryJob.employerId&&state.businesses[salaryJob.employerId]||financialCountryAccount(countryId),gross=base+bonus,available=Math.max(0,Number(account.cash||0)),paid=Math.min(gross,available),tax=paid*0.07,net=paid-tax;
         account.cash-=paid;account.spending=Number(account.spending||0)+paid;const taxAccount=salaryJob.employerId?financialCountryAccount(countryId):account;
@@ -3563,7 +3641,7 @@ function payAndFinance(fly, clock=gameClock()) {
   }
 
   const homeCountry=financialHomeCountry(fly);
-  if(fly.ageYears>=18&&fly.citizenshipCountryId&&fly.citizenshipCountryId!==homeCountry&&
+  if(!unifiedCity()&&fly.ageYears>=18&&fly.citizenshipCountryId&&fly.citizenshipCountryId!==homeCountry&&
      fly.countryPresence?.countryId===homeCountry&&fly.currentLocationId===fly.homeId&&!fly.traveling&&
      economicCountryAt(fly)===homeCountry){
     payFundedSettlementBenefit(fly,'immigration',`immigration:${homeCountry}`);
@@ -3593,7 +3671,7 @@ function payAndFinance(fly, clock=gameClock()) {
       state.bank.reserves+=payment;
     }
 
-    if (fly.homeDistrict!=='riverside' && !fly.ownsHome && fly.ageYears >= 21 && fly.creditScore >= 610 &&
+    if (!fly.nativeGeography&&fly.homeDistrict!=='riverside' && !fly.ownsHome && fly.ageYears >= 21 && fly.creditScore >= 610 &&
         fly.money + fly.savings > 2500 &&
         brainRand(fly) < 0.012 + fly.traits.ambition * 0.012 + neuralDrive(fly, "approachDrive") * 0.008) {
       const freeLots = state.housing?.houseLots?.filter((lot) => !lot.ownerHouseholdId) || [];
@@ -4326,7 +4404,7 @@ function maybeRoamInsidePark(fly){
 }
 
 function needsAndActivities(fly, clock=gameClock(), gameSeconds=activeGameStepSeconds) {
-  applyDistrictExposure(fly,state,DAYS_PER_YEAR);
+  if(!fly.nativeGeography)applyDistrictExposure(fly,state,DAYS_PER_YEAR);
   const elapsed=Math.max(0,gameSeconds)/GAME_SECONDS_PER_REAL_SECOND;
   fly.hunger = clamp(fly.hunger + 0.055*elapsed);
   fly.thirst = clamp(fly.thirst + 0.082*elapsed);
@@ -4354,7 +4432,8 @@ function needsAndActivities(fly, clock=gameClock(), gameSeconds=activeGameStepSe
   }
 
   if(fly.traveling)return;
-  if(['park','airport-park'].includes(fly.currentLocationId)&&maybeRoamInsidePark(fly))return;
+  if(fly.nativeGeography&&nativeGeographyFor(fly).resolve(fly.currentLocationId,fly)?.id!==fly.nativeGeography.currentId)return;
+  if(!fly.nativeGeography&&['park','airport-park'].includes(fly.currentLocationId)&&maybeRoamInsidePark(fly))return;
   // Tap water is free in homes, indoor public places and park fountains.
   if(fly.thirst>35&&(fly.indoors||atHome||['park','airport-park'].includes(fly.currentLocationId))){
     fly.thirst=clamp(fly.thirst-55);fly.stress=clamp(fly.stress-2);
@@ -4365,13 +4444,14 @@ function needsAndActivities(fly, clock=gameClock(), gameSeconds=activeGameStepSe
   }
   const foodPlaces=['market','grocery','bakery','restaurant','night-market','riverside-market','north-market','north-restaurant','island-market','island-restaurant'];
   const workLocation=fly.internationalWork?.locationId||(fly.businessEmployeeOf?state.enterprises?.[fly.businessEmployeeOf]?.locationId:JOBS.find(j=>j.id===fly.jobId)?.locationId);
-  const workplaceMeal=String(fly.action||'').startsWith('working')&&fly.currentLocationId===workLocation&&!urbanWorld.isUnavailable(workLocation,fly)&&(fly.indoors||workLocation==='power');
-  if((foodPlaces.includes(fly.currentLocationId)||atHome||fly.action==='sheltering from bad weather'||fly.action==='temporary disaster shelter'||workplaceMeal)&&fly.hunger>45){
+  const workplaceMeal=String(fly.action||'').startsWith('working')&&fly.currentLocationId===workLocation&&(fly.nativeGeography||!urbanWorld.isUnavailable(workLocation,fly))&&(fly.indoors||workLocation==='power');
+  const physicallyAtFood=!fly.nativeGeography||foodPlaces.includes(fly.currentLocationId)&&['food','shopping'].includes(nativeGeographyFor(fly).resolve(fly.currentLocationId,fly)?.purpose);
+  if(physicallyAtFood&&(foodPlaces.includes(fly.currentLocationId)||atHome||fly.action==='sheltering from bad weather'||fly.action==='temporary disaster shelter'||workplaceMeal)&&fly.hunger>45){
     const countryId=financialLocationCountry(fly.currentLocationId,fly),vendorId=foodPlaces.includes(fly.currentLocationId)?fly.currentLocationId:countryId==='north-city'?'north-market':countryId==='hawaii'?'island-market':'market';
     const business=state.businesses[vendorId];
     if(countryId==='hansdrex'&&business&&Number(business.inventory||0)<1)restockEssentials();
     if(business&&Number(business.inventory||0)>=1){
-      const price=districtAt(fly)==='west'?.065:.1;
+      const price=!fly.nativeGeography&&districtAt(fly)==='west'?.065:.1;
       let paid=Math.min(price,Math.max(0,fly.money)),subsidy=4-paid;
       const funded=fundPublicPayment(subsidy,countryId);
       if(!funded&&Number(fly.money||0)>=4){paid=4;subsidy=0;}
@@ -4389,7 +4469,7 @@ function needsAndActivities(fly, clock=gameClock(), gameSeconds=activeGameStepSe
 
   if (["cafe","riverside-cafe"].includes(fly.currentLocationId) && fly.action === "drinking Hansdrex coffee" &&
       state.simulationAgeSeconds - fly.lastCoffeeAt > 2700 && fly.money >= 5) {
-    const cafe=state.businesses[fly.currentLocationId],cost=(cafe?.price||5)*districtProfile(fly).food;
+    const cafe=state.businesses[fly.currentLocationId],cost=(cafe?.price||5)*(fly.nativeGeography?1:districtProfile(fly).food);
     if(!spend(fly,cost,cafe))return;
     fly.caffeine = clamp(fly.caffeine + 58);
     fly.energy = clamp(fly.energy + 16);
@@ -4408,15 +4488,13 @@ function needsAndActivities(fly, clock=gameClock(), gameSeconds=activeGameStepSe
 
   if (["hospital-central","hospital-east","clinic","riverside-clinic"].includes(fly.currentLocationId) &&
       (fly.health < 78 || fly.illness) && fly.money >= 12 && brainRand(fly) < 0.055) {
-    const clinician=state.flies.some(f=>f.alive&&!f.traveling&&!f.sleeping&&f.currentLocationId===fly.currentLocationId&&Number(f.professionSkills?.medicine||0)>.5);
+    const clinician=state.flies.some(f=>f.alive&&!f.traveling&&!f.sleeping&&(fly.nativeGeography?f.id!==fly.id&&/^working|treating/.test(f.action||''):f.currentLocationId===fly.currentLocationId)&&samePhysicalVenue(fly,f)&&Number(f.professionSkills?.medicine||0)>.5);
     if(!clinician)return;
     const cost = fly.currentLocationId.startsWith("hospital") ? 26 : 12;
     if(!spend(fly,cost,state.businesses[fly.currentLocationId]||state.treasury))return;
     fly.health = clamp(fly.health + brainRange(fly, 10, 26));
     fly.stress = clamp(fly.stress - 10);
     fly.illness = brainRand(fly) < 0.82 ? null : fly.illness;
-    fly.expensesLifetime += cost;
-    state.totalTransactions += 1;
   }
 
   if (!fly.illness && fly.health < 82 && brainRand(fly) < 0.00022 + fly.sleepDebt * 0.0000025) {
@@ -4438,7 +4516,7 @@ function needsAndActivities(fly, clock=gameClock(), gameSeconds=activeGameStepSe
     if(fly.currentLocationId==="rooftop"&&!state.flies.some(f=>f.alive&&!f.traveling&&f.currentLocationId==="rooftop"&&f.jobId==="rooftop"))return;
     if (state.simulationAgeSeconds - fly.lastLeisureAt > 1800 && fly.money >= 4) {
       const place = state.businesses?.[fly.currentLocationId];
-      const spend = (place?.price || brainRange(fly, 4, 10))*districtProfile(fly).food;
+      const spend = (place?.price || brainRange(fly, 4, 10))*(fly.nativeGeography?1:districtProfile(fly).food);
       if(fly.money<spend)return;
       fly.money-=spend;fly.expensesLifetime+=spend;
       fly.stress = clamp(fly.stress - brainRange(fly, 5, 12));
@@ -4542,7 +4620,7 @@ function completeRiversideMove(f){
   return true;
 }
 function tickFly(fly, clock) {
-  if(fly.nativeGeography)throw Error('Source-native resident lifecycle handover is not activated');
+  if(fly.nativeGeography)return tickNativeResident(fly,clock);
   if (!fly.alive) return;
   if(fly.health<=0){fly.alive=false;fly.causeOfDeath="fatal injuries or illness";state.deaths++;emit("death",`${fly.id} died after health reached zero.`,{flyId:fly.id});return;}
   fly.ageYears = ageOf(fly);
