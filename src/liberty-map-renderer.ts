@@ -1,3 +1,5 @@
+import {LibertyFacadeRecipes} from './liberty-facade-recipes.ts';
+import {configureLibertyFacadeMaterial} from './liberty-facade-material.ts';
 import {LibertyWindowBuildings} from './liberty-window-buildings.ts';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -7,14 +9,17 @@ import {LibertyBVHBuilder} from './liberty-bvh-builder.ts';
 import {parseLibertyManifest,scaleLibertyManifest,libertyAssetURL,type LibertyBounds,type LibertyAsset,type LibertyTile,type LibertyMapManifest} from './liberty-map-manifest.ts';
 import {configureLibertyAtlas} from './liberty-atlas-material.ts';
 import {configureLibertyNightWindows} from './liberty-night-windows.ts';
+import {readLibertyCompactResponse} from './liberty-compact-assets.ts';
 import type {LibertyTrunk} from './liberty-park.ts';
+import type {LibertyRoadRepairs} from './liberty-road-repairs.ts';
 export type {LibertyMapManifest,LibertyTile,LibertyBounds} from './liberty-map-manifest.ts';
 
 type Point={x:number;y:number;z:number};
 type AssetResources={geometries:Set<THREE.BufferGeometry>;materials:Set<THREE.Material>;textures:Set<THREE.Texture>;images:Set<object>;bytes:number;triangles:number};
 type Loaded={root:THREE.Object3D;resources:AssetResources;collision:THREE.Mesh[];box:THREE.Box3;lastSeen:number;tileId?:string};
-type Pending={tile:LibertyTile;controller:AbortController;promise:Promise<void>};
-export type LibertyMapStats={loadedTiles:number;loadingTiles:number;queuedTiles:number;residentBytes:number;triangles:number;failedTiles:number;ready:boolean};
+type Pending={tile:LibertyTile;controller:AbortController;promise:Promise<void>;resources?:AssetResources};
+type AssetCost={bytes:number;triangles:number;sharedTextures:Map<string,number>};
+export type LibertyMapStats={loadedTiles:number;loadingTiles:number;queuedTiles:number;residentBytes:number;triangles:number;failedTiles:number;ready:boolean;tileLoads:number;tileEvictions:number;budgetBytes:number};
 export type LibertyMapOptions={
  manifestUrl?:string;
  maxConcurrent?:number;maxResidentBytes?:number;maxTriangles?:number;maxLoadedTiles?:number;
@@ -41,6 +46,18 @@ function collect(root:THREE.Object3D):AssetResources{
  for(const t of r.textures){const image=t.source?.data as {width?:number;height?:number}|undefined;if(image&&typeof image==='object'){r.images.add(image);const bytes=Math.max(1,Number(image.width)||1)*Math.max(1,Number(image.height)||1)*4*(t.generateMipmaps?4/3:1);resourceMemory.set(t,bytes);r.bytes+=bytes;}}
  return r;
 }
+/** Count a prepared atlas once even when several tile roots refer to it. */
+function resourceCost(resources:Iterable<AssetResources>){
+ const unique=new Set<object>(),sharedTextures=new Map<string,number>();let bytes=0,triangles=0;
+ for(const r of resources){
+  triangles+=r.triangles;
+  for(const set of [r.geometries,r.textures])for(const resource of set)if(!unique.has(resource)){
+   unique.add(resource);const cost=resourceMemory.get(resource)||0;bytes+=cost;
+   if(resource instanceof THREE.Texture&&typeof resource.userData.libertyTextureURL==='string')sharedTextures.set(resource.userData.libertyTextureURL,cost);
+  }
+ }
+ return{bytes,triangles,sharedTextures};
+}
 
 /** A static exported world with bounded detail streaming. The coarse map stays
  * resident, so distant skylines and streets never depend on a detail request. */
@@ -55,7 +72,7 @@ export class LibertyMapRenderer{
  private readonly loaded=new Map<string,Loaded>();
  private readonly pending=new Map<string,Pending>();
  private readonly failures=new Map<string,{count:number;retryAt:number}>();
- private readonly decodedCosts=new Map<string,{bytes:number;triangles:number}>();
+ private readonly decodedCosts=new Map<string,AssetCost>();
  private readonly boxes=new Map<string,THREE.Box3>();
  private readonly streamingBoxes=new Map<string,THREE.Box3>();
  private readonly refs=new Map<object,number>();
@@ -63,6 +80,7 @@ export class LibertyMapRenderer{
  private readonly coarseTiles=new Map<string,THREE.Object3D[]>();
  private overview:Loaded|null=null;
  private readonly staticAssets:Loaded[]=[];
+ private facadeRecipes:LibertyFacadeRecipes|null=null;
  private windowBuildings=new LibertyWindowBuildings();
  private readonly trunks=new Map<string,LibertyTrunk[]>();
  private queue:LibertyTile[]=[];
@@ -87,6 +105,8 @@ export class LibertyMapRenderer{
  private rayEnd=new THREE.Vector3();
  private hits:THREE.Intersection[]=[];
  private collisionRevisionValue=0;
+ private tileLoads=0;
+ private tileEvictions=0;
  private disposed=false;
  private lastUpdate=-Infinity;
  private tickTime=0;
@@ -95,6 +115,7 @@ export class LibertyMapRenderer{
  private night=0;
  private readonly windowNight={value:0};
  private manifestController:AbortController|null=null;
+ private readonly staticControllers=new Set<AbortController>();
  constructor(parent:THREE.Object3D,options:LibertyMapOptions={}){
   const mobile=options.mobile??(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches);
   if(!Number.isFinite(options.worldScale??1)||(options.worldScale??1)<=0)throw Error('Invalid Liberty world scale');
@@ -115,9 +136,13 @@ export class LibertyMapRenderer{
  get ready(){return Boolean(this.manifest&&(this.overview||this.loaded.size));}
  get collisionRevision(){return this.collisionRevisionValue;}
  get stats():LibertyMapStats{
-  const assets=[...(this.overview?[this.overview]:[]),...this.staticAssets,...this.loaded.values()];
-  const unique=new Set<object>();let bytes=0;for(const asset of assets)for(const set of [asset.resources.geometries,asset.resources.textures])for(const resource of set)if(!unique.has(resource)){unique.add(resource);bytes+=resourceMemory.get(resource)||0;}
-  return{loadedTiles:this.loaded.size,loadingTiles:this.pending.size,queuedTiles:this.queue.length,residentBytes:bytes,triangles:assets.reduce((n,a)=>n+a.resources.triangles,0),failedTiles:this.failures.size,ready:this.ready};
+  const cost=resourceCost(this.residentResources());
+  return{loadedTiles:this.loaded.size,loadingTiles:this.pending.size,queuedTiles:this.queue.length,residentBytes:cost.bytes,triangles:cost.triangles,failedTiles:this.failures.size,ready:this.ready,tileLoads:this.tileLoads,tileEvictions:this.tileEvictions,budgetBytes:this.options.maxResidentBytes};
+ }
+ private residentResources(){return[...(this.overview?[this.overview.resources]:[]),...this.staticAssets.map(asset=>asset.resources),...[...this.loaded.values()].map(asset=>asset.resources)];}
+ private staticAssetFits(resources:AssetResources){
+  const cost=resourceCost([...this.residentResources(),resources]);
+  return cost.bytes<=this.options.maxResidentBytes&&cost.triangles<=this.options.maxTriangles;
  }
  private report(){this.options.onProgress?.(this.stats);}
  async loadManifest(url=this.options.manifestUrl??'/maps/liberty-city/manifest.json'):Promise<LibertyMapManifest>{
@@ -137,6 +162,14 @@ export class LibertyMapRenderer{
   this.windowBuildings=new LibertyWindowBuildings(manifest.windowBuildings,manifest.windowExclusions);
   if(manifest.transform)this.root.applyMatrix4(new THREE.Matrix4().fromArray(manifest.transform));
   for(const tile of manifest.tiles){this.boxes.set(tile.id,boxOf(tile.bounds));this.streamingBoxes.set(tile.id,boxOf(tile.streamingBounds??tile.bounds));}
+  if(manifest.facadeRecipes){
+   const controller=new AbortController();this.manifestController=controller;
+   const response=await this.fetcher(libertyAssetURL(manifest.facadeRecipes.url,this.manifestURL),{signal:controller.signal});
+   if(!response.ok)throw Error(`Liberty facade recipes HTTP ${response.status}`);
+   const bytes=await readLibertyCompactResponse(response,{expectedStoredBytes:manifest.facadeRecipes.bytes,maxStoredBytes:4*MIB,maxDecodedBytes:8*MIB,compact:manifest.facadeRecipes.compact});
+   this.facadeRecipes=new LibertyFacadeRecipes(JSON.parse(new TextDecoder().decode(bytes)));
+   this.windowBuildings=new LibertyWindowBuildings([...(manifest.windowBuildings??[]),...this.facadeRecipes.windowBounds],manifest.windowExclusions);
+  }
   if(manifest.overview){
    const controller=new AbortController();this.manifestController=controller;
    const root=await this.readAsset(manifest.overview,controller.signal);
@@ -176,15 +209,25 @@ export class LibertyMapRenderer{
  async addStaticAsset(root:THREE.Object3D){
   if(!this.manifest||this.disposed)throw Error('Liberty City is not loaded');
   const asset=await this.prepare(root,boxOf(this.manifest.bounds),true);
-  if(this.disposed||this.stats.residentBytes+asset.resources.bytes>this.options.maxResidentBytes||this.stats.triangles+asset.resources.triangles>this.options.maxTriangles){this.release(asset.resources);throw Error('Procedural roads exceed map budget');}
+  if(this.disposed){this.release(asset.resources);throw Error('Liberty City renderer is disposed');}
+  if(!this.staticAssetFits(asset.resources)){this.release(asset.resources);throw Error('Procedural roads exceed map budget');}
   try{await this.options.onPrepareAsset?.(root);}catch(error){this.release(asset.resources);throw error;}
+  // dispose() or another completed static asset can change admission while GPU
+  // preparation is pending. Never attach late work to a disposed renderer.
+  if(this.disposed){this.release(asset.resources);throw Error('Liberty City renderer is disposed');}
+  if(!this.staticAssetFits(asset.resources)){this.release(asset.resources);throw Error('Procedural roads exceed map budget');}
   this.staticAssets.push(asset);this.setNight(this.night);this.root.add(root);this.root.updateWorldMatrix(true,true);this.collisionRevisionValue++;this.report();
  }
  async loadMarkings(asset:LibertyAsset){
-  const root=await this.readAsset(asset,new AbortController().signal);
-  root.position.y+=.05*(this.options.worldScale??1);
-  root.traverse(object=>{if(object instanceof THREE.Mesh){object.userData.libertyNoCollision=true;for(const material of Array.isArray(object.material)?object.material:[object.material]){material.userData.libertyStreet=true;material.userData.libertyStreetRole='paint';}}});
-  await this.addStaticAsset(root);
+  if(!this.manifest||this.disposed)throw Error('Liberty City is not loaded');
+  const controller=new AbortController();this.staticControllers.add(controller);
+  try{
+   const root=await this.readAsset(asset,controller.signal);
+   if(this.disposed){this.discardUnretained(root);throw Error('Liberty City renderer is disposed');}
+   root.position.y+=.05*(this.options.worldScale??1);
+   root.traverse(object=>{if(object instanceof THREE.Mesh){object.userData.libertyNoCollision=true;for(const material of Array.isArray(object.material)?object.material:[object.material]){material.userData.libertyStreet=true;material.userData.libertyStreetRole='paint';}}});
+   await this.addStaticAsset(root);
+  }finally{this.staticControllers.delete(controller);}
  }
  /** Preload the actual spawn/ground tile before enabling first-person gravity. */
  async prime(point:Point):Promise<void>{
@@ -247,10 +290,11 @@ export class LibertyMapRenderer{
     if(this.disposed||generation!==this.generation||controller.signal.aborted){this.discardUnretained(root);return;}
     const asset=await this.prepare(root,this.boxes.get(tile.id)!,true,controller.signal);
     if(this.disposed||controller.signal.aborted){this.release(asset.resources);return;}
+     const pending=this.pending.get(tile.id);if(pending)pending.resources=asset.resources;
     if(!this.makeRoom(tile,asset.resources)){this.release(asset.resources);return;}
     try{await this.options.onPrepareAsset?.(root);}catch(error){this.release(asset.resources);throw error;}
     if(this.disposed||controller.signal.aborted||!this.makeRoom(tile,asset.resources)){this.release(asset.resources);return;}
-    asset.tileId=tile.id;this.loaded.set(tile.id,asset);this.root.add(root);this.root.updateWorldMatrix(true,true);this.collisionRevisionValue++;this.toggleCoarse(tile.id,false);this.failures.delete(tile.id);
+    asset.tileId=tile.id;this.loaded.set(tile.id,asset);this.tileLoads++;this.root.add(root);this.root.updateWorldMatrix(true,true);this.collisionRevisionValue++;this.toggleCoarse(tile.id,false);this.failures.delete(tile.id);
     if(this.needsGround){this.groundHeight(this.probePoint.x,this.probePoint.z,this.origin.y);if(this.lastGroundTileId!==tile.id)this.probeMisses.add(tile.id);}
    }).catch(error=>{
     if(controller.signal.aborted||this.disposed)return;
@@ -260,12 +304,19 @@ export class LibertyMapRenderer{
   }
  }
  private makeRoom(tile:LibertyTile,actual?:AssetResources){
-  if(actual)this.decodedCosts.set(tile.id,{bytes:actual.bytes,triangles:actual.triangles});
-  const known=actual??this.decodedCosts.get(tile.id);
-  const estimate=known?.bytes??tile.gpuBytes??tile.bytes*4,triangles=known?.triangles??tile.triangles??0;
-  const others=[...this.pending.values()].filter(p=>p.tile.id!==tile.id);
-  const reservedBytes=others.reduce((n,p)=>n+(this.decodedCosts.get(p.tile.id)?.bytes??p.tile.gpuBytes??p.tile.bytes*4),0),reservedTriangles=others.reduce((n,p)=>n+(this.decodedCosts.get(p.tile.id)?.triangles??p.tile.triangles??0),0);
-  const fits=(excluded=new Set<string>())=>{const assets=[...(this.overview?[this.overview]:[]),...this.staticAssets,...[...this.loaded].filter(([id])=>!excluded.has(id)).map(([,asset])=>asset)],unique=new Set<object>();let bytes=0,totalTriangles=0;for(const asset of assets){totalTriangles+=asset.resources.triangles;for(const set of [asset.resources.geometries,asset.resources.textures])for(const resource of set)if(!unique.has(resource)){unique.add(resource);bytes+=resourceMemory.get(resource)||0;}}return bytes+reservedBytes+estimate<=this.options.maxResidentBytes&&totalTriangles+reservedTriangles+triangles<=this.options.maxTriangles&&this.loaded.size-excluded.size+others.length<this.options.maxLoadedTiles;};
+  if(actual)this.decodedCosts.set(tile.id,resourceCost([actual]));
+  const others=[...this.pending.values()].filter(p=>p.tile.id!==tile.id&&!this.loaded.has(p.tile.id));
+  const fits=(excluded=new Set<string>())=>{
+   const resources=[...(this.overview?[this.overview.resources]:[]),...this.staticAssets.map(asset=>asset.resources),...[...this.loaded].filter(([id])=>!excluded.has(id)).map(([,asset])=>asset.resources),...(actual?[actual]:[]),...others.flatMap(p=>p.resources?[p.resources]:[])];
+   const cost=resourceCost(resources);
+   // Once decoded, retain only numeric costs and external texture identities,
+   // not references that would keep evicted geometry or images in CPU memory.
+   for(const entry of [...(actual?[]:[tile]),...others.filter(p=>!p.resources).map(p=>p.tile)]){
+    const known=this.decodedCosts.get(entry.id);cost.bytes+=known?.bytes??entry.gpuBytes??entry.bytes*4;cost.triangles+=known?.triangles??entry.triangles??0;
+    for(const [identity,bytes]of known?.sharedTextures??[])if(cost.sharedTextures.has(identity))cost.bytes-=bytes;else cost.sharedTextures.set(identity,bytes);
+   }
+   return cost.bytes<=this.options.maxResidentBytes&&cost.triangles<=this.options.maxTriangles&&this.loaded.size-excluded.size+others.length<this.options.maxLoadedTiles;
+  };
   if(fits())return true;
   const tileDistance=horizontalDistance(this.origin,this.streamingBoxes.get(tile.id)!);
   const victims=[...this.loaded.entries()].filter(([id,a])=>(!this.pinned.has(id)||this.needsGround&&id===this.supportTileId)
@@ -279,8 +330,7 @@ export class LibertyMapRenderer{
   const url=libertyAssetURL(asset.url,this.manifestURL);if(this.options.loadAsset)return this.options.loadAsset(url,signal);
   if(asset.bytes>64*MIB)throw Error('Liberty City tile exceeds 64 MiB transfer bound');
   const response=await this.fetcher(url,{signal});if(!response.ok)throw Error(`Liberty City tile HTTP ${response.status}`);
-  const bytes=await response.arrayBuffer();if(signal.aborted)throw signal.reason;
-  if(bytes.byteLength>64*MIB||bytes.byteLength!==asset.bytes)throw Error('Liberty City tile byte count differs from manifest');
+  const bytes=await readLibertyCompactResponse(response,{expectedStoredBytes:asset.bytes,maxStoredBytes:64*MIB,maxDecodedBytes:64*MIB,compact:asset.compact});if(signal.aborted)throw signal.reason;
   const gltf=await this.loader.parseAsync(bytes,new URL('.',url).href);return gltf.scene;
  }
  private async prepare(root:THREE.Object3D,box:THREE.Box3,detail:boolean,signal?:AbortSignal):Promise<Loaded>{
@@ -296,11 +346,12 @@ export class LibertyMapRenderer{
    root.traverse(o=>{if(o instanceof THREE.Mesh)o.material=Array.isArray(o.material)?o.material.map(simplify):simplify(o.material);});
   }
   root.updateMatrixWorld(true);root.traverse(o=>{if(o instanceof THREE.Mesh&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.windowBuildings.apply(o,this.options.worldScale??1);});
+  if(this.facadeRecipes)root.traverse(o=>{if(o instanceof THREE.Mesh)this.facadeRecipes!.apply(o);});
   this.deduplicateTextures(root);const retained=collect(root);this.acquire(retained);
   try{
   if(retained.bytes>this.options.maxResidentBytes||retained.triangles>this.options.maxTriangles)throw Error('Liberty City decoded asset exceeds the graphics budget');
   root.updateMatrixWorld(true);const meshes:THREE.Mesh[]=[],collision:THREE.Mesh[]=[];let explicit=false;
-  root.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true;for(const m of Array.isArray(o.material)?o.material:[o.material]){configureLibertyAtlas(m);configureLibertyNightWindows(m,this.windowNight,this.options.worldScale??1);}meshes.push(o);if(o.userData.libertyCollision||o.name.startsWith('collision:')){o.visible=false;collision.push(o);explicit=true;}}else if(o instanceof THREE.Light){o.visible=false;}});
+  root.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true;for(const m of Array.isArray(o.material)?o.material:[o.material]){configureLibertyAtlas(m);if(m.userData.libertyFacadeRecipes)configureLibertyFacadeMaterial(m,this.windowNight,this.options.worldScale??1);else configureLibertyNightWindows(m,this.windowNight,this.options.worldScale??1);}meshes.push(o);if(o.userData.libertyCollision||o.name.startsWith('collision:')){o.visible=false;collision.push(o);explicit=true;}}else if(o instanceof THREE.Light){o.visible=false;}});
   if(!explicit)collision.push(...meshes.filter(m=>!m.userData.libertyNoCollision));
   // A single atlas mesh can contain 180,000 triangles. Build it off-thread,
   // serially, while the coarse world remains visible and simulation continues.
@@ -332,7 +383,7 @@ export class LibertyMapRenderer{
  private discardUnretained(root:THREE.Object3D){const resources=collect(root);this.acquire(resources);this.release(resources);}
  private indexOverview(root:THREE.Object3D){root.traverse(o=>{const id=typeof o.userData.libertyTileId==='string'?o.userData.libertyTileId:o.name.startsWith('tile:')?o.name.slice(5):null;if(id){let list=this.coarseTiles.get(id);if(!list){list=[];this.coarseTiles.set(id,list);}list.push(o);}});}
  private toggleCoarse(id:string,visible:boolean){for(const object of this.coarseTiles.get(id)||[])object.visible=visible;}
- private evict(id:string){const asset=this.loaded.get(id);if(!asset)return;this.toggleCoarse(id,true);this.loaded.delete(id);asset.root.removeFromParent();this.release(asset.resources);this.collisionRevisionValue++;}
+ private evict(id:string){const asset=this.loaded.get(id);if(!asset)return;this.toggleCoarse(id,true);this.loaded.delete(id);this.tileEvictions++;asset.root.removeFromParent();this.release(asset.resources);this.collisionRevisionValue++;}
  /** Keep one previous tile's real collision on the CPU while its textures and
   * render buffers are released. A one-detail graphics budget can then stream
   * the next floor without dropping the observer through the current floor. */
@@ -350,10 +401,14 @@ export class LibertyMapRenderer{
   const resources=collect(root);this.acquire(resources);this.supportCarry={root,resources,collision,box:asset.box,lastSeen:this.tickTime,tileId:asset.tileId};
  }
  private clearSupportCarry(){if(!this.supportCarry)return;this.release(this.supportCarry.resources);this.supportCarry=null;}
+ get minimumDryGroundHeight(){const rows=this.staticAssets.filter(a=>a.root.userData.libertyTunnelGround).map(a=>Number(a.root.userData.libertyMinimumNativeFloor)*(this.options.worldScale??1)).filter(Number.isFinite);return rows.length?Math.min(...rows):Infinity;}
+ isDryPavement(x:number,z:number,y:number){const floor=this.groundHeight(x,z,y+.18,true,true,false,true);return floor!==null&&Math.abs(floor-y)<.22;}
  /** Real imported surfaces only. Null means this position has no loaded ground. */
  pavementHeight(x:number,z:number,maxY=10000){return this.groundHeight(x,z,maxY,true,true);}
- roadHeight(x:number,z:number,maxY=10000){return this.groundHeight(x,z,maxY,true,true,true);}
- groundHeight(x:number,z:number,maxY=10000,permanentOnly=false,pavementOnly=false,roadOnly=false):number|null{
+ roadRepairs:LibertyRoadRepairs|null=null;
+ collisionCoverageAt(x:number,z:number){const required=(this.manifest?.tiles||[]).filter(t=>{const b=t.streamingBounds||t.bounds;return x>=b.min[0]&&x<=b.max[0]&&z>=b.min[2]&&z<=b.max[2];}).map(t=>t.id);return{required,loaded:required.filter(id=>this.loaded.has(id)),complete:required.length>0&&required.every(id=>this.loaded.has(id))};}
+ roadHeight(x:number,z:number,maxY=10000){const marked=this.groundHeight(x,z,maxY,true,true,true),scale=this.options.worldScale??1,repair=this.roadRepairs?.floor(x/scale,z/scale,maxY/scale,(px,pz,py)=>{const h=this.pavementHeight(px*scale,pz*scale,py*scale);return h===null?null:h/scale;})??null;return repair===null?marked:marked===null?repair*scale:Math.max(marked,repair*scale);}
+ groundHeight(x:number,z:number,maxY=10000,permanentOnly=false,pavementOnly=false,roadOnly=false,dryOnly=false):number|null{
   this.lastGroundTileId=null;
   this.raycaster.firstHitOnly=!roadOnly;
   if(![x,z,maxY].every(Number.isFinite))return null;
@@ -362,6 +417,7 @@ export class LibertyMapRenderer{
   this.raycaster.set(this.rayOrigin.set(x,maxY+.02,z),this.rayDirection.set(0,-1,0));this.raycaster.near=0;this.raycaster.far=Infinity;
   let height=-Infinity;
   for(const asset of permanentOnly?this.staticAssets:this.collisionAssets()){
+   if(dryOnly&&!asset.root.userData.libertyTunnelGround)continue;
    if(x<asset.box.min.x||x>asset.box.max.x||z<asset.box.min.z||z>asset.box.max.z)continue;
    this.hits.length=0;this.raycaster.intersectObjects(pavementOnly?asset.collision.filter(mesh=>mesh.userData.libertyPavement):asset.collision,false,this.hits);
    for(const hit of this.hits){
@@ -395,7 +451,7 @@ export class LibertyMapRenderer{
  }
  private collisionAssets(){return[...this.staticAssets,...(this.loaded.size||this.supportCarry?[...this.loaded.values(),...(this.supportCarry?[this.supportCarry]:[])]:this.overview?[this.overview]:[])];}
  dispose(){
-  if(this.disposed)return;this.disposed=true;this.generation++;this.manifestController?.abort();this.queue=[];for(const p of this.pending.values())p.controller.abort();this.collisionBuilder.dispose();for(const id of [...this.loaded.keys()])this.evict(id);
+  if(this.disposed)return;this.disposed=true;this.generation++;this.manifestController?.abort();for(const controller of this.staticControllers)controller.abort();this.staticControllers.clear();this.queue=[];for(const p of this.pending.values())p.controller.abort();this.collisionBuilder.dispose();for(const id of [...this.loaded.keys()])this.evict(id);
   for(const asset of this.staticAssets){asset.root.removeFromParent();this.release(asset.resources);}this.staticAssets.length=0;
   this.trunks.clear();this.clearSupportCarry();if(this.overview){this.overview.root.removeFromParent();this.release(this.overview.resources);this.overview=null;}this.root.removeFromParent();this.report();
  }

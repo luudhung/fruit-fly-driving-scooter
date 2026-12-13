@@ -1,3 +1,4 @@
+import{LibertyDayNight}from'./liberty-day-night.ts';
 import {CITY_ACTOR_SCALE,actorVisualY} from './city-actor-scale.ts';
 import {buildWestPedestrianPaths} from './west-pedestrian-paths.ts';
 import {regionalAircraftVisibleUntil} from '../worker/regional-empty-rotation.mjs';
@@ -1076,7 +1077,8 @@ scene.add(sunFill);
 const moon = new THREE.DirectionalLight(0xa9c3ff, 0.35);
 moon.position.set(130, 120, -150);
 scene.add(moon);
-const citySky=new CitySky(scene,coarseDevice?500:900);
+const libertyEnvironment=importedMapRequested?new LibertyDayNight(scene,hemi,sun,sunFill):null;
+const citySky=importedMapRequested?{update(..._args:Parameters<CitySky['update']>){},setWorldRadius(_radius:number){}}:new CitySky(scene,coarseDevice?500:900);
 let visualPalette=citySkyPalette(12);
 
 const weatherFlash = new THREE.PointLight(0xdce8ff, 0, 420, 1.4);
@@ -1714,8 +1716,8 @@ function updateDayNight(hour: number, minute: number, weather: WeatherState = {}
   for(const material of windowMaterials)material.color.setScalar(.72+night*.28);}
   if(libertyView?.active){
    (scene.fog as THREE.Fog).near=3000;(scene.fog as THREE.Fog).far=11000;
-   hemi.intensity=1.45+daylight*.27;sunFill.intensity=(.48-daylight*.02)*(1-cloud*.25);
-   libertyView.setNight(night);
+   libertyEnvironment?.update(t,cloud);moon.intensity=0;
+   libertyView.setHour(t,cloud);
   }
 
   // Fixed warm windows stay emissive at all hours and never become dynamic lights.

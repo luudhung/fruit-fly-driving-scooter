@@ -1,0 +1,109 @@
+# Liberty City integration — active work, 2026-12-13
+
+The user's goal is to finish the full living, source-faithful city and deploy it.
+This is a tested integration checkpoint, **not a completed procedural rebuild or
+a production release**. Do not reset/reseed the production world to test it.
+
+## Deployment contains only the current new map
+
+`npm run build` now defaults to GTA-only, both locally and on Vercel. The build
+copies only the release named by `public/maps/liberty-city/manifest.json`, checks
+all dependency lengths and SHA-256 fingerprints, and audits the final output.
+Old map directories, extra map files and reference-city entry pages fail the
+production audit. `npm run build:reference` is the explicit local source-reference
+build; Vercel always remains GTA-only. No source map history is deleted.
+
+Current release: `5f8bb748e5c8642b`, 492 dependencies, 180,973,608 bytes. See
+`validation/liberty-integration/deployment-map-inventory.json`. This is a map
+payload figure, not a claim of GPU-memory reduction or completed geometry work.
+
+## Source-verified entrance access
+
+Entrance candidates are no longer assumed safe because they are near a road.
+The offline source audit checks ground across the full actor width and a swept
+body volume against detailed original geometry. Its latest proof covers 2,769
+door/mode cases and 10,780 candidate legs; 4,328 legs were accepted. Known blocked
+doors remain blocked, unknown dynamic points retain nearest-anchor behavior,
+and original navigation edges are not fabricated or widened.
+
+The browser verifies fingerprints of the navigation, road, BVH and driving-mask
+inputs before trusting compiled access. The bounded 48-pair browser audit passed
+(47 previously routable, 48 after access selection). This is **not** an assertion
+that every source door, road or sidewalk is now connected. The full game still
+reports unreachable journeys needing further source inspection.
+
+Evidence: `source-entrance-clearance.json`, `anchor-access.json` and
+`browser-anchor-routing.json` under `validation/liberty-integration/`.
+
+## Durable progress fixes
+
+Repeated field names in long route arrays pushed browser save deltas above the
+existing 12 MiB decoded limit. The opt-in `flat-route-records-v1` representation
+stores shared field names once, preserves exact values/optional fields, and does
+not trim resident brains, money or history. The client sends it only after the
+server advertises support. The 13:00 synthetic 1,050-resident diagnosis reduced
+the same delta from 13,171,900 to 8,779,874 bytes without raising the limit.
+
+The real game/LocalCityHost preview test received four checkpoint acknowledgments
+with zero console errors or warnings. Its API was intercepted locally: no private
+world, lease or production save was read. The separate real local workerd/SQLite
+test accepted a 3,794,108-byte route delta, treated a duplicate idempotently,
+rejected an unsafe patch, then cold-restarted and retained identical canonical
+brain-identity, finance and route signatures for all 1,050 synthetic residents.
+Object property insertion order is deliberately excluded from these signatures;
+waypoint order, keys and all numeric values remain included.
+
+Evidence: `full-game/report.json`, `checkpoint-diagnosis.json` and
+`cloudflare-local-save.json` under `validation/liberty-integration/`. No resident
+records or credentials are included in these reports. Local SQLite fixtures and
+temporary resume credentials stay under ignored `work/`.
+
+### Rollout order and rollback constraint
+
+1. Deploy the Cloudflare decoder and feature advertisement first, after checking
+   the intended account/Worker and preserving configured variables/bindings.
+2. Verify a canary save/resume before deploying the new frontend.
+3. Deploy the audited current-map frontend; verify its published manifest and
+   that obsolete map URLs do not serve old map payloads in the new deployment.
+
+Old clients still use their existing opcodes. However, after a new opcode has
+entered the durable journal, rolling back the server to a pre-decoder version
+would make that journal unreadable. Keep the decoder during rollback, or first
+materialize and verify a compatible base. Storage does not roll back with code.
+No production command has been run at this checkpoint.
+
+Wrangler is now a pinned local development dependency (4.173.1); Worker scripts
+use that version. Production configuration, compatibility date and DO migrations
+are unchanged. Worker deployment dry-run and the default web build passed.
+
+## Regression status
+
+The focused integration/runtime/recipe suites passed 208 checks. The broad runs
+were **not green**: city 1,026/1,036 and unit 409/416 initially passed. Eleven
+failures were stale test boundaries (missing existing profile/observer imports
+or the viewer's imported-map variable); their dedicated reruns now pass without
+weakening behavior assertions. Six remaining reference-city failures reproduce
+on the untouched original checkout at `5dbb531`: one motorway-sign obstruction,
+two aircraft-retirement assertions, one old island itinerary, and two old F1
+arrival/immigration tests. They are recorded rather than hidden or reported as
+successful. The code/timing for these reference systems was not changed here.
+See `validation/liberty-integration/checks.json` for the individual run results.
+
+## Remaining before the entire user goal is complete
+
+- Reduce actual source geometry/render cost substantially while preserving the
+  original geography, alleys, courtyards, silhouettes and distant detail. Writing
+  geometry in code alone does not reduce triangle count. The current map still
+  includes detailed source meshes; compression is not the requested end goal.
+- Complete authoritative source-native facilities, homes and journey migration
+  with identity/job/finance/history preservation. Current building-use metadata
+  and renderer projection are not a completed simulation-geography migration.
+- Finish finite session tourism and real airport stair/apron/terminal transfers;
+  wire it into the main game, including actual taxi boarding/alighting. The
+  3,000-citywide prototype is not activated in this main-game build.
+- Review remaining roads, metro/rail alignments, airport/runway clearance and
+  pedestrian routes across the map, then validate real gameplay.
+- Run full populated gameplay performance tests. The attached Mac browser test
+  is not a physical-iPad test or evidence of 70 FPS on the user's iPad.
+- Deploy and verify the actual public game after the remaining integration is
+  ready. Do not describe this checkpoint as already deployed.

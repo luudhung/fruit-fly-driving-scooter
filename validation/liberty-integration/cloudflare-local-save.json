@@ -1,0 +1,31 @@
+{
+  "status": "passed-local-workerd-save-and-cold-restart",
+  "runtime": "real-local-workerd-and-SQLite",
+  "productionTouched": false,
+  "initial": {
+    "population": 1050,
+    "brainIds": "8d51e9081d18ce3dbfc9685a84f401a9c1158790143550901e847678615b936a",
+    "finances": "3308cc381847ad163e287a6c74e4eddd45005c224972fae913f3ea5c6d7174af",
+    "routes": "43e41d5c3eb0899b3b000bd9e1f44af72bd9fe847e1f6f8a450018351998db49",
+    "age": 0
+  },
+  "patchBytes": 3794108,
+  "acceptedSequence": 1,
+  "duplicateIdempotent": true,
+  "invalidPatchRejected": true,
+  "expected": {
+    "population": 1050,
+    "brainIds": "8d51e9081d18ce3dbfc9685a84f401a9c1158790143550901e847678615b936a",
+    "finances": "1da2eebb7d76764613038b867e6fa52280e17c29c96d0153acc42cf1b6ea9690",
+    "routes": "660f6ab7a61b9a73550e67c7089eddf2c2231bd6e0f721f471a42d97c2162d72",
+    "age": 120
+  },
+  "coldRestartExact": true,
+  "final": {
+    "population": 1050,
+    "brainIds": "8d51e9081d18ce3dbfc9685a84f401a9c1158790143550901e847678615b936a",
+    "finances": "1da2eebb7d76764613038b867e6fa52280e17c29c96d0153acc42cf1b6ea9690",
+    "routes": "660f6ab7a61b9a73550e67c7089eddf2c2231bd6e0f721f471a42d97c2162d72",
+    "age": 120
+  }
+}

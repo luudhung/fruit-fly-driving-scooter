@@ -1,3 +1,4 @@
+import {libertyObserverSnapshot}from '../worker/liberty-observer.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,7 +20,7 @@ function fixture(options={}){
   if(path==='claim'){
    if(options.quotaClaim)return Response.json({error:'cloudflare_free_duration_exhausted',retryAt:options.quotaClaim},{status:503});
    assert.equal(JSON.parse(init.body).clientMapVersion,initial.mapVersion);
-   const result=options.updateRequired?{granted:false,updateRequired:true,mapVersion:initial.mapVersion+1}:{granted:true,lease,state:structuredClone(initial)};
+   const result=options.updateRequired?{granted:false,updateRequired:true,mapVersion:initial.mapVersion+1}:{granted:true,lease,deltaFeatures:options.deltaFeatures||[],state:structuredClone(initial)};
    if(!options.streamClaim)return Response.json(result);
    const bytes=new TextEncoder().encode(JSON.stringify(result));let offset=0,control,aborted=false;
    const stream=new ReadableStream({start(c){control=c;},async pull(c){
@@ -57,7 +58,7 @@ function fixture(options={}){
   return Response.json({ok:true,sequence,commands:[]});
  };
  const self={};
- const deps={restoreState:s=>{state=structuredClone(s);state.restoredLocally=true;},getRawState:()=>state,
+ const deps={setCityProfile:()=>{},libertyObserverSnapshot,restoreState:s=>{state=structuredClone(s);state.restoredLocally=true;},getRawState:()=>state,
   getState:()=>({...options.observer,simulationAgeSeconds:state.simulationAgeSeconds,flies:structuredClone(state.flies)}),
   tick:async({gameSeconds})=>{ticks.push(gameSeconds);if(options.holdCatchup&&ticks.length===1)await deferredTick;state.simulationAgeSeconds+=gameSeconds;},setNeuralSyncEnabled:()=>{},countries:{requestConflict:()=>({accepted:true})},
   compactCheckpointObserver,encodeCheckpointObserver,LOCAL_HOST_TTL_MS,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,jsonValueStream,
@@ -77,6 +78,8 @@ function fixture(options={}){
   start:()=>self.onmessage({data:{type:'start',api:'https://city.test',selectedId:null}}),release:()=>self.onmessage({data:{type:'release'}})};
 }
 async function until(check){for(let i=0;i<100&&!check();i++)await new Promise(resolve=>setImmediate(resolve));assert.ok(check(),'asynchronous worker operation did not finish');}
+
+test('compact route opcodes are sent only after the server advertises support',async()=>{for(const enabled of[false,true]){const t=fixture(enabled?{deltaFeatures:['flat-route-records-v1']}:{});await t.start();t.state.simulationAgeSeconds+=120;t.state.flies[0].routeWaypoints=Array.from({length:144},(_,i)=>({x:i*1.37,y:1.1,z:i*.77,mode:'walk',stage:'sidewalk'}));assert.equal(await t.save(),true);const packet=JSON.stringify(t.packets[0].payload.patch);assert.equal(packet.includes('[3,'),enabled);assert.deepEqual(t.remote.actors['FLY-A'].routeWaypoints,t.state.flies[0].routeWaypoints);assert.equal(t.remote.actors['FLY-A'].brain.id,'BRAIN-A');}});
 
 test('progress saves have their own five-real-second timer and do not wait for a slow heartbeat',async()=>{
  const t=fixture({holdHeartbeat:true});await t.start();

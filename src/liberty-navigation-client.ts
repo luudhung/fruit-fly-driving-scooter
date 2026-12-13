@@ -9,6 +9,7 @@ type WorkerPort={postMessage:(message:unknown)=>void;terminate:()=>void;onmessag
 export class LibertyNavigationClient {
  private readonly port:WorkerPort;
  private readonly cache=new Map<string,Path>();
+ private cachedPoints=0;
  private readonly pending=new Map<string,number>();
  private readonly requests=new Map<number,string>();
  private sequence=0;
@@ -21,9 +22,10 @@ export class LibertyNavigationClient {
  private loadTimer:ReturnType<typeof setTimeout>|null=null;
  private readonly routeTimers=new Map<number,ReturnType<typeof setTimeout>>();
  private readonly picks=new Map<number,{resolve:(point:LibertyStreetPoint|null)=>void;timer:ReturnType<typeof setTimeout>}>();
- private readonly options:{loadTimeoutMs?:number;routeTimeoutMs?:number;worldScale?:number};
- constructor(port?:WorkerPort,options:{loadTimeoutMs?:number;routeTimeoutMs?:number;worldScale?:number}={}){
+ private readonly options:{loadTimeoutMs?:number;routeTimeoutMs?:number;worldScale?:number;maxCachedRoutes?:number;maxCachedPoints?:number};
+ constructor(port?:WorkerPort,options:{loadTimeoutMs?:number;routeTimeoutMs?:number;worldScale?:number;maxCachedRoutes?:number;maxCachedPoints?:number}={}){
   if(!Number.isFinite(options.worldScale??1)||(options.worldScale??1)<=0)throw Error('Invalid Liberty world scale');
+  for(const[value,maximum]of[[options.maxCachedRoutes??512,8192],[options.maxCachedPoints??200000,500000]])if(!Number.isSafeInteger(value)||value<1||value>maximum)throw Error('Invalid imported route cache budget');
   this.options=options;
   this.port=port??new Worker(new URL('./liberty-navigation-worker.ts',import.meta.url),{type:'module'}) as unknown as WorkerPort;
   this.ready=new Promise<void>((resolve,reject)=>{this.resolveReady=resolve;this.rejectReady=reject;});
@@ -45,8 +47,8 @@ export class LibertyNavigationClient {
     this.requests.delete(data.requestId);this.pending.delete(key);
     const scale=this.options.worldScale??1;
     const path=Array.isArray(data.path)&&data.path.every(p=>[p.x,p.y,p.z].every(Number.isFinite))?data.path.map(p=>({...p,x:p.x*scale,y:p.y*scale,z:p.z*scale})):[];
-    if(this.cache.size>=512)this.cache.delete(this.cache.keys().next().value!);
-    this.cache.set(key,path);
+    while(this.cache.size&&((this.cache.size>=(this.options.maxCachedRoutes??512))||this.cachedPoints+path.length>(this.options.maxCachedPoints??200000))){const oldest=this.cache.keys().next().value!;this.cachedPoints-=this.cache.get(oldest)!.length;this.cache.delete(oldest);}
+    if(path.length<=(this.options.maxCachedPoints??200000)){this.cache.set(key,path);this.cachedPoints+=path.length;}
    }
   };
   this.port.onerror=event=>this.fail(Error(event.message));
@@ -54,10 +56,10 @@ export class LibertyNavigationClient {
  private clearTimers(){if(this.loadTimer!==null)clearTimeout(this.loadTimer);this.loadTimer=null;for(const timer of this.routeTimers.values())clearTimeout(timer);this.routeTimers.clear();for(const pick of this.picks.values()){clearTimeout(pick.timer);pick.resolve(null);}this.picks.clear();}
  private fail(error:Error){
   if(this.failure||this.disposed)return;
-  this.failure=error;this.clearTimers();this.pending.clear();this.requests.clear();this.cache.clear();
+  this.failure=error;this.clearTimers();this.pending.clear();this.requests.clear();this.cache.clear();this.cachedPoints=0;
   this.port.onmessage=null;this.port.onerror=null;this.port.terminate();this.rejectReady(error);
  }
- async load(source:{url:string;surfaces?:import('./liberty-route-surfaces.ts').LibertyRoutingSurfaces}|{graph:unknown;surfaces?:import('./liberty-route-surfaces.ts').LibertyRoutingSurfaces}){
+ async load(source:({url:string}|{graph:unknown})&{anchorAccessURL?:string;repairsURL?:string;surfaces?:import('./liberty-route-surfaces.ts').LibertyRoutingSurfaces}){
   if(this.disposed)throw Error('Imported navigation disposed');if(this.failure)throw this.failure;
   if(this.loading){await this.ready;return;}this.loading=true;
   this.loadTimer=setTimeout(()=>this.fail(Error('Imported navigation load timed out')),this.options.loadTimeoutMs??60000);
@@ -87,8 +89,8 @@ export class LibertyNavigationClient {
    try{this.port.postMessage({type:'nearest',requestId,point:{x:point.x/scale,z:point.z/scale,...(Number.isFinite(point.y)?{y:point.y!/scale}:{})},mode,maxDistance:Math.min(maxDistance/scale,200)});}catch{clearTimeout(timer);this.picks.delete(requestId);resolve(null);}
   });
  }
- routeStatus(from:LibertyPoint,to:LibertyPoint,mode:Mode='walk'){
-  const key=mode+':'+[from.x,from.y,from.z,to.x,to.y,to.z].map(n=>Math.round(n*100)).join(',');
+ routeStatus(from:LibertyPoint,to:LibertyPoint,mode:Mode='walk',lanes=false){
+  const key=(lanes?'lanes:':'')+mode+':'+[from.x,from.y,from.z,to.x,to.y,to.z].map(n=>Math.round(n*100)).join(',');
   return this.failure?'failed':this.cache.has(key)?this.cache.get(key)!.length?'ready':'unreachable':this.pending.has(key)?'pending':'unrequested';
  }
  dispose(){if(this.disposed)return;this.clearTimers();this.rejectReady(Error('Imported navigation disposed'));this.disposed=true;this.port.onmessage=null;this.port.onerror=null;this.port.terminate();this.pending.clear();this.requests.clear();this.cache.clear();}

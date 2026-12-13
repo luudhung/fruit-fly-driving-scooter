@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {batchStaticBoxes} from './static-box-batches.ts';
+import {LibertyCulledSurface} from './liberty-spatial-geometry.ts';
 import {createMetroSchedule,sampleMetroPolyline,type MetroPath} from '../worker/liberty-metro.mjs';
 import {METRO_CARRIAGES} from './metro-renderer.ts';
 import type {LibertyCityServices,MetroPoint} from './liberty-city-services.ts';
@@ -24,6 +25,7 @@ export class LibertyMetroRenderer{
  private night=0;
  readonly lifts:Array<{stationId:string;name:string;x:number;z:number;levels:number[];radius:number}>=[];
  private readonly cabins:Array<{mesh:THREE.Group;lift:number}>=[];
+ private readonly culledSurfaces:LibertyCulledSurface[]=[];
  private constructor(private readonly scene:THREE.Scene,readonly services:LibertyCityServices,private readonly scale:number){
   this.root.name='Liberty metro trains';this.root.scale.setScalar(scale);scene.add(this.root);this.schedules=services.metro.lines.map(l=>createMetroSchedule(l));
  }
@@ -90,7 +92,10 @@ export class LibertyMetroRenderer{
     if(length>2*trim){box(1.5,.15,length-2*trim,{x:(station.x+q.x)/2,y:top-.075,z:(station.z+q.z)/2},platform,Math.atan2(dx,dz),true);}
    }
   }
-  if(decks.length)staticRoot.add(new THREE.Mesh(mergeGeometries(decks)!,deck));if(rails.length)staticRoot.add(new THREE.Mesh(mergeGeometries(rails)!,rail));
+  // Keep exact rail/deck triangles and shared vertex attributes, but cull
+  // neighborhoods independently instead of drawing the whole network in each
+  // view. The permanent full collision surface below is unchanged.
+  for(const[parts,material,label]of[[decks,deck,'deck'],[rails,rail,'rails']] as const){if(!parts.length)continue;const geometry=mergeGeometries(parts)!,surface=new LibertyCulledSurface(geometry,material);surface.mesh.name=`Metro ${label}`;staticRoot.add(surface.mesh);this.culledSurfaces.push(surface);geometry.dispose();}
   batchStaticBoxes(staticRoot,180);
   for(const g of collision)g.deleteAttribute('uv');
   const collisionMesh=new THREE.Mesh(mergeGeometries(collision)!,new THREE.MeshBasicMaterial());collisionMesh.name='collision:liberty-metro';collisionMesh.userData.libertyCollision=true;collisionMesh.visible=false;staticRoot.add(collisionMesh);
@@ -112,6 +117,7 @@ export class LibertyMetroRenderer{
  }
  setNight(value:number){this.night=value;}
  update(camera:THREE.Camera,seconds:number){
+  for(const surface of this.culledSurfaces)surface.update(camera);
   let visible=0;const d=this.dummy;
   for(const train of this.trains){const pose=train.schedule.state(seconds,train.slot),show=Math.hypot(camera.position.x-pose.x*this.scale,camera.position.z-pose.z*this.scale)<1100;
    for(const mesh of [train.body,train.stripe,train.windows])mesh.visible=show;if(!show)continue;visible++;

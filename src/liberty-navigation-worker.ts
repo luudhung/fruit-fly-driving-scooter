@@ -1,21 +1,32 @@
 import{loadLibertyRouteSurfaces}from'./liberty-route-surfaces.ts';
+import{readLibertyCompactResponse}from'./liberty-compact-assets.ts';
 import{createLibertyDrivingPath}from'./liberty-driving-path.ts';
+import{LibertyRoadRepairs}from'./liberty-road-repairs.ts';
+import{createLibertyAnchorAccess,type LibertyAnchorAccessData}from'../worker/liberty-anchor-access.mjs';
 let roadFloor:Awaited<ReturnType<typeof loadLibertyRouteSurfaces>>|null=null,worldScale=1;
-import {createLibertyNavigation,type LibertyPoint,type LibertyGraph,type LibertySurface} from '../worker/liberty-world.mjs';
+import {unpackLibertyGraph,createLibertyNavigation,type LibertyPoint,type LibertyGraph,type LibertySurface} from '../worker/liberty-world.mjs';
 let navigation:ReturnType<typeof createLibertyNavigation>|null=null;
 const port=self as unknown as {onmessage:((event:{data:any})=>void)|null;postMessage:(data:unknown)=>void};
 port.onmessage=async({data})=>{
  try{
   if(data.type==='load'){
-   let source=data.graph;const floorReady=data.surfaces?loadLibertyRouteSurfaces(data.surfaces):null;worldScale=data.surfaces?.worldScale||1;
+   let source=data.graph,navigationHash:string|null=null;const repairs=data.repairsURL?new LibertyRoadRepairs(JSON.parse(new TextDecoder().decode(await readLibertyCompactResponse(await fetch(data.repairsURL),{maxStoredBytes:2*1024*1024,maxDecodedBytes:2*1024*1024})))):null;
+   const accessReady=data.anchorAccessURL?readLibertyCompactResponse(await fetch(data.anchorAccessURL),{maxStoredBytes:4*1024*1024,maxDecodedBytes:4*1024*1024}).then(b=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b)) as LibertyAnchorAccessData):null;void accessReady?.catch(()=>{});
+   const floorReady=data.surfaces?loadLibertyRouteSurfaces({...data.surfaces,...(repairs?{repairs:repairs.data}:{})}):null;worldScale=data.surfaces?.worldScale||1;
    if(data.url){
     const url=new URL(data.url);if(!['https:','http:'].includes(url.protocol))throw Error('Unsupported navigation URL');
-    const response=await fetch(url);if(!response.ok)throw Error(`Navigation HTTP ${response.status}`);
-    const limit=24*1024*1024;if(Number(response.headers.get('content-length'))>limit)throw Error('Navigation exceeds memory budget');
-    const text=await response.text();if(text.length>limit)throw Error('Navigation exceeds memory budget');source=JSON.parse(text);
+    const response=await fetch(url),limit=24*1024*1024;
+    const bytes=await readLibertyCompactResponse(response,{maxStoredBytes:limit,maxDecodedBytes:limit});
+    if(accessReady)navigationHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+    source=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
    }
-   navigation=createLibertyNavigation(source as LibertyGraph|LibertySurface,{maxExpansions:250000,maxCachedRoutes:256});
-   if(floorReady)roadFloor=await floorReady;port.postMessage({type:'ready'});
+   if(repairs)source=repairs.apply(source as LibertyGraph);
+   if(floorReady)roadFloor=await floorReady;
+   const accessData=await accessReady;
+   if(accessData&&(!navigationHash||!roadFloor||accessData.fingerprints.navigation!==navigationHash||(['roads','bvh','mask'] as const).some(k=>accessData.fingerprints[k]!==roadFloor!.fingerprints[k])))throw Error('Source anchor access fingerprints do not match navigation/floors');
+   const access=accessData?createLibertyAnchorAccess(accessData,unpackLibertyGraph(source as LibertyGraph)):null;
+   navigation=createLibertyNavigation(source as LibertyGraph|LibertySurface,{maxExpansions:250000,maxCachedRoutes:256,...(access?{anchorAllowed:access.allowed}:{})});
+   port.postMessage({type:'ready'});
   }else if(data.type==='nearest'){
    const point=navigation?.nearest(data.point,data.mode,Math.max(1,Math.min(200,Number(data.maxDistance)||30)))||null;
    port.postMessage({type:'nearest',requestId:data.requestId,point});

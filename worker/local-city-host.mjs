@@ -7,7 +7,7 @@ import {saveLocalRecoveryDraft} from './local-host-recovery.mjs';
 import {compactCheckpointObserver,encodeCheckpointObserver} from './local-observer.mjs';
 import {readJsonStream,jsonValueStream} from './json-stream.mjs';
 setNeuralSyncEnabled(false);
-let observerProfile='default';
+let observerProfile='default',flatRouteRecords=false;
 let api='',session=null,running=false,busy=false,selectedId=null,checkpointBusy=false,controlBusy=false,lastSave=0,lastTick=0,stopping=false;
 let baseline=null,pendingCheckpoint=null,latestPublished=null;
 let recovery=null,quotaRetryAt=0,draftBusy=false;
@@ -122,7 +122,7 @@ async function save(release=false){
    if(!pendingCheckpoint){
     const document=structuredClone(projectLocalDocument(getRawState()));
     const sequence=owner.sequence+1;
-    const payload={token:owner.token,epoch:owner.epoch,sequence,baseSequence:owner.sequence,release,observer:compactCheckpointObserver(latestPublished),acknowledgedCommands:[...processedCommands],patch:diffLocalDocument(baseline,document)};
+    const payload={token:owner.token,epoch:owner.epoch,sequence,baseSequence:owner.sequence,release,observer:compactCheckpointObserver(latestPublished),acknowledgedCommands:[...processedCommands],patch:diffLocalDocument(baseline,document,{flatRouteRecords})};
     const packed=await packCheckpoint(payload);
     if(session!==owner||!running&&!release)return false;
     pendingCheckpoint={document,sequence,packed,release};
@@ -157,6 +157,7 @@ async function start(resume=null){
    if(result.updateRequired){send('update-required',{mapVersion:result.mapVersion,clientMapVersion:MAP_VERSION,recovery});return;}
    send('observer');return;
   }
+  flatRouteRecords=Array.isArray(result.deltaFeatures)&&result.deltaFeatures.includes('flat-route-records-v1');
   session=result.lease;quotaRetryAt=0;processedCommands.clear();pendingCheckpoint=null;
   recovery=null;
   // Capture the agreed server base before restoration adds local runtime data.

@@ -34,7 +34,7 @@ export function mergeLocalHostCheckpoint(current,incoming,lease,now){
  * encoded in bounded chunks too, rather than hidden inside one giant header. */
 export function localHostClaimStream(state,lease){
  const {flies,locations,...world}=state;
- return jsonValueStream({granted:true,lease,state:{...world,flies:flies.filter(f=>f.alive)}});
+ return jsonValueStream({granted:true,deltaFeatures:['flat-route-records-v1'],lease,state:{...world,flies:flies.filter(f=>f.alive)}});
 }
 /** Encode the accepted private step in bounded JSON chunks. Adapters holding a
  * mutable document keep their mutation lock until its encoding has completed. */

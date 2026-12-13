@@ -71,6 +71,7 @@ function viewer(options:Record<string,any>={}){
  let lastLiveConnection=snapshot?{state:'authoritative',label:'1 ALIVE · CITY LIVE',title:'City status'}:null;
  const connection={dataset:{state:snapshot?'authoritative':'connecting'},title:'City status'},connectionLabel={textContent:''};
  const localCity={active:Boolean(options.localActive),syncing:Boolean(options.savePending),preparing:Boolean(options.localPreparing),updateRequired:options.updateRequired||null,select:()=>{},start:()=>{}};
+ const importedMapRequested=Boolean(options.liberty);
  const apiBase='https://city.test',document={hidden:false},navigator={onLine:true},events={textContent:''};
  const Date={now:()=>now,parse:deps.parseDate};const console={error:()=>{}};
  const residentDirectory={count:1,offline:()=>{offlineCalls++;}};
@@ -122,6 +123,12 @@ test('render and local cache failures do not become civilization network failure
  const v=viewer({payload:snapshot,renderError:true,cacheError:true});await v.fetchSnapshot();
  assert.equal(v.connectionHealth.view(1000).failures,0);assert.equal(v.connection.dataset.state,'authoritative');
  assert.match(v.connectionLabel.textContent,/VISUAL DEGRADED/);assert.match(v.connection.title,/Last live response 0s ago/);
+});
+
+test('the Liberty observer asks for its source-city profile while retaining resident selection',async()=>{
+ const urls:string[]=[];const v=viewer({liberty:true,urls,payload:snapshot});await v.fetchSnapshot();
+ assert.equal(v.calls,1);assert.match(urls[0],/transport=compact&profile=liberty&selected=FLY%20%2FA/);
+ assert.equal(v.connection.dataset.state,'authoritative');
 });
 
 

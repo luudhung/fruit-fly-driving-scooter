@@ -9,6 +9,16 @@ test('five-second changes preserve private brain arrays and send only changed fi
  assert.ok(JSON.stringify(patch).length<500);assert.ok(!('locations'in next.world));
  assert.equal(a.actors.A.x,0);assert.equal(a.world.simulationAgeSeconds,100);
 });
+test('negotiated route records preserve every exact coordinate, optional field, receipt and brain identity',()=>{
+ const a=projectLocalDocument(state()),b=structuredClone(a);b.actors.A.money=7;b.actors.A.routeWaypoints=Array.from({length:144},(_,i)=>({x:i*1.371234567890123,y:i%3?1.1:5.45454545454545,z:-(i+1)*.73123456789,mode:i%4?'walk':'car',stage:i%4?'sidewalk':'road',...(i%7===0?{at:10000+i*120,heading:0,arriving:false,target:null}:{})}));
+ const old=diffLocalDocument(a,b),packed=diffLocalDocument(a,b,{flatRouteRecords:true}),wire=JSON.parse(JSON.stringify(packed));assert.ok(JSON.stringify(packed).length<JSON.stringify(old).length*.8);assert.ok(JSON.stringify(packed).includes('[3,'));
+ const next=applyLocalDelta(a,wire);assert.deepEqual(next,b);assert.equal(next.actors.A.brain,a.actors.A.brain);assert.equal(next.actors.A.money,7);assert.equal(a.actors.A.money,10);assert.deepEqual(JSON.parse(JSON.stringify(viewLocalDelta(a,wire))),b);const committed=structuredClone(a);viewLocalDelta(committed,wire);commitLocalDelta(committed,wire);assert.deepEqual(committed,b);
+ // Reapplying the same unacknowledged packet must not reuse mutable decoded
+ // records from the first result after it has advanced in memory.
+ next.actors.A.routeWaypoints[0].x=999;assert.deepEqual(applyLocalDelta(a,wire),b);
+});
+test('route compaction is opt-in and never packs private brain/history documents',()=>{const a=projectLocalDocument(state()),b=structuredClone(a),points=Array.from({length:100},(_,i)=>({x:i,y:1,z:i,mode:'walk',stage:'sidewalk'}));b.actors.A.routeWaypoints=points;b.actors.A.brain.memory={episodes:points};const ordinary=JSON.stringify(diffLocalDocument(a,b));assert.ok(!ordinary.includes('[3,'));const packed=diffLocalDocument(a,b,{flatRouteRecords:true});assert.deepEqual(applyLocalDelta(a,packed),b);const actorPatch=packed[1].find(([k])=>k==='actors')[1][1].find(([k])=>k==='A')[1],brainPatch=actorPatch[1].find(([k])=>k==='brain')[1];assert.ok(!JSON.stringify(brainPatch).includes('[3,'));});
+test('malformed compact records cannot pollute prototypes, exceed bounds or partially update an earlier field',()=>{const a=projectLocalDocument(state()),before=structuredClone(a),wrap=p=>[1,[['world',[1,[['simulationAgeSeconds',[0,200]]],[]]],['actors',[1,[['A',[1,[['routeWaypoints',p]],[]]]],[]]]],[]];for(const p of[[3,['__proto__'],[[1,'bad']]],[3,['x','x'],[[3,1,2]]],[3,['x'],[[2,1]]],[3,['x'],[[1]]],[3,['x'],[[1,{}]]],[3,['x'],[[1,Infinity]]],[3,['x'],Array(4097).fill([1,1])],[3,Array(17).fill('x'),[]]]){assert.throws(()=>viewLocalDelta(a,wrap(p)));assert.throws(()=>applyLocalDelta(a,wrap(p)));assert.deepEqual(a,before);}assert.equal({}.polluted,undefined);});
 test('births, deaths, null values, field deletion and changed arrays survive JSON transport',()=>{
  const a=projectLocalDocument(state()),b=structuredClone(a);b.actors.A.alive=false;b.actors.A.health=0;b.actors.A.partner=null;delete b.actors.A.money;
  b.actors.C={id:'C',alive:true,x:3,z:4,health:100,brain:{id:'BC',parents:['B']}};b.world.events=[{id:'death-A'}];

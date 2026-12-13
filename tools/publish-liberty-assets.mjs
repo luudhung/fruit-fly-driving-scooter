@@ -3,43 +3,51 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {parseLibertyManifest} from '../src/liberty-map-manifest.ts';
+import {decodeLibertyCompactAsset,readLibertyCompactHeader} from '../src/liberty-compact-assets.ts';
 
 /** Publish only browser dependencies, never the downloaded scene, raw navigation,
  * diagnostic assets, or any saved city state. Old city assets are untouched. */
 export async function publishLibertyAssets(source,destination){
  source=path.resolve(source);destination=path.resolve(destination);
  const manifest=parseLibertyManifest(JSON.parse(await fs.readFile(path.join(source,'manifest.json'),'utf8')));
- const files=new Set();
+ const files=new Set(),assetMetadata=new Map(),validated=new Set(),compactHeaders=new Map();
  const add=(relative,base='')=>{
   if(typeof relative!=='string'||/^[a-z]+:/i.test(relative)||relative.startsWith('/'))throw Error('Expected a local map dependency');
   const resolved=path.resolve(source,base,relative);
   if(!resolved.startsWith(source+path.sep))throw Error('Map dependency escapes export directory');
   const key=path.relative(source,resolved).split(path.sep).join('/');files.add(key);return key;
  };
- if(manifest.overview)add(manifest.overview.url);
- if(manifest.roads)add(manifest.roads.url);
- if(manifest.roads?.drivingMask)add(manifest.roads.drivingMask.url);
- if(manifest.greenery)add(manifest.greenery.url);
- if(manifest.roads?.bvh)add(manifest.roads.bvh.url);
- if(manifest.greenery?.bvh)add(manifest.greenery.bvh.url);
- if(manifest.markings)add(manifest.markings.url);
- if(manifest.authoredMarkings)add(manifest.authoredMarkings.url);
- if(manifest.services)add(manifest.services.url);
- if(manifest.cartography)add(manifest.cartography.url);
- for(const tile of manifest.tiles)add(tile.url);
+ const addAsset=asset=>{if(!asset)return;const key=add(asset.url),records=assetMetadata.get(key)||[];records.push(asset);assetMetadata.set(key,records);};
+ for(const asset of [manifest.anchorAccess,manifest.roadRepairs,manifest.buildingUses,manifest.tunnels,manifest.facadeRecipes,manifest.overview,manifest.roads,manifest.roads?.drivingMask,manifest.greenery,manifest.roads?.bvh,manifest.greenery?.bvh,manifest.markings,manifest.authoredMarkings,manifest.services,manifest.cartography,...manifest.tiles])addAsset(asset);
  const metadata=typeof manifest.navigation==='string'?manifest.navigation:manifest.navigation?.url;
- if(typeof metadata==='string')add(metadata);
+ if(typeof metadata==='string'){if(typeof manifest.navigation==='object')addAsset(manifest.navigation);else add(metadata);}
  if(typeof manifest.entrances==='string')add(manifest.entrances);
- for(const relative of [...files])if(relative.endsWith('.glb')){
-  const bytes=await fs.readFile(path.join(source,relative));
-  if(bytes.readUInt32LE(0)!==0x46546c67||bytes.readUInt32LE(8)!==bytes.length)throw Error('Invalid map GLB '+relative);
+ if(typeof manifest.entrancesURL==='string')add(manifest.entrancesURL);
+ // sourceUrl is a provenance key, not a dependency. Only the stored .lcpc file
+ // is published; original-byte fingerprints are independently verified here.
+ const decode=async(relative,stored)=>{
+  const buffer=stored.buffer.slice(stored.byteOffset,stored.byteOffset+stored.byteLength),header=readLibertyCompactHeader(buffer),metadata=assetMetadata.get(relative)||[];
+  if(relative.endsWith('.lcpc')!==!!header)throw Error('Liberty compact extension/header mismatch: '+relative);
+  for(const asset of metadata){
+   if(asset.bytes!==undefined&&asset.bytes!==stored.length)throw Error('Map asset byte count mismatch: '+relative);
+   if(header&&!asset.compact)throw Error('Missing Liberty compact metadata: '+relative);
+   if(asset.compact&&(!header||asset.compact.decodedBytes!==header.decodedBytes||asset.compact.decodedSha256!==header.decodedSha256))throw Error('Liberty compact metadata mismatch: '+relative);
+  }
+  const bytes=Buffer.from(await decodeLibertyCompactAsset(buffer,{compact:metadata.find(a=>a.compact)?.compact}));
+  validated.add(relative);if(header)compactHeaders.set(relative,header);return bytes;
+ };
+ for(const relative of [...files])if(/\.glb(?:\.lcpc)?$/.test(relative)){
+  const bytes=await decode(relative,await fs.readFile(path.join(source,relative)));
+  if(bytes.length<20||bytes.readUInt32LE(0)!==0x46546c67||bytes.readUInt32LE(4)!==2||bytes.readUInt32LE(8)!==bytes.length||bytes.readUInt32LE(16)!==0x4e4f534a||bytes.readUInt32LE(12)>bytes.length-20)throw Error('Invalid map GLB '+relative);
   const json=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
   for(const dependency of [...(json.images||[]),...(json.buffers||[])])if(dependency.uri)add(dependency.uri,path.dirname(relative));
  }
  const records=[];const hash=crypto.createHash('sha256');
  for(const relative of [...files].sort()){
   const bytes=await fs.readFile(path.join(source,relative)),sha256=crypto.createHash('sha256').update(bytes).digest('hex');
-  records.push({path:relative,bytes:bytes.length,sha256});hash.update(relative+'\0'+sha256+'\n');
+  if(!validated.has(relative))await decode(relative,bytes);
+  const compact=compactHeaders.get(relative);
+  records.push({path:relative,bytes:bytes.length,sha256,...(compact?{decodedBytes:compact.decodedBytes,decodedSha256:compact.decodedSha256}:{})});hash.update(relative+'\0'+sha256+'\n');
  }
  const release=hash.digest('hex').slice(0,16),root=path.join(destination,release);
  for(const record of records){
@@ -49,6 +57,11 @@ export async function publishLibertyAssets(source,destination){
   }catch(error){if(error.code!=='ENOENT')throw error;await fs.copyFile(path.join(source,record.path),target);}
  }
  const url=relative=>release+'/'+relative;
+ if(manifest.anchorAccess)manifest.anchorAccess.url=url(manifest.anchorAccess.url);
+ if(manifest.buildingUses)manifest.buildingUses.url=url(manifest.buildingUses.url);
+ if(manifest.roadRepairs)manifest.roadRepairs.url=url(manifest.roadRepairs.url);
+ if(manifest.tunnels)manifest.tunnels.url=url(manifest.tunnels.url);
+ if(manifest.facadeRecipes)manifest.facadeRecipes.url=url(manifest.facadeRecipes.url);
  if(manifest.overview)manifest.overview.url=url(manifest.overview.url);
  if(manifest.roads)manifest.roads.url=url(manifest.roads.url);
  if(manifest.roads?.drivingMask)manifest.roads.drivingMask.url=url(manifest.roads.drivingMask.url);

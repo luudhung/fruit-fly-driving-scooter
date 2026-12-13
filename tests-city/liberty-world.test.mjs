@@ -4,7 +4,7 @@ const node=(id,x,y,z,modes=['walk','car'])=>({id,x,y,z,modes});
 const square=(x,y,z,kind='road')=>[{a:[x,y,z],b:[x+10,y,z],c:[x,y,z+10],kind},{a:[x+10,y,z],b:[x+10,y,z+10],c:[x,y,z+10],kind}];
 
 test('imported diagonal streets route using actual connected geometry and retain bridge elevations',()=>{
- const graph={nodes:[node('A',0,0,0),node('B',10,0,10),node('C',20,5,10),node('D',30,5,20)],edges:[{from:'A',to:'B'},{from:'B',to:'C'},{from:'C',to:'D'}]},nav=createLibertyNavigation(graph,{anchorDistance:2});
+ const graph={nodes:[node('A',0,0,0),node('B',10,0,10),node('C',20,5,10),node('D',30,5,20)],edges:[{from:'A',to:'B'},{from:'B',to:'C'},{from:'C',to:'D'}]},nav=createLibertyNavigation(graph,{anchorDistance:2,clearSegment:()=>true});
  const route=nav.route({x:0,y:0,z:0},{x:30,y:5,z:20},'car');assert.equal(route.length,4);assert.deepEqual(route.map(p=>[p.x,p.y,p.z]),[[0,0,0],[10,0,10],[20,5,10],[30,5,20]]);
  route[1].x=999;assert.equal(nav.route({x:0,y:0,z:0},{x:30,y:5,z:20},'car')[1].x,10,'route caches never share mutable resident waypoints');
 });
@@ -44,4 +44,18 @@ test('walkers choose the sidewalk over a shorter carriageway and cannot enter a 
 
 test('a map tap can snap to a nearby road without widening normal trip anchors or changing bridge grade',()=>{
  const nav=createLibertyNavigation({nodes:[node('road',0,0,0,['car']),node('bridge',0,20,0,['car']),node('walk',0,0,4,['walk'])],edges:[]},{anchorDistance:5});assert.equal(nav.nearest({x:40,z:0},'car'),null);assert.equal(nav.nearest({x:40,z:0},'car',60)?.id,'bridge');assert.equal(nav.nearest({x:40,y:0,z:0},'car',60)?.id,'road');assert.equal(nav.nearest({x:40,z:0},'walk',60)?.id,'walk');assert.equal(nav.route({x:40,y:0,z:0},{x:0,y:0,z:0},'car').length,0);
+});
+
+test('an isolated nearest source sliver cannot hide a reachable second anchor on either end',()=>{
+ const graph={nodes:[node('sliver-a',0,0,0),node('road-a',1,0,0),node('road-b',99,0,0),node('sliver-b',100,0,0)],edges:[{from:'road-a',to:'road-b'}]},nav=createLibertyNavigation(graph,{anchorDistance:2,clearSegment:()=>true});
+ const route=nav.route({x:0,y:0,z:0},{x:100,y:0,z:0},'car');assert.deepEqual(route.map(p=>p.x),[0,1,99,100]);assert.equal(nav.stats().edges,1);assert.equal(nav.stats().components.car,3);
+});
+test('alternative anchors never bypass a wall, water, another grade or one-way restriction',()=>{
+ const graph={nodes:[node('sliver',0,0,0),node('road',1,0,0),node('end',100,0,0),node('upper',1,12,0)],edges:[{from:'road',to:'end',oneWay:true}]};
+ const wall=createLibertyNavigation(graph,{anchorDistance:2,clearSegment:(a,b)=>!(a.x===0&&b.x===1)});assert.equal(wall.route({x:0,y:0,z:0},{x:100,y:0,z:0},'car').length,0);
+ const nav=createLibertyNavigation(graph,{anchorDistance:2,levelTolerance:2});assert.equal(nav.route({x:1,y:12,z:0},{x:100,y:0,z:0},'car').length,0);assert.equal(nav.route({x:100,y:0,z:0},{x:0,y:0,z:0},'car').length,0);
+});
+test('cached anchor topology still respects a newly blocked access leg and may use a verified alternative',()=>{
+ let blocked=false;const graph={nodes:[node('a',0,0,0),node('alt',1,0,1),node('b',100,0,0)],edges:[{from:'a',to:'b'},{from:'alt',to:'b'}]},nav=createLibertyNavigation(graph,{anchorDistance:3,clearSegment:(a,b)=>!(blocked&&a.x===-1&&b.x===0)}),from={x:-1,y:0,z:0},to={x:100,y:0,z:0};
+ assert.ok(nav.route(from,to,'car').some(p=>p.x===0));blocked=true;const route=nav.route(from,to,'car');assert.ok(route.some(p=>p.x===1&&p.z===1));assert.ok(!route.some(p=>p.x===0));
 });

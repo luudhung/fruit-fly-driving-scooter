@@ -1,0 +1,251 @@
+{
+  "syntheticWorld": true,
+  "exactRoundtrip": "passed-copy-on-write-lazy-and-journal-commit",
+  "compactPatchBytes": 8779874,
+  "beforeBytes": 5315214,
+  "afterBytes": 17033881,
+  "patchBytes": 13171900,
+  "largest": [
+    {
+      "path": "/world/cityVisitors/taxiJobs",
+      "kind": "replace",
+      "bytes": 60407,
+      "length": 4
+    },
+    {
+      "path": "/world/cityVisitors/visitors",
+      "kind": "replace",
+      "bytes": 42059,
+      "length": 10
+    },
+    {
+      "path": "/world/events",
+      "kind": "array-patch",
+      "bytes": 20705
+    },
+    {
+      "path": "/actors/FLY-00097/routeWaypoints",
+      "kind": "replace",
+      "bytes": 17254,
+      "length": 144
+    },
+    {
+      "path": "/actors/FLY-00264/routeWaypoints",
+      "kind": "replace",
+      "bytes": 17254,
+      "length": 144
+    },
+    {
+      "path": "/actors/FLY-00275/routeWaypoints",
+      "kind": "replace",
+      "bytes": 17061,
+      "length": 140
+    },
+    {
+      "path": "/actors/FLY-00954/routeWaypoints",
+      "kind": "replace",
+      "bytes": 17045,
+      "length": 141
+    },
+    {
+      "path": "/actors/FLY-00685/routeWaypoints",
+      "kind": "replace",
+      "bytes": 17018,
+      "length": 144
+    },
+    {
+      "path": "/actors/FLY-00536/routeWaypoints",
+      "kind": "replace",
+      "bytes": 17016,
+      "length": 142
+    },
+    {
+      "path": "/actors/FLY-00594/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16974,
+      "length": 142
+    },
+    {
+      "path": "/actors/FLY-00899/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16914,
+      "length": 142
+    },
+    {
+      "path": "/actors/FLY-00090/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16697,
+      "length": 142
+    },
+    {
+      "path": "/actors/FLY-00145/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16697,
+      "length": 142
+    },
+    {
+      "path": "/actors/FLY-00467/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16697,
+      "length": 142
+    },
+    {
+      "path": "/actors/FLY-00697/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16665,
+      "length": 136
+    },
+    {
+      "path": "/actors/FLY-00901/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16665,
+      "length": 136
+    },
+    {
+      "path": "/actors/FLY-00911/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16650,
+      "length": 136
+    },
+    {
+      "path": "/actors/FLY-00526/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16597,
+      "length": 140
+    },
+    {
+      "path": "/actors/FLY-00910/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16592,
+      "length": 136
+    },
+    {
+      "path": "/actors/FLY-00687/routeWaypoints",
+      "kind": "replace",
+      "bytes": 16559,
+      "length": 134
+    }
+  ],
+  "actorFieldTotals": [
+    [
+      "routeWaypoints",
+      9422765
+    ],
+    [
+      "vision",
+      476573
+    ],
+    [
+      "selfModel",
+      271643
+    ],
+    [
+      "brain/memory/episodes",
+      139675
+    ],
+    [
+      "/world/utilities/householdAccounts",
+      130279
+    ],
+    [
+      "selfModel/seenPeople",
+      80873
+    ],
+    [
+      "ideology",
+      68411
+    ],
+    [
+      "/world/cityVisitors/taxiJobs",
+      60407
+    ],
+    [
+      "movementTrace",
+      50503
+    ],
+    [
+      "/world/cityVisitors/visitors",
+      42059
+    ],
+    [
+      "action",
+      41567
+    ],
+    [
+      "pendingAction",
+      36430
+    ],
+    [
+      "brainDecision",
+      26607
+    ],
+    [
+      "brain/lastDecision",
+      26560
+    ],
+    [
+      "destinationParking",
+      26190
+    ],
+    [
+      "emotionalArousal",
+      23856
+    ],
+    [
+      "stress",
+      22997
+    ],
+    [
+      "emotionalValence",
+      22986
+    ],
+    [
+      "loneliness",
+      22791
+    ],
+    [
+      "brain/memory/locationReward",
+      22559
+    ],
+    [
+      "excitement",
+      22545
+    ],
+    [
+      "travelLastDistance",
+      22460
+    ],
+    [
+      "brain/dynamic/rewardExpectation",
+      22403
+    ],
+    [
+      "money",
+      22402
+    ],
+    [
+      "ageYears",
+      22318
+    ],
+    [
+      "happiness",
+      21898
+    ],
+    [
+      "/world/events",
+      20705
+    ],
+    [
+      "travelGoalId",
+      18587
+    ],
+    [
+      "targetLocationId",
+      17932
+    ],
+    [
+      "brain/dynamic/arousal",
+      17883
+    ]
+  ]
+}

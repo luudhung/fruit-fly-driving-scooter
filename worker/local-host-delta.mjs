@@ -52,7 +52,26 @@ function difference(a,b){
  }
  return equal(a,b)?null:[0,b];
 }
-export function diffLocalDocument(previous,next){return difference(previous,next);}
+const routeFields=new Set(['routeWaypoints','movementTrace']);
+const routeScalar=v=>v===null||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.length<=512;
+function flatRecords(value){
+ if(!Array.isArray(value)||value.length<4||value.length>4096||!value.every(p=>object(p)&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Object.keys(p).length<=16&&Object.values(p).every(routeScalar)))return null;
+ const keys=[...new Set(value.flatMap(p=>Object.keys(p)))];if(keys.length>16||keys.some(k=>unsafe.has(k)))return null;
+ const rows=value.map(p=>{let mask=0;const values=[];for(let i=0;i<keys.length;i++)if(own(p,keys[i])){mask|=1<<i;values.push(p[keys[i]]);}return[mask,...values];});
+ const packed=[3,keys,rows];return JSON.stringify(packed).length+32<JSON.stringify([0,value]).length?packed:null;
+}
+function compactRoutes(patch,path=[]){
+ if(!patch)return patch;if(patch[0]===0)return routeFields.has(path.at(-1))?flatRecords(patch[1])||patch:patch;
+ if(patch[0]===1)return[1,patch[1].map(([k,p])=>[k,compactRoutes(p,[...path,k])]),patch[2]];
+ if(patch[0]===2)return[2,patch[1],patch[2].map(([i,p])=>[i,compactRoutes(p,[...path,i])])];return patch;
+}
+export function diffLocalDocument(previous,next,{flatRouteRecords=false}={}){const patch=difference(previous,next);return flatRouteRecords?compactRoutes(patch):patch;}
+function validateFlatRecords(p){
+ if(p.length!==3||!Array.isArray(p[1])||p[1].length<1||p[1].length>16||p[1].some(k=>typeof k!=='string'||k.length>128)||new Set(p[1]).size!==p[1].length||!Array.isArray(p[2])||p[2].length>4096)throw Error('invalid flat route delta');
+ for(const k of p[1])safe(k);const maximum=(1<<p[1].length)-1;
+ for(const row of p[2]){if(!Array.isArray(row)||!Number.isSafeInteger(row[0])||row[0]<0||row[0]>maximum)throw Error('invalid flat route presence mask');let count=0;for(let mask=row[0];mask;mask&=mask-1)count++;if(row.length!==count+1||!row.slice(1).every(routeScalar))throw Error('invalid flat route values');}
+}
+function decodeFlatRecords(p){return p[2].map(row=>{const record={};let offset=1;for(let i=0;i<p[1].length;i++)if(row[0]&(1<<i))record[p[1][i]]=row[offset++];return record;});}
 /** Match ordinary JSON ownership when an engine hands off shared references.
  * Subsequent network patches are already unaliased JSON. No values are removed. */
 export function unaliasLocalDocument(document){
@@ -68,6 +87,7 @@ export function viewLocalDelta(document,patch){
  function validate(value,p,depth=0){
   if(++nodes>500000||depth>64)throw Error('delta exceeds structural bounds');if(p===null)return;
   if(!Array.isArray(p))throw Error('invalid delta node');if(p[0]===0&&p.length===2)return;
+    if(p[0]===3){validateFlatRecords(p);nodes+=p[2].length;if(nodes>500000)throw Error('delta exceeds structural bounds');return;}
   if(p[0]===2){
    if(p.length!==3||!Array.isArray(value)||!Number.isSafeInteger(p[1])||p[1]<0||p[1]>500000||!Array.isArray(p[2]))throw Error('invalid array delta');
    if(p[2].length>500000-nodes)throw Error('delta exceeds structural bounds');
@@ -79,8 +99,9 @@ export function viewLocalDelta(document,patch){
   const changed=new Set(),deleted=new Set();for(const key of p[2]){if(typeof key!=='string'||deleted.has(key))throw Error('invalid delta key');safe(key);deleted.add(key);}
   for(const entry of p[1]){if(!Array.isArray(entry)||entry.length!==2||typeof entry[0]!=='string'||changed.has(entry[0])||deleted.has(entry[0]))throw Error('invalid delta entry');safe(entry[0]);changed.add(entry[0]);validate(value[entry[0]],entry[1],depth+1);}
  }
+ const flatViews=new WeakMap();
  function view(value,p){
-  if(p===null)return value;if(p[0]===0)return p[1];
+    if(p===null)return value;if(p[0]===0)return p[1];if(p[0]===3){if(!flatViews.has(p))flatViews.set(p,decodeFlatRecords(p));return flatViews.get(p);}
   const array=p[0]===2,entries=array?p[2]:p[1],target=array?new Array(p[1]):{};
   const child=key=>entries.findLast(e=>e[0]===key);
   return new Proxy(target,{
@@ -98,7 +119,7 @@ export function viewLocalDelta(document,patch){
 /** Call only after viewLocalDelta validates and durable append succeeds. No
  * old private document is modified while an upload can still be rejected. */
 export function commitLocalDelta(document,patch){
- function apply(value,p){if(p===null)return value;if(p[0]===0)return p[1];if(p[0]===2){for(const [i,child]of p[2])value[i]=apply(value[i],child);value.length=p[1];}else{for(const key of p[2])delete value[key];for(const [key,child]of p[1])value[key]=apply(value[key],child);}return value;}
+ function apply(value,p){if(p===null)return value;if(p[0]===0)return p[1];if(p[0]===3)return decodeFlatRecords(p);if(p[0]===2){for(const [i,child]of p[2])value[i]=apply(value[i],child);value.length=p[1];}else{for(const key of p[2])delete value[key];for(const [key,child]of p[1])value[key]=apply(value[key],child);}return value;}
  return apply(document,patch);
 }
 /** Copy only changed branches, preserving large immutable private brain arrays. */
@@ -109,6 +130,7 @@ export function applyLocalDelta(document,patch){
   if(p===null)return value;
   if(!Array.isArray(p))throw Error('invalid delta node');
   if(p[0]===0&&p.length===2)return p[1];
+  if(p[0]===3){validateFlatRecords(p);nodes+=p[2].length;if(nodes>500000)throw Error('delta exceeds structural bounds');return decodeFlatRecords(p);}
   if(p[0]===2){
    if(p.length!==3||!Array.isArray(value)||!Number.isSafeInteger(p[1])||p[1]<0||p[1]>500000||!Array.isArray(p[2]))throw Error('invalid array delta');
    if(p[2].length>500000-nodes)throw Error('delta exceeds structural bounds');

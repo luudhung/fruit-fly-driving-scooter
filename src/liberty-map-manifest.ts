@@ -1,9 +1,15 @@
+import {validLibertyCompactMetadata,type LibertyCompactMetadata} from './liberty-compact-assets.ts';
 export type LibertyVector=[number,number,number];
 export type LibertyBounds={min:LibertyVector;max:LibertyVector};
-export type LibertyAsset={url:string;bytes:number;gpuBytes?:number;triangles?:number};
+export type LibertyAsset={url:string;bytes:number;gpuBytes?:number;triangles?:number;compact?:LibertyCompactMetadata};
 export type LibertyTile=LibertyAsset&{id:string;bounds:LibertyBounds;streamingBounds?:LibertyBounds};
 export type LibertyMapManifest={
  version:1;name:string;bounds:LibertyBounds;spawn:{position:LibertyVector;heading?:number;tileId?:string};
+ buildingUses?:LibertyAsset;
+ roadRepairs?:LibertyAsset;
+ anchorAccess?:LibertyAsset;
+ tunnels?:LibertyAsset;
+ facadeRecipes?:LibertyAsset;
  overview?:LibertyAsset;tiles:LibertyTile[];
  roads?:LibertyAsset&{bvh?:LibertyAsset;drivingMask?:LibertyAsset};
  greenery?:LibertyAsset&{bvh?:LibertyAsset};
@@ -29,7 +35,8 @@ function asset(v:unknown):v is LibertyAsset{
  if(!v||typeof v!=='object')return false;const a=v as LibertyAsset;
  return typeof a.url==='string'&&a.url.length>0&&Number.isSafeInteger(a.bytes)&&a.bytes>0
   &&(a.gpuBytes===undefined||finite(a.gpuBytes)&&a.gpuBytes>0)
-  &&(a.triangles===undefined||Number.isSafeInteger(a.triangles)&&a.triangles>=0);
+  &&(a.triangles===undefined||Number.isSafeInteger(a.triangles)&&a.triangles>=0)
+  &&(a.compact===undefined||validLibertyCompactMetadata(a.compact));
 }
 /** Reject corrupt manifests before any large GPU or network allocations. */
 export function parseLibertyManifest(value:unknown):LibertyMapManifest{
@@ -37,10 +44,11 @@ export function parseLibertyManifest(value:unknown):LibertyMapManifest{
  const m=value as LibertyMapManifest;
  if(m.version!==1||typeof m.name!=='string'||!bounds(m.bounds)||!vector(m.spawn?.position)
   ||m.spawn.heading!==undefined&&!finite(m.spawn.heading)||!Array.isArray(m.tiles)||m.tiles.length===0||m.tiles.length>10000
-  ||m.overview!==undefined&&!asset(m.overview)||m.roads!==undefined&&!asset(m.roads)||m.greenery!==undefined&&!asset(m.greenery)||m.markings!==undefined&&!asset(m.markings)
+  ||m.anchorAccess!==undefined&&!asset(m.anchorAccess)||m.roadRepairs!==undefined&&!asset(m.roadRepairs)||m.buildingUses!==undefined&&!asset(m.buildingUses)||m.tunnels!==undefined&&!asset(m.tunnels)||m.facadeRecipes!==undefined&&!asset(m.facadeRecipes)||m.overview!==undefined&&!asset(m.overview)||m.roads!==undefined&&!asset(m.roads)||m.greenery!==undefined&&!asset(m.greenery)||m.markings!==undefined&&!asset(m.markings)
   ||m.roads?.drivingMask!==undefined&&!asset(m.roads.drivingMask)
   ||m.roads?.bvh!==undefined&&!asset(m.roads.bvh)||m.greenery?.bvh!==undefined&&!asset(m.greenery.bvh)||m.authoredMarkings!==undefined&&!asset(m.authoredMarkings)
   ||m.services!==undefined&&!asset(m.services)
+  ||m.navigation!==undefined&&typeof m.navigation==='object'&&m.navigation?.compact!==undefined&&!asset(m.navigation)
   ||m.windowBuildings!==undefined&&(!Array.isArray(m.windowBuildings)||m.windowBuildings.length>10000||!m.windowBuildings.every(bounds))
   ||m.windowExclusions!==undefined&&(!Array.isArray(m.windowExclusions)||m.windowExclusions.length>20000||!m.windowExclusions.every(bounds))
   ||m.cartography!==undefined&&(!asset(m.cartography)||m.cartography.bounds!==undefined&&!bounds(m.cartography.bounds))

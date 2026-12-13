@@ -59,7 +59,8 @@ class Heap{
 }
 
 /** Arbitrary-angle imported routes. This module never changes resident state. */
-export function createLibertyNavigation(source,{anchorDistance=30,levelTolerance=4,maxExpansions=60000,maxCachedRoutes=256,clearSegment=()=>true}={}){
+export function createLibertyNavigation(source,{anchorDistance=30,levelTolerance=4,maxExpansions=60000,maxCachedRoutes=256,anchorAllowed=null,clearSegment=null}={}){
+ const verify=clearSegment||(()=>true);
  const graph=source?.triangles?libertyGraphFromSurfaces(source):unpackLibertyGraph(source);
  if(!Array.isArray(graph?.nodes)||!Array.isArray(graph?.edges))throw Error('Invalid Liberty navigation graph');
  const nodes=[],ids=new Map(),bins=new Map(),cellSize=32,cache=new Map();
@@ -96,29 +97,43 @@ export function createLibertyNavigation(source,{anchorDistance=30,levelTolerance
  }
  function nearest(p,mode='walk',maxDistance=anchorDistance){const found=candidates(p,mode,Math.max(0,Math.min(200,maxDistance)))[0];return found?{id:found.node.id,x:found.node.x,y:found.node.y,z:found.node.z,distance:found.distance,component:String(components[mode][found.node.index])}:null;}
  function route(from,to,mode='walk'){
-  const starts=candidates(from,mode),ends=candidates(to,mode);if(!starts.length||!ends.length)return [];
-  if(components[mode][starts[0].node.index]!==components[mode][ends[0].node.index]){componentRejections++;return [];}
-  // Cache graph topology only; endpoints are supplied anew to retain the exact
-  // current resident location and never share mutable resident route arrays.
-  const key=mode+':'+starts[0].node.id+':'+ends[0].node.id;
-  let path=cache.get(key);
-  if(!path){
-   const origin=starts[0].node,target=ends[0].node,heap=new Heap(),costs=new Map([[origin.id,0]]),parents=new Map(),done=new Set();
-   heap.push([distance(origin,target),origin]);let found=false;
-   while(heap.values.length&&done.size<maxExpansions){
-    const [,node]=heap.pop();if(done.has(node.id))continue;done.add(node.id);searchExpansions++;if(node===target){found=true;break;}
-    for(const edge of node.edges){if(!permits(edge.modes,mode)||done.has(edge.to.id))continue;const penalty=mode==='walk'&&node.modes.includes('car')&&edge.to.modes.includes('car')?8:1;const cost=costs.get(node.id)+edge.cost*penalty;if(cost>=(costs.get(edge.to.id)??Infinity))continue;costs.set(edge.to.id,cost);parents.set(edge.to.id,{node,edge});heap.push([cost+distance(edge.to,target),edge.to]);}
-   }
-   if(!found)return [];
-   path=[{x:target.x,y:target.y,z:target.z}];let cursor=target;
-   while(cursor!==origin){const parent=parents.get(cursor.id);if(!parent)return [];for(const via of [...parent.edge.via].reverse())path.push({...via});cursor=parent.node;path.push({x:cursor.x,y:cursor.y,z:cursor.z});}
-   path.reverse();if(cache.size>=maxCachedRoutes)cache.delete(cache.keys().next().value);cache.set(key,path);
-  }
+  const access=p=>{const near=candidates(p,mode);if(!anchorAllowed)return clearSegment?near:near.slice(0,1);const decisions=near.map(c=>anchorAllowed(p,c.node,mode));return decisions.some(d=>d!==undefined)?near.filter((c,i)=>decisions[i]===true):near.slice(0,1);};
+  const starts=access(from),ends=access(to);if(!starts.length||!ends.length)return [];
   const a={x:from.x,y:Number.isFinite(from.y)?from.y:starts[0].node.y,z:from.z},b={x:to.x,y:Number.isFinite(to.y)?to.y:ends[0].node.y,z:to.z};
-  const result=[a,...path,b].filter((p,i,all)=>!i||distance(p,all[i-1])>.001);
-  if(result.some((p,i)=>i&&!clearSegment(result[i-1],p,mode)))return [];
-  return result.map(p=>({...p,mode,stage:mode==='walk'?'sidewalk':'road'}));
+  // An exporter seam may leave the closest anchor on an isolated sliver. Try
+  // only the existing bounded candidate set, with verified endpoint access.
+  // This adds no graph edge and never widens distance or grade tolerances.
+  const pairs=[];for(const start of starts)for(const end of ends){
+   if(components[mode][start.node.index]!==components[mode][end.node.index])continue;
+   const endpointPenalty=n=>mode==='walk'&&n.modes.includes('car')?6:0;
+   pairs.push({start:start.node,end:end.node,cost:start.distance+end.distance+endpointPenalty(start.node)+endpointPenalty(end.node)});
+  }
+  if(!pairs.length){componentRejections++;return [];}
+  pairs.sort((x,y)=>x.cost-y.cost||x.start.id.localeCompare(y.start.id)||x.end.id.localeCompare(y.end.id));
+  let budget=maxExpansions;
+  for(const{start:origin,end:target}of pairs){
+   if(!verify(a,origin,mode)||!verify(target,b,mode))continue;
+   const key=mode+':'+origin.id+':'+target.id;let path=cache.get(key);
+   if(!path){
+    const heap=new Heap(),costs=new Map([[origin.id,0]]),parents=new Map(),done=new Set();heap.push([distance(origin,target),origin]);let found=false;
+    while(heap.values.length&&budget>0){
+     const [,node]=heap.pop();if(done.has(node.id))continue;done.add(node.id);budget--;searchExpansions++;if(node===target){found=true;break;}
+     for(const edge of node.edges){if(!permits(edge.modes,mode)||done.has(edge.to.id))continue;const penalty=mode==='walk'&&node.modes.includes('car')&&edge.to.modes.includes('car')?8:1,cost=costs.get(node.id)+edge.cost*penalty;if(cost>=(costs.get(edge.to.id)??Infinity))continue;costs.set(edge.to.id,cost);parents.set(edge.to.id,{node,edge});heap.push([cost+distance(edge.to,target),edge.to]);}
+    }
+    if(!found)continue;
+    path=[{x:target.x,y:target.y,z:target.z}];let cursor=target;
+    while(cursor!==origin){const parent=parents.get(cursor.id);if(!parent){path=null;break;}for(const via of [...parent.edge.via].reverse())path.push({...via});cursor=parent.node;path.push({x:cursor.x,y:cursor.y,z:cursor.z});}
+    if(!path)continue;path.reverse();if(cache.size>=maxCachedRoutes)cache.delete(cache.keys().next().value);cache.set(key,path);
+   }
+   const result=[a,...path,b].filter((p,i,all)=>!i||distance(p,all[i-1])>.001);
+   // Recheck even cached topology against source floor/collision. A blocked
+   // route may use another valid anchor; it cannot become a direct shortcut.
+   if(result.some((p,i)=>i&&!verify(result[i-1],p,mode)))continue;
+   return result.map(p=>({...p,mode,stage:mode==='walk'?'sidewalk':'road'}));
+  }
+  return [];
  }
+
  return {route,nearest,stats:()=>({nodes:nodes.length,edges:edgeCount,cachedRoutes:cache.size,components:componentCounts,largestComponentNodes,componentRejections,searchExpansions})};
 }
 

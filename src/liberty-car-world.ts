@@ -2,26 +2,31 @@ import {CAR_HALF_WIDTH,CAR_HALF_LENGTH,type CarWorld} from './player-car.ts';
 import {PLAYER_EYE} from './player-controller.ts';
 type Point={x:number;y:number;z:number};
 type Bounds={min:[number,number,number];max:[number,number,number]};
-export type LibertyCarSurfaces={roadHeight?:(x:number,z:number,maxY:number)=>number|null;pavementHeight?:(x:number,z:number,maxY:number)=>number|null;groundHeight:(x:number,z:number,maxY:number)=>number|null;segmentBlocked:(from:Point,to:Point,ignoreSupport?:boolean)=>boolean};
+export type LibertyCarSurfaces={isDryPavement?:(x:number,z:number,y:number)=>boolean;minimumDryGroundHeight?:number;roadHeight?:(x:number,z:number,maxY:number)=>number|null;pavementHeight?:(x:number,z:number,maxY:number)=>number|null;groundHeight:(x:number,z:number,maxY:number)=>number|null;segmentBlocked:(from:Point,to:Point,ignoreSupport?:boolean)=>boolean};
 /** Imported-car physics uses the same visible mesh surfaces as walking. No
  * invisible legacy building, motorway or airport collision is consulted. */
 export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLevel=-Infinity,options:{noclip?:boolean;gravity?:boolean}={}):CarWorld{
  const inside=(x:number,z:number,margin=0)=>x>=bounds.min[0]+margin&&x<=bounds.max[0]-margin&&z>=bounds.min[2]+margin&&z<=bounds.max[2]-margin;
+ const dry=(x:number,z:number,y:number)=>y>=seaLevel||map.isDryPavement?.(x,z,y)===true;
  const ground=(x:number,z:number,previous:number)=>{
-  if(!inside(x,z))return null;const road=options.gravity?map.roadHeight?.(x,z,previous+.95)??null:null;const y=road??map.pavementHeight?.(x,z,previous+(options.gravity ? .95 : .55))??map.groundHeight(x,z,previous+(options.gravity ? .95 : .32));
-  if(options.gravity&&road===null&&y!==null&&map.pavementHeight&&![[0,0],[.65,0],[-.65,0],[0,.65],[0,-.65]].every(([dx,dz])=>{const h=map.pavementHeight!(x+dx,z+dz,y+.9);return h!==null&&Math.abs(h-y)<1;}))return null;
-  return y!==null&&Number.isFinite(y)&&y>=seaLevel&&(options.gravity||y>=previous-.75)?y:null;
+  if(!inside(x,z))return null;const road=options.gravity?map.roadHeight?.(x,z,previous+.95)??null:null;const pavement=map.pavementHeight?.(x,z,previous+(options.gravity ? .95 : .55))??map.groundHeight(x,z,previous+(options.gravity ? .95 : .32));
+  // Continue the upper deck only while it is close to the previous wheel
+  // height. A kerb/beam below a falling car must not replace marked asphalt.
+  const upperDeck=pavement!==null&&Math.abs(pavement-previous)<=.95;
+  const y=road===null?pavement:pavement===null?road:upperDeck?Math.max(road,pavement):road;
+  if(options.gravity&&y!==road&&y!==null&&map.pavementHeight&&![[0,0],[.65,0],[-.65,0],[0,.65],[0,-.65]].every(([dx,dz])=>{const h=map.pavementHeight!(x+dx,z+dz,y+.9);return h!==null&&Math.abs(h-y)<1;}))return null;
+  return y!==null&&Number.isFinite(y)&&dry(x,z,y)&&(options.gravity||y>=previous-.75)?y:null;
  };
  return{
-  noclip:options.noclip??false,gravity:options.gravity?9.81:undefined,fallLimit:Number.isFinite(seaLevel)?seaLevel-18:bounds.min[1]-20,recoveryGround:(x,z,y)=>{if(!map.roadHeight)return false;return[[0,0],[.72,0],[-.72,0],[0,.72],[0,-.72]].every(([dx,dz])=>{const h=map.roadHeight!(x+dx,z+dz,y+.3);return h!==null&&Math.abs(h-y)<.7;});},ground,speedMultiplier:()=>1,passThroughTraffic:Boolean(map.pavementHeight),
+  noclip:options.noclip??false,gravity:options.gravity?9.81:undefined,fallLimit:Math.min(Number.isFinite(seaLevel)?seaLevel-18:bounds.min[1]-20,Number.isFinite(map.minimumDryGroundHeight)?map.minimumDryGroundHeight!-8:Infinity),recoveryGround:(x,z,y)=>{if(!map.roadHeight)return false;return[[0,0],[.72,0],[-.72,0],[0,.72],[0,-.72]].every(([dx,dz])=>{const h=map.roadHeight!(x+dx,z+dz,y+.3);return h!==null&&Math.abs(h-y)<.7;});},ground,speedMultiplier:()=>1,passThroughTraffic:Boolean(map.pavementHeight),
   clear(x,z,heading,y){
    const sin=Math.sin(heading),cos=Math.cos(heading),point=(side:number,along:number)=>({x:x+side*cos+along*sin,z:z-side*sin+along*cos});
    const corners=[point(-CAR_HALF_WIDTH,-CAR_HALF_LENGTH),point(CAR_HALF_WIDTH,-CAR_HALF_LENGTH),point(CAR_HALF_WIDTH,CAR_HALF_LENGTH),point(-CAR_HALF_WIDTH,CAR_HALF_LENGTH)];
    const road=map.pavementHeight?.(x,z,y+.55);
-   if(road!==undefined&&road!==null&&Math.abs(road-y)<.6&&corners.every(p=>{const h=map.pavementHeight!(p.x,p.z,y+1.4);return h!==null&&Math.abs(h-y)<1.4;}))return true;
+   if(road!==undefined&&road!==null&&dry(x,z,road)&&Math.abs(road-y)<.6&&corners.every(p=>{const h=map.pavementHeight!(p.x,p.z,y+1.4);return h!==null&&Math.abs(h-y)<1.4;}))return true;
    // A car spans several metres. Its wheels must follow the ramp rather
    // than requiring all four corners to remain within 36cm of the centre.
-   const floorAt=(p:{x:number;z:number},reach:number)=>{const floor=map.pavementHeight?.(p.x,p.z,y+.35+reach*.65)??map.groundHeight(p.x,p.z,y+.35+reach*.65);return floor!==null&&floor>=seaLevel&&Math.abs(floor-y)<=.35+reach*.65?floor:null;};
+   const floorAt=(p:{x:number;z:number},reach:number)=>{const floor=map.pavementHeight?.(p.x,p.z,y+.35+reach*.65)??map.groundHeight(p.x,p.z,y+.35+reach*.65);return floor!==null&&dry(p.x,p.z,floor)&&Math.abs(floor-y)<=.35+reach*.65?floor:null;};
    const wheelFloors:number[]=[];for(const p of corners){const floor=floorAt(p,Math.hypot(p.x-x,p.z-z));if(floor===null)return false;wheelFloors.push(floor);}
    let previousFloor:number|null=null;
    for(let i=0;i<=6;i++){const along=-CAR_HALF_LENGTH+i*CAR_HALF_LENGTH/3,p=point(0,along),floor=i===3?y:floorAt(p,Math.abs(along));if(floor===null||previousFloor!==null&&Math.abs(floor-previousFloor)>.18+.65*CAR_HALF_LENGTH/3)return false;previousFloor=floor;}
@@ -35,7 +40,7 @@ export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLe
    const sin=Math.sin(heading),cos=Math.cos(heading);
    for(const side of [1,-1])for(const along of [0,-1.2,1.2]){
     const dx=side*(CAR_HALF_WIDTH+.85),px=x+dx*cos+along*sin,pz=z-dx*sin+along*cos;if(!inside(px,pz,.35))continue;
-    const floor=map.groundHeight(px,pz,y+.4);if(floor===null||floor<seaLevel||Math.abs(floor-y)>.75)continue;
+    const floor=map.groundHeight(px,pz,y+.4);if(floor===null||!dry(px,pz,floor)||Math.abs(floor-y)>.75)continue;
     if(map.segmentBlocked({x,y:y+.9,z},{x:px,y:floor+.9,z:pz},true)||map.segmentBlocked({x,y:y+1.6,z},{x:px,y:floor+1.6,z:pz},true))continue;
     return{x:px,y:floor+PLAYER_EYE,z:pz};
    }
