@@ -4,7 +4,7 @@ const pointKey=p=>[p.x,p.y,p.z].map(n=>Math.round(n*1000)).join(',');
  * not silently fall back to an unverified sliver. This adds no graph edge. */
 export function createLibertyAnchorAccess(data,graph){
  if(data?.version!==1||data.coordinateSpace!=='native-y-up'||!Array.isArray(data.rows)||data.rows.length>30000||!data.fingerprints||!['navigation','roads','bvh','mask'].every(k=>/^[a-f0-9]{64}$/.test(data.fingerprints[k])))throw Error('Invalid source anchor access');
- const nodes=new Map(graph.nodes.map(n=>[n.id,n])),rows=new Map();
+ const nodes=typeof graph.nodeById==='function'?{get:id=>graph.nodeById(id)}:new Map(graph.nodes.map(n=>[n.id,n])),rows=new Map();
  for(const row of data.rows){
   if(!['walk','car'].includes(row.mode)||!row.from||![row.from.x,row.from.y,row.from.z].every(Number.isFinite)||!Array.isArray(row.allowed)||row.allowed.length>4||new Set(row.allowed).size!==row.allowed.length)throw Error('Invalid source access row');
   const key=row.mode+':'+pointKey(row.from);let allowed=rows.get(key);if(!allowed){allowed=new Set();rows.set(key,allowed);}

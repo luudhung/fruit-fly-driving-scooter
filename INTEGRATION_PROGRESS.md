@@ -35,6 +35,36 @@ reports unreachable journeys needing further source inspection.
 Evidence: `source-entrance-clearance.json`, `anchor-access.json` and
 `browser-anchor-routing.json` under `validation/liberty-integration/`.
 
+## Indexed source routing now runs in the browser
+
+The real navigation worker now uses exact Float64 positions/via points and
+integer adjacency tables instead of retaining a large graph of JS objects.
+Source node IDs, modes, one-way links, component guards, approved repairs,
+verified door policy and returned waypoint order are preserved. Route caches
+also have a point-count budget. No new road link or coordinate rounding was
+introduced. This is used by the actual game, not only a standalone benchmark.
+
+All 48 representative source walk/car routes matched the previous router's
+complete waypoint hashes and nearest-node records in independent Node processes.
+After GC, retained JS heap plus array-buffer memory fell by 426,357,518 bytes:
+467,470,156 to 41,112,638 bytes. These figures are **routing only**, not GPU,
+geometry or total city memory. The tables occupy 32,146,154 bytes and reusable
+search arrays 5,167,992 bytes; sparse labels/bins account for the remaining heap.
+
+In real Chromium, the source routing worker including road/BVH/mask buffers
+reported 4,192,812 bytes used heap and 88,837,983 bytes backing storage after GC.
+The browser's 48-pair floor/access test passed. The built full-game synthetic
+1,050-resident run received nine save acknowledgments with no errors/warnings,
+and reported 60.0 FPS / p95 16.8 ms at 1280×720 on this Mac. This does not prove
+performance for 3,000 people, the entire map, private production brains or iPad.
+34 focused routing/client/repair tests, typecheck and the default build passed.
+
+Evidence: `validation/liberty-integration/indexed-routing/`. The authoritative
+resident migration is still pending: the next step is a precompiled, validated
+table format for loading the same graph on Cloudflare without first allocating
+the large JSON/object graph, followed by source-native services/journeys. Do not
+activate a migration while legacy travel and source travel disagree.
+
 ## Durable progress fixes
 
 Repeated field names in long route arrays pushed browser save deltas above the

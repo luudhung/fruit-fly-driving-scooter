@@ -3,9 +3,10 @@ import{readLibertyCompactResponse}from'./liberty-compact-assets.ts';
 import{createLibertyDrivingPath}from'./liberty-driving-path.ts';
 import{LibertyRoadRepairs}from'./liberty-road-repairs.ts';
 import{createLibertyAnchorAccess,type LibertyAnchorAccessData}from'../worker/liberty-anchor-access.mjs';
+import{buildLibertyRoutingTables,createLibertyTableNavigation,routingTableIndex,routingTableNode}from'../worker/liberty-routing-tables.mjs';
 let roadFloor:Awaited<ReturnType<typeof loadLibertyRouteSurfaces>>|null=null,worldScale=1;
-import {unpackLibertyGraph,createLibertyNavigation,type LibertyPoint,type LibertyGraph,type LibertySurface} from '../worker/liberty-world.mjs';
-let navigation:ReturnType<typeof createLibertyNavigation>|null=null;
+import {unpackLibertyGraph,libertyGraphFromSurfaces,type LibertyPoint} from '../worker/liberty-world.mjs';
+let navigation:ReturnType<typeof createLibertyTableNavigation>|null=null;
 const port=self as unknown as {onmessage:((event:{data:any})=>void)|null;postMessage:(data:unknown)=>void};
 port.onmessage=async({data})=>{
  try{
@@ -20,13 +21,18 @@ port.onmessage=async({data})=>{
     if(accessReady)navigationHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
     source=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
    }
-   if(repairs)source=repairs.apply(source as LibertyGraph);
+   if(source?.triangles)source=libertyGraphFromSurfaces(source);
+   else if(source?.format==='liberty-navigation-packed-v1')source=unpackLibertyGraph(source);
+   const tables=buildLibertyRoutingTables(source,{extraEdges:get=>repairs?.edgesFor(get)||[]});
+   source=null;data.graph=null;
    if(floorReady)roadFloor=await floorReady;
    const accessData=await accessReady;
    if(accessData&&(!navigationHash||!roadFloor||accessData.fingerprints.navigation!==navigationHash||(['roads','bvh','mask'] as const).some(k=>accessData.fingerprints[k]!==roadFloor!.fingerprints[k])))throw Error('Source anchor access fingerprints do not match navigation/floors');
-   const access=accessData?createLibertyAnchorAccess(accessData,unpackLibertyGraph(source as LibertyGraph)):null;
-   navigation=createLibertyNavigation(source as LibertyGraph|LibertySurface,{maxExpansions:250000,maxCachedRoutes:256,...(access?{anchorAllowed:access.allowed}:{})});
-   port.postMessage({type:'ready'});
+   const access=accessData?createLibertyAnchorAccess(accessData,{nodeById:id=>{const index=routingTableIndex(tables,id);return index<0?null:routingTableNode(tables,index);}}):null;
+   navigation=createLibertyTableNavigation(tables,{maxExpansions:250000,maxCachedRoutes:256,...(access?{anchorAllowed:access.allowed}:{})});
+   port.postMessage({type:'ready',stats:navigation.stats()});
+  }else if(data.type==='stats'){
+   port.postMessage({type:'stats',requestId:data.requestId,stats:navigation?.stats()||null});
   }else if(data.type==='nearest'){
    const point=navigation?.nearest(data.point,data.mode,Math.max(1,Math.min(200,Number(data.maxDistance)||30)))||null;
    port.postMessage({type:'nearest',requestId:data.requestId,point});

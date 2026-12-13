@@ -1,0 +1,90 @@
+/** Indexed representation of the exact source graph. No inferred links,
+ * coordinate quantization or rendering data enters these routing tables. */
+const names=['walk','car','scooter'],lists=Array.from({length:8},(_,f)=>names.filter((_,i)=>f&(1<<i)));
+const permits=(flags,mode)=>mode==='walk'?Boolean(flags&1):mode==='car'?Boolean(flags&2):mode==='scooter'?Boolean(flags&6):false;
+const flags=modes=>{if(!Array.isArray(modes)||!modes.length||modes.some(m=>!names.includes(m)))throw Error('Invalid routing modes');return modes.reduce((v,m)=>v|(1<<names.indexOf(m)),0);};
+const finite=p=>p&&[p.x,p.y,p.z].every(Number.isFinite);
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+const point=p=>Array.isArray(p)?{x:p[0],y:p[1],z:p[2]}:p;
+const vias=v=>!v?[]:Array.isArray(v)&&typeof v[0]!=='number'?v.map(point):[point(v)];
+export function routingTableNode(t,index){return{x:t.positions[index*3],y:t.positions[index*3+1],z:t.positions[index*3+2],id:t.labels[index]??String(index),modes:lists[t.nodeModes[index]]};}
+export function routingTableIndex(t,id){
+ if(typeof id!=='string')return-1;
+ const custom=t.labelIndices.get(id);if(custom!==undefined)return custom;
+ const n=Number(id);return Number.isSafeInteger(n)&&n>=0&&n<t.nodeModes.length&&String(n)===id&&!Object.hasOwn(t.labels,n)?n:-1;
+}
+export function buildLibertyRoutingTables(source,{extraEdges=[]}={}){
+ if(!Array.isArray(source?.nodes)||!source.nodes.length||source.nodes.length>2000000||!Array.isArray(source.edges)||source.edges.length>4000000)throw Error('Invalid source routing graph');
+ const packed=source.format==='liberty-navigation-packed-v2';if(source.format&&!packed)throw Error('Unsupported routing table source');
+ const n=source.nodes.length,positions=new Float64Array(n*3),nodeModes=new Uint8Array(n),labels={},labelIndices=new Map();
+ for(let i=0;i<n;i++){
+  const row=source.nodes[i],p=packed?point(row):row,id=packed?(source.labels?.[i]??String(i)):row.id;
+  if(!finite(p)||typeof id!=='string'||!id||labelIndices.has(id))throw Error('Invalid routing node');
+  const mode=packed?(row[3]??3):flags(row.modes||['walk','car']);if(!Number.isInteger(mode)||mode<1||mode>7)throw Error('Invalid routing node modes');
+  positions.set([p.x,p.y,p.z],i*3);nodeModes[i]=mode;
+  if(id!==String(i)){labels[i]=id;labelIndices.set(id,i);}
+ }
+ // A label cannot alias another node's default numeric identity.
+ for(const[id,index]of labelIndices){const k=Number(id);if(Number.isSafeInteger(k)&&k>=0&&k<n&&String(k)===id&&k!==index&&!Object.hasOwn(labels,k))throw Error('Duplicate routing node identity');}
+ const partial={positions,nodeModes,labels,labelIndices};
+ const extra=typeof extraEdges==='function'?extraEdges(id=>{const i=routingTableIndex(partial,id);return i<0?null:routingTableNode(partial,i);}):extraEdges;
+ if(!Array.isArray(extra)||extra.length>10000)throw Error('Invalid additional source edges');
+ const e=source.edges.length+extra.length;
+ const edgeAt=i=>{const r=i<source.edges.length?source.edges[i]:extra[i-source.edges.length];if(packed&&i<source.edges.length){if(!Array.isArray(r)||r.length<3||r.length>4||!Array.isArray(r[2])||r[2].length%3)throw Error('Invalid packed routing edge');return{a:r[0],b:r[1],flat:r[2],modes:r[3],oneWay:false};}return{a:routingTableIndex(partial,r.from),b:routingTableIndex(partial,r.to),points:vias(r.via),modes:r.modes?flags(r.modes):undefined,oneWay:!!r.oneWay};};
+ let viaCount=0;for(let i=0;i<e;i++){const r=edgeAt(i);viaCount+=r.flat?r.flat.length/3:r.points.length;}if(viaCount>8000000)throw Error('Oversized source routing geometry');
+ const viaOffsets=new Uint32Array(e+1),viaPositions=new Float64Array(viaCount*3),edgeModes=new Uint8Array(e),costs=new Float64Array(e),from=new Uint32Array(e),to=new Uint32Array(e),oneWay=new Uint8Array(e),degree=new Uint32Array(n),components=Object.fromEntries(names.map(m=>[m,Int32Array.from({length:n},(_,i)=>i)]));
+ const root=(a,i)=>{while(a[i]!==i){a[i]=a[a[i]];i=a[i];}return i;};
+ let cursor=0,edges=0,arcs=0;
+ for(let i=0;i<e;i++){
+  const r=edgeAt(i),a=r.a,b=r.b;if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||a>=n||b<0||b>=n||a===b)throw Error('Invalid routing edge endpoints');
+  let mode=r.modes??(nodeModes[a]&nodeModes[b]);if(!Number.isInteger(mode)||mode<1||mode>7||lists[mode].some(m=>!permits(nodeModes[a],m)||!permits(nodeModes[b],m)))throw Error('Invalid routing edge modes');
+  const count=r.flat?r.flat.length/3:r.points.length;viaOffsets[i]=cursor;
+  let previous=routingTableNode(partial,a),cost=0;
+  for(let j=0;j<count;j++){const p=r.flat?{x:r.flat[j*3],y:r.flat[j*3+1],z:r.flat[j*3+2]}:r.points[j];if(!finite(p))throw Error('Invalid routing edge geometry');cost+=dist(previous,p);viaPositions.set([p.x,p.y,p.z],cursor++*3);previous=p;}
+  cost+=dist(previous,routingTableNode(partial,b));if(!Number.isFinite(cost))throw Error('Invalid routing cost');
+  from[i]=a;to[i]=b;oneWay[i]=r.oneWay?1:0;costs[i]=cost;
+  if(cost<.0001)continue;
+  edgeModes[i]=mode;degree[a]++;arcs++;if(!r.oneWay){degree[b]++;arcs++;}edges++;
+  for(const name of names)if(permits(mode,name)&&permits(nodeModes[a],name)&&permits(nodeModes[b],name)){const parents=components[name],ra=root(parents,a),rb=root(parents,b);if(ra!==rb)parents[rb]=ra;}
+ }
+ viaOffsets[e]=cursor;
+ const offsets=new Uint32Array(n+1);for(let i=0;i<n;i++)offsets[i+1]=offsets[i]+degree[i];
+ const neighbors=new Uint32Array(arcs),arcEdges=new Int32Array(arcs),next=offsets.slice(0,n);
+ for(let i=0;i<e;i++)if(edgeModes[i]){let at=next[from[i]]++;neighbors[at]=to[i];arcEdges[at]=i+1;if(!oneWay[i]){at=next[to[i]]++;neighbors[at]=from[i];arcEdges[at]=-i-1;}}
+ const componentCounts={},largestComponentNodes={};for(const mode of names){const parents=components[mode],sizes=new Map();for(let i=0;i<n;i++)if(permits(nodeModes[i],mode)){parents[i]=root(parents,i);sizes.set(parents[i],(sizes.get(parents[i])||0)+1);}componentCounts[mode]=sizes.size;largestComponentNodes[mode]=[...sizes.values()].reduce((a,b)=>Math.max(a,b),0);}
+ const bins=new Map();for(let i=0;i<n;i++){const key=Math.floor(positions[i*3]/32)+','+Math.floor(positions[i*3+2]/32),list=bins.get(key)||[];list.push(i);bins.set(key,list);}for(const[key,list]of bins)bins.set(key,Uint32Array.from(list));
+ const tables={...partial,viaOffsets,viaPositions,edgeModes,costs,offsets,neighbors,arcEdges,components,bins,edges,componentCounts,largestComponentNodes};
+ tables.byteLength=[positions,nodeModes,viaOffsets,viaPositions,edgeModes,costs,offsets,neighbors,arcEdges,...Object.values(components),...bins.values()].reduce((sum,a)=>sum+a.byteLength,0);
+ return tables;
+}
+
+class Heap{
+ constructor(){this.scores=new Float64Array(1024);this.nodes=new Uint32Array(1024);this.length=0;}
+ push(score,node){if(this.length===this.scores.length){const scores=new Float64Array(this.length*2),nodes=new Uint32Array(this.length*2);scores.set(this.scores);nodes.set(this.nodes);this.scores=scores;this.nodes=nodes;}let at=this.length++;while(at){const p=(at-1)>>1;if(this.scores[p]<=score)break;this.scores[at]=this.scores[p];this.nodes[at]=this.nodes[p];at=p;}this.scores[at]=score;this.nodes[at]=node;}
+ pop(){const node=this.nodes[0],last=--this.length,score=this.scores[last],value=this.nodes[last];if(last){let at=0;while(at*2+1<last){let child=at*2+1;if(child+1<last&&this.scores[child+1]<this.scores[child])child++;if(this.scores[child]>=score)break;this.scores[at]=this.scores[child];this.nodes[at]=this.nodes[child];at=child;}this.scores[at]=score;this.nodes[at]=value;}return node;}
+}
+export function createLibertyTableNavigation(t,{anchorDistance=30,levelTolerance=4,maxExpansions=60000,maxCachedRoutes=256,maxCachedPoints=200000,anchorAllowed=null,clearSegment=null}={}){
+ const n=t.nodeModes.length,costs=new Float64Array(n),parents=new Int32Array(n),parentArcs=new Uint32Array(n),seen=new Uint32Array(n),closed=new Uint32Array(n),cache=new Map();let generation=0,cachedPoints=0,componentRejections=0,searchExpansions=0;
+ const node=i=>routingTableNode(t,i),verify=clearSegment||(()=>true);
+ function candidates(p,mode,limit=anchorDistance){if(!p||![p.x,p.z].every(Number.isFinite)||!names.includes(mode))return[];const found=[],radius=Math.ceil(limit/32),cx=Math.floor(p.x/32),cz=Math.floor(p.z/32);for(let x=cx-radius;x<=cx+radius;x++)for(let z=cz-radius;z<=cz+radius;z++)for(const i of t.bins.get(x+','+z)||[]){if(!permits(t.nodeModes[i],mode)||Number.isFinite(p.y)&&Math.abs(p.y-t.positions[i*3+1])>levelTolerance)continue;const distance=Math.hypot(p.x-t.positions[i*3],p.z-t.positions[i*3+2]);if(distance<=limit)found.push({index:i,node:node(i),distance});}found.sort((a,b)=>(a.distance+(mode==='walk'&&a.node.modes.includes('car')?6:0))-(b.distance+(mode==='walk'&&b.node.modes.includes('car')?6:0))||a.node.id.localeCompare(b.node.id));return found.slice(0,4);}
+ function nearest(p,mode='walk',limit=anchorDistance){const c=candidates(p,mode,Math.max(0,Math.min(200,limit)))[0];return c?{id:c.node.id,x:c.node.x,y:c.node.y,z:c.node.z,distance:c.distance,component:String(t.components[mode][c.index])}:null;}
+ function route(from,to,mode='walk'){
+  const access=p=>{const near=candidates(p,mode);if(!anchorAllowed)return clearSegment?near:near.slice(0,1);const decisions=near.map(c=>anchorAllowed(p,c.node,mode));return decisions.some(d=>d!==undefined)?near.filter((_,i)=>decisions[i]===true):near.slice(0,1);};
+  const starts=access(from),ends=access(to);if(!starts.length||!ends.length)return[];const a={x:from.x,y:Number.isFinite(from.y)?from.y:starts[0].node.y,z:from.z},b={x:to.x,y:Number.isFinite(to.y)?to.y:ends[0].node.y,z:to.z},pairs=[];
+  for(const s of starts)for(const e of ends)if(t.components[mode][s.index]===t.components[mode][e.index])pairs.push({s,e,cost:s.distance+e.distance+(mode==='walk'&&s.node.modes.includes('car')?6:0)+(mode==='walk'&&e.node.modes.includes('car')?6:0)});
+  if(!pairs.length){componentRejections++;return[];}pairs.sort((x,y)=>x.cost-y.cost||x.s.node.id.localeCompare(y.s.node.id)||x.e.node.id.localeCompare(y.e.node.id));let budget=maxExpansions;
+  for(const{s,e}of pairs){if(!verify(a,s.node,mode)||!verify(e.node,b,mode))continue;const origin=s.index,target=e.index,key=mode+':'+s.node.id+':'+e.node.id;let path=cache.get(key);
+   if(!path){
+    generation=(generation+1)>>>0;if(!generation){seen.fill(0);closed.fill(0);generation=1;}const stamp=generation,heap=new Heap();seen[origin]=stamp;costs[origin]=0;heap.push(dist(s.node,e.node),origin);let found=false;
+    while(heap.length&&budget>0){const i=heap.pop();if(closed[i]===stamp)continue;closed[i]=stamp;budget--;searchExpansions++;if(i===target){found=true;break;}
+     for(let arc=t.offsets[i];arc<t.offsets[i+1];arc++){const j=t.neighbors[arc],edge=Math.abs(t.arcEdges[arc])-1;if(!permits(t.edgeModes[edge],mode)||closed[j]===stamp)continue;const penalty=mode==='walk'&&(t.nodeModes[i]&2)&&(t.nodeModes[j]&2)?8:1,cost=costs[i]+t.costs[edge]*penalty;if(seen[j]===stamp&&cost>=costs[j])continue;seen[j]=stamp;costs[j]=cost;parents[j]=i;parentArcs[j]=arc;heap.push(cost+Math.hypot(t.positions[j*3]-e.node.x,t.positions[j*3+1]-e.node.y,t.positions[j*3+2]-e.node.z),j);}
+    }
+    if(!found)continue;path=[node(target)];let cursor=target;
+    while(cursor!==origin){const arc=parentArcs[cursor],ref=t.arcEdges[arc],edge=Math.abs(ref)-1,lo=t.viaOffsets[edge],hi=t.viaOffsets[edge+1];for(let k=0;k<hi-lo;k++){const i=ref>0?hi-1-k:lo+k;path.push({x:t.viaPositions[i*3],y:t.viaPositions[i*3+1],z:t.viaPositions[i*3+2]});}cursor=parents[cursor];path.push(node(cursor));}path.reverse();path=path.map(({x,y,z})=>({x,y,z}));
+    if(maxCachedRoutes>0&&path.length<=maxCachedPoints){while(cache.size&&(cache.size>=maxCachedRoutes||cachedPoints+path.length>maxCachedPoints)){const first=cache.keys().next().value;cachedPoints-=cache.get(first).length;cache.delete(first);}cache.set(key,path);cachedPoints+=path.length;}
+   }
+   const result=[a,...path,b].filter((p,i,all)=>!i||dist(p,all[i-1])>.001);if(result.some((p,i)=>i&&!verify(result[i-1],p,mode)))continue;return result.map(p=>({...p,mode,stage:mode==='walk'?'sidewalk':'road'}));
+  }return[];
+ }
+ return{route,nearest,nodeById(id){const index=routingTableIndex(t,id);return index<0?null:node(index);},stats:()=>({nodes:n,edges:t.edges,cachedRoutes:cache.size,cachedPoints,components:t.componentCounts,largestComponentNodes:t.largestComponentNodes,componentRejections,searchExpansions,tableBytes:t.byteLength,searchBytes:costs.byteLength+parents.byteLength+parentArcs.byteLength+seen.byteLength+closed.byteLength})};
+}

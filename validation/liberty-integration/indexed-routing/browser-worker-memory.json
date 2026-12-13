@@ -1,0 +1,36 @@
+{
+  "status": "passed-real-browser-routing-memory",
+  "scope": "Actual Chromium source routing worker including source road/BVH/mask buffers; excludes renderer, resident simulation and GPU memory",
+  "productionTouched": false,
+  "errors": [],
+  "loaded": {
+    "release": "5f8bb748e5c8642b",
+    "milliseconds": 1342.9000000003725,
+    "stats": {
+      "nodes": 215333,
+      "edges": 391557,
+      "cachedRoutes": 0,
+      "cachedPoints": 0,
+      "components": {
+        "walk": 5286,
+        "car": 4728,
+        "scooter": 4728
+      },
+      "largestComponentNodes": {
+        "walk": 37130,
+        "car": 91349,
+        "scooter": 91349
+      },
+      "componentRejections": 0,
+      "searchExpansions": 0,
+      "tableBytes": 32146154,
+      "searchBytes": 5167992
+    }
+  },
+  "afterGC": {
+    "usedSize": 4192812,
+    "totalSize": 4718592,
+    "embedderHeapUsedSize": 49304,
+    "backingStorageSize": 88837983
+  }
+}
