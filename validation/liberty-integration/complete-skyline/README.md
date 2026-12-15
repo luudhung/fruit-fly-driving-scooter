@@ -8,4 +8,4 @@ Nearby detail now loads within 400/700 world metres on mobile/desktop, and mediu
 
 Four local scenic views in Mac WebKit have no JS/resource errors and sampled approximately 60 FPS. This excludes the resident simulation workload and is not a physical iPad measurement. The full-game desktop WebKit fixture separately observed 47.1 FPS, 2.299 seconds to city readiness, and 382.9 MiB accounted map residency at its sampled point; these are local observations, not an FPS guarantee or a controlled benchmark.
 
-scenic-flight.json used a name-based coarseRegions diagnostic that returns zero because GLTFLoader sanitizes node names. The independent source-region verifier establishes all 194; a follow-up browser check uses the real coarseTiles index instead.
+scenic-flight.json used a name-based coarseRegions diagnostic that returns zero because GLTFLoader sanitizes node names. The independent source-region verifier establishes all 194; runtime-scenic-index.json uses the real coarseTiles index and independently observes all 194 regions in WebKit after GLTFLoader, with no errors or warnings.

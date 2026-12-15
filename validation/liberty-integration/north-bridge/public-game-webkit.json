@@ -1,0 +1,316 @@
+{
+  "status": "passed-full-game-offline-with-checkpoint",
+  "scope": "Full GTA game and real local host on a fresh synthetic world; all API requests intercepted locally, no production read or write",
+  "privateWorldTouched": false,
+  "errors": [],
+  "warnings": [],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/claim",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "sequence": 1,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "sequence": 2,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "sequence": 3,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "sequence": 4,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "sequence": 5,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "sequence": 6,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "sequence": 7,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "sequence": 8,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "sequence": 9,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "sequence": 10,
+      "release": false,
+      "claim": 1
+    }
+  ],
+  "screenshots": [
+    "day-loaded.png",
+    "car-recovered.png",
+    "bridge-crossed.png",
+    "large-map.png",
+    "taxi-wait.png"
+  ],
+  "deviceProfile": "Mac WebKit desktop",
+  "syntheticResidents": 1050,
+  "fixtureBytes": 5315233,
+  "origin": "https://fruit-fly-driving-scooter.vercel.app",
+  "initial": {
+    "engine": "three.js r184",
+    "depthMode": "logarithmic-highp",
+    "sceneSamples": "0",
+    "sceneColor": "rgba",
+    "postProcessing": "off",
+    "defaultAntialias": "false",
+    "initializationMs": "89.0",
+    "firstFrameCpuMs": "47.00",
+    "firstFrameDrawCalls": "43",
+    "fps": "50.0",
+    "frameP95": "23.0",
+    "drawCalls": "290",
+    "residentVisuals": "0",
+    "carVisuals": "0",
+    "activeFacadeInstances": "0",
+    "metroVisibleInstances": "0",
+    "metroVisibleTrains": "25",
+    "frameCpuMs": "3.97",
+    "frameGpuMs": "unavailable",
+    "triangles": "822298",
+    "cityPreviewMs": "5467",
+    "cityReadyMs": "13517",
+    "mapRelease": "d6ead45a22516d3c",
+    "cityMap": "liberty",
+    "mapWorldScale": "0.7",
+    "mapLighting": "lambert",
+    "mapRoads": "procedural",
+    "playerMode": "WALKING",
+    "playerPosition": "875.00,21.98,109.90",
+    "graphicsMode": "fixed",
+    "scenicTraffic": "0",
+    "trafficSource": "residents",
+    "drivingResidents": "[]",
+    "activeRoadTrips": "[{\"id\":\"FLY-00015\",\"brainId\":\"BRAIN-000015\",\"target\":\"cafe\",\"trip\":{\"fromId\":\"tainotwrs_flr01_imx5.model.009\",\"targetId\":\"20_nitewins1_mh5.model.001\",\"purpose\":\"traveling to Hansdrex Coffee\"},\"x\":801.87977305342,\"y\":13.70159913347941,\"z\":356.40253451908126},{\"id\":\"FLY-00676\",\"brainId\":\"BRAIN-000676\",\"target\":\"vehicle-showroom\",\"trip\":{\"fromId\":\"nj01bordedoff.model.002\",\"targetId\":\"nj2_cd30_10.model.001\",\"purpose\":\"traveling to Hansdrex Motors Showroom\"},\"x\":188.46527356023603,\"y\":16.428021268446944,\"z\":368.48470389700316},{\"id\":\"FLY-00711\",\"brainId\":\"BRAIN-000711\",\"target\":\"marina-bay\",\"trip\":{\"fromId\":\"nj01_townhousee01.model.001\",\"targetId\":\"nj01bordedoff.model.001\",\"purpose\":\"traveling to Marina Bay Sands Hotel\"},\"x\":126.27355272023804,\"y\":22.806352475607312,\"z\":128.55241150126258}]",
+    "residentCars": "0",
+    "mapTiles": "10",
+    "metroPassengers": "0",
+    "mapResidents": "1050",
+    "mapTravelling": "182",
+    "mapUnreachable": "520",
+    "metroLines": "5",
+    "metroStations": "20",
+    "metroInterchanges": "7",
+    "metroTrains": "50",
+    "metroServices": "[{\"id\":\"L1\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":33.959268509897804},{\"id\":\"L2\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":54.35771456551705},{\"id\":\"L3\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":50.62200730055983},{\"id\":\"L4\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":23.197905603135712},{\"id\":\"L5\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":41.3408953237839}]",
+    "railwayTrains": "1",
+    "airportPlanes": "0",
+    "mapGpuMiB": "359.3",
+    "mapFarTiles": "15",
+    "mapCodeFacadeTriangles": "70064"
+  },
+  "bridgeDrive": {
+    "status": "passed",
+    "syntheticSpawnOnly": true,
+    "start": [
+      877.71,
+      21.17,
+      109.78
+    ],
+    "end": [
+      1039.15,
+      21.21,
+      22.6
+    ],
+    "minEyeY": 21.17,
+    "samples": 69,
+    "sourceGeometryAndCarPhysicsReal": true
+  },
+  "largeMapOpen": true,
+  "after": {
+    "engine": "three.js r184",
+    "depthMode": "logarithmic-highp",
+    "sceneSamples": "0",
+    "sceneColor": "rgba",
+    "postProcessing": "off",
+    "defaultAntialias": "false",
+    "initializationMs": "89.0",
+    "firstFrameCpuMs": "47.00",
+    "firstFrameDrawCalls": "43",
+    "fps": "59.8",
+    "frameP95": "19.0",
+    "drawCalls": "220",
+    "residentVisuals": "17",
+    "carVisuals": "2",
+    "activeFacadeInstances": "0",
+    "metroVisibleInstances": "0",
+    "metroVisibleTrains": "20",
+    "frameCpuMs": "4.24",
+    "frameGpuMs": "unavailable",
+    "triangles": "913112",
+    "cityPreviewMs": "5467",
+    "cityReadyMs": "13517",
+    "mapRelease": "d6ead45a22516d3c",
+    "cityMap": "liberty",
+    "mapWorldScale": "0.7",
+    "mapLighting": "lambert",
+    "mapRoads": "procedural",
+    "playerMode": "DRIVING",
+    "playerPosition": "1039.15,21.21,22.60",
+    "graphicsMode": "fixed",
+    "scenicTraffic": "0",
+    "trafficSource": "residents",
+    "drivingResidents": "[{\"id\":\"FLY-00015\",\"brainId\":\"BRAIN-000015\",\"target\":\"cafe\"},{\"id\":\"FLY-00726\",\"brainId\":\"BRAIN-000726\",\"target\":\"office\"}]",
+    "activeRoadTrips": "[{\"id\":\"FLY-00279\",\"brainId\":\"BRAIN-000279\",\"target\":\"rooftop\",\"trip\":{\"fromId\":\"blk23_unique1_mh4.model.001\",\"targetId\":\"dmproj_e3_mh12.model.001\",\"purpose\":\"traveling to Hansdrex Sky Lounge\"},\"x\":599.0687314070098,\"y\":6.253512828845683,\"z\":482.15871497814277},{\"id\":\"FLY-00328\",\"brainId\":\"BRAIN-000328\",\"target\":\"nightclub\",\"trip\":{\"fromId\":\"prjects01_aprt1_imx5.model.004\",\"targetId\":\"10_03_dtl1_mh5.model.001\",\"purpose\":\"traveling to Hansdrex Afterdark\"},\"x\":719.9691276773056,\"y\":13.528348960547964,\"z\":192.86088576779},{\"id\":\"FLY-00413\",\"brainId\":\"BRAIN-000413\",\"target\":\"night-market\",\"trip\":{\"fromId\":\"nj01bordedoff.model.002\",\"targetId\":\"sw27_01alley.model.001\",\"purpose\":\"traveling to Hansdrex Night Market\"},\"x\":43.668070928376046,\"y\":12.921199182012138,\"z\":466.90562203403226},{\"id\":\"FLY-00468\",\"brainId\":\"BRAIN-000468\",\"target\":\"streetfront:DOWNTOWN-2-1-1-0\",\"trip\":{\"fromId\":\"aprt_blds10_42_mh4.model.001\",\"targetId\":\"hk_rdcrntn01_mh3.model.001\",\"purpose\":\"traveling to Street Arcade\"},\"x\":597.2679999999999,\"y\":6.168400192260742,\"z\":613.468},{\"id\":\"FLY-00676\",\"brainId\":\"BRAIN-000676\",\"target\":\"vehicle-showroom\",\"trip\":{\"fromId\":\"nj01bordedoff.model.002\",\"targetId\":\"nj2_cd30_10.model.001\",\"purpose\":\"traveling to Hansdrex Motors Showroom\"},\"x\":52.49166061508505,\"y\":13.031273818411561,\"z\":589.4999083167583}]",
+    "residentCars": "2",
+    "mapTiles": "12",
+    "metroPassengers": "0",
+    "mapResidents": "1050",
+    "mapTravelling": "218",
+    "mapUnreachable": "738",
+    "metroLines": "5",
+    "metroStations": "20",
+    "metroInterchanges": "7",
+    "metroTrains": "50",
+    "metroServices": "[{\"id\":\"L1\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":33.959268509897804},{\"id\":\"L2\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":54.35771456551705},{\"id\":\"L3\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":50.62200730055983},{\"id\":\"L4\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":23.197905603135712},{\"id\":\"L5\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":41.3408953237839}]",
+    "railwayTrains": "2",
+    "airportPlanes": "0",
+    "mapGpuMiB": "376.0",
+    "mapFarTiles": "29",
+    "mapCodeFacadeTriangles": "18870"
+  },
+  "metroServices": [
+    {
+      "id": "L1",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 33.959268509897804
+    },
+    {
+      "id": "L2",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 54.35771456551705
+    },
+    {
+      "id": "L3",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 50.62200730055983
+    },
+    {
+      "id": "L4",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 23.197905603135712
+    },
+    {
+      "id": "L5",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 41.3408953237839
+    }
+  ],
+  "taxiText": "Đang gọi khách gần bạn · ưu tiên chuyến xa…\n",
+  "checkpoints": 10
+}

@@ -1,5 +1,5 @@
 {
-  "status": "verified-local-ready-for-production-receipt",
+  "status": "verified-on-production",
   "release": "d6ead45a22516d3c",
   "focusedTests": 121,
   "typecheckAndBuild": "passed",
@@ -9,5 +9,8 @@
   "completeScenicRegions": 194,
   "privateWorldTouchedByQA": false,
   "fullProceduralCityComplete": false,
-  "physicalIpadTested": false
+  "physicalIpadTested": false,
+  "productionCommit": "28a2b2627d3dc11c928f711d7f5faf3186a78f0d",
+  "publicDependencyHeads": 687,
+  "publicMainGameBridgeDrive": "passed-no-errors-or-warnings"
 }
