@@ -1,5 +1,5 @@
 {
-  "status": "validated-regional-streaming-candidate",
+  "status": "deployed-and-publicly-verified",
   "release": "40e81add3848863e",
   "previousRelease": "5f8bb748e5c8642b",
   "currentMapDependencies": 685,
@@ -40,5 +40,9 @@
   "unitChecksIncludeTwoUnshippedPlanarCompilerChecks": true,
   "physicalIpadTested": false,
   "70FpsEstablished": false,
-  "remaining": "Full source-faithful code geometry, native living-city activation, 3000 actors and route/airport/taxi completion remain part of the active goal."
+  "remaining": "Full source-faithful code geometry, native living-city activation, 3000 actors and route/airport/taxi completion remain part of the active goal.",
+  "productionCommit": "488c02b0a9c320e156072a687ad2d908365a53a7",
+  "publicAssetsVerified": 685,
+  "productionWorldChangedByQa": false,
+  "productionCodeCityComplete": false
 }

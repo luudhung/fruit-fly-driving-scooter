@@ -493,3 +493,12 @@ The source triangle count is unchanged: this is loading infrastructure, not a
 completed procedural city. See `validation/liberty-integration/regional-streaming/`.
 The pavement support fix `aa08d47` is already public. Regional loading remains a
 candidate until its deployment receipt and public asset verification are recorded.
+
+Regional rollout completed 15 December: commit `488c02b` is live at the existing
+Vercel domain. Independent public checks verified exact HTML/manifest/inventory,
+685 successful dependency URLs and obsolete monolithic overview/map URLs returning
+404. Public-domain Mac WebKit tablet emulation opened the game with six synthetic
+checkpoint acknowledgments and no console errors/warnings (12.407 s cold readiness,
+293 MiB map resources, sampled 58.4 FPS). All city API writes were intercepted;
+the user's production lease/save was not claimed/reset by QA. This supersedes
+the preceding candidate deployment status, not the unfinished full code-city goal.
