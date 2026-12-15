@@ -1,0 +1,164 @@
+{
+  "status": "passed-all-reviewed-original-street-faces",
+  "release": "d6ead45a22516d3c",
+  "sourceDataSha256": "11e0a45cb6f639f62ca0145649d550d442aaaec2c0ceb456841c1389cd8fc91b",
+  "reviewedObjects": 14,
+  "originalFaces": 849,
+  "exactOriginalCoordinatesAndWindingRetained": true,
+  "physicalFaces": 2238,
+  "retirementMaskFaces": 1550,
+  "maskFacesCreateNoGeometry": true,
+  "before": {
+    "samples": 3396,
+    "missing": 2932,
+    "rows": [
+      {
+        "id": "source-unclassified:blk23_land2_mh12.model.001",
+        "samples": 32,
+        "missing": 32
+      },
+      {
+        "id": "source-unclassified:hlmcoastrd2_mh12.model.001",
+        "samples": 80,
+        "missing": 80
+      },
+      {
+        "id": "source-unclassified:overpass_a_mh4.model.001",
+        "samples": 80,
+        "missing": 64
+      },
+      {
+        "id": "source-unclassified:overpass_g_mh12.model.001",
+        "samples": 40,
+        "missing": 24
+      },
+      {
+        "id": "source-unclassified:overpass_h_mh12.model.001",
+        "samples": 436,
+        "missing": 196
+      },
+      {
+        "id": "source-unclassified:smordmanh03_mxr15.model.001",
+        "samples": 272,
+        "missing": 80
+      },
+      {
+        "id": "source-unclassified:ts_alley02_dc9.model.001",
+        "samples": 564,
+        "missing": 564
+      },
+      {
+        "id": "source-unclassified:ts_alley04_dc9.model.001",
+        "samples": 260,
+        "missing": 260
+      },
+      {
+        "id": "source-unclassified:ks_coastwall_01.model.001",
+        "samples": 352,
+        "missing": 352
+      },
+      {
+        "id": "source-unclassified:newjunt_mh10.model.001",
+        "samples": 640,
+        "missing": 640
+      },
+      {
+        "id": "source-unclassified:intchange_01mh10.model.001",
+        "samples": 68,
+        "missing": 68
+      },
+      {
+        "id": "source-unclassified:heligrounda_mh11.model.001",
+        "samples": 64,
+        "missing": 64
+      },
+      {
+        "id": "source-unclassified:hlmcoastrd10_mh12.model.001",
+        "samples": 352,
+        "missing": 352
+      },
+      {
+        "id": "source-unclassified:overpass_d_mh12.model.001",
+        "samples": 156,
+        "missing": 156
+      }
+    ]
+  },
+  "after": {
+    "samples": 3396,
+    "missing": 0,
+    "rows": [
+      {
+        "id": "source-unclassified:blk23_land2_mh12.model.001",
+        "samples": 32,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:hlmcoastrd2_mh12.model.001",
+        "samples": 80,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:overpass_a_mh4.model.001",
+        "samples": 80,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:overpass_g_mh12.model.001",
+        "samples": 40,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:overpass_h_mh12.model.001",
+        "samples": 436,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:smordmanh03_mxr15.model.001",
+        "samples": 272,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:ts_alley02_dc9.model.001",
+        "samples": 564,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:ts_alley04_dc9.model.001",
+        "samples": 260,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:ks_coastwall_01.model.001",
+        "samples": 352,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:newjunt_mh10.model.001",
+        "samples": 640,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:intchange_01mh10.model.001",
+        "samples": 68,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:heligrounda_mh11.model.001",
+        "samples": 64,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:hlmcoastrd10_mh12.model.001",
+        "samples": 352,
+        "missing": 0
+      },
+      {
+        "id": "source-unclassified:overpass_d_mh12.model.001",
+        "samples": 156,
+        "missing": 0
+      }
+    ]
+  },
+  "scope": "Every source face and all four interior samples for every reviewed source floor object at the actual game scale. Not an exhaustive proof of every source material/road in the city."
+}

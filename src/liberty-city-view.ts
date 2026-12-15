@@ -55,7 +55,7 @@ export class LibertyCityView {
  get graphicsStats(){const near=this.map.stats,far=this.farMap?.stats;return{...near,residentBytes:near.residentBytes+(far?.residentBytes||0),triangles:near.triangles+(far?.triangles||0),farTiles:far?.loadedTiles||0};}
  constructor(privateScene:THREE.Scene,mobile=false,prepareAsset?:(root:THREE.Object3D)=>Promise<void>,worldScale=.7){
   this.worldScale=worldScale;this.mobile=mobile;this.prepareAsset=prepareAsset;
-  this.map=new LibertyMapRenderer(privateScene,{mobile,worldScale,maxConcurrent:mobile?1:2,lightweightMaterials:true,detailDistance:mobile?2500:3500,maxResidentBytes:(mobile?512:640)*1048576,maxLoadedTiles:mobile?60:80,maxTriangles:mobile?11000000:12000000,retainMilliseconds:6000,onPrepareAsset:prepareAsset,onError:(error,id)=>{console.warn('[liberty tile]',id,error);this.onStreamingError?.(error,id);}});
+  this.map=new LibertyMapRenderer(privateScene,{mobile,worldScale,maxConcurrent:mobile?1:2,lightweightMaterials:true,detailDistance:mobile?400:700,maxResidentBytes:(mobile?512:640)*1048576,maxLoadedTiles:mobile?60:80,maxTriangles:mobile?11000000:12000000,retainMilliseconds:6000,onPrepareAsset:prepareAsset,onError:(error,id)=>{console.warn('[liberty tile]',id,error);this.onStreamingError?.(error,id);}});
   this.scene=privateScene;
  }
  private readonly scene:THREE.Scene;
@@ -74,14 +74,14 @@ export class LibertyCityView {
   const navReady=graph?.load({url:new URL(navURL!,absolute).href,...(source.anchorAccess?{anchorAccessURL:new URL(source.anchorAccess.url,absolute).href}:{}),...(source.roadRepairs?{repairsURL:new URL(source.roadRepairs.url,absolute).href}:{}),...(source.roads?.bvh&&source.roads.drivingMask?{surfaces:{roadsURL:new URL(source.roads.url,absolute).href,bvhURL:new URL(source.roads.bvh.url,absolute).href,maskURL:new URL(source.roads.drivingMask.url,absolute).href,worldScale:this.worldScale}}:{})});void navReady?.catch(()=>{});
   const sourcePavement=source.pavementPatches?new LibertySourcePavement(await this.json(source.pavementPatches.url,absolute,2*1024*1024)):null;this.map.sourcePavement=sourcePavement;
   const regional=source.overviewTiles?.length?source.overviewTiles:null;
-  if(regional)this.map.configureEmptyBudget((this.mobile?224:384)*1048576,this.mobile?5000000:8000000);
+  if(regional)this.map.configureEmptyBudget((this.mobile?224:288)*1048576,this.mobile?5000000:8000000);
   const manifest=await this.map.load(regional?{...source,overview:undefined}:source,absolute);
   if(regional){
-   this.farMap=new LibertyMapRenderer(this.scene,{mobile:this.mobile,worldScale:this.worldScale,maxConcurrent:1,visualOnly:true,lightweightMaterials:true,detailDistance:10000,maxResidentBytes:(this.mobile?128:192)*1048576,maxTriangles:4000000,maxLoadedTiles:this.mobile?90:194,retainMilliseconds:4000,onPrepareAsset:this.prepareAsset,onError:(error,id)=>{console.warn('[liberty skyline]',id,error);this.onStreamingError?.(error,id);}});
+   this.farMap=new LibertyMapRenderer(this.scene,{mobile:this.mobile,worldScale:this.worldScale,maxConcurrent:1,visualOnly:true,lightweightMaterials:true,detailDistance:this.mobile?1000:1600,maxResidentBytes:(this.mobile?80:96)*1048576,maxTriangles:4000000,maxLoadedTiles:this.mobile?90:194,retainMilliseconds:4000,onPrepareAsset:this.prepareAsset,onError:(error,id)=>{console.warn('[liberty skyline]',id,error);this.onStreamingError?.(error,id);}});
    this.farMap.sourcePavement=sourcePavement;
    this.farMap.root.visible=false;
-   await this.farMap.load({...source,overview:undefined,overviewTiles:undefined,tiles:regional,spawn:{...source.spawn,tileId:regional.some(t=>t.id===source.spawn.tileId)?source.spawn.tileId:undefined}},absolute);
-   const [x,y,z]=manifest.spawn.position;await this.farMap.prime({x,y,z});this.farMap.root.visible=true;
+   await this.farMap.load({...source,overview:source.overview,overviewTiles:undefined,tiles:regional,spawn:{...source.spawn,tileId:regional.some(t=>t.id===source.spawn.tileId)?source.spawn.tileId:undefined}},absolute);
+   if(!source.overview){const [x,y,z]=manifest.spawn.position;await this.farMap.prime({x,y,z});}this.farMap.root.visible=true;
   }
   onProgress?.('overview');
   this.map.roadRepairs=source.roadRepairs?new LibertyRoadRepairs(await this.json(source.roadRepairs.url,absolute,2*1024*1024)):null;

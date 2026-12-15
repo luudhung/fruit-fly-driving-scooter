@@ -69,3 +69,13 @@ test('visible pavement supports gravity at narrow bridge junctions even when it 
  const car=new PlayerCar(world);Object.assign(car,{x:0,z:0,ground:6,heading:0});car.enter();run(car,4);assert.ok(car.z>10);assert.equal(car.ground,6);assert.equal(car.verticalVelocity,0);
  assert.equal(world.ground(2,0,6),null,'open water still has no invented support');
 });
+test('real tyre contacts straddle a narrow mesh seam without inventing support over a wide missing bridge',()=>{
+ const floor=(x:number,z:number)=>Math.abs(z)<.06?0:8,world=createLibertyCarWorld({groundHeight:floor,pavementHeight:floor,segmentBlocked:()=>false},bounds,-.35,{noclip:true,gravity:true});assert.equal(world.ground(0,0,8,0),8);
+ const car=new PlayerCar(world);Object.assign(car,{x:0,z:-3,ground:8,heading:0});car.enter();run(car,3);assert.ok(car.z>3);assert.equal(car.ground,8);assert.equal(car.verticalVelocity,0);
+ const missing=(x:number,z:number)=>Math.abs(z)<3?0:8,wide=createLibertyCarWorld({groundHeight:missing,pavementHeight:missing,segmentBlocked:()=>false},bounds,-.35,{noclip:true,gravity:true});assert.equal(wide.ground(0,0,8,0),0);
+ const falling=new PlayerCar(wide);Object.assign(falling,{x:0,z:-4,ground:8,heading:0,speed:3});falling.enter();for(let n=0;n<90;n++)falling.update(1/60,{throttle:1,steer:0});assert.ok(falling.ground<7.5,'gravity remains active when the wheels lack a real upper deck');
+});
+test('two tyres on one edge cannot hold the car over water and headings orient tyre contacts correctly',()=>{
+ const edge=(x:number,z:number)=>x<0?8:null,world=createLibertyCarWorld({groundHeight:edge,pavementHeight:edge,segmentBlocked:()=>false},bounds,-.35,{noclip:true,gravity:true});assert.equal(world.ground(.1,0,8,0),null);
+ const seam=(x:number,z:number)=>Math.abs(x)<.06?0:8,across=createLibertyCarWorld({groundHeight:seam,pavementHeight:seam,segmentBlocked:()=>false},bounds,-.35,{noclip:true,gravity:true});assert.equal(across.ground(0,0,8,Math.PI/2),8);
+});

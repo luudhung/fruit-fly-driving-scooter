@@ -1,0 +1,10 @@
+{
+  "paintFaces": 1394,
+  "clippedStrips": 3,
+  "nativeLength": 618.2439487191422,
+  "linewidth": 0.16,
+  "dashPeriod": 9,
+  "dashLength": 5,
+  "physicsFacesUnchanged": true,
+  "scope": "Dashed lane divisions on the reviewed bridge approach/span/ramp. Every paint vertex is clipped to a real restored source floor; no paint becomes physics."
+}

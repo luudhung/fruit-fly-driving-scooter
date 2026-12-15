@@ -1,0 +1,77 @@
+{
+  "objects": 14,
+  "faces": 849,
+  "materials": {
+    "DC_Juncsmooth02": 92,
+    "dc_pedcrossplain1": 120,
+    "DC_pedcrossPlain1": 178,
+    "dc_juncsmooth02": 65,
+    "DC_Pedcross_ConcRoad01": 48,
+    "DC_Pedcross_Rough01": 8,
+    "DC_Juncsmooth01": 334,
+    "dc_pedcross_rough01": 4
+  },
+  "bytes": 137583,
+  "sourceVerticesMoved": 0,
+  "sourceSelection": "Placed upward pedcross/juncsmooth faces from every reviewed object in the original classification audit. No road routes or spanning floors are invented.",
+  "sourceFileBytes": 10886550044,
+  "sourceMeshes": [
+    {
+      "id": "blk23_land2_mh12.model.001",
+      "meshGeometrySha256": "ee154b708e9806675ebb8b1a5eec35326cbe38a8150138bfde4091025dd4b070"
+    },
+    {
+      "id": "hlmcoastrd2_mh12.model.001",
+      "meshGeometrySha256": "caab1fee6cfb7887f66c2db8e69316fc4ec1c37affe5d3dd731981f4b3f78bbc"
+    },
+    {
+      "id": "overpass_a_mh4.model.001",
+      "meshGeometrySha256": "31e4aed1c08ecf268a216df451aada2d54a393bc2cab75ee7b077b8d894c9e2a"
+    },
+    {
+      "id": "overpass_g_mh12.model.001",
+      "meshGeometrySha256": "9abea53a6645012fde7c8346484bf7b1226d20fbdf82b042d42d5d2512b1e7e4"
+    },
+    {
+      "id": "overpass_h_mh12.model.001",
+      "meshGeometrySha256": "a52187a1533f1220e007f6ebcbb2322e5c82373b92839d66f6374a3a44946818"
+    },
+    {
+      "id": "smordmanh03_mxr15.model.001",
+      "meshGeometrySha256": "6c09219a3ef31a73b3a0b6a73294cac894be5b015a7ee7a558766d23d53854fa"
+    },
+    {
+      "id": "ts_alley02_dc9.model.001",
+      "meshGeometrySha256": "ac519bcbea5440d35e79819b781f9f9958ace5e03d028d1064caff9ac3e38715"
+    },
+    {
+      "id": "ts_alley04_dc9.model.001",
+      "meshGeometrySha256": "9378bdd2338bd02f7a616d7ee95479651893fb1f9c7a2934a632b024ccfebf49"
+    },
+    {
+      "id": "ks_coastwall_01.model.001",
+      "meshGeometrySha256": "93ea60ffdc80d2bb886f79bc07abe2864cb5303419051cc3010f80737e7afa51"
+    },
+    {
+      "id": "newjunt_mh10.model.001",
+      "meshGeometrySha256": "a3353a10732b6f15a67ac27b8c5102d6c7b52d3381b3a052db35777b4758ee21"
+    },
+    {
+      "id": "intchange_01mh10.model.001",
+      "meshGeometrySha256": "5c12301d96f766ff5a167f934f90b28f9108f8bf4d73d6e8b00d96cf64e11f2f"
+    },
+    {
+      "id": "heligrounda_mh11.model.001",
+      "meshGeometrySha256": "fe8cbc095c74f6b582346d4cf46c21223041389ccfda6f43fd0db490257f0d86"
+    },
+    {
+      "id": "hlmcoastrd10_mh12.model.001",
+      "meshGeometrySha256": "8e8356c9209a880a5335169bfd0fc8931b6b97595c1dbb18f140a959e9481612"
+    },
+    {
+      "id": "overpass_d_mh12.model.001",
+      "meshGeometrySha256": "abef3f11774db6365ed7dd06cbc23981d28b40c6de20c5e18294d48a06f2095d"
+    }
+  ],
+  "floorDataSha256": "11e0a45cb6f639f62ca0145649d550d442aaaec2c0ceb456841c1389cd8fc91b"
+}

@@ -1,0 +1,136 @@
+{
+  "objects": 30,
+  "faces": 1322,
+  "materials": {
+    "tf_HarlemBridge1": 1294,
+    "dc_juncconcrete02": 28
+  },
+  "bytes": 223013,
+  "sourceVerticesMoved": 0,
+  "materialSelection": "^(?:tf_HarlemBridge1|dc_juncconcrete02)$",
+  "sourceSelection": "Placed upward faces matching the recorded material selection from every reviewed object. No road routes or spanning floors are invented.",
+  "sourceFileBytes": 10886550044,
+  "sourceMeshes": [
+    {
+      "id": "brgstnewstenda_mh12.model.001",
+      "meshGeometrySha256": "fa977d2ddbad99ae35286bd2e243145c16d41ecbb5bd845387ac26123fcd040c"
+    },
+    {
+      "id": "brgstnewstendb_mh12.model.001",
+      "meshGeometrySha256": "a9fc217007f47fcbe5c7d8fab0c55791cf56c300e80f0fc2c1c71aae80cf4214"
+    },
+    {
+      "id": "brgstnewstendc_mh12.model.001",
+      "meshGeometrySha256": "c91ba91fe5e6bf0cf6c8b756ecfe41d024ad711d44103e842740511d84a11d0f"
+    },
+    {
+      "id": "brgcentsecixr_mh12.model.001",
+      "meshGeometrySha256": "cfec02c20e52f7b20b2723bbcb40481d1671920143158b1e1481c7896d9e0eee"
+    },
+    {
+      "id": "brgcentsecixr_mh12.model.002",
+      "meshGeometrySha256": "4e09a1f832c4a2eff3c9eb6b476ce1d753f1720f0addccb2a5309a2ff4f615bd"
+    },
+    {
+      "id": "brgsecixr__mh12.model.001",
+      "meshGeometrySha256": "78e8957331084f42fa2904230277c906bac2822c52bfa7828733115ddbd904cd"
+    },
+    {
+      "id": "brgsecixr__mh12.model.002",
+      "meshGeometrySha256": "baed692e21d5d566a65193b1645878523ca492fa57d590e53c6556e5fc40f9aa"
+    },
+    {
+      "id": "brgsecixr__mh12.model.003",
+      "meshGeometrySha256": "e11802a0738a56f3cac91865f691c26f6c751fa88a95c881cdc3b89d63bbbfb3"
+    },
+    {
+      "id": "brgsecixr__mh12.model.004",
+      "meshGeometrySha256": "229eee8289881ad10d07d21fe569d1bdc4330607b16654deabb7f8312734e420"
+    },
+    {
+      "id": "brgsecixr__mh12.model.005",
+      "meshGeometrySha256": "b1d3d14b576a0f018b8f425832926a3f68d5fd254745c1c67d2fa587e651caaa"
+    },
+    {
+      "id": "brgsecixr__mh12.model.006",
+      "meshGeometrySha256": "11a9663d0428c1f6ac59371cbf348e35fa3662a3cec6a7b35aa6b888f324ef73"
+    },
+    {
+      "id": "brgsecixr__mh12.model.007",
+      "meshGeometrySha256": "406c4e2c8b809382eaef7c1d307bd93b1940918f93594f51ee904424fac5eae0"
+    },
+    {
+      "id": "brgsecixr__mh12.model.008",
+      "meshGeometrySha256": "0bd07ce2fb61f818aa82f3fced121714831c44e294faed3a783e4531e2502933"
+    },
+    {
+      "id": "brgsecixr__mh12.model.009",
+      "meshGeometrySha256": "2af52cb55b42a14088c572676cdc40ed12624acc1884ae060a96067f10b3d777"
+    },
+    {
+      "id": "brgsecixr__mh12.model.010",
+      "meshGeometrySha256": "544fe38a71758cd20d5d660ec95891890ad7a04fa63cc97bf1720d82f3cdcdd5"
+    },
+    {
+      "id": "brgsecixr__mh12.model.011",
+      "meshGeometrySha256": "d434513fddd0684283d675e3f08e5c17e3214dfb3b3d585700fa24428b84db20"
+    },
+    {
+      "id": "brgsecixr__mh12.model.012",
+      "meshGeometrySha256": "974334eff8c5d95cd8f32a9be4b13401f84dca490185a42b5df238798d7c833d"
+    },
+    {
+      "id": "brgsecixr__mh12.model.013",
+      "meshGeometrySha256": "a53d5beb3abf118b70a7107e520e1166130a4f14d07f3bbc7b91ea9fad294e6f"
+    },
+    {
+      "id": "brgsecixr__mh12.model.014",
+      "meshGeometrySha256": "70d3d1f71d32e463352183b90d8957ed6631d129323d18bf5374bd157470b326"
+    },
+    {
+      "id": "brgsecixr__mh12.model.015",
+      "meshGeometrySha256": "827d58f97fe6aca2a89d2b15c50ff06198fa854fe321a7b25ead1e48dcbc7563"
+    },
+    {
+      "id": "brgsecixr__mh12.model.016",
+      "meshGeometrySha256": "ae14e5992c4f9020074dba7eb14a1a1dcb02f57613c1eb1391569e00c539c83d"
+    },
+    {
+      "id": "brgsecixr__mh12.model.017",
+      "meshGeometrySha256": "d9c3eeb14cbff29a6393d502315d77dc70321ced4aef9aeb139049eee0ed8462"
+    },
+    {
+      "id": "brgsecixr__mh12.model.018",
+      "meshGeometrySha256": "a462fcbc67d39b363564ceeef14f9ebc0a8186def3b2ad875a1d6878d5b70bab"
+    },
+    {
+      "id": "brgsecixr__mh12.model.019",
+      "meshGeometrySha256": "468bc962faa4b8d0c3582f9209f2b2d1055405be704ae4743fd7eb39ddb1d073"
+    },
+    {
+      "id": "brgsecixr__mh12.model.020",
+      "meshGeometrySha256": "28806d75f065e87eb0030ed74ba76e16c0c9d6a8c50784e343917c7da19d4fdb"
+    },
+    {
+      "id": "brgsecixr__mh12.model.021",
+      "meshGeometrySha256": "79463208f2fd1b6ca8fb399c424e20c348f1475a7bd9f1144f65effa3b53197b"
+    },
+    {
+      "id": "brgsecixr__mh12.model.023",
+      "meshGeometrySha256": "94fbe13d1354174bbf2079ec00ba08031b46bc3100ee78cf2c3f5149ee7c4906"
+    },
+    {
+      "id": "brgsecixr__mh12.model.024",
+      "meshGeometrySha256": "3cc06031cb51f1ddb5b3ba2a168cda9e127e00a6072f72174474a5f916e8eb42"
+    },
+    {
+      "id": "brgsecixr__mh12.model.022",
+      "meshGeometrySha256": "44ccb32e3f145fd46daa107705273773cad2029f51f7c445563a3c651042e72b"
+    },
+    {
+      "id": "brgstneestend_mh12.model.001",
+      "meshGeometrySha256": "d8913deba31a2cad70550dc7a4fff7e25d9416789a44b24fe1f24039baaf88cf"
+    }
+  ],
+  "floorDataSha256": "24bf5c415dfd854ca09110ee28a557c4c6cea4add42b524dfde934ad89acfdc6"
+}

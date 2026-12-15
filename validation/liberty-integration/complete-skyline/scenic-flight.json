@@ -1,0 +1,250 @@
+{
+  "errors": [],
+  "warnings": [],
+  "poses": [
+    {
+      "id": "north-bridge-fixed",
+      "near": {
+        "loadedTiles": 5,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 227267204.66666672,
+        "triangles": 2546724,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 6,
+        "tileEvictions": 1,
+        "budgetBytes": 234881024
+      },
+      "far": {
+        "loadedTiles": 13,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 70703356.66666666,
+        "triangles": 785731,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 13,
+        "tileEvictions": 0,
+        "budgetBytes": 83886080
+      },
+      "nearIds": [
+        "5_1",
+        "5_0",
+        "4_1",
+        "5_-1",
+        "4_-1"
+      ],
+      "farIds": [
+        "4_6",
+        "5_1",
+        "5_0",
+        "4_0",
+        "6_0",
+        "4_1",
+        "6_-1",
+        "5_-1",
+        "4_-1",
+        "7_-1",
+        "6_-2",
+        "7_-2",
+        "8_-2"
+      ],
+      "failed": [],
+      "camera": [
+        980,
+        90,
+        200
+      ],
+      "coarseRegions": 0,
+      "drawCalls": 87,
+      "triangles": 236057,
+      "sampledFps": 59.62691538974018
+    },
+    {
+      "id": "whole-city",
+      "near": {
+        "loadedTiles": 3,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 226559743.33333337,
+        "triangles": 2520750,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 9,
+        "tileEvictions": 6,
+        "budgetBytes": 234881024
+      },
+      "far": {
+        "loadedTiles": 30,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 70562975.33333333,
+        "triangles": 1158615,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 41,
+        "tileEvictions": 11,
+        "budgetBytes": 83886080
+      },
+      "nearIds": [
+        "4_6",
+        "4_5",
+        "4_4"
+      ],
+      "farIds": [
+        "4_6",
+        "5_1",
+        "4_5",
+        "3_5",
+        "5_5",
+        "5_6",
+        "3_6",
+        "4_4",
+        "5_7",
+        "5_4",
+        "6_6",
+        "6_7",
+        "6_5",
+        "6_4",
+        "5_8",
+        "5_3",
+        "4_3",
+        "7_5",
+        "7_6",
+        "6_8",
+        "7_7",
+        "7_3",
+        "6_3",
+        "7_8",
+        "7_4",
+        "6_9",
+        "5_2",
+        "4_2",
+        "6_2",
+        "7_2"
+      ],
+      "failed": [],
+      "camera": [
+        800,
+        700,
+        1100
+      ],
+      "coarseRegions": 0,
+      "drawCalls": 820,
+      "triangles": 2112398,
+      "sampledFps": 60.07301692665118
+    },
+    {
+      "id": "jersey-scenic",
+      "near": {
+        "loadedTiles": 4,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 225659152.00000003,
+        "triangles": 2528935,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 13,
+        "tileEvictions": 9,
+        "budgetBytes": 234881024
+      },
+      "far": {
+        "loadedTiles": 22,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 75044280.66666666,
+        "triangles": 910158,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 61,
+        "tileEvictions": 39,
+        "budgetBytes": 83886080
+      },
+      "nearIds": [
+        "-1_0",
+        "-1_1",
+        "0_0",
+        "-2_2"
+      ],
+      "farIds": [
+        "4_3",
+        "4_2",
+        "-1_1",
+        "-1_0",
+        "0_1",
+        "-1_2",
+        "0_0",
+        "-2_2",
+        "0_2",
+        "-1_3",
+        "1_0",
+        "1_1",
+        "1_2",
+        "0_3",
+        "1_3",
+        "2_0",
+        "2_1",
+        "-1_4",
+        "2_2",
+        "0_4",
+        "1_4",
+        "2_3"
+      ],
+      "failed": [],
+      "camera": [
+        -200,
+        200,
+        150
+      ],
+      "coarseRegions": 0,
+      "drawCalls": 1499,
+      "triangles": 2965113,
+      "sampledFps": 60.11291929591498
+    },
+    {
+      "id": "airport-scenic",
+      "near": {
+        "loadedTiles": 1,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 157867904.66666666,
+        "triangles": 2251160,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 14,
+        "tileEvictions": 13,
+        "budgetBytes": 234881024
+      },
+      "far": {
+        "loadedTiles": 2,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 37286893.33333333,
+        "triangles": 616909,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 63,
+        "tileEvictions": 61,
+        "budgetBytes": 83886080
+      },
+      "nearIds": [
+        "11_8"
+      ],
+      "farIds": [
+        "10_8",
+        "11_8"
+      ],
+      "failed": [],
+      "camera": [
+        2100,
+        240,
+        1550
+      ],
+      "coarseRegions": 0,
+      "drawCalls": 23,
+      "triangles": 49245,
+      "sampledFps": 60.092961487383796
+    }
+  ]
+}

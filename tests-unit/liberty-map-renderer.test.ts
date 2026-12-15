@@ -218,3 +218,10 @@ test('an impossible new tile never evicts a usable cached neighborhood before fa
  await renderer.load(m,'https://example.com/map/manifest.json');await renderer.prime({x:0,y:2,z:0});renderer.update(cameraAt(1000),1000);await renderer.whenIdle();
  assert.equal(renderer.stats.loadedTiles,1);assert.equal(renderer.groundHeight(0,0,2),0,'unaffordable candidate leaves the previous real floor and facade resident');renderer.dispose();
 });
+
+test('complete scenic fallback stays visible before detail, survives failed tiles, and yields only to actual region geometry',async()=>{
+ const coarse=overview(3),r=new LibertyMapRenderer(new THREE.Scene(),{visualOnly:true,loadAsset:async url=>{if(url.endsWith('overview.glb'))return coarse;throw Error('offline detail');}});
+ await r.load(manifest(),'https://test/manifest.json');assert.equal(r.ready,true);assert.equal(r.stats.loadedTiles,0);for(let i=0;i<3;i++)assert.equal(coarse.getObjectByName('tile:'+i)!.visible,true);
+ r.setTileVisibility('1',false);assert.equal(coarse.getObjectByName('tile:1')!.visible,false);r.setTileVisibility('1',true);assert.equal(coarse.getObjectByName('tile:1')!.visible,true);
+ r.update(cameraAt(1000),1000);await r.whenIdle();assert.equal(r.hasTile('1'),false);assert.equal(coarse.getObjectByName('tile:1')!.visible,true);assert.equal(r.groundHeight(1000,0,30),null);r.dispose();
+});
