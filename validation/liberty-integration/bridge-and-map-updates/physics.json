@@ -1,0 +1,78 @@
+{
+  "status": "passed-source-coverage-and-four-car-sweeps",
+  "release": "bfa7a4b254b937be",
+  "sourceFaces": 67,
+  "sourceCoverageSamples": 268,
+  "missingSourceSamples": 0,
+  "lowerRoadBefore": 6.073900032043457,
+  "lowerRoadAfter": 6.073900032043457,
+  "before": [
+    {
+      "id": "east",
+      "steps": 264,
+      "distance": 38.60262654320735,
+      "minimumNativeWheelHeight": 4.7646786172049405,
+      "maxFallSpeed": 11.445000000000055,
+      "finished": true
+    },
+    {
+      "id": "west",
+      "steps": 264,
+      "distance": 38.60262654320735,
+      "minimumNativeWheelHeight": 5.549359899978789,
+      "maxFallSpeed": 9.86450000000003,
+      "finished": true
+    },
+    {
+      "id": "north",
+      "steps": 1800,
+      "distance": 6.431685185185188,
+      "minimumNativeWheelHeight": -26.02215785466195,
+      "maxFallSpeed": 24.688500000000268,
+      "finished": false
+    },
+    {
+      "id": "south",
+      "steps": 1800,
+      "distance": 6.276290123456818,
+      "minimumNativeWheelHeight": -26.02361434650106,
+      "maxFallSpeed": 24.688500000000268,
+      "finished": false
+    }
+  ],
+  "after": [
+    {
+      "id": "east",
+      "steps": 264,
+      "distance": 38.60262654320735,
+      "minimumNativeWheelHeight": 18.462080199402514,
+      "maxFallSpeed": 0,
+      "finished": true
+    },
+    {
+      "id": "west",
+      "steps": 264,
+      "distance": 38.60262654320735,
+      "minimumNativeWheelHeight": 18.46207800807707,
+      "maxFallSpeed": 0,
+      "finished": true
+    },
+    {
+      "id": "north",
+      "steps": 247,
+      "distance": 34.352626543208316,
+      "minimumNativeWheelHeight": 18.12388327338351,
+      "maxFallSpeed": 0,
+      "finished": true
+    },
+    {
+      "id": "south",
+      "steps": 247,
+      "distance": 34.352626543208316,
+      "minimumNativeWheelHeight": 18.12962118683536,
+      "maxFallSpeed": 0,
+      "finished": true
+    }
+  ],
+  "scope": "Four real observer-car sweeps across the screenshot junction, actual permanent ground, driving mask and gravity. Not an exhaustive all-road or NPC-routing proof."
+}

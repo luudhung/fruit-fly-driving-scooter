@@ -31,6 +31,15 @@ test('a heartbeat contact never clears SAVE PENDING; only a durable progress rec
  t.setNow(6000);t.emit({type:'saved',savedAge:12000});
  assert.equal(t.session.syncing,false);assert.equal(t.session.lastSavedAt,6000);assert.equal(t.session.lastSavedGameAge,12000);
 });
+test('visual reload waits for the worker handoff without sending an early leave beacon',async()=>{
+ const t=fixture();t.session.start(null);t.emit({type:'started',lease:{token:'A',epoch:1}});const pending=t.session.prepareVisualReload();assert.equal(t.session.active,false);assert.equal(t.session.preparing,true);assert.equal(t.beacons.length,0);const message=t.workers[0].sent.at(-1) as {requestId:number;type:string};assert.equal(message.type,'prepare-visual-reload');t.emit({type:'command-result',requestId:message.requestId,result:{ok:true,active:false}});assert.equal(await pending,true);assert.equal(t.session.preparing,false);
+});
+test('failed visual handoff restores active simulation instead of allowing an unsafe reload',async()=>{
+ const t=fixture();t.session.start(null);t.emit({type:'started',lease:{token:'A',epoch:1}});const pending=t.session.prepareVisualReload();const message=t.workers[0].sent.at(-1) as {requestId:number};t.emit({type:'command-result',requestId:message.requestId,result:{ok:false,active:true}});assert.equal(await pending,false);assert.equal(t.session.active,true);assert.equal(t.beacons.length,0);
+});
+test('an inactive fenced worker with unsaved unretained progress cannot be reloaded by a scenery update',async()=>{
+ const t=fixture();t.session.start(null);t.emit({type:'started',lease:{token:'A',epoch:1}});t.emit({type:'fenced',recovery:{unsaved:true,saved:false,age:300,savedAge:200}});assert.equal(await t.session.prepareVisualReload(),false);assert.equal(t.session.localRecovery.age,300);
+});
 
 test('the large observer download is suppressed only while the device handoff or release is actually pending',()=>{
  const t=fixture();assert.equal(t.session.preparing,false);t.session.start(null);assert.equal(t.session.preparing,true);

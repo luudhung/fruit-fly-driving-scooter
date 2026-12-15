@@ -13,6 +13,14 @@ function tile(x:number,texture?:THREE.Texture){
 }
 const cameraAt=(x:number)=>{const c=new THREE.PerspectiveCamera(65,1,.1,5000);c.position.set(x,10,20);c.lookAt(x,0,0);c.updateProjectionMatrix();return c;};
 const overview=(count:number)=>{const g=new THREE.Group();for(let i=0;i<count;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(20,.1,20),new THREE.MeshBasicMaterial());m.name='tile:'+i;m.position.x=i*1000;g.add(m);}return g;};
+test('flying above water keeps the nearest neighborhood instead of cycling through distant floors to find support',async()=>{
+ const m=manifest(3,false);for(const t of m.tiles)t.gpuBytes=5000;
+ const renderer=new LibertyMapRenderer(new THREE.Scene(),{maxResidentBytes:16000,maxLoadedTiles:3,detailDistance:3000,loadAsset:async url=>tile(Number(url.match(/(\d+)\.glb/)![1])*1000,new THREE.Texture({width:32,height:32}))});
+ await renderer.load(m,'https://example.com/map/manifest.json');await renderer.prime({x:0,y:2,z:0});const camera=cameraAt(0);camera.position.set(0,50,50);camera.lookAt(1000,0,0);renderer.setGroundRequired(false);
+ for(let n=1;n<=5;n++){renderer.update(camera,n*1000);await renderer.whenIdle();}
+ assert.equal(renderer.hasTile('0'),true);assert.equal(renderer.stats.tileLoads,1);assert.equal(renderer.stats.tileEvictions,0);
+ renderer.setGroundRequired(true);renderer.update(cameraAt(1000),10000);await renderer.whenIdle();assert.equal(renderer.hasTile('1'),true);assert.equal(renderer.groundHeight(1000,0,2),0);renderer.dispose();
+});
 test('regional skyline validates independent source IDs and scales every region without mutating source coordinates',()=>{
  const m=manifest(2,false);m.overviewTiles=m.tiles.map(t=>({...t,url:'far/'+t.id+'.glb'}));const scaled=scaleLibertyManifest(m,.7);assert.equal(scaled.overviewTiles![1].bounds.min[0],679);assert.equal(m.overviewTiles[1].bounds.min[0],970);
  for(const mutate of [(r:LibertyMapManifest)=>{r.overviewTiles![1].id=r.overviewTiles![0].id;},(r:LibertyMapManifest)=>{r.overviewTiles![0].id='unknown';},(r:LibertyMapManifest)=>{r.overviewTiles![0].bounds.min[0]=NaN;}]){const corrupt=structuredClone(m);mutate(corrupt);assert.throws(()=>parseLibertyManifest(corrupt));}

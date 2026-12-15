@@ -18,7 +18,7 @@ export async function publishLibertyAssets(source,destination){
   const key=path.relative(source,resolved).split(path.sep).join('/');files.add(key);return key;
  };
  const addAsset=asset=>{if(!asset)return;const key=add(asset.url),records=assetMetadata.get(key)||[];records.push(asset);assetMetadata.set(key,records);};
- for(const asset of [manifest.anchorAccess,manifest.roadRepairs,manifest.buildingUses,manifest.tunnels,manifest.facadeRecipes,manifest.overview,...(manifest.overviewTiles||[]),manifest.roads,manifest.roads?.drivingMask,manifest.greenery,manifest.roads?.bvh,manifest.greenery?.bvh,manifest.markings,manifest.authoredMarkings,manifest.services,manifest.cartography,...manifest.tiles])addAsset(asset);
+ for(const asset of [manifest.pavementPatches,manifest.anchorAccess,manifest.roadRepairs,manifest.buildingUses,manifest.tunnels,manifest.facadeRecipes,manifest.overview,...(manifest.overviewTiles||[]),manifest.roads,manifest.roads?.drivingMask,manifest.greenery,manifest.roads?.bvh,manifest.greenery?.bvh,manifest.markings,manifest.authoredMarkings,manifest.services,manifest.cartography,...manifest.tiles])addAsset(asset);
  const metadata=typeof manifest.navigation==='string'?manifest.navigation:manifest.navigation?.url;
  if(typeof metadata==='string'){if(typeof manifest.navigation==='object')addAsset(manifest.navigation);else add(metadata);}
  if(typeof manifest.entrances==='string')add(manifest.entrances);
@@ -57,6 +57,7 @@ export async function publishLibertyAssets(source,destination){
   }catch(error){if(error.code!=='ENOENT')throw error;await fs.copyFile(path.join(source,record.path),target);}
  }
  const url=relative=>release+'/'+relative;
+ if(manifest.pavementPatches)manifest.pavementPatches.url=url(manifest.pavementPatches.url);
  if(manifest.anchorAccess)manifest.anchorAccess.url=url(manifest.anchorAccess.url);
  if(manifest.buildingUses)manifest.buildingUses.url=url(manifest.buildingUses.url);
  if(manifest.roadRepairs)manifest.roadRepairs.url=url(manifest.roadRepairs.url);

@@ -55,6 +55,9 @@ test('publisher copies only compact dependencies and loads their immutable relea
  }
  assert.deepEqual(await publishLibertyAssets(f.source,f.destination),result,'same input publishes the same immutable release');
 });
+test('reviewed source pavement is a required immutable browser dependency',async t=>{
+ const f=await fixture(t),bytes=Buffer.from(JSON.stringify({version:1,coordinateSpace:'native-y-up',patches:[]}));await fs.mkdir(path.join(f.source,'recipes'));await fs.writeFile(path.join(f.source,'recipes/pavement.json'),bytes);f.manifest.pavementPatches={url:'recipes/pavement.json',bytes:bytes.length};await f.save();const result=await publishLibertyAssets(f.source,f.destination),m=JSON.parse(await fs.readFile(path.join(f.destination,'manifest.json')));assert.equal(result.files,7);assert.equal(m.pavementPatches.url,result.release+'/recipes/pavement.json');assert.deepEqual(await fs.readFile(path.join(f.destination,m.pavementPatches.url)),bytes);
+});
 
 test('publisher rejects mismatched stored size, decoded metadata and corrupted payloads',async t=>{
  const f=await fixture(t),original=structuredClone(f.manifest);

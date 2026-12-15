@@ -7,6 +7,7 @@ export type LibertyMapManifest={
  version:1;name:string;release?:string;bounds:LibertyBounds;spawn:{position:LibertyVector;heading?:number;tileId?:string};
  buildingUses?:LibertyAsset;
  roadRepairs?:LibertyAsset;
+ pavementPatches?:LibertyAsset;
  anchorAccess?:LibertyAsset;
  tunnels?:LibertyAsset;
  facadeRecipes?:LibertyAsset;
@@ -45,7 +46,7 @@ export function parseLibertyManifest(value:unknown):LibertyMapManifest{
  if(m.version!==1||typeof m.name!=='string'||!bounds(m.bounds)||!vector(m.spawn?.position)
   ||m.release!==undefined&&(typeof m.release!=='string'||!/^[a-f0-9]{16}$/.test(m.release))
   ||m.spawn.heading!==undefined&&!finite(m.spawn.heading)||!Array.isArray(m.tiles)||m.tiles.length===0||m.tiles.length>10000
-  ||m.anchorAccess!==undefined&&!asset(m.anchorAccess)||m.roadRepairs!==undefined&&!asset(m.roadRepairs)||m.buildingUses!==undefined&&!asset(m.buildingUses)||m.tunnels!==undefined&&!asset(m.tunnels)||m.facadeRecipes!==undefined&&!asset(m.facadeRecipes)||m.overview!==undefined&&!asset(m.overview)||m.roads!==undefined&&!asset(m.roads)||m.greenery!==undefined&&!asset(m.greenery)||m.markings!==undefined&&!asset(m.markings)
+  ||m.pavementPatches!==undefined&&!asset(m.pavementPatches)||m.anchorAccess!==undefined&&!asset(m.anchorAccess)||m.roadRepairs!==undefined&&!asset(m.roadRepairs)||m.buildingUses!==undefined&&!asset(m.buildingUses)||m.tunnels!==undefined&&!asset(m.tunnels)||m.facadeRecipes!==undefined&&!asset(m.facadeRecipes)||m.overview!==undefined&&!asset(m.overview)||m.roads!==undefined&&!asset(m.roads)||m.greenery!==undefined&&!asset(m.greenery)||m.markings!==undefined&&!asset(m.markings)
   ||m.roads?.drivingMask!==undefined&&!asset(m.roads.drivingMask)
   ||m.roads?.bvh!==undefined&&!asset(m.roads.bvh)||m.greenery?.bvh!==undefined&&!asset(m.greenery.bvh)||m.authoredMarkings!==undefined&&!asset(m.authoredMarkings)
   ||m.services!==undefined&&!asset(m.services)

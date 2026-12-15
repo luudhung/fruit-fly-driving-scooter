@@ -1,0 +1,16 @@
+{
+  "release": "bfa7a4b254b937be",
+  "status": "verified-local-awaiting-public-receipt",
+  "focusedTests": 92,
+  "typecheck": "passed",
+  "build": "passed",
+  "sourceFaces": 67,
+  "sourceCoordinatesMoved": 0,
+  "coverageSamples": 268,
+  "missingSamples": 0,
+  "carDirectionsPassed": 4,
+  "lowerRoadPreserved": true,
+  "fullProceduralCityComplete": false,
+  "allRoadsProven": false,
+  "productionCityQaWrites": 0
+}

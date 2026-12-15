@@ -5,6 +5,7 @@ import {regionalAircraftVisibleUntil} from '../worker/regional-empty-rotation.mj
 import {updateAviationBeacons} from './aviation-beacons.ts';
 import {buildFruitFarm} from './fruit-farm.ts';
 import {LocalCitySession} from './local-city-session.ts';
+import {LibertyReleaseGuard} from './liberty-release-guard.ts';
 import {ResidentAwarenessUI,ResidentEyeSession,residentEyeVerticalFov,type ResidentVision,type ResidentAwareness} from './resident-awareness-ui.ts';
 import {createCityLabelSprite,setCityLabelText} from './city-label-texture.ts';
 import {HansdrexStorefrontRenderer} from './hansdrex-storefront-renderer.ts';
@@ -2008,7 +2009,7 @@ function animate(now = performance.now()) {
 
   const gameNow=presentationClock.read(now);
   if(libertyView?.active){
-    libertyView.update(camera,now,gameNow);
+    libertyView.update(camera,now,gameNow,!player.flying&&!followSelected);
     libertyTaxi?.update(now,playerCar.active?{x:playerCar.x,y:playerCar.ground,z:playerCar.z}:{x:player.x,y:player.y,z:player.z},playerCar.active?playerCar.heading:cameraYaw);
     const visualHour=(gameNow%86400)/3600;
     if(Math.floor(gameNow/60)!==lastSkyMinute){lastSkyMinute=Math.floor(gameNow/60);updateDayNight(Math.floor(visualHour),(visualHour%1)*60,snapshot?.weather||{});}
@@ -2168,6 +2169,7 @@ async function loadImportedCity(){
      loading.textContent=stage==='navigation'?'Đang chuẩn bị chỉ đường và giao thông…':stage==='ground'?'Đang chuẩn bị đường đi…':'Đã tải thành phố · đang chuẩn bị đường…';
      if(stage==='overview'&&view.manifest){const [x,y,z]=view.manifest.spawn.position;camera.position.set(x,y,z);camera.lookAt(x,y,z+100);view.map.root.visible=true;renderer.domElement.dataset.cityPreviewMs=(performance.now()-cityLoadStarted).toFixed(0);}
     });renderer.domElement.dataset.cityReadyMs=(performance.now()-cityLoadStarted).toFixed(0);
+    renderer.domElement.dataset.mapRelease=manifest.release||'';
     view.sync([...latestFlyStates.values()],snapshot?.simulationAgeSeconds||0);
     view.aviation?.sync(snapshot?.cityVisitors?.airportTraffic?.flights);
     // Detach old render objects to avoid traversing their matrices every frame.
@@ -2202,6 +2204,30 @@ async function loadImportedCity(){
     freePosition.set(player.x,player.y,player.z);followSelected=false;
     playerCar.verticalVelocity=0;playerCar.x=x;playerCar.z=z;playerCar.ground=ground??y-PLAYER_EYE;playerCar.heading=manifest.spawn.heading||0;playerCarVisual.sync(playerCar);
     cameraYaw=manifest.spawn.heading||0;cameraPitch=0;camera.far=14000;camera.updateProjectionMatrix();
+    // Restore this observer's view after a safe visual-only deployment handoff.
+    // Resident identities, brains and finances stay in the existing host save.
+    try{
+     const key='liberty:visual-resume',resume=JSON.parse(sessionStorage.getItem(key)||'null');sessionStorage.removeItem(key);
+     if(resume?.release===manifest.release&&Date.now()-resume.at>=0&&Date.now()-resume.at<300000&&[resume.x,resume.y,resume.z,resume.yaw,resume.pitch].every(Number.isFinite)&&resume.x>=manifest.bounds.min[0]&&resume.x<=manifest.bounds.max[0]&&resume.z>=manifest.bounds.min[2]&&resume.z<=manifest.bounds.max[2]&&Math.abs(resume.y)<10000){
+      player.teleport(resume.x,resume.y,resume.z,Boolean(resume.flying));freePosition.set(resume.x,resume.y,resume.z);cameraYaw=resume.yaw;cameraPitch=resume.pitch;
+      const car=resume.car;if(car&&[car.x,car.z,car.ground,car.heading].every(Number.isFinite)&&Math.hypot(car.x-resume.x,car.z-resume.z)<20){Object.assign(playerCar,car,{speed:0,steering:0,pitch:0,verticalVelocity:0});playerCar.enter();player.flying=false;playerCarVisual.sync(playerCar);syncCarButton();}
+     }
+    }catch{/* Private recovery remains usable when browser session storage is unavailable. */}
+    if(manifest.release){
+     const guard=new LibertyReleaseGuard(manifest.release,async next=>{
+      const notice=document.createElement('div');notice.id='liberty-map-update';notice.textContent='Bản đồ vừa cập nhật · đang lưu thành phố để tải bản mới…';notice.style.cssText='position:fixed;top:110px;left:50%;transform:translateX(-50%);z-index:40;padding:12px 18px;border-radius:12px;background:#10201ff2;color:#effff8;font:14px sans-serif';document.body.append(notice);
+      try{
+       if(sessionStorage.getItem('liberty:last-visual-reload')===next){notice.textContent='Bản đồ đã cập nhật. Hãy tải lại trang để lấy đầy đủ các khu.';return;}
+       // Check storage before pausing the host, then wait for its final durable
+       // checkpoint or verified device recovery. Never reload unsaved progress.
+       sessionStorage.setItem('liberty:visual-storage-probe','1');sessionStorage.removeItem('liberty:visual-storage-probe');
+       if(!await localCity.prepareVisualReload()){notice.textContent='Đã có bản đồ mới · đang giữ tiến trình vì chưa lưu an toàn được.';return;}
+       const point=playerCar.active?playerCar.driverPosition():player;
+       sessionStorage.setItem('liberty:visual-resume',JSON.stringify({release:next,at:Date.now(),x:point.x,y:point.y,z:point.z,yaw:cameraYaw,pitch:cameraPitch,flying:player.flying,car:playerCar.active?{x:playerCar.x,z:playerCar.z,ground:playerCar.ground,heading:playerCar.heading}:null}));sessionStorage.setItem('liberty:last-visual-reload',next);location.reload();
+      }catch{notice.textContent='Bản đồ đã cập nhật · hãy tải lại trang sau khi thành phố lưu xong.';}
+     });
+     view.onStreamingError=()=>{void guard.check();};const timer=setInterval(()=>{if(!document.hidden)void guard.check();},15000);addEventListener('pagehide',()=>clearInterval(timer),{once:true});
+    }
     citySky.setWorldRadius(Math.max(...manifest.bounds.min.map(Math.abs),...manifest.bounds.max.map(Math.abs))+1500);
     renderer.domElement.dataset.cityMap='liberty';renderer.domElement.dataset.mapWorldScale=String(view.worldScale);renderer.domElement.dataset.mapLighting='lambert';renderer.domElement.dataset.mapRoads=view.manifest?.roads?'procedural':'source';lastSkyMinute=-1;
     const {LibertyTaxiController}=await import('./liberty-taxi.ts');
