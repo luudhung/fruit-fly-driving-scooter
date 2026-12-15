@@ -1,0 +1,38 @@
+{
+  "release": "c6ce6db759afc14e",
+  "status": "verified-local-incremental-candidate",
+  "fullProceduralCityComplete": false,
+  "tilesWithCode": 141,
+  "sourceTiles": 197,
+  "sourceTriangles": 11959681,
+  "sourceTrianglesSelected": 545988,
+  "codeTriangles": 532443,
+  "geometryTrianglesRemoved": 13545,
+  "geometryReductionPercent": 0.11325552913994948,
+  "sourceFacadesSelectedPercent": 4.5652388220053695,
+  "mapDependencyBytes": 213469270,
+  "previousRegionalDependencyBytes": 204757222,
+  "geometryProof": {
+    "sourceTriangles": 11959681,
+    "outputTriangles": 11946136,
+    "codeTriangles": 532443,
+    "sourceToCodeSamples": 161552,
+    "codeToSourceSamples": 107372,
+    "maxObservedDistance": 5.8379444378377564e-08
+  },
+  "webkit": {
+    "scope": "Mac WebKit with tablet viewport/touch emulation; not physical iPad hardware",
+    "cityReadyMs": "2617",
+    "mapGpuMiB": "292.2",
+    "sampledFps": "56.1",
+    "frameP95Ms": "28.0",
+    "residentCodeFacadeTriangles": "27259",
+    "syntheticSaveAcks": 5,
+    "errors": [],
+    "warnings": []
+  },
+  "focusedTestsPassed": 155,
+  "typecheck": "passed",
+  "build": "passed",
+  "productionApiWritesDuringQA": 0
+}

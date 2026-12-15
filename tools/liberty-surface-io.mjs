@@ -12,6 +12,7 @@ export async function decodeSourceSurfaces(input){
  for(let at=12;at<raw.length;){const size=raw.readUInt32LE(at),kind=raw.readUInt32LE(at+4);if(at+8+size>raw.length)throw Error('Truncated GLB chunk');const data=raw.subarray(at+8,at+8+size);if(kind===0x4e4f534a)json=JSON.parse(data);else if(kind===0x004e4942)binary=data;at+=8+size;}
  if(!json||!binary||json.animations?.length||json.skins?.length)throw Error('Expected a static embedded source scene');
  const views=new Map(),accessors=new Map();
+ const rawAccessors=new Map();
  function view(index){
   if(views.has(index))return views.get(index);
   const v=json.bufferViews[index],e=v.extensions?.KHR_meshopt_compression??v.extensions?.EXT_meshopt_compression;let bytes;
@@ -28,6 +29,10 @@ export async function decodeSourceSurfaces(input){
   for(let i=0;i<a.count;i++)for(let j=0;j<width;j++){const n=d[get](offset+i*stride+j*size,true);out[i*width+j]=a.normalized?Math.max(-1,n/max):n;}
   accessors.set(index,out);return out;
  }
+ function rawAccessor(index){
+  if(rawAccessors.has(index))return rawAccessors.get(index);const a=json.accessors[index],v=json.bufferViews[a.bufferView],bytes=view(a.bufferView),[get,size]=types[a.componentType],width=widths[a.type],Types={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},data=new Types[a.componentType](a.count*width),d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),stride=v.byteStride||size*width;
+  for(let i=0;i<a.count;i++)for(let k=0;k<width;k++)data[i*width+k]=d[get]((a.byteOffset||0)+i*stride+k*size,true);const result={data,width,componentType:a.componentType,normalized:Boolean(a.normalized)};rawAccessors.set(index,result);return result;
+ }
  function* surfaces(){
   const stack=(json.scenes?.[json.scene??0]?.nodes??[]).map(index=>({index,parent:new Matrix4()}));
   while(stack.length){const {index,parent}=stack.pop(),node=json.nodes[index];
@@ -42,7 +47,7 @@ export async function decodeSourceSurfaces(input){
     const indices=primitive.indices===undefined?Uint32Array.from({length:p.length/3},(_,i)=>i):Uint32Array.from(accessor(primitive.indices));
     if(matrix.determinant()<0)for(let i=0;i<indices.length;i+=3){const b=indices[i+1];indices[i+1]=indices[i+2];indices[i+2]=b;}
     const material=json.materials?.[primitive.material]??{},texture=json.textures?.[material.pbrMetallicRoughness?.baseColorTexture?.index],image=json.images?.[texture?.extensions?.KHR_texture_basisu?.source??texture?.extensions?.EXT_texture_webp?.source??texture?.source];
-    yield{name:node.name??'node:'+index,nodeIndex:index,meshIndex:node.mesh,primitiveIndex,material,texture:image?.uri??null,positions,normals,indices,cells:attr.COLOR_0===undefined?null:accessor(attr.COLOR_0),cellWidth:attr.COLOR_0===undefined?0:widths[json.accessors[attr.COLOR_0].type]};
+    yield{name:node.name??'node:'+index,nodeIndex:index,meshIndex:node.mesh,primitiveIndex,materialIndex:primitive.material,material,texture:image?.uri??null,positions,normals,indices,localMatrix:matrix.toArray(),mirrored:matrix.determinant()<0,attributeIdentity:JSON.stringify(attr),rawAttributes:()=>Object.fromEntries(Object.entries(attr).map(([key,index])=>[key,rawAccessor(index)])),uv:attr.TEXCOORD_0===undefined?null:Float32Array.from(accessor(attr.TEXCOORD_0)),cells:attr.COLOR_0===undefined?null:accessor(attr.COLOR_0),cellWidth:attr.COLOR_0===undefined?0:widths[json.accessors[attr.COLOR_0].type]};
    }
   }
  }

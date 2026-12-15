@@ -511,3 +511,7 @@ checkpoint acknowledgments and no console errors/warnings (12.407 s cold readine
 293 MiB map resources, sampled 58.4 FPS). All city API writes were intercepted;
 the user's production lease/save was not claimed/reset by QA. This supersedes
 the preceding candidate deployment status, not the unfinished full code-city goal.
+
+## 15 December: partial code facades ready for incremental rollout
+
+Candidate `c6ce6db759afc14e` converts eligible opaque facade materials on 141 near tiles to texture-free code shading and exact-boundary planar retopology. All 197 tiles have independent source/output coverage validation. Only 0.113% of source triangles are removed; this is not a completed lightweight code city, and the download inventory increases by 8.7 MB. Mac WebKit touch emulation opens this full game with 27,259 visible code facade triangles, five synthetic save acknowledgements and no console errors/warnings. 155 focused tests and build/typecheck pass. See `validation/liberty-integration/code-facades/`. This visual rollout does not activate the staged native clock/facility host.

@@ -1,0 +1,998 @@
+{
+  "status": "prepared-offline-code-facade-map",
+  "sourceRelease": "40e81add3848863e",
+  "compilerFingerprint": "f4fbbac81c2e68cc984622c99464e6b3c8296188c07ef2e0bdba1d2a37ea26c6",
+  "tilesWithCode": 141,
+  "fullProceduralCityComplete": false,
+  "codeTriangles": 532443,
+  "geometryTrianglesRemoved": 13545,
+  "records": [
+    {
+      "id": "4_1",
+      "old": "a0825d63f73ae196/tiles/4_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-4_1.glb.lcpc",
+      "codeTriangles": 48048,
+      "bytes": 1430489
+    },
+    {
+      "id": "4_8",
+      "old": "a0825d63f73ae196/tiles/4_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-4_8.glb.lcpc",
+      "codeTriangles": 17053,
+      "bytes": 1261393
+    },
+    {
+      "id": "1_1",
+      "old": "a0825d63f73ae196/tiles/1_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-1_1.glb.lcpc",
+      "codeTriangles": 4234,
+      "bytes": 1190287
+    },
+    {
+      "id": "5_8",
+      "old": "a0825d63f73ae196/tiles/5_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-5_8.glb.lcpc",
+      "codeTriangles": 6847,
+      "bytes": 1269238
+    },
+    {
+      "id": "3_1",
+      "old": "a0825d63f73ae196/tiles/3_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_1.glb.lcpc",
+      "codeTriangles": 41748,
+      "bytes": 1453120
+    },
+    {
+      "id": "0_2",
+      "old": "a0825d63f73ae196/tiles/0_2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-0_2.glb.lcpc",
+      "codeTriangles": 5374,
+      "bytes": 1376071
+    },
+    {
+      "id": "0_0",
+      "old": "a0825d63f73ae196/tiles/0_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-0_0.glb.lcpc",
+      "codeTriangles": 16,
+      "bytes": 1645259
+    },
+    {
+      "id": "3_6",
+      "old": "a0825d63f73ae196/tiles/3_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_6.glb.lcpc",
+      "codeTriangles": 13643,
+      "bytes": 1253950
+    },
+    {
+      "id": "5_5",
+      "old": "a0825d63f73ae196/tiles/5_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-5_5.glb.lcpc",
+      "codeTriangles": 20517,
+      "bytes": 1182748
+    },
+    {
+      "id": "-2_8",
+      "old": "a0825d63f73ae196/tiles/-2_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--2_8.glb.lcpc",
+      "codeTriangles": 374,
+      "bytes": 1072026
+    },
+    {
+      "id": "5_6",
+      "old": "a0825d63f73ae196/tiles/5_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-5_6.glb.lcpc",
+      "codeTriangles": 10722,
+      "bytes": 1139665
+    },
+    {
+      "id": "11_4",
+      "old": "a0825d63f73ae196/tiles/11_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-11_4.glb.lcpc",
+      "codeTriangles": 18939,
+      "bytes": 1265063
+    },
+    {
+      "id": "8_8",
+      "old": "a0825d63f73ae196/tiles/8_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-8_8.glb.lcpc",
+      "codeTriangles": 96,
+      "bytes": 1240450
+    },
+    {
+      "id": "-1_6",
+      "old": "a0825d63f73ae196/tiles/-1_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--1_6.glb.lcpc",
+      "codeTriangles": 1027,
+      "bytes": 880840
+    },
+    {
+      "id": "4_7",
+      "old": "a0825d63f73ae196/tiles/4_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-4_7.glb.lcpc",
+      "codeTriangles": 14086,
+      "bytes": 1074002
+    },
+    {
+      "id": "9_8",
+      "old": "a0825d63f73ae196/tiles/9_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-9_8.glb.lcpc",
+      "codeTriangles": 254,
+      "bytes": 1074872
+    },
+    {
+      "id": "0_1",
+      "old": "a0825d63f73ae196/tiles/0_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-0_1.glb.lcpc",
+      "codeTriangles": 2404,
+      "bytes": 1212497
+    },
+    {
+      "id": "5_4",
+      "old": "a0825d63f73ae196/tiles/5_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-5_4.glb.lcpc",
+      "codeTriangles": 5302,
+      "bytes": 887944
+    },
+    {
+      "id": "5_7",
+      "old": "a0825d63f73ae196/tiles/5_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-5_7.glb.lcpc",
+      "codeTriangles": 11088,
+      "bytes": 1017111
+    },
+    {
+      "id": "9_9",
+      "old": "a0825d63f73ae196/tiles/9_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-9_9.glb.lcpc",
+      "codeTriangles": 142,
+      "bytes": 1147285
+    },
+    {
+      "id": "8_7",
+      "old": "a0825d63f73ae196/tiles/8_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-8_7.glb.lcpc",
+      "codeTriangles": 523,
+      "bytes": 1155055
+    },
+    {
+      "id": "-3_7",
+      "old": "a0825d63f73ae196/tiles/-3_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--3_7.glb.lcpc",
+      "codeTriangles": 3765,
+      "bytes": 907766
+    },
+    {
+      "id": "9_3",
+      "old": "a0825d63f73ae196/tiles/9_3.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-9_3.glb.lcpc",
+      "codeTriangles": 2223,
+      "bytes": 788379
+    },
+    {
+      "id": "6_8",
+      "old": "a0825d63f73ae196/tiles/6_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-6_8.glb.lcpc",
+      "codeTriangles": 2850,
+      "bytes": 717250
+    },
+    {
+      "id": "3_0",
+      "old": "a0825d63f73ae196/tiles/3_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_0.glb.lcpc",
+      "codeTriangles": 8051,
+      "bytes": 1117988
+    },
+    {
+      "id": "-1_8",
+      "old": "a0825d63f73ae196/tiles/-1_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--1_8.glb.lcpc",
+      "codeTriangles": 458,
+      "bytes": 756481
+    },
+    {
+      "id": "4_6",
+      "old": "a0825d63f73ae196/tiles/4_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-4_6.glb.lcpc",
+      "codeTriangles": 7937,
+      "bytes": 927370
+    },
+    {
+      "id": "5_9",
+      "old": "a0825d63f73ae196/tiles/5_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-5_9.glb.lcpc",
+      "codeTriangles": 995,
+      "bytes": 883809
+    },
+    {
+      "id": "3_7",
+      "old": "a0825d63f73ae196/tiles/3_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_7.glb.lcpc",
+      "codeTriangles": 13684,
+      "bytes": 971965
+    },
+    {
+      "id": "10_8",
+      "old": "a0825d63f73ae196/tiles/10_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-10_8.glb.lcpc",
+      "codeTriangles": 343,
+      "bytes": 1053191
+    },
+    {
+      "id": "10_6",
+      "old": "a0825d63f73ae196/tiles/10_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-10_6.glb.lcpc",
+      "codeTriangles": 1000,
+      "bytes": 1053784
+    },
+    {
+      "id": "3_2",
+      "old": "a0825d63f73ae196/tiles/3_2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_2.glb.lcpc",
+      "codeTriangles": 14343,
+      "bytes": 932832
+    },
+    {
+      "id": "-1_7",
+      "old": "a0825d63f73ae196/tiles/-1_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--1_7.glb.lcpc",
+      "codeTriangles": 483,
+      "bytes": 751105
+    },
+    {
+      "id": "10_4",
+      "old": "a0825d63f73ae196/tiles/10_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-10_4.glb.lcpc",
+      "codeTriangles": 2297,
+      "bytes": 824248
+    },
+    {
+      "id": "10_7",
+      "old": "a0825d63f73ae196/tiles/10_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-10_7.glb.lcpc",
+      "codeTriangles": 441,
+      "bytes": 1006999
+    },
+    {
+      "id": "9_0",
+      "old": "a0825d63f73ae196/tiles/9_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-9_0.glb.lcpc",
+      "codeTriangles": 13800,
+      "bytes": 982926
+    },
+    {
+      "id": "3_5",
+      "old": "a0825d63f73ae196/tiles/3_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_5.glb.lcpc",
+      "codeTriangles": 5946,
+      "bytes": 897974
+    },
+    {
+      "id": "5_3",
+      "old": "a0825d63f73ae196/tiles/5_3.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-5_3.glb.lcpc",
+      "codeTriangles": 3739,
+      "bytes": 814721
+    },
+    {
+      "id": "7_0",
+      "old": "a0825d63f73ae196/tiles/7_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-7_0.glb.lcpc",
+      "codeTriangles": 925,
+      "bytes": 951521
+    },
+    {
+      "id": "-1_5",
+      "old": "a0825d63f73ae196/tiles/-1_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--1_5.glb.lcpc",
+      "codeTriangles": 1761,
+      "bytes": 805158
+    },
+    {
+      "id": "12_4",
+      "old": "a0825d63f73ae196/tiles/12_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-12_4.glb.lcpc",
+      "codeTriangles": 7186,
+      "bytes": 840188
+    },
+    {
+      "id": "9_7",
+      "old": "a0825d63f73ae196/tiles/9_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-9_7.glb.lcpc",
+      "codeTriangles": 57,
+      "bytes": 892648
+    },
+    {
+      "id": "-3_6",
+      "old": "a0825d63f73ae196/tiles/-3_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--3_6.glb.lcpc",
+      "codeTriangles": 28764,
+      "bytes": 814753
+    },
+    {
+      "id": "-1_4",
+      "old": "a0825d63f73ae196/tiles/-1_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--1_4.glb.lcpc",
+      "codeTriangles": 4232,
+      "bytes": 962667
+    },
+    {
+      "id": "8_6",
+      "old": "a0825d63f73ae196/tiles/8_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-8_6.glb.lcpc",
+      "codeTriangles": 3086,
+      "bytes": 940235
+    },
+    {
+      "id": "9_-1",
+      "old": "a0825d63f73ae196/tiles/9_-1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-9_-1.glb.lcpc",
+      "codeTriangles": 9109,
+      "bytes": 903912
+    },
+    {
+      "id": "1_3",
+      "old": "a0825d63f73ae196/tiles/1_3.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-1_3.glb.lcpc",
+      "codeTriangles": 494,
+      "bytes": 824296
+    },
+    {
+      "id": "3_4",
+      "old": "a0825d63f73ae196/tiles/3_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_4.glb.lcpc",
+      "codeTriangles": 5245,
+      "bytes": 780839
+    },
+    {
+      "id": "11_5",
+      "old": "a0825d63f73ae196/tiles/11_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-11_5.glb.lcpc",
+      "codeTriangles": 2426,
+      "bytes": 836215
+    },
+    {
+      "id": "3_8",
+      "old": "a0825d63f73ae196/tiles/3_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_8.glb.lcpc",
+      "codeTriangles": 10239,
+      "bytes": 809871
+    },
+    {
+      "id": "8_5",
+      "old": "a0825d63f73ae196/tiles/8_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-8_5.glb.lcpc",
+      "codeTriangles": 1765,
+      "bytes": 791810
+    },
+    {
+      "id": "11_3",
+      "old": "a0825d63f73ae196/tiles/11_3.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-11_3.glb.lcpc",
+      "codeTriangles": 1022,
+      "bytes": 686122
+    },
+    {
+      "id": "10_5",
+      "old": "a0825d63f73ae196/tiles/10_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-10_5.glb.lcpc",
+      "codeTriangles": 8,
+      "bytes": 614357
+    },
+    {
+      "id": "13_5",
+      "old": "a0825d63f73ae196/tiles/13_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-13_5.glb.lcpc",
+      "codeTriangles": 17,
+      "bytes": 711337
+    },
+    {
+      "id": "5_2",
+      "old": "a0825d63f73ae196/tiles/5_2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-5_2.glb.lcpc",
+      "codeTriangles": 2332,
+      "bytes": 664900
+    },
+    {
+      "id": "3_3",
+      "old": "a0825d63f73ae196/tiles/3_3.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_3.glb.lcpc",
+      "codeTriangles": 6790,
+      "bytes": 699455
+    },
+    {
+      "id": "4_0",
+      "old": "a0825d63f73ae196/tiles/4_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-4_0.glb.lcpc",
+      "codeTriangles": 6546,
+      "bytes": 733543
+    },
+    {
+      "id": "1_2",
+      "old": "a0825d63f73ae196/tiles/1_2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-1_2.glb.lcpc",
+      "codeTriangles": 3139,
+      "bytes": 720553
+    },
+    {
+      "id": "7_1",
+      "old": "a0825d63f73ae196/tiles/7_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-7_1.glb.lcpc",
+      "codeTriangles": 509,
+      "bytes": 715691
+    },
+    {
+      "id": "-2_4",
+      "old": "a0825d63f73ae196/tiles/-2_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--2_4.glb.lcpc",
+      "codeTriangles": 928,
+      "bytes": 749339
+    },
+    {
+      "id": "-2_6",
+      "old": "a0825d63f73ae196/tiles/-2_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--2_6.glb.lcpc",
+      "codeTriangles": 1059,
+      "bytes": 602063
+    },
+    {
+      "id": "2_5",
+      "old": "a0825d63f73ae196/tiles/2_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-2_5.glb.lcpc",
+      "codeTriangles": 70,
+      "bytes": 362326
+    },
+    {
+      "id": "4_5",
+      "old": "a0825d63f73ae196/tiles/4_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-4_5.glb.lcpc",
+      "codeTriangles": 5232,
+      "bytes": 641819
+    },
+    {
+      "id": "6_0",
+      "old": "a0825d63f73ae196/tiles/6_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-6_0.glb.lcpc",
+      "codeTriangles": 1938,
+      "bytes": 653338
+    },
+    {
+      "id": "0_3",
+      "old": "a0825d63f73ae196/tiles/0_3.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-0_3.glb.lcpc",
+      "codeTriangles": 712,
+      "bytes": 611841
+    },
+    {
+      "id": "4_4",
+      "old": "a0825d63f73ae196/tiles/4_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-4_4.glb.lcpc",
+      "codeTriangles": 5100,
+      "bytes": 548615
+    },
+    {
+      "id": "9_6",
+      "old": "a0825d63f73ae196/tiles/9_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-9_6.glb.lcpc",
+      "codeTriangles": 1756,
+      "bytes": 655053
+    },
+    {
+      "id": "0_-1",
+      "old": "a0825d63f73ae196/tiles/0_-1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-0_-1.glb.lcpc",
+      "codeTriangles": 418,
+      "bytes": 720224
+    },
+    {
+      "id": "12_5",
+      "old": "a0825d63f73ae196/tiles/12_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-12_5.glb.lcpc",
+      "codeTriangles": 95,
+      "bytes": 628570
+    },
+    {
+      "id": "7_4",
+      "old": "a0825d63f73ae196/tiles/7_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-7_4.glb.lcpc",
+      "codeTriangles": 406,
+      "bytes": 614223
+    },
+    {
+      "id": "-2_5",
+      "old": "a0825d63f73ae196/tiles/-2_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--2_5.glb.lcpc",
+      "codeTriangles": 628,
+      "bytes": 668448
+    },
+    {
+      "id": "9_4",
+      "old": "a0825d63f73ae196/tiles/9_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-9_4.glb.lcpc",
+      "codeTriangles": 630,
+      "bytes": 611346
+    },
+    {
+      "id": "7_3",
+      "old": "a0825d63f73ae196/tiles/7_3.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-7_3.glb.lcpc",
+      "codeTriangles": 97,
+      "bytes": 597604
+    },
+    {
+      "id": "8_-1",
+      "old": "a0825d63f73ae196/tiles/8_-1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-8_-1.glb.lcpc",
+      "codeTriangles": 14086,
+      "bytes": 701096
+    },
+    {
+      "id": "-3_8",
+      "old": "a0825d63f73ae196/tiles/-3_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--3_8.glb.lcpc",
+      "codeTriangles": 252,
+      "bytes": 522727
+    },
+    {
+      "id": "-3_9",
+      "old": "a0825d63f73ae196/tiles/-3_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--3_9.glb.lcpc",
+      "codeTriangles": 760,
+      "bytes": 452607
+    },
+    {
+      "id": "-1_3",
+      "old": "a0825d63f73ae196/tiles/-1_3.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--1_3.glb.lcpc",
+      "codeTriangles": 1880,
+      "bytes": 528177
+    },
+    {
+      "id": "-1_1",
+      "old": "a0825d63f73ae196/tiles/-1_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--1_1.glb.lcpc",
+      "codeTriangles": 1702,
+      "bytes": 821803
+    },
+    {
+      "id": "6_7",
+      "old": "a0825d63f73ae196/tiles/6_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-6_7.glb.lcpc",
+      "codeTriangles": 1702,
+      "bytes": 564875
+    },
+    {
+      "id": "0_5",
+      "old": "a0825d63f73ae196/tiles/0_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-0_5.glb.lcpc",
+      "codeTriangles": 441,
+      "bytes": 379000
+    },
+    {
+      "id": "4_9",
+      "old": "a0825d63f73ae196/tiles/4_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-4_9.glb.lcpc",
+      "codeTriangles": 1116,
+      "bytes": 406574
+    },
+    {
+      "id": "-2_7",
+      "old": "a0825d63f73ae196/tiles/-2_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--2_7.glb.lcpc",
+      "codeTriangles": 172,
+      "bytes": 610952
+    },
+    {
+      "id": "1_0",
+      "old": "a0825d63f73ae196/tiles/1_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-1_0.glb.lcpc",
+      "codeTriangles": 192,
+      "bytes": 678124
+    },
+    {
+      "id": "6_6",
+      "old": "a0825d63f73ae196/tiles/6_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-6_6.glb.lcpc",
+      "codeTriangles": 2394,
+      "bytes": 537395
+    },
+    {
+      "id": "-1_9",
+      "old": "a0825d63f73ae196/tiles/-1_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--1_9.glb.lcpc",
+      "codeTriangles": 67,
+      "bytes": 420665
+    },
+    {
+      "id": "6_1",
+      "old": "a0825d63f73ae196/tiles/6_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-6_1.glb.lcpc",
+      "codeTriangles": 4673,
+      "bytes": 464286
+    },
+    {
+      "id": "8_1",
+      "old": "a0825d63f73ae196/tiles/8_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-8_1.glb.lcpc",
+      "codeTriangles": 1479,
+      "bytes": 517370
+    },
+    {
+      "id": "2_2",
+      "old": "a0825d63f73ae196/tiles/2_2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-2_2.glb.lcpc",
+      "codeTriangles": 3777,
+      "bytes": 578096
+    },
+    {
+      "id": "2_9",
+      "old": "a0825d63f73ae196/tiles/2_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-2_9.glb.lcpc",
+      "codeTriangles": 502,
+      "bytes": 680704
+    },
+    {
+      "id": "0_9",
+      "old": "a0825d63f73ae196/tiles/0_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-0_9.glb.lcpc",
+      "codeTriangles": 106,
+      "bytes": 596890
+    },
+    {
+      "id": "9_5",
+      "old": "a0825d63f73ae196/tiles/9_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-9_5.glb.lcpc",
+      "codeTriangles": 184,
+      "bytes": 487266
+    },
+    {
+      "id": "2_6",
+      "old": "a0825d63f73ae196/tiles/2_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-2_6.glb.lcpc",
+      "codeTriangles": 2034,
+      "bytes": 376763
+    },
+    {
+      "id": "4_2",
+      "old": "a0825d63f73ae196/tiles/4_2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-4_2.glb.lcpc",
+      "codeTriangles": 6320,
+      "bytes": 505414
+    },
+    {
+      "id": "2_7",
+      "old": "a0825d63f73ae196/tiles/2_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-2_7.glb.lcpc",
+      "codeTriangles": 5236,
+      "bytes": 432796
+    },
+    {
+      "id": "8_0",
+      "old": "a0825d63f73ae196/tiles/8_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-8_0.glb.lcpc",
+      "codeTriangles": 527,
+      "bytes": 551721
+    },
+    {
+      "id": "5_1",
+      "old": "a0825d63f73ae196/tiles/5_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-5_1.glb.lcpc",
+      "codeTriangles": 8203,
+      "bytes": 518537
+    },
+    {
+      "id": "10_9",
+      "old": "a0825d63f73ae196/tiles/10_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-10_9.glb.lcpc",
+      "codeTriangles": 6535,
+      "bytes": 545500
+    },
+    {
+      "id": "10_0",
+      "old": "a0825d63f73ae196/tiles/10_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-10_0.glb.lcpc",
+      "codeTriangles": 1398,
+      "bytes": 476102
+    },
+    {
+      "id": "0_4",
+      "old": "a0825d63f73ae196/tiles/0_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-0_4.glb.lcpc",
+      "codeTriangles": 379,
+      "bytes": 377110
+    },
+    {
+      "id": "14_5",
+      "old": "a0825d63f73ae196/tiles/14_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-14_5.glb.lcpc",
+      "codeTriangles": 1657,
+      "bytes": 471807
+    },
+    {
+      "id": "0_6",
+      "old": "a0825d63f73ae196/tiles/0_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-0_6.glb.lcpc",
+      "codeTriangles": 508,
+      "bytes": 421045
+    },
+    {
+      "id": "10_-1",
+      "old": "a0825d63f73ae196/tiles/10_-1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-10_-1.glb.lcpc",
+      "codeTriangles": 131,
+      "bytes": 554527
+    },
+    {
+      "id": "0_7",
+      "old": "a0825d63f73ae196/tiles/0_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-0_7.glb.lcpc",
+      "codeTriangles": 438,
+      "bytes": 411052
+    },
+    {
+      "id": "8_9",
+      "old": "a0825d63f73ae196/tiles/8_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-8_9.glb.lcpc",
+      "codeTriangles": 93,
+      "bytes": 526816
+    },
+    {
+      "id": "-2_9",
+      "old": "a0825d63f73ae196/tiles/-2_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--2_9.glb.lcpc",
+      "codeTriangles": 104,
+      "bytes": 423062
+    },
+    {
+      "id": "-1_2",
+      "old": "a0825d63f73ae196/tiles/-1_2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--1_2.glb.lcpc",
+      "codeTriangles": 406,
+      "bytes": 412479
+    },
+    {
+      "id": "11_6",
+      "old": "a0825d63f73ae196/tiles/11_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-11_6.glb.lcpc",
+      "codeTriangles": 514,
+      "bytes": 456816
+    },
+    {
+      "id": "5_10",
+      "old": "a0825d63f73ae196/tiles/5_10.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-5_10.glb.lcpc",
+      "codeTriangles": 775,
+      "bytes": 306063
+    },
+    {
+      "id": "4_3",
+      "old": "a0825d63f73ae196/tiles/4_3.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-4_3.glb.lcpc",
+      "codeTriangles": 18,
+      "bytes": 418451
+    },
+    {
+      "id": "6_5",
+      "old": "a0825d63f73ae196/tiles/6_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-6_5.glb.lcpc",
+      "codeTriangles": 32,
+      "bytes": 236152
+    },
+    {
+      "id": "12_3",
+      "old": "a0825d63f73ae196/tiles/12_3.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-12_3.glb.lcpc",
+      "codeTriangles": 109,
+      "bytes": 406132
+    },
+    {
+      "id": "-4_6",
+      "old": "a0825d63f73ae196/tiles/-4_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--4_6.glb.lcpc",
+      "codeTriangles": 8397,
+      "bytes": 345674
+    },
+    {
+      "id": "7_6",
+      "old": "a0825d63f73ae196/tiles/7_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-7_6.glb.lcpc",
+      "codeTriangles": 1040,
+      "bytes": 376010
+    },
+    {
+      "id": "9_1",
+      "old": "a0825d63f73ae196/tiles/9_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-9_1.glb.lcpc",
+      "codeTriangles": 130,
+      "bytes": 322072
+    },
+    {
+      "id": "6_2",
+      "old": "a0825d63f73ae196/tiles/6_2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-6_2.glb.lcpc",
+      "codeTriangles": 343,
+      "bytes": 239549
+    },
+    {
+      "id": "1_-1",
+      "old": "a0825d63f73ae196/tiles/1_-1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-1_-1.glb.lcpc",
+      "codeTriangles": 1557,
+      "bytes": 532534
+    },
+    {
+      "id": "-3_5",
+      "old": "a0825d63f73ae196/tiles/-3_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--3_5.glb.lcpc",
+      "codeTriangles": 4180,
+      "bytes": 430595
+    },
+    {
+      "id": "7_8",
+      "old": "a0825d63f73ae196/tiles/7_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-7_8.glb.lcpc",
+      "codeTriangles": 8,
+      "bytes": 284392
+    },
+    {
+      "id": "7_5",
+      "old": "a0825d63f73ae196/tiles/7_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-7_5.glb.lcpc",
+      "codeTriangles": 1725,
+      "bytes": 148729
+    },
+    {
+      "id": "2_1",
+      "old": "a0825d63f73ae196/tiles/2_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-2_1.glb.lcpc",
+      "codeTriangles": 292,
+      "bytes": 375117
+    },
+    {
+      "id": "13_6",
+      "old": "a0825d63f73ae196/tiles/13_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-13_6.glb.lcpc",
+      "codeTriangles": 146,
+      "bytes": 251162
+    },
+    {
+      "id": "7_2",
+      "old": "a0825d63f73ae196/tiles/7_2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-7_2.glb.lcpc",
+      "codeTriangles": 942,
+      "bytes": 207287
+    },
+    {
+      "id": "10_10",
+      "old": "a0825d63f73ae196/tiles/10_10.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-10_10.glb.lcpc",
+      "codeTriangles": 1241,
+      "bytes": 412302
+    },
+    {
+      "id": "-1_0",
+      "old": "a0825d63f73ae196/tiles/-1_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--1_0.glb.lcpc",
+      "codeTriangles": 49,
+      "bytes": 308134
+    },
+    {
+      "id": "3_10",
+      "old": "a0825d63f73ae196/tiles/3_10.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_10.glb.lcpc",
+      "codeTriangles": 36,
+      "bytes": 273112
+    },
+    {
+      "id": "-4_7",
+      "old": "a0825d63f73ae196/tiles/-4_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code--4_7.glb.lcpc",
+      "codeTriangles": 16002,
+      "bytes": 220731
+    },
+    {
+      "id": "1_4",
+      "old": "a0825d63f73ae196/tiles/1_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-1_4.glb.lcpc",
+      "codeTriangles": 448,
+      "bytes": 222908
+    },
+    {
+      "id": "13_4",
+      "old": "a0825d63f73ae196/tiles/13_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-13_4.glb.lcpc",
+      "codeTriangles": 72,
+      "bytes": 258030
+    },
+    {
+      "id": "14_4",
+      "old": "a0825d63f73ae196/tiles/14_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-14_4.glb.lcpc",
+      "codeTriangles": 2143,
+      "bytes": 196206
+    },
+    {
+      "id": "6_9",
+      "old": "a0825d63f73ae196/tiles/6_9.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-6_9.glb.lcpc",
+      "codeTriangles": 38,
+      "bytes": 153077
+    },
+    {
+      "id": "10_1",
+      "old": "a0825d63f73ae196/tiles/10_1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-10_1.glb.lcpc",
+      "codeTriangles": 21,
+      "bytes": 198505
+    },
+    {
+      "id": "12_6",
+      "old": "a0825d63f73ae196/tiles/12_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-12_6.glb.lcpc",
+      "codeTriangles": 3,
+      "bytes": 282001
+    },
+    {
+      "id": "14_6",
+      "old": "a0825d63f73ae196/tiles/14_6.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-14_6.glb.lcpc",
+      "codeTriangles": 160,
+      "bytes": 152416
+    },
+    {
+      "id": "1_7",
+      "old": "a0825d63f73ae196/tiles/1_7.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-1_7.glb.lcpc",
+      "codeTriangles": 1,
+      "bytes": 133280
+    },
+    {
+      "id": "15_5",
+      "old": "a0825d63f73ae196/tiles/15_5.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-15_5.glb.lcpc",
+      "codeTriangles": 36,
+      "bytes": 146076
+    },
+    {
+      "id": "3_-1",
+      "old": "a0825d63f73ae196/tiles/3_-1.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-3_-1.glb.lcpc",
+      "codeTriangles": 274,
+      "bytes": 118119
+    },
+    {
+      "id": "2_8",
+      "old": "a0825d63f73ae196/tiles/2_8.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-2_8.glb.lcpc",
+      "codeTriangles": 616,
+      "bytes": 129106
+    },
+    {
+      "id": "6_-2",
+      "old": "a0825d63f73ae196/tiles/6_-2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-6_-2.glb.lcpc",
+      "codeTriangles": 656,
+      "bytes": 101620
+    },
+    {
+      "id": "8_-2",
+      "old": "a0825d63f73ae196/tiles/8_-2.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-8_-2.glb.lcpc",
+      "codeTriangles": 229,
+      "bytes": 111198
+    },
+    {
+      "id": "6_4",
+      "old": "a0825d63f73ae196/tiles/6_4.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-6_4.glb.lcpc",
+      "codeTriangles": 1241,
+      "bytes": 26477
+    },
+    {
+      "id": "11_0",
+      "old": "a0825d63f73ae196/tiles/11_0.glb.lcpc",
+      "url": "a0825d63f73ae196/tiles/code-11_0.glb.lcpc",
+      "codeTriangles": 2,
+      "bytes": 6404
+    }
+  ]
+}

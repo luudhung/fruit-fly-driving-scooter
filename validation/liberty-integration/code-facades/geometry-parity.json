@@ -1,0 +1,3680 @@
+{
+  "status": "passed-complete-compiler-tile-coverage-audit",
+  "sourceRelease": "40e81add3848863e",
+  "compilerFingerprint": "f4fbbac81c2e68cc984622c99464e6b3c8296188c07ef2e0bdba1d2a37ea26c6",
+  "tiles": [
+    {
+      "id": "4_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "0f8174e7e6c37cb1ec83e3b73b68a1f337c3a30e844062ce24eba19ac5c2d802",
+      "outputSha256": "359032010a4f5d4d91a5eb7a89b8a29c44cd331d1a2808a60428fd9626ddd10d",
+      "sourceTriangles": 211538,
+      "outputTriangles": 209755,
+      "codeTriangles": 48048,
+      "sourceToCodeSamples": 20400,
+      "codeToSourceSamples": 13268,
+      "maxObservedDistance": 1.3770107735635292e-10,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 206438,
+        "codeToSourceSamples": 206438
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "4_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "5438ea378ab258c0e8447cbb004413ad02940fd93eb104f69d43efab04488b1b",
+      "outputSha256": "187b6522713a2769a874f25e6742c8ef047cdfe0ac9e869d242cdb178e82fa37",
+      "sourceTriangles": 196791,
+      "outputTriangles": 196772,
+      "codeTriangles": 17053,
+      "sourceToCodeSamples": 264,
+      "codeToSourceSamples": 188,
+      "maxObservedDistance": 9.103339207486094e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 196725,
+        "codeToSourceSamples": 196725
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "1_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "cc39ec72ee131e514e5fbd71044343a1f72fa7f5847e6781a7135637a0e5454c",
+      "outputSha256": "c54c5fefaba7c12a819f5a7864a8ab8d4f79f0426c852c9dce17d0c8fd62cad2",
+      "sourceTriangles": 170279,
+      "outputTriangles": 170271,
+      "codeTriangles": 4234,
+      "sourceToCodeSamples": 96,
+      "codeToSourceSamples": 64,
+      "maxObservedDistance": 5.859285502108464e-14,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 170255,
+        "codeToSourceSamples": 170255
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "5_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "95c30e1642e47ca7e266a115b9affa2ee2387c3bdd164d2511823ea074e4f881",
+      "outputSha256": "75c4fbbd3ebc5d13a5f42515d5ac3b5d50d66d7cb2f3325542ec297615b66ee1",
+      "sourceTriangles": 181509,
+      "outputTriangles": 181436,
+      "codeTriangles": 6847,
+      "sourceToCodeSamples": 1520,
+      "codeToSourceSamples": 1228,
+      "maxObservedDistance": 1.0530243343964685e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 181129,
+        "codeToSourceSamples": 181129
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "3_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "d2cc92d656e6006ee7051a9356771c62613a9a09a8619782a358e0ae4a70b968",
+      "outputSha256": "4570f2a1a5341ec242ea41f9739332548fdf1e5c6f603067073155d722f8d87d",
+      "sourceTriangles": 174372,
+      "outputTriangles": 172555,
+      "codeTriangles": 41748,
+      "sourceToCodeSamples": 23568,
+      "codeToSourceSamples": 16300,
+      "maxObservedDistance": 1.0313025620090356e-9,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 168480,
+        "codeToSourceSamples": 168480
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "8e619930f0cd2340d54eae5ae8ad1226af597e8c02d2f2d7d6de56e88f4921ed",
+      "outputSha256": "921bcf2921bfb3ee7be6dbde39384617e96c20fcfc37969632d0251b3ab7b560",
+      "sourceTriangles": 168520,
+      "outputTriangles": 168459,
+      "codeTriangles": 5374,
+      "sourceToCodeSamples": 1104,
+      "codeToSourceSamples": 860,
+      "maxObservedDistance": 7.5036677133042e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 168244,
+        "codeToSourceSamples": 168244
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "92eb744467beaa0cb60d63b72d8ce65a3582ee956f330891480887384bb81b6e",
+      "outputSha256": "a0b1da7d6606b801d8b35101deff6563358cde3670a7c215836830babecfe69d",
+      "sourceTriangles": 164742,
+      "outputTriangles": 164742,
+      "codeTriangles": 16,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 164742,
+        "codeToSourceSamples": 164742
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "3_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "8632d5460830e101f90c79a1636c042f078588da0512bd6396ac2a23c7689c70",
+      "outputSha256": "8404e06863a56728273f836b85635d5291a5657fa684c08de55f2c75457bc1b7",
+      "sourceTriangles": 164580,
+      "outputTriangles": 163232,
+      "codeTriangles": 13643,
+      "sourceToCodeSamples": 15644,
+      "codeToSourceSamples": 10252,
+      "maxObservedDistance": 3.619161153029078e-10,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 160669,
+        "codeToSourceSamples": 160669
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "5_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "dd96930c160b92950d8dfdce8ecd53d7a52b5f8185e17580de6ca215058958d3",
+      "outputSha256": "ef2db2a95fa377b8627fd0d24ca445afcbcb4754f772286d0914681f0188918f",
+      "sourceTriangles": 161612,
+      "outputTriangles": 161132,
+      "codeTriangles": 20517,
+      "sourceToCodeSamples": 4936,
+      "codeToSourceSamples": 3016,
+      "maxObservedDistance": 1.4844314949735458e-8,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 160378,
+        "codeToSourceSamples": 160378
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-2_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "d542310b204fb53f91ba10418cb1b539a0cae9a991b125fe85b41c01c07369b2",
+      "outputSha256": "838fd0551b01121a693be3b1c0d0515227de83479392d3107040606fb35a223f",
+      "sourceTriangles": 156182,
+      "outputTriangles": 156182,
+      "codeTriangles": 374,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 156182,
+        "codeToSourceSamples": 156182
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "5_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "11e0ae7cea66fad92249fe411717b05f6a94469e5dd4c5f412ce8fee990886b3",
+      "outputSha256": "a9e2eb58b6a587a6e709a5355b3d4efb91bbc3144c497e05d0035be446208504",
+      "sourceTriangles": 147776,
+      "outputTriangles": 147057,
+      "codeTriangles": 10722,
+      "sourceToCodeSamples": 7540,
+      "codeToSourceSamples": 4664,
+      "maxObservedDistance": 5.8379444378377564e-8,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 145891,
+        "codeToSourceSamples": 145891
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "11_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "b7e5634ce52944a960e778ea2621e7b39cc371371f22862e984398ba37401e56",
+      "outputSha256": "79e231cf7ba1115fb8b9d89305dbde0824ba6231e5ff456c87b86d3defbbc7b7",
+      "sourceTriangles": 147275,
+      "outputTriangles": 146521,
+      "codeTriangles": 18939,
+      "sourceToCodeSamples": 9224,
+      "codeToSourceSamples": 6208,
+      "maxObservedDistance": 1.4603423418555876e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 144969,
+        "codeToSourceSamples": 144969
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "8_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "4d68c4a0d250b5f81bcdb8fe7c76d398cfaa28df4d5266c3c7c61873a1703fe0",
+      "outputSha256": "2c787b9173fccd2ca2b509f1b658f0d28d6f762a7bff8e2827df9c8ad2aa5d50",
+      "sourceTriangles": 138625,
+      "outputTriangles": 138625,
+      "codeTriangles": 96,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 138625,
+        "codeToSourceSamples": 138625
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-1_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "b7e426072dc87b097347a82c92b8bd23b4bcdea106ebaf1444960ecc6b6e9a03",
+      "outputSha256": "5cc46a6a6200adadf01f2b52d2970d28e590e09940f4943b7b73a1523c5aa289",
+      "sourceTriangles": 137342,
+      "outputTriangles": 137342,
+      "codeTriangles": 1027,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 137342,
+        "codeToSourceSamples": 137342
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "4_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1674fe3e70b144d5b9d75e2cc2360e0262cf0364820375ac4aabd5ffa54e5b83",
+      "outputSha256": "b986b963d4e75b08f2e92f18b9fb1d8823b0b6f1af1cfbbcb60684f916dd1b05",
+      "sourceTriangles": 135293,
+      "outputTriangles": 134980,
+      "codeTriangles": 14086,
+      "sourceToCodeSamples": 3804,
+      "codeToSourceSamples": 2552,
+      "maxObservedDistance": 2.8880834399791685e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 134342,
+        "codeToSourceSamples": 134342
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "9_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "40b6d77d763c12de20d93264429d45f5f7f16105e85d6228ecea2b301a461f3c",
+      "outputSha256": "99e2df6a267c905e0c5d0acda67add960a1d11d37994cce61b5e78f1b895a4ea",
+      "sourceTriangles": 134279,
+      "outputTriangles": 134277,
+      "codeTriangles": 254,
+      "sourceToCodeSamples": 88,
+      "codeToSourceSamples": 80,
+      "maxObservedDistance": 4.548722338290267e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 134257,
+        "codeToSourceSamples": 134257
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "9513b2e20b7ab152886db337564d030f6e16d2fce0a052e185dc87eeb7a4f662",
+      "outputSha256": "9280b71d298a1d7f7605b5a526cd20503e224a7d2e0e03ceff2aa5890591de70",
+      "sourceTriangles": 134275,
+      "outputTriangles": 134258,
+      "codeTriangles": 2404,
+      "sourceToCodeSamples": 336,
+      "codeToSourceSamples": 268,
+      "maxObservedDistance": 2.0691316789454157e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 134191,
+        "codeToSourceSamples": 134191
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "5_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "fadcdf21fa5eec5581ce787bd841a29b260f0f0b9037aba4687eefbca8661390",
+      "outputSha256": "ac99122099769b89ec2ed8973b04df9c7903a767292310e7453bf333e2b44396",
+      "sourceTriangles": 131663,
+      "outputTriangles": 131334,
+      "codeTriangles": 5302,
+      "sourceToCodeSamples": 3452,
+      "codeToSourceSamples": 2136,
+      "maxObservedDistance": 6.942454895997107e-10,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 130800,
+        "codeToSourceSamples": 130800
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "5_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1be032c54a9a23e66f7dd4102796488e5bd32c62bbceb93f6d4ccff156ebc884",
+      "outputSha256": "cfd93a835b28cbe7187bad0f188f36af002c8e72a4a99031ccad3efddc24119c",
+      "sourceTriangles": 127083,
+      "outputTriangles": 126803,
+      "codeTriangles": 11088,
+      "sourceToCodeSamples": 5304,
+      "codeToSourceSamples": 4184,
+      "maxObservedDistance": 3.164527475195076e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 125757,
+        "codeToSourceSamples": 125757
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "9_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "52da631e870a200f75d3ed004b35832136dcaed1977fe3e0eccf3d39165e4ea0",
+      "outputSha256": "6e9045cd5bc0e0dbc61c53c4906b38ea55b5d2546bae3c93187995797d9d5859",
+      "sourceTriangles": 125825,
+      "outputTriangles": 125825,
+      "codeTriangles": 142,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 125825,
+        "codeToSourceSamples": 125825
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "8_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "c9119fccb831f568fccd3453b58657d3955da0e5b43f2f588a54fdd385cbd095",
+      "outputSha256": "f927ce6256c58c242ffa904531175b18a7103694fd7a80a19de140c9092e1b84",
+      "sourceTriangles": 125280,
+      "outputTriangles": 125278,
+      "codeTriangles": 523,
+      "sourceToCodeSamples": 48,
+      "codeToSourceSamples": 40,
+      "maxObservedDistance": 7.105427357601002e-15,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 125268,
+        "codeToSourceSamples": 125268
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-3_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "646d079ca1b1e4b4342a49f2d0e20b3994168622dd30b1ba7bcf068cb4e5b19e",
+      "outputSha256": "716120385a4808c41dda1dbc7fe08bf186a330b310618a64b8bf4238d764c849",
+      "sourceTriangles": 124423,
+      "outputTriangles": 124409,
+      "codeTriangles": 3765,
+      "sourceToCodeSamples": 228,
+      "codeToSourceSamples": 172,
+      "maxObservedDistance": 8.526512829121202e-14,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 124366,
+        "codeToSourceSamples": 124366
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "9_3",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "74ecd7f7d084db072a10a23495b9f9b31deb1767835546dc16be885a4df59c99",
+      "outputSha256": "44dacc000c11be6e862137b616ca6da06994965b31d39cb2719b1a1f107b387a",
+      "sourceTriangles": 124010,
+      "outputTriangles": 124006,
+      "codeTriangles": 2223,
+      "sourceToCodeSamples": 128,
+      "codeToSourceSamples": 112,
+      "maxObservedDistance": 1.3673656050212696e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 123978,
+        "codeToSourceSamples": 123978
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "6_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "f278e862771b7541a3e976f862af2c6c11f6b80ee89087b7b420d917de3576f1",
+      "outputSha256": "e0a4a2b28f9c239c13d99b241e482288367b38c001dbd535be0d0bd84164b0ad",
+      "sourceTriangles": 121835,
+      "outputTriangles": 121827,
+      "codeTriangles": 2850,
+      "sourceToCodeSamples": 132,
+      "codeToSourceSamples": 100,
+      "maxObservedDistance": 1.8190761376518023e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 121802,
+        "codeToSourceSamples": 121802
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "3_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "c9e913ef7b54e618d0e99d249779fc641e9c13b6573c337de37d999660651a74",
+      "outputSha256": "c0baecbf54c2231af4a5726db48e213fe82458712f0975483d16430f69f0f565",
+      "sourceTriangles": 120000,
+      "outputTriangles": 119938,
+      "codeTriangles": 8051,
+      "sourceToCodeSamples": 800,
+      "codeToSourceSamples": 552,
+      "maxObservedDistance": 1.0923408527006218e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 119800,
+        "codeToSourceSamples": 119800
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-1_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "8132ed3b237eaad0798028a23edac08e37f64538b72a5f0ce87467ee05e958bc",
+      "outputSha256": "70922545b74c786c2cd40c0ddd39b1d2891dd491579574abdfdcd6a5d464a03a",
+      "sourceTriangles": 117262,
+      "outputTriangles": 117262,
+      "codeTriangles": 458,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 117262,
+        "codeToSourceSamples": 117262
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "4_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "8d40f30665e83368d580216dcb8592bb06529d7ceb4d32675bf072a1be0ffe98",
+      "outputSha256": "17754ce7aba1cf2218ac978e5949b8c0ee3effef39125d3bc0661225e6b4f81b",
+      "sourceTriangles": 116868,
+      "outputTriangles": 116428,
+      "codeTriangles": 7937,
+      "sourceToCodeSamples": 5040,
+      "codeToSourceSamples": 3280,
+      "maxObservedDistance": 1.87108483572143e-9,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 115608,
+        "codeToSourceSamples": 115608
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "5_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "0b5e01fbe58bb5d791a8a607483b46352aaf41b7a75bdf18c50ed3e29e43a03b",
+      "outputSha256": "10fe00f18dbe92663c85f2f03aa09a67463ba9f80c421d08eb506672e6a13da1",
+      "sourceTriangles": 115845,
+      "outputTriangles": 115843,
+      "codeTriangles": 995,
+      "sourceToCodeSamples": 20,
+      "codeToSourceSamples": 12,
+      "maxObservedDistance": 2.842170943040401e-14,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 115840,
+        "codeToSourceSamples": 115840
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "3_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "3b12bf516e8967680be943921d93e8cf342076ae36aa9c2226c59175cd58d2bc",
+      "outputSha256": "b69efff5b12cea46761ef24c157399cea16cc58e20b30c6fc87040ab1aff8885",
+      "sourceTriangles": 115387,
+      "outputTriangles": 114939,
+      "codeTriangles": 13684,
+      "sourceToCodeSamples": 5856,
+      "codeToSourceSamples": 4064,
+      "maxObservedDistance": 3.8237663973371123e-10,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 113923,
+        "codeToSourceSamples": 113923
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "0a36974aff8ea2e1710088580d7fd4bc5d885e2dcf7512d2ccaf1dd599110f9d",
+      "outputSha256": "e75fee941e3a304a95843a37981dd1322f2e823515d7d90ae9e14ca7d8593bb6",
+      "sourceTriangles": 114306,
+      "outputTriangles": 114294,
+      "codeTriangles": 343,
+      "sourceToCodeSamples": 152,
+      "codeToSourceSamples": 104,
+      "maxObservedDistance": 4.547612284625202e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 114268,
+        "codeToSourceSamples": 114268
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "b9782481ffa7b580886011e84998fe627624a7b539de2673bf2848d6f4b9fb98",
+      "outputSha256": "1091286120fb633f563ee30cc0b74d22c3d65e0c51964c20f52796fd29eac216",
+      "sourceTriangles": 114106,
+      "outputTriangles": 114063,
+      "codeTriangles": 1000,
+      "sourceToCodeSamples": 548,
+      "codeToSourceSamples": 376,
+      "maxObservedDistance": 4.549693413077341e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 113969,
+        "codeToSourceSamples": 113969
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "3_2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "24406d5868c89902462c614b7b2e16203508b42fe7020b783bb8d5f0e6df6e2a",
+      "outputSha256": "0a72ddf039449a1ddfa681921abb197ea1b011b85701c7380d01e606a032ea18",
+      "sourceTriangles": 113334,
+      "outputTriangles": 113105,
+      "codeTriangles": 14343,
+      "sourceToCodeSamples": 3616,
+      "codeToSourceSamples": 2700,
+      "maxObservedDistance": 9.672780876850103e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 112430,
+        "codeToSourceSamples": 112430
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-1_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "db6f7098466ed9bb214b46432b99164f83fbecea0df9d99f8d2c6d19110896c6",
+      "outputSha256": "a126f36b30f33bcff703d935065a224a85f4e5da0aa2146ea182678f5b419326",
+      "sourceTriangles": 113024,
+      "outputTriangles": 113024,
+      "codeTriangles": 483,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 113024,
+        "codeToSourceSamples": 113024
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "66dfdb321c251cdfff0d38a3de66ee16d989f4acfabc54859eb6b45555184e20",
+      "outputSha256": "16890f9cf14d19af0235000b86624a7fce440f21e601e58684774f25a8195363",
+      "sourceTriangles": 112842,
+      "outputTriangles": 112841,
+      "codeTriangles": 2297,
+      "sourceToCodeSamples": 64,
+      "codeToSourceSamples": 60,
+      "maxObservedDistance": 2.274846706538671e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 112826,
+        "codeToSourceSamples": 112826
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "43344f93208e15da17b07a01ae51e70ef6117f28e9f87fedcb8504834e026c4d",
+      "outputSha256": "949d3f5a1eaeeaee4a06182e5dd343fb95c80f5007fbf6b2c5d9b3c5e6c31250",
+      "sourceTriangles": 111903,
+      "outputTriangles": 111894,
+      "codeTriangles": 441,
+      "sourceToCodeSamples": 356,
+      "codeToSourceSamples": 320,
+      "maxObservedDistance": 7.105427357601002e-15,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 111814,
+        "codeToSourceSamples": 111814
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "9_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "3b7323315155ce9fcbc9388962d6e4af6cbad7588780c0a0174e3ef6f260d007",
+      "outputSha256": "a6a41ba75131764b7d4bc7b8758d11dd2a937f01342bed40751bd0d5e04c1b71",
+      "sourceTriangles": 109767,
+      "outputTriangles": 109767,
+      "codeTriangles": 13800,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 109767,
+        "codeToSourceSamples": 109767
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "3_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "2d997d727f3cab84bb05bb7bfad9d4ee9de3ccd3e0da0a041559126cbd37e13b",
+      "outputSha256": "0b6039d4069b374e42041858ecde5230b80d0cbe8b3b6cd8b0bd9d14dc78e10d",
+      "sourceTriangles": 110144,
+      "outputTriangles": 109808,
+      "codeTriangles": 5946,
+      "sourceToCodeSamples": 3836,
+      "codeToSourceSamples": 2492,
+      "maxObservedDistance": 2.0657522021338027e-9,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 109185,
+        "codeToSourceSamples": 109185
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "5_3",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "ae83b851a8eac10690535047338679469016a66a3e7283a6fcc084cfcc753f60",
+      "outputSha256": "d28c0f9854d5313c2054b1808f53d7045c14ece44d78601005f83f2ec08010d9",
+      "sourceTriangles": 109327,
+      "outputTriangles": 109103,
+      "codeTriangles": 3739,
+      "sourceToCodeSamples": 1748,
+      "codeToSourceSamples": 852,
+      "maxObservedDistance": 2.2834266724956425e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 108890,
+        "codeToSourceSamples": 108890
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "7_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "74e94506be2d18f92ce3a33a0910ed6290beabfc94aacfe47bc98c45eaddbd5e",
+      "outputSha256": "e0a4f52e929ed5eb0656df7ed68352fd2ce1c28bea30cf63b18971410bbf58e5",
+      "sourceTriangles": 107816,
+      "outputTriangles": 107788,
+      "codeTriangles": 925,
+      "sourceToCodeSamples": 324,
+      "codeToSourceSamples": 212,
+      "maxObservedDistance": 8.313350008393172e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 107735,
+        "codeToSourceSamples": 107735
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-1_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "5fbb6be5d9624d3fe946b236efa1acf54668024f1eb4b20bce3deff223e2e326",
+      "outputSha256": "da07189800c0941d38c2b00e395beafa52c0510fe34fd67605199a078a7c9e30",
+      "sourceTriangles": 107113,
+      "outputTriangles": 107047,
+      "codeTriangles": 1761,
+      "sourceToCodeSamples": 1096,
+      "codeToSourceSamples": 832,
+      "maxObservedDistance": 2.5080850173394642e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 106839,
+        "codeToSourceSamples": 106839
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "12_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "ef6ffe88f9a6a2bc6cfefdc2280af431914b9f076bce3058685e8dcccdd2d898",
+      "outputSha256": "39193975e1a7be883f5f80498044861f7a470f2dfa93748e321a0a1b031403d3",
+      "sourceTriangles": 106540,
+      "outputTriangles": 106286,
+      "codeTriangles": 7186,
+      "sourceToCodeSamples": 2216,
+      "codeToSourceSamples": 1200,
+      "maxObservedDistance": 8.07037679815133e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 105986,
+        "codeToSourceSamples": 105986
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "9_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "231630839f46be4020ef5f49c2d82d2a1a7bca46a08ed490cc4667f645fba399",
+      "outputSha256": "d22c91aee163700e1db8cadf39d976f05ec4ed6dcc1f3602eb303324e72523c1",
+      "sourceTriangles": 106429,
+      "outputTriangles": 106429,
+      "codeTriangles": 57,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 106429,
+        "codeToSourceSamples": 106429
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-3_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "a63e069ff0cee6e5552dda19332cbd3b5b10238e5b26dd0f1a55c1f22c46aeb8",
+      "outputSha256": "ad97f01b367069b0006258628b9abb4d6c992defe1197af920da6432da4e6664",
+      "sourceTriangles": 105637,
+      "outputTriangles": 105527,
+      "codeTriangles": 28764,
+      "sourceToCodeSamples": 940,
+      "codeToSourceSamples": 500,
+      "maxObservedDistance": 3.748062724218977e-9,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 105402,
+        "codeToSourceSamples": 105402
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-1_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "60af46c8ccb2db035e5ce191d9823f1353c6445563d1c8ddeb9c52c11f2f3092",
+      "outputSha256": "0c29691161e7f4d63267650c184cc425072997cc250d146092057201f320926c",
+      "sourceTriangles": 105069,
+      "outputTriangles": 104960,
+      "codeTriangles": 4232,
+      "sourceToCodeSamples": 1540,
+      "codeToSourceSamples": 1104,
+      "maxObservedDistance": 1.936013715024974e-10,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 104684,
+        "codeToSourceSamples": 104684
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "8_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "235d8623f46dc11739d9878eca27774fd3191e69759aef399ac498697a70888b",
+      "outputSha256": "dbba82b67161e864a4a5bb49c463dc7def89395fdfc14e2cba51d7c70366b6ce",
+      "sourceTriangles": 103835,
+      "outputTriangles": 103688,
+      "codeTriangles": 3086,
+      "sourceToCodeSamples": 2228,
+      "codeToSourceSamples": 1640,
+      "maxObservedDistance": 7.958078640513122e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 103278,
+        "codeToSourceSamples": 103278
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "9_-1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1e54abfdee01266e93e8b37ed2b0fceb28a912003a4d05881532e4c7703812e4",
+      "outputSha256": "e009e82374ec4e87fb8153872628a5044c68cd1fd7319d5873857b20f6362e9a",
+      "sourceTriangles": 101950,
+      "outputTriangles": 101950,
+      "codeTriangles": 9109,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 101950,
+        "codeToSourceSamples": 101950
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "1_3",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "f3024cc4267b344165b653965c64856b607f50e7b30376ae5510e0c402f46e88",
+      "outputSha256": "4ffda1cf02788da377a0c5731ad9b9c46025dd949832e2a2ad4ce3916605b42c",
+      "sourceTriangles": 98552,
+      "outputTriangles": 98552,
+      "codeTriangles": 494,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 98552,
+        "codeToSourceSamples": 98552
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_8",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 97541,
+      "outputTriangles": 97541,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "3_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "d9dd73b965f141a34e5a1e3457246a8d82eda236f895c1483c31c514d3e0134a",
+      "outputSha256": "db6f923e835fc83ba27e72f1197893f5ff4b46ecd7401c87f8bc56fa8069457b",
+      "sourceTriangles": 95935,
+      "outputTriangles": 95473,
+      "codeTriangles": 5245,
+      "sourceToCodeSamples": 3896,
+      "codeToSourceSamples": 2048,
+      "maxObservedDistance": 2.8635108510024855e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 94961,
+        "codeToSourceSamples": 94961
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "11_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "c0e6cc59fb54cee2329a24423190dce06c11ad3c8cb13c73b560fd247862c8b1",
+      "outputSha256": "ee3d62b4a05e89b48ce18174d9f73673e293da499346a8815bcb364c68360b12",
+      "sourceTriangles": 91815,
+      "outputTriangles": 91809,
+      "codeTriangles": 2426,
+      "sourceToCodeSamples": 68,
+      "codeToSourceSamples": 44,
+      "maxObservedDistance": 1.729045999241522e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 91798,
+        "codeToSourceSamples": 91798
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "3_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "70c090e1e2577987fd3b34ec32197d505084ed14ad9df9e7172742f12c6d21fa",
+      "outputSha256": "608865449ab3b102dae3f7a4b600bdeed294b1945e1704d5753070d864a1d169",
+      "sourceTriangles": 88887,
+      "outputTriangles": 88878,
+      "codeTriangles": 10239,
+      "sourceToCodeSamples": 96,
+      "codeToSourceSamples": 60,
+      "maxObservedDistance": 1.3145040611561853e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 88863,
+        "codeToSourceSamples": 88863
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "8_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "aafdaff35603a0b4992c91086cde53362956bfc81e421b04232a6be0fae86d82",
+      "outputSha256": "a6d23192d1a7b62dc434f91fdf163b59a76c1567814f0449cbeb400be47abb57",
+      "sourceTriangles": 88822,
+      "outputTriangles": 88793,
+      "codeTriangles": 1765,
+      "sourceToCodeSamples": 348,
+      "codeToSourceSamples": 232,
+      "maxObservedDistance": 7.048712866686503e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 88735,
+        "codeToSourceSamples": 88735
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "11_3",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "407a4747a95ef004956b96968fcb2ade822b07951917a8eff4eac25ac2e671af",
+      "outputSha256": "d20006891e0e8b02abdee9ba571e1627f13919e2b1e20a467534d75a09b3816e",
+      "sourceTriangles": 88388,
+      "outputTriangles": 88384,
+      "codeTriangles": 1022,
+      "sourceToCodeSamples": 56,
+      "codeToSourceSamples": 40,
+      "maxObservedDistance": 7.105427357601002e-15,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 88374,
+        "codeToSourceSamples": 88374
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "fcf91d0c2b1563328291da2c7c2fe7530910aa1c4df07e05019ad810eccbb3f4",
+      "outputSha256": "1eb3aa9f42f813101e7ca21e48f45f7f915f1b28c0da859cbaabe7595c99fee4",
+      "sourceTriangles": 87222,
+      "outputTriangles": 87222,
+      "codeTriangles": 8,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 87222,
+        "codeToSourceSamples": 87222
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "13_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "96a11ad5475cf3b2849531bc1dff2546311ab11a8263bf9d3ce2f9518ad18923",
+      "outputSha256": "8f3260976d6a24922dfa49163c2f825208a6b303f8249fd58df942ce27ccf6d5",
+      "sourceTriangles": 83157,
+      "outputTriangles": 83157,
+      "codeTriangles": 17,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 83157,
+        "codeToSourceSamples": 83157
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "5_2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "2687a69660136e54a0d0e15b959d325717078ea2213f55d484fbc4f1b43aa008",
+      "outputSha256": "24d72eb3af002e168f6d19073d323b15632e77b8eb48ae4709412103efa05f79",
+      "sourceTriangles": 86567,
+      "outputTriangles": 86531,
+      "codeTriangles": 2332,
+      "sourceToCodeSamples": 496,
+      "codeToSourceSamples": 352,
+      "maxObservedDistance": 1.72980662218829e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 86443,
+        "codeToSourceSamples": 86443
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "3_3",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "188b1c68bb123d388940fc26031bb7a7831313a3c54c2f91c86b3e8e25d0ccff",
+      "outputSha256": "e38133963c758af3c8da304a8a36f4bf7dc2476635ed306c54ae983db8e834f8",
+      "sourceTriangles": 84007,
+      "outputTriangles": 83936,
+      "codeTriangles": 6790,
+      "sourceToCodeSamples": 876,
+      "codeToSourceSamples": 592,
+      "maxObservedDistance": 1.8880788131764666e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 83788,
+        "codeToSourceSamples": 83788
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "4_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "a81661a8c5897ddbd3f8089b34961f38c9e0b1f870bcf7312292e528c3d922cc",
+      "outputSha256": "bbbbccf0eebef3dc58a3d6510f47e56052217f8db1525950c3cc9db4b838c757",
+      "sourceTriangles": 83839,
+      "outputTriangles": 83558,
+      "codeTriangles": 6546,
+      "sourceToCodeSamples": 3512,
+      "codeToSourceSamples": 2388,
+      "maxObservedDistance": 2.207734948286706e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 82961,
+        "codeToSourceSamples": 82961
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "1_2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1711a21538f79088040c8210a5d9f36407da42e247fd76727878b20fe39afbfd",
+      "outputSha256": "833ba95ee1aa900087810749240824af6eb77535fbe0b45e68ce99884057ca17",
+      "sourceTriangles": 82564,
+      "outputTriangles": 82545,
+      "codeTriangles": 3139,
+      "sourceToCodeSamples": 520,
+      "codeToSourceSamples": 444,
+      "maxObservedDistance": 1.1418534512577734e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 82434,
+        "codeToSourceSamples": 82434
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "7_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "f9e5d2111b545c848692cbcf8cadd43321b16a9d597d25534d5e57631be66e3e",
+      "outputSha256": "50e120d53576535a33becc34f557029c8f00e52a12555a085411bdb6c8d436f9",
+      "sourceTriangles": 82330,
+      "outputTriangles": 82330,
+      "codeTriangles": 509,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 82330,
+        "codeToSourceSamples": 82330
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-2_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "672e2fbb050259bf32d71058d7c8929303b377ed5f8920a67f4236f8cfa848d8",
+      "outputSha256": "aacbd719d5d250a702f683ac87d488203ce09f480444fc5a912a86c31acac49b",
+      "sourceTriangles": 82325,
+      "outputTriangles": 82299,
+      "codeTriangles": 928,
+      "sourceToCodeSamples": 388,
+      "codeToSourceSamples": 284,
+      "maxObservedDistance": 1.309525635566423e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 82228,
+        "codeToSourceSamples": 82228
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-2_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "15ff5b6778eef01dfa1b14c7fa3fe53684834655e2ad4ca380300342937450e2",
+      "outputSha256": "3f3422865350b96d4588a65fb493aea56780fed852ed0eefd70fc793fe022e73",
+      "sourceTriangles": 80643,
+      "outputTriangles": 80643,
+      "codeTriangles": 1059,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 80643,
+        "codeToSourceSamples": 80643
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "2_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1d84fc48d2918208fecc6462aa6d929d8e6cd8a1bbbe88bdbc9a5276309bcff2",
+      "outputSha256": "8b3137a928e5674e0ad77440e65d51c0e92a8e74686edae203632c2074b44241",
+      "sourceTriangles": 80474,
+      "outputTriangles": 80474,
+      "codeTriangles": 70,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 80474,
+        "codeToSourceSamples": 80474
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "4_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "94a944eb2e704a95406ad1c8b64f6b93a8d477ffb888fe9f2b6f6a99857b4c3c",
+      "outputSha256": "d8960bdf47b882b3f306cf11de88487102fce26eefe7dc1f61275c225173632d",
+      "sourceTriangles": 80223,
+      "outputTriangles": 80056,
+      "codeTriangles": 5232,
+      "sourceToCodeSamples": 2312,
+      "codeToSourceSamples": 1644,
+      "maxObservedDistance": 1.5589610231823847e-10,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 79645,
+        "codeToSourceSamples": 79645
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "6_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "a3fb69196e92bc9fa6cd7b29b33696b197a3cf0069bf25636280c529999ec3fb",
+      "outputSha256": "ef804fb834bcf9df6dc67d516924d9e1e3b274fe3b32f19c86d755be790aecbb",
+      "sourceTriangles": 78874,
+      "outputTriangles": 78874,
+      "codeTriangles": 1938,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 78874,
+        "codeToSourceSamples": 78874
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_3",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1c2b5ada3b1886b40429a97d13dcb788dfe4d329d44db83402ebe225dc190634",
+      "outputSha256": "44f013ebd5ea6b671c4a3ba49d49606e269a04120ece3a13f9df1d7341b89567",
+      "sourceTriangles": 78690,
+      "outputTriangles": 78682,
+      "codeTriangles": 712,
+      "sourceToCodeSamples": 104,
+      "codeToSourceSamples": 72,
+      "maxObservedDistance": 8.533911106286719e-14,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 78664,
+        "codeToSourceSamples": 78664
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "4_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "36af6c0a26ec138489718515d627261a1023acb82c94421c0f0d67acbc6ddbc0",
+      "outputSha256": "630b633ec8e65e28fd896e8f1c45586f163182e7f856c07b5501de863aba549d",
+      "sourceTriangles": 77735,
+      "outputTriangles": 77719,
+      "codeTriangles": 5100,
+      "sourceToCodeSamples": 248,
+      "codeToSourceSamples": 184,
+      "maxObservedDistance": 3.410621784953193e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 77673,
+        "codeToSourceSamples": 77673
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "9_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "234d4b64c5b332614b65e4ae33191c050dd5b2763811263f0160211e8b1719dd",
+      "outputSha256": "407414dff8fd6300ee73e7ce677f4d8b19af813444d46c15540242f048eb8a40",
+      "sourceTriangles": 77119,
+      "outputTriangles": 76990,
+      "codeTriangles": 1756,
+      "sourceToCodeSamples": 1416,
+      "codeToSourceSamples": 900,
+      "maxObservedDistance": 4.2159831952234794e-8,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 76765,
+        "codeToSourceSamples": 76765
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_-1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "b3eb75b30735ec50d425ce99b5f1c5d7fbadf79d378f9d14170b42b92375c2fc",
+      "outputSha256": "33e1a6f355f45c9f9f2d3083b894e56f85a79d64fce9c0b8051702ddde3f83b4",
+      "sourceTriangles": 73019,
+      "outputTriangles": 73019,
+      "codeTriangles": 418,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 73019,
+        "codeToSourceSamples": 73019
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "12_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "6b36cecdcb6bc63fc60aa4a3ea628525211ae94fe444fb30857ad2494316a45c",
+      "outputSha256": "f52120448deefdc58c471b4fa2649ccb88b909d6d79efeb0b945425849e91ce5",
+      "sourceTriangles": 71842,
+      "outputTriangles": 71842,
+      "codeTriangles": 95,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 71842,
+        "codeToSourceSamples": 71842
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "7_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "de07276a8bd9a7c8a95805bec77677b7c49cbbd2983d9433ea999f0bbb2994d4",
+      "outputSha256": "dff9cffe9ae034c620bb12ba3d1dd9bba85d4543445c170e278a53bc43b7332e",
+      "sourceTriangles": 71217,
+      "outputTriangles": 71217,
+      "codeTriangles": 406,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 71217,
+        "codeToSourceSamples": 71217
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-2_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "e11ff1f35521f4ce2b7a6ac533027cf233df4fdc444cffff738fac7716dcfb08",
+      "outputSha256": "74731b49ac0198c9cfc7ce237c3618416d32669975de66bacb01e6c94689cfca",
+      "sourceTriangles": 71409,
+      "outputTriangles": 71409,
+      "codeTriangles": 628,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 71409,
+        "codeToSourceSamples": 71409
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "9_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "6a2ff3e9d9c7688dc3d9bd02b0401b6d64e59142000c12a84df952d454c998ff",
+      "outputSha256": "17decc590deb7a9bd97b3291187bd1d8997aa56a7f1a184087777db91eea11b9",
+      "sourceTriangles": 71106,
+      "outputTriangles": 71106,
+      "codeTriangles": 630,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 71106,
+        "codeToSourceSamples": 71106
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "7_3",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "eb423ac56712a4bbce09bea42311cd2aa707a433197dcf26e35022f0c8c9ce23",
+      "outputSha256": "3ca85363498ebcaf907163b76583ecab9936e174cb70f106be42f0674f538c36",
+      "sourceTriangles": 71085,
+      "outputTriangles": 71085,
+      "codeTriangles": 97,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 71085,
+        "codeToSourceSamples": 71085
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "8_-1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1c410b42d8e57dd70b9a62c01955e30871fb6123518e841f9f42d31e3c13e482",
+      "outputSha256": "9e42c659e97beb3b5c7694e05aabc96b758f50908a6299b2e1c930e272273511",
+      "sourceTriangles": 70733,
+      "outputTriangles": 70733,
+      "codeTriangles": 14086,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 70733,
+        "codeToSourceSamples": 70733
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-3_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "640bc2b55c9d6cc2851cb089dc2f14ed5aec5ca2845ca7e683cfe773501ccc60",
+      "outputSha256": "f3097701e9aee41fb68afc1478e09e11a2130c2cdbde85c979d96c5967fa0db0",
+      "sourceTriangles": 70711,
+      "outputTriangles": 70711,
+      "codeTriangles": 252,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 70711,
+        "codeToSourceSamples": 70711
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_3",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 69472,
+      "outputTriangles": 69472,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "-3_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "8fb2d8ba5ca545fb27f42e818f8ffa35abf5a6d4008d6323452020177a835111",
+      "outputSha256": "50234a893c81a3e6496d4df78a8d3ef0b3c0bc750bb943ac3b487d516bb88aaf",
+      "sourceTriangles": 67468,
+      "outputTriangles": 67468,
+      "codeTriangles": 760,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 67468,
+        "codeToSourceSamples": 67468
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-1_3",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "3dfd35148df651f1bef883924222929e696bb6a6d3511205211a0ccb9b5cb711",
+      "outputSha256": "ffc3c0a5b82bc3e47a67615c542ee19ba9c8f29947cc106ad623220b57f87742",
+      "sourceTriangles": 67366,
+      "outputTriangles": 67331,
+      "codeTriangles": 1880,
+      "sourceToCodeSamples": 516,
+      "codeToSourceSamples": 376,
+      "maxObservedDistance": 4.230564527064245e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 67237,
+        "codeToSourceSamples": 67237
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-1_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "dc9ec46ba73e8981a9856d11378cda3257949f9e31ee3fe8fb5e9ddd3e9f07eb",
+      "outputSha256": "f6d96f515d9094787dd06335a5303cb91aa48b0d907d5ed5e8b8d430272e3ab3",
+      "sourceTriangles": 67294,
+      "outputTriangles": 67284,
+      "codeTriangles": 1702,
+      "sourceToCodeSamples": 284,
+      "codeToSourceSamples": 244,
+      "maxObservedDistance": 2.8068596590362965e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 67223,
+        "codeToSourceSamples": 67223
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "6_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "4a347090e095b63864614d826d869c04eb258f27ae42c4642f55bc317f914b84",
+      "outputSha256": "55b9f4999ea719ec5a498a2306bd136adf461bc6d1040c6fe7fce1d3668a817d",
+      "sourceTriangles": 65963,
+      "outputTriangles": 65963,
+      "codeTriangles": 1702,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 65963,
+        "codeToSourceSamples": 65963
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "f399f11b0b8fe95e775980361e01a2bb4f1d44f585d9f715161c65fa1ec29e0b",
+      "outputSha256": "3004efcc74f88d541c80bc23bfeae47e2dc3f3608d58eb4c842f70c46dc22fbb",
+      "sourceTriangles": 64413,
+      "outputTriangles": 64400,
+      "codeTriangles": 441,
+      "sourceToCodeSamples": 188,
+      "codeToSourceSamples": 136,
+      "maxObservedDistance": 1.705325695313731e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 64366,
+        "codeToSourceSamples": 64366
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "4_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "a55388b43a24bdb29f6ebbcb16b63cb7eaa0eacf0e8ca1533309c1e6fa3a4248",
+      "outputSha256": "41547511444d0a4d442c46105b6819cbb720212cd058ad46258068c381acae5a",
+      "sourceTriangles": 64174,
+      "outputTriangles": 64174,
+      "codeTriangles": 1116,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 64174,
+        "codeToSourceSamples": 64174
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-2_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "456a2f7c952a635fb890ef11dc90e6c14d436a9aab9dd0cb6de2f1fc70cca18d",
+      "outputSha256": "59ffce1e4f85f0ee06bf00a37b5288b464834a1e8d3a0576e664afb7b239cac3",
+      "sourceTriangles": 63805,
+      "outputTriangles": 63805,
+      "codeTriangles": 172,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 63805,
+        "codeToSourceSamples": 63805
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "1_8",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 63721,
+      "outputTriangles": 63721,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "1_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "7ac6fbc06ae71d1d96d10b1a70cdb80cbecb14a0f3acdc75f84cf00b7e45702b",
+      "outputSha256": "439adc9b8e8c765b388c4f2bef2e5af6d9f3b5c95bde52bd8818b249eab166ba",
+      "sourceTriangles": 62080,
+      "outputTriangles": 62080,
+      "codeTriangles": 192,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 62080,
+        "codeToSourceSamples": 62080
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "6_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "6fef24461cb722601059b57f97b21a91972b6c4bda4281ba695e5fa712a2a576",
+      "outputSha256": "28dcab3b459bfc77fa97a6c3fa377955cb5f09d94adaec5ec9697a1653bf934a",
+      "sourceTriangles": 60498,
+      "outputTriangles": 60498,
+      "codeTriangles": 2394,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 60498,
+        "codeToSourceSamples": 60498
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-1_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "7d04841146c15ab470caf129d589152a73c96967e5740483d8319e167c581395",
+      "outputSha256": "a32f0cd2ccb6e0d6d39caad2cc166a59947d022c9cfacb015a4be9b40bba7a39",
+      "sourceTriangles": 58910,
+      "outputTriangles": 58910,
+      "codeTriangles": 67,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 58910,
+        "codeToSourceSamples": 58910
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "6_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "f2c245226d4a81ea82966db3cc89c249657e3cf0e5b66f98b0b0210dbff25bac",
+      "outputSha256": "e943b3a8078fa93dff559b4b8eea27ec1c3f8ad28d4fdcd0070a541fc0b33ed8",
+      "sourceTriangles": 57689,
+      "outputTriangles": 57689,
+      "codeTriangles": 4673,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 57689,
+        "codeToSourceSamples": 57689
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "8_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "45ac42f984dda96bb72ecca8ee286b564b80b51a0253c9dd2fe9d9857c5b9993",
+      "outputSha256": "f50ce126a03893db56155f2d979ee8cad0d393f8331d67b3be26ce1617b0ec86",
+      "sourceTriangles": 57502,
+      "outputTriangles": 57502,
+      "codeTriangles": 1479,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 57502,
+        "codeToSourceSamples": 57502
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "2_2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1687b9769f6cf8172c5514e011c39745ccadfc4930a1391863e36e3107842bdc",
+      "outputSha256": "c99a8a6904b8e5de7e555bdaf006eb92137c4984a32cf36b90f36be04b3e01a0",
+      "sourceTriangles": 55980,
+      "outputTriangles": 55889,
+      "codeTriangles": 3777,
+      "sourceToCodeSamples": 768,
+      "codeToSourceSamples": 404,
+      "maxObservedDistance": 7.966004857733049e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 55788,
+        "codeToSourceSamples": 55788
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "2_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "67aa87690e5b513a6d3a07db5b937bd8cf529ae0b6c8ef7c3525ea712cc8328c",
+      "outputSha256": "b5ff8083cef382365512b0583046739519d083675ebd8f3334b3dc6adb8c8e59",
+      "sourceTriangles": 56077,
+      "outputTriangles": 56023,
+      "codeTriangles": 502,
+      "sourceToCodeSamples": 756,
+      "codeToSourceSamples": 540,
+      "maxObservedDistance": 1.2281957308769138e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 55888,
+        "codeToSourceSamples": 55888
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "ca40c8780e29e4601a18293c2fe8eb1e3d7f7582a7ce7ebdf877f3d9a2e870fb",
+      "outputSha256": "ddce35f78109831b1f3070daa17d1e153d23fdc6b49df02349e3bd143692e039",
+      "sourceTriangles": 55411,
+      "outputTriangles": 55411,
+      "codeTriangles": 106,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 55411,
+        "codeToSourceSamples": 55411
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "9_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "99b42c4afa0185a261a0a8d27f9f0e3f15355eb68e7552eedb0d4ef088c61b61",
+      "outputSha256": "393b6dfdddb83ff72da1c76986b0b35d5d614511a7adfaaa77261a6f9e69335a",
+      "sourceTriangles": 54911,
+      "outputTriangles": 54911,
+      "codeTriangles": 184,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 54911,
+        "codeToSourceSamples": 54911
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "2_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "d0b5b7439c0415213bb3ee75a8e25210ad4ddc3c99cb3a3f6a34bf550bf21e26",
+      "outputSha256": "0e859ccb227909e92a2d375ea5f5d1696d48c340c6ca1edbb8791f04c3830065",
+      "sourceTriangles": 54723,
+      "outputTriangles": 54347,
+      "codeTriangles": 2034,
+      "sourceToCodeSamples": 3020,
+      "codeToSourceSamples": 1516,
+      "maxObservedDistance": 2.274170393950171e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 53968,
+        "codeToSourceSamples": 53968
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "4_2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "361b70d02ec1342a6f8779f9debe9c710e9dbf90ff4d4f911df72d986e355652",
+      "outputSha256": "16c7d37e135dbd2f99122990548a110f516d085cf769715635173936e2fbb88f",
+      "sourceTriangles": 54157,
+      "outputTriangles": 53893,
+      "codeTriangles": 6320,
+      "sourceToCodeSamples": 3128,
+      "codeToSourceSamples": 2072,
+      "maxObservedDistance": 1.341697360833853e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 53375,
+        "codeToSourceSamples": 53375
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "2_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "52cfc0412c71fc607ea7146081d5d8076b0747f188739230f09c8c8b8db7f8c6",
+      "outputSha256": "f6c3e85573dd79dce9bd1e5372615f288b278fbe1ad09f7d49941ce927e44ad1",
+      "sourceTriangles": 53871,
+      "outputTriangles": 53786,
+      "codeTriangles": 5236,
+      "sourceToCodeSamples": 1088,
+      "codeToSourceSamples": 748,
+      "maxObservedDistance": 4.232560968375765e-10,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 53599,
+        "codeToSourceSamples": 53599
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "8_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "7fe23119c2b53eabefc58ffe2ed9445ca4a51254694edfd9d8d400cf454903b0",
+      "outputSha256": "be4c5028f69a905b5207a7c9a2a42b902f10ef1dc9b5633758b39dd4c2248b45",
+      "sourceTriangles": 53852,
+      "outputTriangles": 53852,
+      "codeTriangles": 527,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 53852,
+        "codeToSourceSamples": 53852
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "5_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "3ba72e3795c659c040332efdfcd6fe8b66a2538656d3ac083c6a5fc6bd90d117",
+      "outputSha256": "fb0f303ccefe2a463f4c6f6e62549c2d6201546d2e7af34a6c97304cc37b95f2",
+      "sourceTriangles": 53117,
+      "outputTriangles": 52739,
+      "codeTriangles": 8203,
+      "sourceToCodeSamples": 4516,
+      "codeToSourceSamples": 3004,
+      "maxObservedDistance": 9.156202681895835e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 51988,
+        "codeToSourceSamples": 51988
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "c1872ea37f44e0af0a444bcd2a962643a2bee05f117e99242aaf67ad13dfe4e4",
+      "outputSha256": "c1a13e27b65b946445100b6d7b2b7d2d3a4858b1f7b08ae4c9e82326b4f2ec62",
+      "sourceTriangles": 52162,
+      "outputTriangles": 52106,
+      "codeTriangles": 6535,
+      "sourceToCodeSamples": 1040,
+      "codeToSourceSamples": 816,
+      "maxObservedDistance": 4.18687307046639e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 51902,
+        "codeToSourceSamples": 51902
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "7dcd4a4de23d22a3240727ae00573f9af133bf2c1bfcc1dbe4279b0f30ab3714",
+      "outputSha256": "957b52cff84e557f412b70b2c74eeefe92131e1c71e8b79cfb8ec33686f41fb5",
+      "sourceTriangles": 51758,
+      "outputTriangles": 51720,
+      "codeTriangles": 1398,
+      "sourceToCodeSamples": 412,
+      "codeToSourceSamples": 260,
+      "maxObservedDistance": 2.207261867256572e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 51655,
+        "codeToSourceSamples": 51655
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "dc3ac0746dd54b4497c842e4f4ca0c45f5fd17aef9182e8759e969d50277b35d",
+      "outputSha256": "f9490dd36f0bd872c734938fcf1619cd6dad2be84ff0caa75af13cc262a3a973",
+      "sourceTriangles": 51743,
+      "outputTriangles": 51743,
+      "codeTriangles": 379,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 51743,
+        "codeToSourceSamples": 51743
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "14_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "6d21ee35d3f7a02454c3de8742fb24ba10a2e089c7257082c30dcb1382b5700e",
+      "outputSha256": "64ae4553c71a69df96664d858677eaac6863a04244961bf4ec937640e9a7b661",
+      "sourceTriangles": 51619,
+      "outputTriangles": 51587,
+      "codeTriangles": 1657,
+      "sourceToCodeSamples": 264,
+      "codeToSourceSamples": 136,
+      "maxObservedDistance": 3.2615859176278745e-10,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 51553,
+        "codeToSourceSamples": 51553
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1a2f8fb499eb4a06dae6b2612c5f19cc8e4bc275d0015dafcab212e119f88c92",
+      "outputSha256": "d700715235e92cfe1a6cab9c362f6a7433f7dde8972f1efd36181e788310c49b",
+      "sourceTriangles": 51274,
+      "outputTriangles": 51254,
+      "codeTriangles": 508,
+      "sourceToCodeSamples": 232,
+      "codeToSourceSamples": 152,
+      "maxObservedDistance": 1.7204683142169732e-12,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 51216,
+        "codeToSourceSamples": 51216
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_-1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "88f482410ed4d4f864b5c1b4ba71d0f87a28f2b2c57ef3c25010ec9bf485d89f",
+      "outputSha256": "20642f2b82f4f401ecd26dcf42fae5cb5c1f1c7453c884fe6df5f5b83239823c",
+      "sourceTriangles": 50230,
+      "outputTriangles": 50230,
+      "codeTriangles": 131,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 50230,
+        "codeToSourceSamples": 50230
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "0_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "bff343e983d90552b3aebb8f73a5e7f7aae4428510a2b6ebf12c03c1a32fa801",
+      "outputSha256": "518bae728ac46ce89b0d127889b743036bd119e8bd1381fb5b988d82f15d02a7",
+      "sourceTriangles": 49555,
+      "outputTriangles": 49514,
+      "codeTriangles": 438,
+      "sourceToCodeSamples": 284,
+      "codeToSourceSamples": 120,
+      "maxObservedDistance": 2.5737390208866018e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 49484,
+        "codeToSourceSamples": 49484
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "8_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "e15a0d0c5ef91fe07afe44cd98ef72b275b398d8dc4155d726359c4eb05c3d70",
+      "outputSha256": "0693ed6d1828b6e89cd436b8fe5423944967483f869d9ff7e47a8b7433ab4379",
+      "sourceTriangles": 49083,
+      "outputTriangles": 49083,
+      "codeTriangles": 93,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 49083,
+        "codeToSourceSamples": 49083
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-2_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "c18c4e1f1db1d8ee6033cfa3e8d8d97afa2daab433a1c9c7e0cd13f8e5ce3661",
+      "outputSha256": "ce14f1bdad043f5fbf4c371ff80ba96089d294b5e8df2bc09b8943c2c20c0d74",
+      "sourceTriangles": 49019,
+      "outputTriangles": 49019,
+      "codeTriangles": 104,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 49019,
+        "codeToSourceSamples": 49019
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "1_5",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 48356,
+      "outputTriangles": 48356,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "4_10",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 47342,
+      "outputTriangles": 47342,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "-1_2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "3e1e08ec8e9ed7a1f34ae21786dee3d0ada8fbd31c3d935116d3c581a673b1f2",
+      "outputSha256": "1a1f86a76037af0d7352ec2f90edf80c8e88a5ede6bfd63f458570f6926244fc",
+      "sourceTriangles": 44801,
+      "outputTriangles": 44795,
+      "codeTriangles": 406,
+      "sourceToCodeSamples": 168,
+      "codeToSourceSamples": 144,
+      "maxObservedDistance": 2.2806650926133947e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 44759,
+        "codeToSourceSamples": 44759
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "11_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "4ecf5d5ae9f3f305ba539dbdc34c6ce5749131672c50a74d753ccf7fde5fcb64",
+      "outputSha256": "d9a8215f816e45cbbde89a928b12b8225db865fb74d91ed4c98bf6f8432404e1",
+      "sourceTriangles": 44395,
+      "outputTriangles": 44395,
+      "codeTriangles": 514,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 44395,
+        "codeToSourceSamples": 44395
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_2",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 43624,
+      "outputTriangles": 43624,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "5_10",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "d0ad9587c4c9044bf78f035bd4b8d6edbff15d16167ec778b3887628c93c9cf4",
+      "outputSha256": "48fa99af18f7e1b07d608c6294218f3b5be846ea44d243278a9099fb75ef6153",
+      "sourceTriangles": 43449,
+      "outputTriangles": 43449,
+      "codeTriangles": 775,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 43449,
+        "codeToSourceSamples": 43449
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "4_3",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "6494db5044b140ba2bf8954b44c1e50f402efe279efc18f8c9f7b1f1b53dd4c0",
+      "outputSha256": "934f4314b0eeda7d9de4438528d86590aa003427c5d48aadd21a81fa58eaf907",
+      "sourceTriangles": 42355,
+      "outputTriangles": 42355,
+      "codeTriangles": 18,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 42355,
+        "codeToSourceSamples": 42355
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "6_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "ca8d40f1e1646b1d0313f32f6ef882d237afe18427c857ce731382f8b14c68c1",
+      "outputSha256": "5a786908be74f96f5c1dffaf2fa5b2b5a3c13101d8fd61f78f09f5e49abc5c6c",
+      "sourceTriangles": 41221,
+      "outputTriangles": 41221,
+      "codeTriangles": 32,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 41221,
+        "codeToSourceSamples": 41221
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "8_4",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 40369,
+      "outputTriangles": 40369,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "12_3",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "4e065819e2d4ea7ac39619eca5ff2fffa439e59aee3ee6edccf4f75ae3aa7774",
+      "outputSha256": "56831eeba188a2089c6b7bc0a2ca695bec198aaa53f0903ff067a975995094a4",
+      "sourceTriangles": 39346,
+      "outputTriangles": 39346,
+      "codeTriangles": 109,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 39346,
+        "codeToSourceSamples": 39346
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-4_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "bbe821d5829b756977d19259f65e4627d618ffca8052b31daa5acc4e4edf5024",
+      "outputSha256": "a4753704bff0370144eff57ea216c7f5f3d719e9f28ca259ac274c2431df8025",
+      "sourceTriangles": 38431,
+      "outputTriangles": 38418,
+      "codeTriangles": 8397,
+      "sourceToCodeSamples": 192,
+      "codeToSourceSamples": 140,
+      "maxObservedDistance": 2.2740142932498854e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 38383,
+        "codeToSourceSamples": 38383
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "7_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "5fd5c819189c048b0dad860d41f79d3097c78b3e61e0507430c4e42fb367f204",
+      "outputSha256": "f9216adbe64c26b25946c1faa2f872e64bb80871fa9c8ba8ac75c45cfa977575",
+      "sourceTriangles": 38078,
+      "outputTriangles": 38078,
+      "codeTriangles": 1040,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 38078,
+        "codeToSourceSamples": 38078
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "7_7",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 36581,
+      "outputTriangles": 36581,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "9_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "8c55dbab3f97aad341312e690e71ab66b24cd37f0e626abfbbe971987b073bf4",
+      "outputSha256": "d286ec856f6adde9fef257e2c6bb949b3f1ea4a03e2ba97834b1490a7dfafd61",
+      "sourceTriangles": 36147,
+      "outputTriangles": 36147,
+      "codeTriangles": 130,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 36147,
+        "codeToSourceSamples": 36147
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "6_2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "74f75346f45b51bf55cc83d0c782b433e0991489522f8a4584d044948614d994",
+      "outputSha256": "a383cfea9998cf3ed8f46146863bb84923e03f490802f338ccb0951e31161db7",
+      "sourceTriangles": 35248,
+      "outputTriangles": 35248,
+      "codeTriangles": 343,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 35248,
+        "codeToSourceSamples": 35248
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "1_-1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "254a3a3d17d3ff2d9296ac5a865d0557caa82f5e3e65baeccabe1dc3e572c238",
+      "outputSha256": "15d882e7577dedccf2cbaa2723aa64ef074ba3a09c39f0792ee39c93444cd54c",
+      "sourceTriangles": 33696,
+      "outputTriangles": 33696,
+      "codeTriangles": 1557,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 33696,
+        "codeToSourceSamples": 33696
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-3_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "3032a8fc107f52e4bbeaf1845fe024f41948396390ec49f13a11b9070495e2f9",
+      "outputSha256": "9b760eb61d05dd141742b47665f260eb8c1668399a9bfb6e464934b99f72cb47",
+      "sourceTriangles": 34201,
+      "outputTriangles": 34180,
+      "codeTriangles": 4180,
+      "sourceToCodeSamples": 248,
+      "codeToSourceSamples": 164,
+      "maxObservedDistance": 5.432863701821602e-10,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 34139,
+        "codeToSourceSamples": 34139
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "7_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "9d6cb6434a35c1b42a202ed59b9bfa818c8fb537869eb7b56070157337709c62",
+      "outputSha256": "61904dbddab0824f3acb196a2504c30abac506d8355bf6a27cc57fe711dc210d",
+      "sourceTriangles": 33886,
+      "outputTriangles": 33886,
+      "codeTriangles": 8,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 33886,
+        "codeToSourceSamples": 33886
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "5_0",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 33397,
+      "outputTriangles": 33397,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "7_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "4548361ec87b8a7dfd04c2e5f075eebfb3697c78a19afccf3b2911791f5f8f79",
+      "outputSha256": "2abc92a0dc6849f33734e9390b61d0ce3770120a636c809d710a27eccffbdfa9",
+      "sourceTriangles": 31844,
+      "outputTriangles": 31792,
+      "codeTriangles": 1725,
+      "sourceToCodeSamples": 520,
+      "codeToSourceSamples": 312,
+      "maxObservedDistance": 2.2743611691451335e-13,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 31714,
+        "codeToSourceSamples": 31714
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "2_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "66fef5d8bd6f87142ea613e97de4f831cdd47de5acbaa63bf40a363ae55e3f20",
+      "outputSha256": "e4625ecb12244f70a02e0319b83b2c60ae50e1822157cf86b938a46354e26bd5",
+      "sourceTriangles": 29916,
+      "outputTriangles": 29916,
+      "codeTriangles": 292,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 29916,
+        "codeToSourceSamples": 29916
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "13_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "f224d24363f4c8f3cfa2854ca4d53d1e69d93d1c86cdad63f5e4b6293888b227",
+      "outputSha256": "1fcec720a156f138264706a5d9bc20f8031887e00b593859f3a0bf856f8ede39",
+      "sourceTriangles": 29801,
+      "outputTriangles": 29801,
+      "codeTriangles": 146,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 29801,
+        "codeToSourceSamples": 29801
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "7_2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "36774df03b0afea74657bcc3f45a63b35d0bd61467ce7e70d349aa6f4f98d482",
+      "outputSha256": "0e12885c0e8136297a28fb0827dc33c063613abb9a5ee3cb5153bc1d44a67c60",
+      "sourceTriangles": 29791,
+      "outputTriangles": 29791,
+      "codeTriangles": 942,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 29791,
+        "codeToSourceSamples": 29791
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_10",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "e313cd3a8c20ceab92dbb81c1743100ce725723ea123ba100ff0730fdaed5048",
+      "outputSha256": "31677c844cd2c3c7e25e95af8e2d2c7e335587338bc532f51ee8fc50186d9231",
+      "sourceTriangles": 29367,
+      "outputTriangles": 29361,
+      "codeTriangles": 1241,
+      "sourceToCodeSamples": 160,
+      "codeToSourceSamples": 136,
+      "maxObservedDistance": 4.440892098500626e-14,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 29327,
+        "codeToSourceSamples": 29327
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "3_9",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 28849,
+      "outputTriangles": 28849,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "-1_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "943e558278e3e6af84e1a3451d83f7c37947c2007db3a8708242e68f5ede61fc",
+      "outputSha256": "b39a96ec672a28bb0f88d0ce7a30c70667faea88c960aee74a81affbcac670e8",
+      "sourceTriangles": 27182,
+      "outputTriangles": 27182,
+      "codeTriangles": 49,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 27182,
+        "codeToSourceSamples": 27182
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "3_10",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "f2164e9265e255566282dee8aae4d9e42c1d7804888b070651594a040259c16b",
+      "outputSha256": "0f9261fdacbcc4f3340c15635b63359f877a126e0b1260d745290ea9f9247ac7",
+      "sourceTriangles": 28667,
+      "outputTriangles": 28667,
+      "codeTriangles": 36,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 28667,
+        "codeToSourceSamples": 28667
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-4_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "b0203728ee4b80e222f9ba876b2d10fcfad89532058c5e48c38175c73b7b2372",
+      "outputSha256": "a07af9126179d14a42d42e9413663d74861cecfcb86e9fd80474f0b88fb2ef6f",
+      "sourceTriangles": 28053,
+      "outputTriangles": 27943,
+      "codeTriangles": 16002,
+      "sourceToCodeSamples": 932,
+      "codeToSourceSamples": 492,
+      "maxObservedDistance": 9.113792313193327e-10,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 27820,
+        "codeToSourceSamples": 27820
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "1_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "5c7c5927a4fb814a55aec11ffb18c5caa84a0de3bf641a0594e5d7ff6f9b5cd9",
+      "outputSha256": "87db8d394ad2a2476d2f7a6839730236f3b6e84906ce10b2d434cb64c79161e1",
+      "sourceTriangles": 27959,
+      "outputTriangles": 27959,
+      "codeTriangles": 448,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 27959,
+        "codeToSourceSamples": 27959
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "11_2",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 27742,
+      "outputTriangles": 27742,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "13_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "0586fb42060008361dd2b5dd9d2ace8036726261e0aa01079e62e0bfead96bfe",
+      "outputSha256": "ca1a583f659bda12e4751cc9d6c80ca98ef0164b2669f3ca3f15adab218bae56",
+      "sourceTriangles": 27010,
+      "outputTriangles": 27010,
+      "codeTriangles": 72,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 27010,
+        "codeToSourceSamples": 27010
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-4_8",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 26986,
+      "outputTriangles": 26986,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "6_-1",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 23892,
+      "outputTriangles": 23892,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "8_3",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 22740,
+      "outputTriangles": 22740,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "2_10",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 22597,
+      "outputTriangles": 22597,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "14_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1aceb559d96061e435cd5d1fda77c39ee8fb87fdc4e6baced498a3f0141dd102",
+      "outputSha256": "edbde714baac6a3c2e9d4d5ce8e35c47aba7df1698e1880c7e820aef24a445eb",
+      "sourceTriangles": 22383,
+      "outputTriangles": 22359,
+      "codeTriangles": 2143,
+      "sourceToCodeSamples": 252,
+      "codeToSourceSamples": 156,
+      "maxObservedDistance": 1.1420373710190487e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 22320,
+        "codeToSourceSamples": 22320
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-2_2",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 22047,
+      "outputTriangles": 22047,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "9_2",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 21587,
+      "outputTriangles": 21587,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "7_-1",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 20956,
+      "outputTriangles": 20956,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "2_4",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 19825,
+      "outputTriangles": 19825,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "6_9",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "7649ab33bfd622b5eb2604acf94cf3d4879ec686cb37f50170336d1f8b399d4d",
+      "outputSha256": "be2d26916c7f73360e8a98cea5a8b1a4a7349f11347dfdcef1ee9d7bb79af059",
+      "sourceTriangles": 19517,
+      "outputTriangles": 19517,
+      "codeTriangles": 38,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 19517,
+        "codeToSourceSamples": 19517
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "10_1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "2604340043f0bbaf64cd7aa48f4b0555e251925de9016e08c7677ba921f155ea",
+      "outputSha256": "c7ec44baf0f069f591d369fd197333ea60b146a2669cde389b478746a4a23f64",
+      "sourceTriangles": 19303,
+      "outputTriangles": 19303,
+      "codeTriangles": 21,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 19303,
+        "codeToSourceSamples": 19303
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "12_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "0e1cce2815ddb7ca8c32f2a3a8696d1bdd6e8a1699785ac4338cca928de3ebc1",
+      "outputSha256": "5e536aa375697ba4677bec5d310bf99b26d80c702b540cff68e246bc5d5abcd1",
+      "sourceTriangles": 19239,
+      "outputTriangles": 19239,
+      "codeTriangles": 3,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 19239,
+        "codeToSourceSamples": 19239
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-2_3",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 18127,
+      "outputTriangles": 18127,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "14_6",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "1ba64faeaecfad20dc168c54af7ce4be35b22429b6d4bea7e78c35de90931686",
+      "outputSha256": "6aabe2c21c276411879b63edec570c923d605cf79f3a1f65dfa98435cedfa1db",
+      "sourceTriangles": 15373,
+      "outputTriangles": 15373,
+      "codeTriangles": 160,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 15373,
+        "codeToSourceSamples": 15373
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "2_3",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 14415,
+      "outputTriangles": 14415,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "1_7",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "9f83c71a47f67a07d0bf88d222d814b000b2d2cc1adf2f2627c345e90eea8807",
+      "outputSha256": "d64b771f09958d24a93e6183e27c7f622b86bf9368ede2528038ea6ca7625491",
+      "sourceTriangles": 14099,
+      "outputTriangles": 14099,
+      "codeTriangles": 1,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 14099,
+        "codeToSourceSamples": 14099
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "13_3",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 13840,
+      "outputTriangles": 13840,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "15_5",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "cc914a5258e6f6b9cbf4f44da5f5b3f93d6d6bf4f1658fa0f439ca2d6e3fa04b",
+      "outputSha256": "c316456a07683c862ca81c83343b4ed124c2fdcb9e5d6988f6dcabd126aff64d",
+      "sourceTriangles": 12659,
+      "outputTriangles": 12659,
+      "codeTriangles": 36,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 12659,
+        "codeToSourceSamples": 12659
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "8_10",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 12436,
+      "outputTriangles": 12436,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "3_-1",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "b464c4aca966d881748b96d0f5121b291f3d28d98c2732506596fb5534a8ba04",
+      "outputSha256": "9a8364cf6e5a600441e551604a51493b497c48f0a7bfb7c09a7036b24e0887eb",
+      "sourceTriangles": 12305,
+      "outputTriangles": 12299,
+      "codeTriangles": 274,
+      "sourceToCodeSamples": 52,
+      "codeToSourceSamples": 28,
+      "maxObservedDistance": 2.8990947880082114e-11,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 12292,
+        "codeToSourceSamples": 12292
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "2_8",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "33e721ee4b04a54a7f74e6c10f71384d01b8bbc15a7e33a993101fc3d19d34c3",
+      "outputSha256": "6e3fe281815a31358b17d2ab2c3bf60cc943e356c4199c8d7e0a3e7973ca8c83",
+      "sourceTriangles": 12215,
+      "outputTriangles": 12215,
+      "codeTriangles": 616,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 12215,
+        "codeToSourceSamples": 12215
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "6_-2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "6ef749559647dd8bae7a9ff649ad5a9097c4e5a262134b1ca073dd7177476418",
+      "outputSha256": "3548b519967f290fa93988ac767ff6ce1f6c0c1a9fb1163534e7b7f588a200dc",
+      "sourceTriangles": 11506,
+      "outputTriangles": 11506,
+      "codeTriangles": 656,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 11506,
+        "codeToSourceSamples": 11506
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "-1_-1",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 9909,
+      "outputTriangles": 9909,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "2_0",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 9543,
+      "outputTriangles": 9543,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "2_11",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 8957,
+      "outputTriangles": 8957,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "8_-2",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "8a5765c20a3b387416bc37f132dd76006bf42c0c9311d81392dbc491be7f6dd9",
+      "outputSha256": "964c76c54284cc06be7bb7152d92737a30a91b6b7ff76fa209d4270d287702cc",
+      "sourceTriangles": 8356,
+      "outputTriangles": 8356,
+      "codeTriangles": 229,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 8356,
+        "codeToSourceSamples": 8356
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "1_6",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 7800,
+      "outputTriangles": 7800,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "6_10",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 7685,
+      "outputTriangles": 7685,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "7_-2",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 7165,
+      "outputTriangles": 7165,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "15_4",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 6380,
+      "outputTriangles": 6380,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "14_7",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 6004,
+      "outputTriangles": 6004,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "1_9",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 5998,
+      "outputTriangles": 5998,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "12_2",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 4789,
+      "outputTriangles": 4789,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "15_6",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 4748,
+      "outputTriangles": 4748,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "12_7",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 4625,
+      "outputTriangles": 4625,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "6_3",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 4555,
+      "outputTriangles": 4555,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "-17_-13",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 4280,
+      "outputTriangles": 4280,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "14_3",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 3865,
+      "outputTriangles": 3865,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "-4_5",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 3515,
+      "outputTriangles": 3515,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "11_8",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 3480,
+      "outputTriangles": 3480,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "3_11",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 3336,
+      "outputTriangles": 3336,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "6_4",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "7f7154fa59b51bb85ecc43c25e98202ad28653dea4b40466c267112b198e4fbe",
+      "outputSha256": "ec8f288ca415613e834034a7392fba48621a65101795bef5a39cbaf3d1c21469",
+      "sourceTriangles": 3189,
+      "outputTriangles": 3189,
+      "codeTriangles": 1241,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 3189,
+        "codeToSourceSamples": 3189
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "4_-1",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 2495,
+      "outputTriangles": 2495,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "9_10",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 2494,
+      "outputTriangles": 2494,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "-3_4",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 2299,
+      "outputTriangles": 2299,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "9_-2",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 1787,
+      "outputTriangles": 1787,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "5_-1",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 1024,
+      "outputTriangles": 1024,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "13_7",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 954,
+      "outputTriangles": 954,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "11_7",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 805,
+      "outputTriangles": 805,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "15_3",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 320,
+      "outputTriangles": 320,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "7_9",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 230,
+      "outputTriangles": 230,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "11_0",
+      "status": "passed-bidirectional-real-source-coverage",
+      "sourceSha256": "4dd23f557ff58e69504484f0dbc493bbc1afc7e7f8da4202b590c065d0ed33ee",
+      "outputSha256": "3ef37f269e87089502f2edd8c3a8ebc9ecddbfe4218fe9fb3a74825ca37ba065",
+      "sourceTriangles": 227,
+      "outputTriangles": 227,
+      "codeTriangles": 2,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0,
+      "exactOrientedTrianglesVerified": {
+        "sourceToCodeSamples": 227,
+        "codeToSourceSamples": 227
+      },
+      "degenerateTrianglesVerified": {
+        "sourceToCodeSamples": 0,
+        "codeToSourceSamples": 0
+      },
+      "sourceAssetsMutated": false,
+      "scope": "Bidirectional geometric point coverage; exact source-vertex boundary/area compiler checks and material validation are separate. Not a proof of complete code-city conversion."
+    },
+    {
+      "id": "11_1",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 199,
+      "outputTriangles": 199,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "10_-2",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 104,
+      "outputTriangles": 104,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "16_5",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 40,
+      "outputTriangles": 40,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "11_-1",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 18,
+      "outputTriangles": 18,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "8_2",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 12,
+      "outputTriangles": 12,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    },
+    {
+      "id": "-11_-6",
+      "status": "unchanged-original-selected",
+      "sourceTriangles": 2,
+      "outputTriangles": 2,
+      "codeTriangles": 0,
+      "sourceToCodeSamples": 0,
+      "codeToSourceSamples": 0,
+      "maxObservedDistance": 0
+    }
+  ],
+  "totals": {
+    "sourceTriangles": 11959681,
+    "outputTriangles": 11946136,
+    "codeTriangles": 532443,
+    "sourceToCodeSamples": 161552,
+    "codeToSourceSamples": 107372,
+    "maxObservedDistance": 5.8379444378377564e-8
+  },
+  "productionTouched": false,
+  "scope": "Independent bidirectional point coverage for every source tile with compiled code faces. Unchanged tiles are kept as their original immutable assets. Boundary/topology and raw attributes have separate compiler tests. Full procedural conversion is not claimed.",
+  "fullProceduralCityComplete": false
+}
