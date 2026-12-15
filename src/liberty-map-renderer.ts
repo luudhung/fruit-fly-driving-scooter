@@ -25,6 +25,8 @@ export type LibertyMapOptions={
  maxConcurrent?:number;maxResidentBytes?:number;maxTriangles?:number;maxLoadedTiles?:number;
  detailDistance?:number;unloadDistance?:number;retainMilliseconds?:number;mobile?:boolean;
  lightweightMaterials?:boolean;
+ /** Distant visual regions never own collision or pin the physics ground. */
+ visualOnly?:boolean;
  worldScale?:number;
  fetcher?:typeof fetch;loadAsset?:(url:string,signal:AbortSignal)=>Promise<THREE.Object3D>;
  /** Compile materials and upload textures before a prepared asset becomes visible. */
@@ -135,6 +137,12 @@ export class LibertyMapRenderer{
  }
  get ready(){return Boolean(this.manifest&&(this.overview||this.loaded.size));}
  get collisionRevision(){return this.collisionRevisionValue;}
+ configureEmptyBudget(bytes:number,triangles:number){
+  if(this.overview||this.loaded.size||this.staticAssets.length||this.pending.size||!Number.isFinite(bytes)||bytes<=0||!Number.isFinite(triangles)||triangles<=0)throw Error('Only an empty map can change its streaming budget');
+  this.options.maxResidentBytes=bytes;this.options.maxTriangles=triangles;
+ }
+ hasTile(id:string){return this.loaded.has(id);}
+ setTileVisibility(id:string,visible:boolean){const asset=this.loaded.get(id);if(asset)asset.root.visible=visible;}
  get stats():LibertyMapStats{
   const cost=resourceCost(this.residentResources());
   return{loadedTiles:this.loaded.size,loadingTiles:this.pending.size,queuedTiles:this.queue.length,residentBytes:cost.bytes,triangles:cost.triangles,failedTiles:this.failures.size,ready:this.ready,tileLoads:this.tileLoads,tileEvictions:this.tileEvictions,budgetBytes:this.options.maxResidentBytes};
@@ -234,8 +242,8 @@ export class LibertyMapRenderer{
   if(!this.manifest||this.disposed)return;
   this.origin.set(point.x,point.y,point.z);this.tickTime=performance.now();
   const spawn=this.manifest.spawn,atSpawn=Math.hypot(point.x-spawn.position[0],point.z-spawn.position[2])<1;
-  const tiles=this.manifest.tiles.filter(t=>horizontalDistance(this.origin,this.boxes.get(t.id)!)===0)
-   .sort((a,b)=>Number(atSpawn&&b.id===spawn.tileId)-Number(atSpawn&&a.id===spawn.tileId)||a.id.localeCompare(b.id));
+  const tiles=this.manifest.tiles.filter(t=>this.options.visualOnly||horizontalDistance(this.origin,this.boxes.get(t.id)!)===0)
+   .sort((a,b)=>Number(atSpawn&&b.id===spawn.tileId)-Number(atSpawn&&a.id===spawn.tileId)||horizontalDistance(this.origin,this.boxes.get(a.id)!)-horizontalDistance(this.origin,this.boxes.get(b.id)!)||a.id.localeCompare(b.id));
   this.supportTileId=null;
   for(const tile of tiles){
    if(this.disposed)throw Error('Liberty City renderer is disposed');
@@ -244,7 +252,7 @@ export class LibertyMapRenderer{
    this.pinned=new Set([tile.id]);this.desired.add(tile.id);
    this.queue=[...(!this.loaded.has(tile.id)&&!this.pending.has(tile.id)?[tile]:[]),...this.queue.filter(t=>t.id!==tile.id)];this.pump();
    await this.whenIdle();
-   if(this.loaded.has(tile.id)&&this.groundHeight(point.x,point.z,point.y+.5)!==null){
+   if(this.loaded.has(tile.id)&&(this.options.visualOnly||this.groundHeight(point.x,point.z,point.y+.5)!==null)){
     this.supportTileId=this.lastGroundTileId;this.pinned=new Set(this.supportTileId?[this.supportTileId]:[]);return;
    }
    this.desired.delete(tile.id);
@@ -258,14 +266,14 @@ export class LibertyMapRenderer{
   this.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);this.frustum.setFromProjectionMatrix(this.projection,THREE.WebGLCoordinateSystem,camera.reversedDepth);
   // Bounding boxes can span entire intersections while providing no surface at
   // the observer. Only real supporting triangles protect a resident tile.
-  const hasGround=this.groundHeight(this.origin.x,this.origin.z,this.origin.y)!==null;this.supportTileId=this.lastGroundTileId;
+  const hasGround=this.options.visualOnly||this.groundHeight(this.origin.x,this.origin.z,this.origin.y)!==null;this.supportTileId=this.options.visualOnly?null:this.lastGroundTileId;
   this.pinned=new Set(this.supportTileId&&this.loaded.has(this.supportTileId)?[this.supportTileId]:[]);
   if(this.pinned.size&&this.supportCarry)this.clearSupportCarry();
   camera.getWorldDirection(this.scratch);this.scratch.y=0;if(this.scratch.lengthSq()>.001)this.scratch.normalize();
   this.probePoint.copy(this.origin).addScaledVector(this.scratch,8);
   if(!hasGround)this.probePoint.copy(this.origin);
   if(this.probePoint.distanceToSquared(this.probeOrigin)>16){this.probeOrigin.copy(this.probePoint);this.probeMisses.clear();}
-  this.needsGround=this.groundHeight(this.probePoint.x,this.probePoint.z,this.origin.y)===null;
+  this.needsGround=!this.options.visualOnly&&this.groundHeight(this.probePoint.x,this.probePoint.z,this.origin.y)===null;
   const restoreCarry=!this.needsGround&&this.supportCarry?.tileId===this.lastGroundTileId?this.supportCarry?.tileId:null;
   if(this.needsGround)for(const id of this.loaded.keys())if(!this.pinned.has(id))this.probeMisses.add(id);
   const candidates=this.manifest.tiles.map(tile=>({tile,distance:horizontalDistance(this.origin,this.streamingBoxes.get(tile.id)!),visible:this.frustum.intersectsBox(this.boxes.get(tile.id)!)}))
@@ -352,7 +360,7 @@ export class LibertyMapRenderer{
   if(retained.bytes>this.options.maxResidentBytes||retained.triangles>this.options.maxTriangles)throw Error('Liberty City decoded asset exceeds the graphics budget');
   root.updateMatrixWorld(true);const meshes:THREE.Mesh[]=[],collision:THREE.Mesh[]=[];let explicit=false;
   root.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true;for(const m of Array.isArray(o.material)?o.material:[o.material]){configureLibertyAtlas(m);if(m.userData.libertyFacadeRecipes)configureLibertyFacadeMaterial(m,this.windowNight,this.options.worldScale??1);else configureLibertyNightWindows(m,this.windowNight,this.options.worldScale??1);}meshes.push(o);if(o.userData.libertyCollision||o.name.startsWith('collision:')){o.visible=false;collision.push(o);explicit=true;}}else if(o instanceof THREE.Light){o.visible=false;}});
-  if(!explicit)collision.push(...meshes.filter(m=>!m.userData.libertyNoCollision));
+  if(this.options.visualOnly)collision.length=0;else if(!explicit)collision.push(...meshes.filter(m=>!m.userData.libertyNoCollision));
   // A single atlas mesh can contain 180,000 triangles. Build it off-thread,
   // serially, while the coarse world remains visible and simulation continues.
   if(detail){for(const mesh of collision){

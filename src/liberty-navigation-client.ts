@@ -2,7 +2,7 @@ import type {LibertyPoint} from '../worker/liberty-world.mjs';
 type Mode='walk'|'car'|'scooter';
 type Path=Array<LibertyPoint&{mode?:string;stage?:string}>;
 export type LibertyStreetPoint=LibertyPoint&{component?:string};
-type Reply={type:string;requestId?:number;path?:Path;point?:LibertyStreetPoint|null;error?:string};
+type Reply={type:string;requestId?:number;path?:Path;point?:LibertyStreetPoint|null;error?:string;stage?:string};
 type WorkerPort={postMessage:(message:unknown)=>void;terminate:()=>void;onmessage:((event:{data:Reply})=>void)|null;onerror:((event:{message:string})=>void)|null};
 /** Geometry routing is deliberately outside the render thread. The renderer
  * keeps the previous physical entrance while a new actual road route is pending. */
@@ -20,6 +20,7 @@ export class LibertyNavigationClient {
  private loading=false;
  private failure:Error|null=null;
  private loadTimer:ReturnType<typeof setTimeout>|null=null;
+ private loadStage='worker startup';
  private readonly routeTimers=new Map<number,ReturnType<typeof setTimeout>>();
  private readonly picks=new Map<number,{resolve:(point:LibertyStreetPoint|null)=>void;timer:ReturnType<typeof setTimeout>}>();
  private readonly options:{loadTimeoutMs?:number;routeTimeoutMs?:number;worldScale?:number;maxCachedRoutes?:number;maxCachedPoints?:number};
@@ -33,6 +34,7 @@ export class LibertyNavigationClient {
   void this.ready.catch(()=>{});
   this.port.onmessage=({data})=>{
    if(this.disposed||this.failure)return;
+   if(data.type==='progress'&&typeof data.stage==='string')this.loadStage=data.stage.slice(0,100);
    if(data.type==='ready'){if(this.loadTimer!==null)clearTimeout(this.loadTimer);this.loadTimer=null;this.resolveReady();}
    if(data.type==='error')this.fail(Error(data.error||'Imported navigation failed'));
    if(data.type==='nearest'&&data.requestId!==undefined){
@@ -62,7 +64,7 @@ export class LibertyNavigationClient {
  async load(source:({url:string}|{graph:unknown})&{anchorAccessURL?:string;repairsURL?:string;surfaces?:import('./liberty-route-surfaces.ts').LibertyRoutingSurfaces}){
   if(this.disposed)throw Error('Imported navigation disposed');if(this.failure)throw this.failure;
   if(this.loading){await this.ready;return;}this.loading=true;
-  this.loadTimer=setTimeout(()=>this.fail(Error('Imported navigation load timed out')),this.options.loadTimeoutMs??60000);
+  this.loadTimer=setTimeout(()=>this.fail(Error('Imported navigation load timed out during '+this.loadStage)),this.options.loadTimeoutMs??60000);
   try{this.port.postMessage({type:'load',...source});}catch(error){this.fail(error instanceof Error?error:Error(String(error)));}
   await this.ready;
  }

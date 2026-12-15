@@ -1,0 +1,13 @@
+{
+  "status": "passed-independent-decoded-attribute-parity",
+  "originalImmutableSourceRead": true,
+  "sourceSha256": "8aac4fbd175c87f48c5617e9cf4a82ec7a5f1e4d94de8cea9efc07e346e179d9",
+  "regions": 194,
+  "accessors": 1434,
+  "triangles": 3124283,
+  "allPositionNormalUvColourAndIndexValuesExact": true,
+  "sourceDecodedBufferBytes": 159234828,
+  "largestRegionDecodedBytes": 6169532,
+  "geometryReductionClaimed": false,
+  "scope": "Exact source geometry and styles in independently decodable regions, compared against original immutable GLB; physical iPad validation is separate."
+}

@@ -18,7 +18,7 @@ export async function publishLibertyAssets(source,destination){
   const key=path.relative(source,resolved).split(path.sep).join('/');files.add(key);return key;
  };
  const addAsset=asset=>{if(!asset)return;const key=add(asset.url),records=assetMetadata.get(key)||[];records.push(asset);assetMetadata.set(key,records);};
- for(const asset of [manifest.anchorAccess,manifest.roadRepairs,manifest.buildingUses,manifest.tunnels,manifest.facadeRecipes,manifest.overview,manifest.roads,manifest.roads?.drivingMask,manifest.greenery,manifest.roads?.bvh,manifest.greenery?.bvh,manifest.markings,manifest.authoredMarkings,manifest.services,manifest.cartography,...manifest.tiles])addAsset(asset);
+ for(const asset of [manifest.anchorAccess,manifest.roadRepairs,manifest.buildingUses,manifest.tunnels,manifest.facadeRecipes,manifest.overview,...(manifest.overviewTiles||[]),manifest.roads,manifest.roads?.drivingMask,manifest.greenery,manifest.roads?.bvh,manifest.greenery?.bvh,manifest.markings,manifest.authoredMarkings,manifest.services,manifest.cartography,...manifest.tiles])addAsset(asset);
  const metadata=typeof manifest.navigation==='string'?manifest.navigation:manifest.navigation?.url;
  if(typeof metadata==='string'){if(typeof manifest.navigation==='object')addAsset(manifest.navigation);else add(metadata);}
  if(typeof manifest.entrances==='string')add(manifest.entrances);
@@ -72,7 +72,7 @@ export async function publishLibertyAssets(source,destination){
  if(manifest.authoredMarkings)manifest.authoredMarkings.url=url(manifest.authoredMarkings.url);
  if(manifest.services)manifest.services.url=url(manifest.services.url);
  if(manifest.cartography)manifest.cartography.url=url(manifest.cartography.url);
- for(const tile of manifest.tiles){tile.url=url(tile.url);for(const texture of tile.textures||[])texture.url=url(texture.url);}
+ for(const tile of [...manifest.tiles,...(manifest.overviewTiles||[])]){tile.url=url(tile.url);for(const texture of tile.textures||[])texture.url=url(texture.url);}
  if(typeof manifest.navigation==='string')manifest.navigation=url(manifest.navigation);
  else if(typeof manifest.navigation?.url==='string')manifest.navigation.url=url(manifest.navigation.url);
  if(typeof manifest.entrances==='string')manifest.entrances=url(manifest.entrances);

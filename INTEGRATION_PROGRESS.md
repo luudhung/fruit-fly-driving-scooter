@@ -478,3 +478,18 @@ See `validation/liberty-integration/checks.json` for the individual run results.
   is not a physical-iPad test or evidence of 70 FPS on the user's iPad.
 - Deploy and verify the actual public game after the remaining integration is
   ready. Do not describe this checkpoint as already deployed.
+
+
+## 15 December: regional loading ready for incremental rollout
+
+Map candidate `40e81add3848863e` replaces the mandatory monolithic overview with
+194 independently decoded exact-source regions. All 1,434 accessors are compared
+against the original immutable GLB, not merely the splitter's own hash manifest.
+The unchanged shapes use bounded near/far caches; only the main map owns physics.
+Accepted Chromium/tablet and matching WebKit/tablet fixtures open the full game
+and acknowledge synthetic saves with no console errors/warnings. Recorded map
+resources change from 511.6 to 293 MiB; this is not physical-iPad proof or 70 FPS.
+The source triangle count is unchanged: this is loading infrastructure, not a
+completed procedural city. See `validation/liberty-integration/regional-streaming/`.
+The pavement support fix `aa08d47` is already public. Regional loading remains a
+candidate until its deployment receipt and public asset verification are recorded.

@@ -10,7 +10,7 @@ export type LibertyMapManifest={
  anchorAccess?:LibertyAsset;
  tunnels?:LibertyAsset;
  facadeRecipes?:LibertyAsset;
- overview?:LibertyAsset;tiles:LibertyTile[];
+ overview?:LibertyAsset;overviewTiles?:LibertyTile[];tiles:LibertyTile[];
  roads?:LibertyAsset&{bvh?:LibertyAsset;drivingMask?:LibertyAsset};
  greenery?:LibertyAsset&{bvh?:LibertyAsset};
  markings?:LibertyAsset;
@@ -54,12 +54,12 @@ export function parseLibertyManifest(value:unknown):LibertyMapManifest{
   ||m.windowExclusions!==undefined&&(!Array.isArray(m.windowExclusions)||m.windowExclusions.length>20000||!m.windowExclusions.every(bounds))
   ||m.cartography!==undefined&&(!asset(m.cartography)||m.cartography.bounds!==undefined&&!bounds(m.cartography.bounds))
   ||m.transform!==undefined&&(!Array.isArray(m.transform)||m.transform.length!==16||!m.transform.every(finite)))throw Error('Invalid Liberty City manifest');
- const ids=new Set<string>();
- for(const tile of m.tiles){
-  if(!asset(tile)||typeof tile.id!=='string'||!tile.id||ids.has(tile.id)||!bounds(tile.bounds)||tile.streamingBounds!==undefined&&!bounds(tile.streamingBounds))throw Error('Invalid Liberty City tile');
-  ids.add(tile.id);
- }
- if(m.spawn.tileId!==undefined&&(typeof m.spawn.tileId!=='string'||!ids.has(m.spawn.tileId)))throw Error('Invalid Liberty City spawn tile');
+ if(m.overviewTiles!==undefined&&(!Array.isArray(m.overviewTiles)||!m.overviewTiles.length||m.overviewTiles.length>10000))throw Error('Invalid Liberty City regional overview');
+ for(const rows of [m.tiles,...(m.overviewTiles?[m.overviewTiles]:[])]){const ids=new Set<string>();for(const tile of rows){
+  if(!asset(tile)||typeof tile.id!=='string'||!tile.id||ids.has(tile.id)||!bounds(tile.bounds)||tile.streamingBounds!==undefined&&!bounds(tile.streamingBounds))throw Error('Invalid Liberty City tile');ids.add(tile.id);
+ }}
+ if(m.overviewTiles?.some(t=>!m.tiles.some(p=>p.id===t.id)))throw Error('Regional overview has an unknown source region');
+ if(m.spawn.tileId!==undefined&&(typeof m.spawn.tileId!=='string'||!m.tiles.some(t=>t.id===m.spawn.tileId)))throw Error('Invalid Liberty City spawn tile');
  return m;
 }
 export function libertyAssetURL(url:string,manifestURL:string){
@@ -72,5 +72,6 @@ export function scaleLibertyManifest(value:LibertyMapManifest,scale:number):Libe
  if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid Liberty world scale');
  const source=parseLibertyManifest(value),vector=(p:LibertyVector)=>p.map(n=>n*scale) as LibertyVector;
  const box=(b:LibertyBounds)=>({min:vector(b.min),max:vector(b.max)});
- return{...source,...(source.cartography?{cartography:{...source.cartography,...(source.cartography.bounds?{bounds:box(source.cartography.bounds)}:{})}}:{}),bounds:box(source.bounds),spawn:{...source.spawn,position:vector(source.spawn.position)},tiles:source.tiles.map(t=>({...t,bounds:box(t.bounds),...(t.streamingBounds?{streamingBounds:box(t.streamingBounds)}:{})})),...(source.transform?{transform:source.transform.map((n,i)=>i>=12&&i<=14?n*scale:n)}:{})};
+ const tile=(t:LibertyTile)=>({...t,bounds:box(t.bounds),...(t.streamingBounds?{streamingBounds:box(t.streamingBounds)}:{})});
+ return{...source,...(source.cartography?{cartography:{...source.cartography,...(source.cartography.bounds?{bounds:box(source.cartography.bounds)}:{})}}:{}),bounds:box(source.bounds),spawn:{...source.spawn,position:vector(source.spawn.position)},tiles:source.tiles.map(tile),...(source.overviewTiles?{overviewTiles:source.overviewTiles.map(tile)}:{}),...(source.transform?{transform:source.transform.map((n,i)=>i>=12&&i<=14?n*scale:n)}:{})};
 }
