@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-15T10:03:14.073Z",
+  "origin": "https://fruit-fly-driving-scooter.vercel.app",
+  "commit": "00d3d9647bb2a244950df92cbd2d976a4fd826f4",
+  "build": {
+    "version": 1,
+    "release": "bfa7a4b254b937be",
+    "mapDependencies": 686,
+    "mapBytes": 213480784,
+    "legacyMapReleasesIncluded": 0,
+    "sourceAssetsMutated": false
+  },
+  "publicHtmlExact": true,
+  "manifestExact": true,
+  "inventoryExact": true,
+  "mapDependencyHeads": 686,
+  "contentSamplesExact": [
+    "a0825d63f73ae196/city-services.json.lcpc",
+    "a0825d63f73ae196/entrances.json",
+    "a0825d63f73ae196/far-tiles/4_6.glb",
+    "a0825d63f73ae196/navigation.json.lcpc",
+    "a0825d63f73ae196/roads.bin.lcpc",
+    "a0825d63f73ae196/tiles/code-4_6.glb.lcpc",
+    "recipes/source-pavement.json"
+  ],
+  "excludedUrls404": [
+    "/maps/liberty-city/c6ce6db759afc14e/a0825d63f73ae196/tiles/code-2_2.glb.lcpc",
+    "/maps/liberty-city/40e81add3848863e/a0825d63f73ae196/tiles/4_6.glb.lcpc",
+    "/maps/liberty-city/5f8bb748e5c8642b/a0825d63f73ae196/overview.glb.lcpc",
+    "/maps/liberty-city/63a1be789f6604a2/roads.bin",
+    "/maps/liberty-city/63a1be789f6604a2/overview.glb",
+    "/play.html",
+    "/bench.html",
+    "/upstream.html"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "status": "offline-candidate-needs-independent-final-proof",
+  "sourceRelease": "bfa7a4b254b937be",
+  "originalDataSha256": "11e0a45cb6f639f62ca0145649d550d442aaaec2c0ceb456841c1389cd8fc91b",
+  "reviewedObjects": 14,
+  "reviewedOriginalFaces": 849,
+  "selectedVisibleFaces": 463,
+  "retainedPriorFaces": 67,
+  "canonicalFloors": true,
+  "retirementStencilFaces": 463,
+  "totalFaces": 916,
+  "sourceCoverageSamplesBeforeFallback": 3396,
+  "missingSamplesBeforeFallback": 287,
+  "selectionDistanceLimit": 0.08,
+  "maxObservedSourceDistance": 0.03921231648633922,
+  "bytes": 227473,
+  "records": [
+    {
+      "id": "5_2",
+      "url": "bfa7a4b254b937be/a0825d63f73ae196/tiles/code-5_2.glb.lcpc",
+      "sha256": "accd199a88c0fd593cfb52fdeada078d6e8aff8c54c336f64d0ec3e2d45bcbc3",
+      "selectedVisibleFaces": 7
+    },
+    {
+      "id": "3_0",
+      "url": "bfa7a4b254b937be/a0825d63f73ae196/tiles/code-3_0.glb.lcpc",
+      "sha256": "3896af80ef43d2864a1c53fbad7faa5591d2640c9b01337a86cf9452e10cea22",
+      "selectedVisibleFaces": 20
+    },
+    {
+      "id": "2_2",
+      "url": "bfa7a4b254b937be/a0825d63f73ae196/tiles/code-2_2.glb.lcpc",
+      "sha256": "2ed5e59ad4ad2e09abb6ece058bce6bd2bdb25f7513bda6b1b41c89d01c752fa",
+      "selectedVisibleFaces": 33
+    },
+    {
+      "id": "3_6",
+      "url": "bfa7a4b254b937be/a0825d63f73ae196/tiles/code-3_6.glb.lcpc",
+      "sha256": "ab6c6042ce04565d57b8092c6b941ab9a90c44b86b21e49b35f3cbfec86cb823",
+      "selectedVisibleFaces": 9
+    },
+    {
+      "id": "4_6",
+      "url": "bfa7a4b254b937be/a0825d63f73ae196/tiles/code-4_6.glb.lcpc",
+      "sha256": "c3167f9eb5bd7bc64fd5edb4eaadfededa3765f5a955df86dbf97ceff484f500",
+      "selectedVisibleFaces": 90
+    },
+    {
+      "id": "8_9",
+      "url": "bfa7a4b254b937be/a0825d63f73ae196/tiles/code-8_9.glb.lcpc",
+      "sha256": "5cb7feb9bb8eac1d175553d14bb663a045881494672d3667e009ce5739416774",
+      "selectedVisibleFaces": 76
+    },
+    {
+      "id": "5_7",
+      "url": "bfa7a4b254b937be/a0825d63f73ae196/tiles/code-5_7.glb.lcpc",
+      "sha256": "69527b2dd2bf5d71391cf0d29d566e9a24b4ea48c4236f34d6908716296ecb33",
+      "selectedVisibleFaces": 114
+    },
+    {
+      "id": "6_7",
+      "url": "bfa7a4b254b937be/a0825d63f73ae196/tiles/code-6_7.glb.lcpc",
+      "sha256": "f0f121ab5fe3932a2cc627b968bd0928f88ff03bf5e8f4d3f8a40f00e7e22989",
+      "selectedVisibleFaces": 8
+    },
+    {
+      "id": "2_5",
+      "url": "bfa7a4b254b937be/a0825d63f73ae196/tiles/code-2_5.glb.lcpc",
+      "sha256": "99442934abd380e0dad1379162b09373cdb5831c0872a13327df083928ace91e",
+      "selectedVisibleFaces": 8
+    },
+    {
+      "id": "2_1",
+      "url": "bfa7a4b254b937be/a0825d63f73ae196/tiles/code-2_1.glb.lcpc",
+      "sha256": "568bf8c75f239874f89dc19a9699094f3ba0d98fd624c0da408024fcc0d24bc2",
+      "selectedVisibleFaces": 98
+    }
+  ],
+  "fallbackFacesNeededWithPackedGeometry": 81,
+  "canonicalSourceFaces": 849
+}

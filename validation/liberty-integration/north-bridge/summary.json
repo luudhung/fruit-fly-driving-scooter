@@ -1,0 +1,13 @@
+{
+  "status": "verified-local-ready-for-production-receipt",
+  "release": "d6ead45a22516d3c",
+  "focusedTests": 121,
+  "typecheckAndBuild": "passed",
+  "physicsSweeps": 10,
+  "originalStreetFaces": 849,
+  "originalNorthernBridgeFaces": 1322,
+  "completeScenicRegions": 194,
+  "privateWorldTouchedByQA": false,
+  "fullProceduralCityComplete": false,
+  "physicalIpadTested": false
+}

@@ -8,12 +8,21 @@ export type LibertyCarSurfaces={isDryPavement?:(x:number,z:number,y:number)=>boo
 export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLevel=-Infinity,options:{noclip?:boolean;gravity?:boolean}={}):CarWorld{
  const inside=(x:number,z:number,margin=0)=>x>=bounds.min[0]+margin&&x<=bounds.max[0]-margin&&z>=bounds.min[2]+margin&&z<=bounds.max[2]-margin;
  const dry=(x:number,z:number,y:number)=>y>=seaLevel||map.isDryPavement?.(x,z,y)===true;
- const ground=(x:number,z:number,previous:number)=>{
+ const ground=(x:number,z:number,previous:number,heading=0)=>{
   if(!inside(x,z))return null;const road=options.gravity?map.roadHeight?.(x,z,previous+.95)??null:null;const pavement=map.pavementHeight?.(x,z,previous+(options.gravity ? .95 : .55))??map.groundHeight(x,z,previous+(options.gravity ? .95 : .32));
   // Continue the upper deck only while it is close to the previous wheel
   // height. A kerb/beam below a falling car must not replace marked asphalt.
   const upperDeck=pavement!==null&&Math.abs(pavement-previous)<=.95;
-  const y=road===null?pavement:pavement===null?road:upperDeck?Math.max(road,pavement):road;
+  let y=road===null?pavement:pavement===null?road:upperDeck?Math.max(road,pavement):road;
+  // A car rests on its tyres, so a millimetre mesh seam under its centre does
+  // not drop it through a bridge. Require three real wheel contacts at the
+  // current level; wide gaps, water and the road many metres below still fall.
+  if(options.gravity&&(y===null||y<previous-.25)){
+   const sin=Math.sin(heading),cos=Math.cos(heading),w=CAR_HALF_WIDTH*.8,l=CAR_HALF_LENGTH*.8;
+   const floors=[[-w,-l],[w,-l],[w,l],[-w,l]].map(([side,along])=>{const px=x+side*cos+along*sin,pz=z-side*sin+along*cos;if(!inside(px,pz))return null;const h=map.pavementHeight?.(px,pz,previous+.5)??map.groundHeight(px,pz,previous+.5);return h!==null&&Number.isFinite(h)&&dry(px,pz,h)&&Math.abs(h-previous)<=.5?h:null;});
+   const supported=floors.filter((h):h is number=>h!==null);
+   if(supported.length>=3&&Math.max(...supported)-Math.min(...supported)<=.8){const diagonals:number[]=[];for(const[a,b]of[[0,2],[1,3]])if(floors[a]!==null&&floors[b]!==null)diagonals.push((floors[a]!+floors[b]!)/2);if(diagonals.length)y=diagonals.reduce((s,h)=>s+h,0)/diagonals.length;}
+  }
   // The driving mask classifies NPC lanes; it is not a collision mask. A real
   // sidewalk/deck triangle still supports the observer car when a nearby probe
   // lies across its edge or on another level at a bridge junction.

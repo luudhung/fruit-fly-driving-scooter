@@ -1,0 +1,45 @@
+{
+  "status": "offline-candidate-needs-independent-final-proof",
+  "sourceRelease": "732aa096885b0d8d",
+  "originalDataSha256": "24bf5c415dfd854ca09110ee28a557c4c6cea4add42b524dfde934ad89acfdc6",
+  "reviewedObjects": 30,
+  "reviewedOriginalFaces": 1322,
+  "selectedVisibleFaces": 1087,
+  "retainedPriorFaces": 916,
+  "fallbackFacesNeededWithPackedGeometry": 12,
+  "canonicalSourceFaces": 1322,
+  "canonicalFloors": true,
+  "retirementStencilFaces": 1087,
+  "totalFaces": 2238,
+  "sourceCoverageSamplesBeforeFallback": 5288,
+  "missingSamplesBeforeFallback": 27,
+  "selectionDistanceLimit": 0.08,
+  "maxObservedSourceDistance": 0.013867127804722797,
+  "bytes": 637620,
+  "records": [
+    {
+      "id": "4_0",
+      "url": "732aa096885b0d8d/a0825d63f73ae196/tiles/code-4_0.glb.lcpc",
+      "sha256": "7917e6f97f1a9777f82aa849f98964274f1b03cef71859587df3b60089235076",
+      "selectedVisibleFaces": 410
+    },
+    {
+      "id": "5_0",
+      "url": "732aa096885b0d8d/a0825d63f73ae196/tiles/5_0.glb.lcpc",
+      "sha256": "2672d1190745c18236ed31306adbd454b1b747988cea86e9a916f809ea044eb9",
+      "selectedVisibleFaces": 324
+    },
+    {
+      "id": "5_-1",
+      "url": "732aa096885b0d8d/a0825d63f73ae196/tiles/5_-1.glb.lcpc",
+      "sha256": "64a62d24e52260a62c392acbf8103e79615b7dad70bb4319ad0ad98d44e0fd18",
+      "selectedVisibleFaces": 12
+    },
+    {
+      "id": "6_-1",
+      "url": "732aa096885b0d8d/a0825d63f73ae196/tiles/6_-1.glb.lcpc",
+      "sha256": "3db1ee0640801c2a4c30b3980a6f94145a6f0cbd1bed439d9db5f1756be91b67",
+      "selectedVisibleFaces": 341
+    }
+  ]
+}

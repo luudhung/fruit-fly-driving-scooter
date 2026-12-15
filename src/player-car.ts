@@ -13,7 +13,7 @@ export const CAR_HALF_WIDTH=.93*CITY_ACTOR_SCALE,CAR_HALF_LENGTH=2.1*CITY_ACTOR_
 /** East-facing curb space on the main-city approach, before the west-bank underpass. */
 export const PLAYER_CAR_PARKING=Object.freeze({x:342,z:3.25,heading:Math.PI/2,ground:.2});
 export type CarInput={throttle:number;steer:number;brake?:boolean};
-export type CarWorld={clear:(x:number,z:number,heading:number,ground:number)=>boolean;ground:(x:number,z:number,previous:number)=>number|null;
+export type CarWorld={clear:(x:number,z:number,heading:number,ground:number)=>boolean;ground:(x:number,z:number,previous:number,heading?:number)=>number|null;
  noclip?:boolean;
  gravity?:number;
  fallLimit?:number;
@@ -127,7 +127,7 @@ export class PlayerCar{
   // wheel height still use every swept substep. Exponential damping avoids a
   // sudden seat/camera tilt at curb edges without changing physical clearance.
   const sin=Math.sin(this.heading),cos=Math.cos(this.heading);
-  const ahead=this.world.ground(this.x+sin*.7,this.z+cos*.7,this.ground),behind=this.world.ground(this.x-sin*.7,this.z-cos*.7,this.ground);
+  const ahead=this.world.ground(this.x+sin*.7,this.z+cos*.7,this.ground,this.heading),behind=this.world.ground(this.x-sin*.7,this.z-cos*.7,this.ground,this.heading);
   const pitch=ahead===null||behind===null?0:Math.atan2(ahead-behind,1.4);
   this.pitch+=(pitch-this.pitch)*-Math.expm1(-12*duration);
  }
@@ -154,7 +154,7 @@ export class PlayerCar{
   else this.speed=approach(this.speed,0,dt*(.65+Math.abs(this.speed)*.065));
   // Positive steering is right, consistent with D / the right mobile arrow.
   const turn=-this.speed/2.7*Math.tan(this.steering*.48)*dt/(1+Math.abs(this.speed)*.055);
-  let heading=this.heading+turn,x=this.x+Math.sin(heading)*this.speed*dt,z=this.z+Math.cos(heading)*this.speed*dt,ground=this.world.ground(x,z,this.ground);
+  let heading=this.heading+turn,x=this.x+Math.sin(heading)*this.speed*dt,z=this.z+Math.cos(heading)*this.speed*dt,ground=this.world.ground(x,z,this.ground,heading);
   if(this.world.gravity){
    if(ground!==null&&ground>=this.ground-.1&&ground<=this.ground+.95&&this.verticalVelocity<=0){this.verticalVelocity=0;}
    else{this.verticalVelocity-=this.world.gravity*dt;const falling=this.ground+this.verticalVelocity*dt;if(ground!==null&&falling<=ground&&ground<=this.ground+.95){this.verticalVelocity=0;}else ground=falling;}
@@ -166,7 +166,7 @@ export class PlayerCar{
    let free:{x:number;z:number;ground:number}|undefined;
    for(const p of candidates){
     if(Math.hypot(p.x-this.x,p.z-this.z)<=1e-7)continue;
-    const candidateGround=this.world.ground(p.x,p.z,this.ground);
+    const candidateGround=this.world.ground(p.x,p.z,this.ground,this.heading);
     if(candidateGround!==null&&this.canDrive(p.x,p.z,this.heading,candidateGround)){free={...p,ground:candidateGround};break;}
    }
    if(!free){this.speed=0;return;}

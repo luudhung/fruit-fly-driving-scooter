@@ -13,3 +13,7 @@ The full Mac WebKit fixture simulates a release change in intercepted manifests 
 The statue screenshot shows the retained Statue of Happiness/Liberty at its actual native island coordinates. The airport and correct Jersey views were also rendered from the current source assets. An earlier negative-X Jersey diagnostic was outside the real placed city and is excluded from this evidence.
 
 Reproduce with `node tools/check-liberty-bridge-pavement.mjs`, the source-pavement/map-renderer/release-guard/session/worker tests, `npm run build` and `node tools/check-liberty-game-offline.mjs http://127.0.0.1:18791 work/handoff-check 5000 --tablet --webkit --require-code-facades --rollover`. The conversion remains partial: most city architecture is still source geometry. Native facilities/clock/3,000 tourism are not activated by this visual repair. Publication is unproven until a separate public receipt is recorded.
+
+## Observed public deployment
+
+Commit 00d3d96 was observed on production, with all 686 dependency HEAD checks and critical content hashes passing. The public WebKit fixture crossed the repaired junction in the actual game with all simulation requests intercepted; no private production world was read or written. See public-assets.json and public-game-webkit.json.

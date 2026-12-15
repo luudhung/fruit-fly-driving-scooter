@@ -184,6 +184,10 @@ class Exporter:
  def semantic(self,name,material):
   s=(name+' '+material).lower()
   if re.search(r'(?:pave|sidewalk|pavement|footpath)',s):return 'walk'
+  # Pedestrian-crossing slabs and plain junction asphalt are road surfaces,
+  # even when their owning object is named overpass/alley instead of road.
+  if re.fullmatch(r'(?:dc_)?(?:pedcross[a-z0-9_]*|juncsmooth[0-9]*)',material.lower()) and not re.search(r'(?:sign|bill|lamp|wire|rail|overlay|olay|decal)',name,re.I):return 'road'
+  if re.fullmatch(r'brg(?:centsecixr|secixr|stne(?:estend|wstend[a-c]))_+mh12\.model\.\d+',name,re.I) and re.fullmatch(r'(?:tf_HarlemBridge1|dc_juncconcrete02)',material,re.I):return 'road'
   if re.search(r'(?:road|asphalt|tarmac|highway|freeway|rdcrn)',s) and not re.search(r'(?:sign|bill|lamp|wire|rail|overlay|olay|decal)',s):return 'road'
   # These source names identify actual pedestrian floors missed by the older
   # road-only matcher. Structural tops never become road just because their

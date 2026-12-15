@@ -147,7 +147,7 @@ export class LibertyMapRenderer{
  }
  hasTile(id:string){return this.loaded.has(id);}
  setGroundRequired(required:boolean){if(this.groundRequired!==required){this.groundRequired=required;this.probeMisses.clear();this.lastUpdate=-Infinity;}}
- setTileVisibility(id:string,visible:boolean){const asset=this.loaded.get(id);if(asset)asset.root.visible=visible;}
+ setTileVisibility(id:string,visible:boolean){const asset=this.loaded.get(id);if(asset)asset.root.visible=visible;this.toggleCoarse(id,visible&&!asset);}
  get stats():LibertyMapStats{
   const cost=resourceCost(this.residentResources());
   return{loadedTiles:this.loaded.size,loadingTiles:this.pending.size,queuedTiles:this.queue.length,residentBytes:cost.bytes,triangles:cost.triangles,failedTiles:this.failures.size,ready:this.ready,tileLoads:this.tileLoads,tileEvictions:this.tileEvictions,budgetBytes:this.options.maxResidentBytes};

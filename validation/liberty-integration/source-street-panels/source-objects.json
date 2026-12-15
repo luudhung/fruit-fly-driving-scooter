@@ -1,0 +1,72 @@
+[
+  {
+    "id": "blk23_land2_mh12.model.001",
+    "tile": "5_2",
+    "triangles": 8
+  },
+  {
+    "id": "hlmcoastrd2_mh12.model.001",
+    "tile": "3_0",
+    "triangles": 20
+  },
+  {
+    "id": "overpass_a_mh4.model.001",
+    "tile": "2_2",
+    "triangles": 20
+  },
+  {
+    "id": "overpass_g_mh12.model.001",
+    "tile": "2_2",
+    "triangles": 10
+  },
+  {
+    "id": "overpass_h_mh12.model.001",
+    "tile": "2_2",
+    "triangles": 109
+  },
+  {
+    "id": "smordmanh03_mxr15.model.001",
+    "tile": "3_6",
+    "triangles": 20
+  },
+  {
+    "id": "ts_alley02_dc9.model.001",
+    "tile": "4_6",
+    "triangles": 141
+  },
+  {
+    "id": "ts_alley04_dc9.model.001",
+    "tile": "4_6",
+    "triangles": 65
+  },
+  {
+    "id": "ks_coastwall_01.model.001",
+    "tile": "8_9",
+    "triangles": 88
+  },
+  {
+    "id": "newjunt_mh10.model.001",
+    "tile": "5_7",
+    "triangles": 160
+  },
+  {
+    "id": "intchange_01mh10.model.001",
+    "tile": "6_7",
+    "triangles": 17
+  },
+  {
+    "id": "heligrounda_mh11.model.001",
+    "tile": "2_5",
+    "triangles": 16
+  },
+  {
+    "id": "hlmcoastrd10_mh12.model.001",
+    "tile": "2_1",
+    "triangles": 88
+  },
+  {
+    "id": "overpass_d_mh12.model.001",
+    "tile": "2_1",
+    "triangles": 39
+  }
+]

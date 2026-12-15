@@ -1,0 +1,16 @@
+{
+  "objects": 14,
+  "faces": 801,
+  "materials": {
+    "DC_Juncsmooth02": 92,
+    "dc_pedcrossplain1": 120,
+    "DC_pedcrossPlain1": 178,
+    "dc_juncsmooth02": 65,
+    "DC_Pedcross_Rough01": 8,
+    "DC_Juncsmooth01": 334,
+    "dc_pedcross_rough01": 4
+  },
+  "bytes": 130177,
+  "sourceVerticesMoved": 0,
+  "sourceSelection": "Placed exterior upward faces whose actual material is pedcross/juncsmooth and current semantic classification returns None. No road routes or floors are invented."
+}
