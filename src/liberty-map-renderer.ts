@@ -1,4 +1,5 @@
 import {LibertyFacadeRecipes} from './liberty-facade-recipes.ts';
+import {installLibertyCodeFacade} from './liberty-code-facade.ts';
 import {configureLibertyFacadeMaterial} from './liberty-facade-material.ts';
 import {LibertyWindowBuildings} from './liberty-window-buildings.ts';
 import * as THREE from 'three';
@@ -137,6 +138,7 @@ export class LibertyMapRenderer{
  }
  get ready(){return Boolean(this.manifest&&(this.overview||this.loaded.size));}
  get collisionRevision(){return this.collisionRevisionValue;}
+ get codeFacadeTriangles(){let total=0;for(const asset of [...this.loaded.values(),...(this.overview?[this.overview]:[])])asset.root.traverse(o=>{if(o instanceof THREE.Mesh&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyCodeFacade))total+=(o.geometry.index?.count||o.geometry.getAttribute('position')?.count||0)/3;});return total;}
  configureEmptyBudget(bytes:number,triangles:number){
   if(this.overview||this.loaded.size||this.staticAssets.length||this.pending.size||!Number.isFinite(bytes)||bytes<=0||!Number.isFinite(triangles)||triangles<=0)throw Error('Only an empty map can change its streaming budget');
   this.options.maxResidentBytes=bytes;this.options.maxTriangles=triangles;
@@ -353,7 +355,7 @@ export class LibertyMapRenderer{
    };
    root.traverse(o=>{if(o instanceof THREE.Mesh)o.material=Array.isArray(o.material)?o.material.map(simplify):simplify(o.material);});
   }
-  root.updateMatrixWorld(true);root.traverse(o=>{if(o instanceof THREE.Mesh&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.windowBuildings.apply(o,this.options.worldScale??1);});
+  root.updateMatrixWorld(true);root.traverse(o=>{if(o instanceof THREE.Mesh&&!installLibertyCodeFacade(o)&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.windowBuildings.apply(o,this.options.worldScale??1);});
   if(this.facadeRecipes)root.traverse(o=>{if(o instanceof THREE.Mesh)this.facadeRecipes!.apply(o);});
   this.deduplicateTextures(root);const retained=collect(root);this.acquire(retained);
   try{

@@ -2137,7 +2137,7 @@ function finishCityFrame(now:number,frameWorkStarted:number){
       renderer.domElement.dataset.metroTrains=String(libertyView.metro?.stats.trains||0);renderer.domElement.dataset.metroServices=JSON.stringify(libertyView.metro?.schedules.map(s=>({id:s.line.id,trains:s.slots.length,trainsPerDirection:s.trainsPerDirection,speed:s.speed,headway:s.headway}))||[]);
       renderer.domElement.dataset.railwayTrains=String(libertyView.railway?.stats.visibleTrains||0);
       renderer.domElement.dataset.airportPlanes=String(libertyView.aviation?.visible||0);
-      renderer.domElement.dataset.mapGpuMiB=(libertyView.graphicsStats.residentBytes/1048576).toFixed(1);renderer.domElement.dataset.mapFarTiles=String(libertyView.graphicsStats.farTiles);
+      renderer.domElement.dataset.mapGpuMiB=(libertyView.graphicsStats.residentBytes/1048576).toFixed(1);renderer.domElement.dataset.mapFarTiles=String(libertyView.graphicsStats.farTiles);renderer.domElement.dataset.mapCodeFacadeTriangles=String(libertyView.map.codeFacadeTriangles);
     }
     renderer.domElement.dataset.frameCpuMs=cpuMs.toFixed(2);renderer.domElement.dataset.frameGpuMs=gpuMs===null?'unavailable':gpuMs.toFixed(2);renderer.domElement.dataset.triangles=String(renderer.info.render.triangles);
   }
