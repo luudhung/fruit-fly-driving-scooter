@@ -1,0 +1,48 @@
+{
+  "status": "deployed-and-publicly-verified",
+  "release": "40e81add3848863e",
+  "previousRelease": "5f8bb748e5c8642b",
+  "currentMapDependencies": 685,
+  "currentMapBytes": 204757222,
+  "sourceGeometryValuesChanged": false,
+  "completeProceduralCity": false,
+  "desktopEmulatedTabletComparison": {
+    "origin": "localhost",
+    "privateApiIntercepted": true,
+    "viewport": [
+      1180,
+      820
+    ],
+    "baseline": {
+      "cityReadyMs": "7668",
+      "cityPreviewMs": "4082",
+      "mapGpuMiB": "511.6",
+      "fps": "59.4",
+      "frameP95": "16.8"
+    },
+    "regional": {
+      "cityReadyMs": "3717",
+      "cityPreviewMs": "995",
+      "mapGpuMiB": "293.0",
+      "fps": "60.0",
+      "frameP95": "16.7"
+    },
+    "memoryReductionPercent": 42.7
+  },
+  "matchingMacWebKitTablet": {
+    "cityReadyMs": "6443",
+    "mapGpuMiB": "293.0",
+    "fps": "42.9",
+    "frameP95": "39.0"
+  },
+  "invalidBrowserRunsExcluded": "Early attempts used WebKit 2359 with a Playwright client expecting 2272; they are excluded. webkit-regional.json uses matching WebKit 2272.",
+  "unitChecksPassed": 150,
+  "unitChecksIncludeTwoUnshippedPlanarCompilerChecks": true,
+  "physicalIpadTested": false,
+  "70FpsEstablished": false,
+  "remaining": "Full source-faithful code geometry, native living-city activation, 3000 actors and route/airport/taxi completion remain part of the active goal.",
+  "productionCommit": "488c02b0a9c320e156072a687ad2d908365a53a7",
+  "publicAssetsVerified": 685,
+  "productionWorldChangedByQa": false,
+  "productionCodeCityComplete": false
+}

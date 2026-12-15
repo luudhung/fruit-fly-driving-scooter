@@ -1,0 +1,29 @@
+{
+  "status": "passed-code-pavement-point-support-sweep",
+  "release": "5f8bb748e5c8642b",
+  "productionStateTouched": false,
+  "geometryChanged": false,
+  "before": {
+    "tested": 70849,
+    "noRoad": 36500,
+    "noPavement": 0,
+    "noCarSupport": 9481,
+    "belowVisibleFloor": 0
+  },
+  "after": {
+    "tested": 70849,
+    "noRoad": 36500,
+    "noPavement": 0,
+    "noCarSupport": 0,
+    "belowVisibleFloor": 0
+  },
+  "scope": "Centroid of every seventh sufficiently large upward permanent pavement triangle, above sea level, in original world scale .7. This is not an exhaustive continuous driving sweep or a reproduction of the precise screenshot camera location.",
+  "cause": "An NPC driving mask miss triggered a five-point neighbourhood clearance condition, incorrectly rejecting real pavement under the observer car. Actual pavement now remains solid independently of lane eligibility.",
+  "gravityPreserved": true,
+  "openWaterSupportInvented": false,
+  "remaining": [
+    "The complete source-faithful procedural city is not finished.",
+    "Physical iPad cold-load and gameplay still need validation.",
+    "Regional overview and code facade compiler experiments are not part of this fix."
+  ]
+}

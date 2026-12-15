@@ -13,6 +13,14 @@ function tile(x:number,texture?:THREE.Texture){
 }
 const cameraAt=(x:number)=>{const c=new THREE.PerspectiveCamera(65,1,.1,5000);c.position.set(x,10,20);c.lookAt(x,0,0);c.updateProjectionMatrix();return c;};
 const overview=(count:number)=>{const g=new THREE.Group();for(let i=0;i<count;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(20,.1,20),new THREE.MeshBasicMaterial());m.name='tile:'+i;m.position.x=i*1000;g.add(m);}return g;};
+test('regional skyline validates independent source IDs and scales every region without mutating source coordinates',()=>{
+ const m=manifest(2,false);m.overviewTiles=m.tiles.map(t=>({...t,url:'far/'+t.id+'.glb'}));const scaled=scaleLibertyManifest(m,.7);assert.equal(scaled.overviewTiles![1].bounds.min[0],679);assert.equal(m.overviewTiles[1].bounds.min[0],970);
+ for(const mutate of [(r:LibertyMapManifest)=>{r.overviewTiles![1].id=r.overviewTiles![0].id;},(r:LibertyMapManifest)=>{r.overviewTiles![0].id='unknown';},(r:LibertyMapManifest)=>{r.overviewTiles![0].bounds.min[0]=NaN;}]){const corrupt=structuredClone(m);mutate(corrupt);assert.throws(()=>parseLibertyManifest(corrupt));}
+});
+test('visual skyline streams the nearest real region without constructing or inventing a physics floor',async()=>{
+ const requests:string[]=[],renderer=new LibertyMapRenderer(new THREE.Scene(),{visualOnly:true,maxResidentBytes:2000000,maxTriangles:10000,maxConcurrent:1,loadAsset:async url=>{requests.push(url);return tile(Number(url.match(/(\d+)\.glb/)![1])*1000);}}),m=manifest(3,false);
+ renderer.configureEmptyBudget(1800000,9000);await renderer.load(m,'https://test/manifest.json');await renderer.prime({x:1000,y:10,z:0});assert.ok(requests[0].endsWith('/1.glb'));assert.equal(renderer.hasTile('1'),true);assert.equal(renderer.groundHeight(1000,0,20),null);assert.equal(renderer.stats.ready,true);assert.throws(()=>renderer.configureEmptyBudget(10,10));renderer.setTileVisibility('1',false);assert.equal(renderer.root.getObjectByName('detail-1000')!.visible,false);renderer.setTileVisibility('1',true);assert.equal(renderer.root.getObjectByName('detail-1000')!.visible,true);renderer.update(cameraAt(1000),1000);await renderer.whenIdle();assert.equal(renderer.groundHeight(1000,0,20),null);renderer.dispose();
+});
 
 test('manifest validation rejects duplicate tiles, broken coordinates and executable asset URLs',()=>{
  assert.equal(parseLibertyManifest(manifest()).tiles.length,3);

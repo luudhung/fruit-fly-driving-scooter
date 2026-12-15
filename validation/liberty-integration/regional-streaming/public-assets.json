@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-15T08:29:15.112Z",
+  "origin": "https://fruit-fly-driving-scooter.vercel.app",
+  "commit": "488c02b0a9c320e156072a687ad2d908365a53a7",
+  "build": {
+    "version": 1,
+    "release": "40e81add3848863e",
+    "mapDependencies": 685,
+    "mapBytes": 204757222,
+    "legacyMapReleasesIncluded": 0,
+    "sourceAssetsMutated": false
+  },
+  "publicHtmlExact": true,
+  "manifestExact": true,
+  "inventoryExact": true,
+  "mapDependencyHeads": 685,
+  "contentSamplesExact": [
+    "a0825d63f73ae196/city-services.json.lcpc",
+    "a0825d63f73ae196/entrances.json",
+    "a0825d63f73ae196/far-tiles/4_6.glb",
+    "a0825d63f73ae196/navigation.json.lcpc",
+    "a0825d63f73ae196/roads.bin.lcpc"
+  ],
+  "excludedUrls404": [
+    "/maps/liberty-city/5f8bb748e5c8642b/a0825d63f73ae196/overview.glb.lcpc",
+    "/maps/liberty-city/63a1be789f6604a2/roads.bin",
+    "/maps/liberty-city/63a1be789f6604a2/overview.glb",
+    "/play.html",
+    "/bench.html",
+    "/upstream.html"
+  ]
+}

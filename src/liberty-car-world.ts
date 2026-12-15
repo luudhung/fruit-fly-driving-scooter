@@ -14,7 +14,9 @@ export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLe
   // height. A kerb/beam below a falling car must not replace marked asphalt.
   const upperDeck=pavement!==null&&Math.abs(pavement-previous)<=.95;
   const y=road===null?pavement:pavement===null?road:upperDeck?Math.max(road,pavement):road;
-  if(options.gravity&&y!==road&&y!==null&&map.pavementHeight&&![[0,0],[.65,0],[-.65,0],[0,.65],[0,-.65]].every(([dx,dz])=>{const h=map.pavementHeight!(x+dx,z+dz,y+.9);return h!==null&&Math.abs(h-y)<1;}))return null;
+  // The driving mask classifies NPC lanes; it is not a collision mask. A real
+  // sidewalk/deck triangle still supports the observer car when a nearby probe
+  // lies across its edge or on another level at a bridge junction.
   return y!==null&&Number.isFinite(y)&&dry(x,z,y)&&(options.gravity||y>=previous-.75)?y:null;
  };
  return{

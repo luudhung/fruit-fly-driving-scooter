@@ -12,9 +12,9 @@ async function transport(response:Response,options:LibertyCompactResponseOptions
  const verified=packed as Uint8Array|null;
  return verified?{packed:verified,decodedBytes,fingerprint,bytes:null}:{packed:null,decodedBytes:0,fingerprint:'',bytes};
 }
-export async function readLibertyRoutingSource(response:Response,options:Options={},limits:LibertyCompactResponseOptions&{expectedFingerprint?:string}={}):Promise<{tables:LibertyRoutingTables;fingerprint:string;format:'packed-columns'|'json'}>{
+export async function readLibertyRoutingSource(response:Response,options:Options={},limits:LibertyCompactResponseOptions&{expectedFingerprint?:string;onStage?:(stage:string)=>void}={}):Promise<{tables:LibertyRoutingTables;fingerprint:string;format:'packed-columns'|'json'}>{
  const expected=limits.expectedFingerprint;if(expected!==undefined&&!/^[a-f0-9]{64}$/.test(expected))throw Error('Invalid expected routing fingerprint');
- const input=await transport(response,{maxStoredBytes:24*1024*1024,maxDecodedBytes:24*1024*1024,...limits});
+ limits.onStage?.('navigation decompression and fingerprint');const input=await transport(response,{maxStoredBytes:24*1024*1024,maxDecodedBytes:24*1024*1024,...limits});limits.onStage?.('navigation table construction');
  if(input.packed&&expected&&input.fingerprint!==expected)throw Error('Source routing fingerprint mismatch');
  if(input.packed)return{tables:decodeLibertyPackedRouting(input.packed,input.decodedBytes,options),fingerprint:input.fingerprint,format:'packed-columns'};
  const bytes=input.bytes!;const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');if(expected&&fingerprint!==expected)throw Error('Source routing fingerprint mismatch');let source=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));

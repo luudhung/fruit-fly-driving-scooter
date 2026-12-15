@@ -62,3 +62,10 @@ test('falling into a void returns the car to its last supported road instead of 
 test('verified asphalt remains solid next to a kerb or overlapping bridge structure',()=>{
  const world=createLibertyCarWorld({roadHeight:()=>5,pavementHeight:()=>6.4,groundHeight:()=>5,segmentBlocked:()=>false},{min:[-50,-10,-50],max:[50,100,50]},-.35,{noclip:true,gravity:true});assert.equal(world.ground(0,0,8),5);
 });
+test('visible pavement supports gravity at narrow bridge junctions even when it has no NPC driving-mask label',()=>{
+ const pavement=(x:number,z:number,maxY:number)=>Math.abs(x)<=.55&&maxY>=6?6:null;
+ const world=createLibertyCarWorld({roadHeight:()=>null,pavementHeight:pavement,groundHeight:pavement,segmentBlocked:()=>false},bounds,-.35,{noclip:true,gravity:true});
+ assert.equal(world.ground(0,0,6),6,'an adjacent missing sample cannot delete the actual triangle under the car');
+ const car=new PlayerCar(world);Object.assign(car,{x:0,z:0,ground:6,heading:0});car.enter();run(car,4);assert.ok(car.z>10);assert.equal(car.ground,6);assert.equal(car.verticalVelocity,0);
+ assert.equal(world.ground(2,0,6),null,'open water still has no invented support');
+});
