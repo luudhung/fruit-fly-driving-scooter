@@ -13,6 +13,7 @@ import {configureLibertyNightWindows} from './liberty-night-windows.ts';
 import {readLibertyCompactResponse} from './liberty-compact-assets.ts';
 import type {LibertyTrunk} from './liberty-park.ts';
 import type {LibertyRoadRepairs} from './liberty-road-repairs.ts';
+import type {LibertySourcePavement} from './liberty-source-pavement.ts';
 export type {LibertyMapManifest,LibertyTile,LibertyBounds} from './liberty-map-manifest.ts';
 
 type Point={x:number;y:number;z:number};
@@ -93,6 +94,7 @@ export class LibertyMapRenderer{
  private lastGroundTileId:string|null=null;
  private supportCarry:Loaded|null=null;
  private needsGround=false;
+ private groundRequired=true;
  private probePoint=new THREE.Vector3();
  private probeOrigin=new THREE.Vector3(Infinity,Infinity,Infinity);
  private probeMisses=new Set<string>();
@@ -144,6 +146,7 @@ export class LibertyMapRenderer{
   this.options.maxResidentBytes=bytes;this.options.maxTriangles=triangles;
  }
  hasTile(id:string){return this.loaded.has(id);}
+ setGroundRequired(required:boolean){if(this.groundRequired!==required){this.groundRequired=required;this.probeMisses.clear();this.lastUpdate=-Infinity;}}
  setTileVisibility(id:string,visible:boolean){const asset=this.loaded.get(id);if(asset)asset.root.visible=visible;}
  get stats():LibertyMapStats{
   const cost=resourceCost(this.residentResources());
@@ -268,14 +271,14 @@ export class LibertyMapRenderer{
   this.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);this.frustum.setFromProjectionMatrix(this.projection,THREE.WebGLCoordinateSystem,camera.reversedDepth);
   // Bounding boxes can span entire intersections while providing no surface at
   // the observer. Only real supporting triangles protect a resident tile.
-  const hasGround=this.options.visualOnly||this.groundHeight(this.origin.x,this.origin.z,this.origin.y)!==null;this.supportTileId=this.options.visualOnly?null:this.lastGroundTileId;
+  const hasGround=!this.groundRequired||this.options.visualOnly||this.groundHeight(this.origin.x,this.origin.z,this.origin.y)!==null;this.supportTileId=this.options.visualOnly||!this.groundRequired?null:this.lastGroundTileId;
   this.pinned=new Set(this.supportTileId&&this.loaded.has(this.supportTileId)?[this.supportTileId]:[]);
   if(this.pinned.size&&this.supportCarry)this.clearSupportCarry();
   camera.getWorldDirection(this.scratch);this.scratch.y=0;if(this.scratch.lengthSq()>.001)this.scratch.normalize();
   this.probePoint.copy(this.origin).addScaledVector(this.scratch,8);
   if(!hasGround)this.probePoint.copy(this.origin);
   if(this.probePoint.distanceToSquared(this.probeOrigin)>16){this.probeOrigin.copy(this.probePoint);this.probeMisses.clear();}
-  this.needsGround=!this.options.visualOnly&&this.groundHeight(this.probePoint.x,this.probePoint.z,this.origin.y)===null;
+  this.needsGround=this.groundRequired&&!this.options.visualOnly&&this.groundHeight(this.probePoint.x,this.probePoint.z,this.origin.y)===null;
   const restoreCarry=!this.needsGround&&this.supportCarry?.tileId===this.lastGroundTileId?this.supportCarry?.tileId:null;
   if(this.needsGround)for(const id of this.loaded.keys())if(!this.pinned.has(id))this.probeMisses.add(id);
   const candidates=this.manifest.tiles.map(tile=>({tile,distance:horizontalDistance(this.origin,this.streamingBoxes.get(tile.id)!),visible:this.frustum.intersectsBox(this.boxes.get(tile.id)!)}))
@@ -355,7 +358,7 @@ export class LibertyMapRenderer{
    };
    root.traverse(o=>{if(o instanceof THREE.Mesh)o.material=Array.isArray(o.material)?o.material.map(simplify):simplify(o.material);});
   }
-  root.updateMatrixWorld(true);root.traverse(o=>{if(o instanceof THREE.Mesh&&!installLibertyCodeFacade(o)&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.windowBuildings.apply(o,this.options.worldScale??1);});
+  root.updateMatrixWorld(true);if(this.sourcePavement)root.traverse(o=>{if(o instanceof THREE.Mesh&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.sourcePavement!.retire(o,this.options.worldScale??1);});root.traverse(o=>{if(o instanceof THREE.Mesh&&!installLibertyCodeFacade(o)&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.windowBuildings.apply(o,this.options.worldScale??1);});
   if(this.facadeRecipes)root.traverse(o=>{if(o instanceof THREE.Mesh)this.facadeRecipes!.apply(o);});
   this.deduplicateTextures(root);const retained=collect(root);this.acquire(retained);
   try{
@@ -416,6 +419,7 @@ export class LibertyMapRenderer{
  /** Real imported surfaces only. Null means this position has no loaded ground. */
  pavementHeight(x:number,z:number,maxY=10000){return this.groundHeight(x,z,maxY,true,true);}
  roadRepairs:LibertyRoadRepairs|null=null;
+ sourcePavement:LibertySourcePavement|null=null;
  collisionCoverageAt(x:number,z:number){const required=(this.manifest?.tiles||[]).filter(t=>{const b=t.streamingBounds||t.bounds;return x>=b.min[0]&&x<=b.max[0]&&z>=b.min[2]&&z<=b.max[2];}).map(t=>t.id);return{required,loaded:required.filter(id=>this.loaded.has(id)),complete:required.length>0&&required.every(id=>this.loaded.has(id))};}
  roadHeight(x:number,z:number,maxY=10000){const marked=this.groundHeight(x,z,maxY,true,true,true),scale=this.options.worldScale??1,repair=this.roadRepairs?.floor(x/scale,z/scale,maxY/scale,(px,pz,py)=>{const h=this.pavementHeight(px*scale,pz*scale,py*scale);return h===null?null:h/scale;})??null;return repair===null?marked:marked===null?repair*scale:Math.max(marked,repair*scale);}
  groundHeight(x:number,z:number,maxY=10000,permanentOnly=false,pavementOnly=false,roadOnly=false,dryOnly=false):number|null{

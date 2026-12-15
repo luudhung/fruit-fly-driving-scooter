@@ -75,9 +75,22 @@ function fixture(options={}){
  const source=fs.readFileSync(new URL('../worker/local-city-host.mjs',import.meta.url),'utf8').replace(/^import[^\n]*\n/gm,'');
  const run=new Function(...Object.keys(deps),source+'\nreturn {save,heartbeat,advance};')(...Object.values(deps));
  return {...run,intervals,messages,calls,packets,drafts,ticks,get state(){return state;},get remote(){return remote;},get claimChunks(){return claimChunks;},setNow:value=>{now=value;},resolveRecovery:()=>recoveryResolve(),resolveTick:()=>tickResolve(),resolveHeartbeat:()=>heartbeatResolve(),fireTimeout:ms=>{const timer=timeouts.find(timer=>timer.active&&timer.ms===ms);assert.ok(timer,'expected active timeout');timer.active=false;timer.callback();},
-  start:()=>self.onmessage({data:{type:'start',api:'https://city.test',selectedId:null}}),release:()=>self.onmessage({data:{type:'release'}})};
+  start:()=>self.onmessage({data:{type:'start',api:'https://city.test',selectedId:null}}),release:()=>self.onmessage({data:{type:'release'}}),visualReload:()=>self.onmessage({data:{type:'prepare-visual-reload',requestId:99}})};
 }
 async function until(check){for(let i=0;i<100&&!check();i++)await new Promise(resolve=>setImmediate(resolve));assert.ok(check(),'asynchronous worker operation did not finish');}
+
+test('a visual deployment handoff acknowledges the latest private step before allowing reload',async()=>{
+ const t=fixture();await t.start();t.state.simulationAgeSeconds+=120;t.state.flies[0].x=33;await t.visualReload();const result=t.messages.find(m=>m.type==='command-result'&&m.requestId===99);assert.equal(result.result.ok,true);assert.equal(t.remote.actors['FLY-A'].x,33);assert.equal(t.remote.actors['FLY-A'].brain.id,'BRAIN-A');assert.equal(t.packets.at(-1).payload.release,true);const before=t.calls.length;await t.heartbeat();assert.equal(t.calls.length,before);
+});
+test('a visual update retains the exact local recovery before leaving when cloud save fails',async()=>{
+ const t=fixture({rejectCheckpoint:true});await t.start();t.state.simulationAgeSeconds+=120;t.state.flies[0].money=123;await t.visualReload();assert.equal(t.messages.find(m=>m.type==='command-result').result.ok,true);assert.equal(t.drafts.at(-1).record.document.actors['FLY-A'].money,123);assert.equal(t.calls.at(-1),'leave');
+});
+test('when cloud and device recovery both fail a visual update keeps the worker alive and blocks reload',async()=>{
+ const t=fixture({rejectCheckpoint:true,failRecovery:true});await t.start();t.state.simulationAgeSeconds+=120;t.state.flies[0].money=123;await t.visualReload();assert.deepEqual(t.messages.find(m=>m.type==='command-result').result,{ok:false,active:true});assert.equal(t.calls.includes('leave'),false);assert.equal(t.state.flies[0].money,123);const before=t.calls.length;await t.heartbeat();assert.ok(t.calls.length>before,'ownership is retained with the exact private world');
+});
+test('a late acknowledged release retry tells the UI that ownership ended instead of leaving a frozen active session',async()=>{
+ const options={rejectCheckpoint:true,failRecovery:true},t=fixture(options);await t.start();t.state.simulationAgeSeconds+=120;await t.visualReload();options.rejectCheckpoint=false;assert.equal(await t.save(),true);assert.equal(t.messages.at(-1).type,'released');assert.equal(t.messages.at(-1).saved,true);
+});
 
 test('compact route opcodes are sent only after the server advertises support',async()=>{for(const enabled of[false,true]){const t=fixture(enabled?{deltaFeatures:['flat-route-records-v1']}:{});await t.start();t.state.simulationAgeSeconds+=120;t.state.flies[0].routeWaypoints=Array.from({length:144},(_,i)=>({x:i*1.37,y:1.1,z:i*.77,mode:'walk',stage:'sidewalk'}));assert.equal(await t.save(),true);const packet=JSON.stringify(t.packets[0].payload.patch);assert.equal(packet.includes('[3,'),enabled);assert.deepEqual(t.remote.actors['FLY-A'].routeWaypoints,t.state.flies[0].routeWaypoints);assert.equal(t.remote.actors['FLY-A'].brain.id,'BRAIN-A');}});
 

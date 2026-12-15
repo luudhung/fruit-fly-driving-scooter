@@ -11,3 +11,11 @@ This is a partial source-to-code material and planar topology conversion, **not 
 155 focused tests, typecheck and production build passed. To reproduce, run the code-facade tests, `tools/probe-liberty-code-facades.mjs --all --write`, then `tools/check-liberty-code-map.mjs`, `tools/prepare-liberty-code-map.mjs`, the normal immutable map publisher and `npm run build`. Source inputs and compiled fingerprint are in the reports. Source and output files must remain unchanged during validation.
 
 Publication status is recorded separately after the Git-triggered Vercel build and public-domain resource/game verification. No native facility/clock migration is activated by this visual change.
+
+## Pinned source and publication trigger
+
+The original source manifest is retained as `source-manifest.json`. For compiler, checker and preparation commands, pass `--manifest=validation/liberty-integration/code-facades/source-manifest.json`; this resolves the original immutable inputs rather than recompiling the newly converted release. Compiled release evidence uses compiler commit `a22a16a`; later CLI-only changes have a different compiler fingerprint on rerun.
+
+The first Git push updated both main and the rollout branch, and Vercel reported only a successful Preview deployment. The production URL was independently checked and still served release `40e81add3848863e`. A subsequent main-only commit triggers the production build; preview success alone is not accepted as public deployment.
+
+Public c6 rollout verification completed: all 685 dependencies and selected content hashes matched the deployment; obsolete prior-map paths returned 404. The stable public WebKit synthetic-world test acknowledged five checkpoints without console errors/warnings. It sampled 35.2 FPS and 16.132 s readiness while other applications remained active; an earlier concurrent run sampled 14.5 FPS. These measurements do not substantiate the 70 FPS goal or physical-iPad performance. See `public-assets.json` and `public-webkit.json`.

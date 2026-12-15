@@ -1,3 +1,4 @@
+import {LibertySourcePavement} from './liberty-source-pavement.ts';
 import{applyLibertyMetroLayout}from'../worker/liberty-metro-layout.mjs';
 import{LibertyTunnelRouting}from'./liberty-tunnel-routing.ts';
 import{LibertyBuildingDirectory,parseLibertyBuildingUses}from'./liberty-building-uses.ts';
@@ -49,11 +50,12 @@ export class LibertyCityView {
  private tunnelRouting:LibertyTunnelRouting|null=null;
  private water:THREE.Mesh|null=null;
  private farMap:LibertyMapRenderer|null=null;
+ onStreamingError:((error:unknown,id:string)=>void)|null=null;
  private prepareAsset?: (root:THREE.Object3D)=>Promise<void>;
  get graphicsStats(){const near=this.map.stats,far=this.farMap?.stats;return{...near,residentBytes:near.residentBytes+(far?.residentBytes||0),triangles:near.triangles+(far?.triangles||0),farTiles:far?.loadedTiles||0};}
  constructor(privateScene:THREE.Scene,mobile=false,prepareAsset?:(root:THREE.Object3D)=>Promise<void>,worldScale=.7){
   this.worldScale=worldScale;this.mobile=mobile;this.prepareAsset=prepareAsset;
-  this.map=new LibertyMapRenderer(privateScene,{mobile,worldScale,maxConcurrent:mobile?1:2,lightweightMaterials:true,detailDistance:mobile?2500:3500,maxResidentBytes:(mobile?512:640)*1048576,maxLoadedTiles:mobile?60:80,maxTriangles:mobile?11000000:12000000,retainMilliseconds:6000,onPrepareAsset:prepareAsset,onError:(error,id)=>console.warn('[liberty tile]',id,error)});
+  this.map=new LibertyMapRenderer(privateScene,{mobile,worldScale,maxConcurrent:mobile?1:2,lightweightMaterials:true,detailDistance:mobile?2500:3500,maxResidentBytes:(mobile?512:640)*1048576,maxLoadedTiles:mobile?60:80,maxTriangles:mobile?11000000:12000000,retainMilliseconds:6000,onPrepareAsset:prepareAsset,onError:(error,id)=>{console.warn('[liberty tile]',id,error);this.onStreamingError?.(error,id);}});
   this.scene=privateScene;
  }
  private readonly scene:THREE.Scene;
@@ -70,11 +72,13 @@ export class LibertyCityView {
   const navSource=source.navigation,navURL=typeof navSource==='string'?navSource:typeof navSource?.url==='string'?navSource.url:null;
   const graph=navURL?new LibertyNavigationClient(undefined,{worldScale:this.worldScale,maxCachedRoutes:4096,maxCachedPoints:200000}):null;this.navigation=graph;
   const navReady=graph?.load({url:new URL(navURL!,absolute).href,...(source.anchorAccess?{anchorAccessURL:new URL(source.anchorAccess.url,absolute).href}:{}),...(source.roadRepairs?{repairsURL:new URL(source.roadRepairs.url,absolute).href}:{}),...(source.roads?.bvh&&source.roads.drivingMask?{surfaces:{roadsURL:new URL(source.roads.url,absolute).href,bvhURL:new URL(source.roads.bvh.url,absolute).href,maskURL:new URL(source.roads.drivingMask.url,absolute).href,worldScale:this.worldScale}}:{})});void navReady?.catch(()=>{});
+  const sourcePavement=source.pavementPatches?new LibertySourcePavement(await this.json(source.pavementPatches.url,absolute,2*1024*1024)):null;this.map.sourcePavement=sourcePavement;
   const regional=source.overviewTiles?.length?source.overviewTiles:null;
   if(regional)this.map.configureEmptyBudget((this.mobile?224:384)*1048576,this.mobile?5000000:8000000);
   const manifest=await this.map.load(regional?{...source,overview:undefined}:source,absolute);
   if(regional){
-   this.farMap=new LibertyMapRenderer(this.scene,{mobile:this.mobile,worldScale:this.worldScale,maxConcurrent:1,visualOnly:true,lightweightMaterials:true,detailDistance:10000,maxResidentBytes:(this.mobile?128:192)*1048576,maxTriangles:4000000,maxLoadedTiles:this.mobile?90:194,retainMilliseconds:4000,onPrepareAsset:this.prepareAsset,onError:(error,id)=>console.warn('[liberty skyline]',id,error)});
+   this.farMap=new LibertyMapRenderer(this.scene,{mobile:this.mobile,worldScale:this.worldScale,maxConcurrent:1,visualOnly:true,lightweightMaterials:true,detailDistance:10000,maxResidentBytes:(this.mobile?128:192)*1048576,maxTriangles:4000000,maxLoadedTiles:this.mobile?90:194,retainMilliseconds:4000,onPrepareAsset:this.prepareAsset,onError:(error,id)=>{console.warn('[liberty skyline]',id,error);this.onStreamingError?.(error,id);}});
+   this.farMap.sourcePavement=sourcePavement;
    this.farMap.root.visible=false;
    await this.farMap.load({...source,overview:undefined,overviewTiles:undefined,tiles:regional,spawn:{...source.spawn,tileId:regional.some(t=>t.id===source.spawn.tileId)?source.spawn.tileId:undefined}},absolute);
    const [x,y,z]=manifest.spawn.position;await this.farMap.prime({x,y,z});this.farMap.root.visible=true;
@@ -93,6 +97,7 @@ export class LibertyCityView {
      for(const dx of [-radius,-radius/2,0,radius/2,radius])for(const dz of [-radius,-radius/2,0,radius/2,radius]){const floor=this.map.pavementHeight((x+dx)*this.worldScale,(z+dz)*this.worldScale,(y+height)*this.worldScale);if(floor!==null&&floor>=(y-height-5)*this.worldScale)return false;}return true;
     },bounds:{minX:b.min[0]/this.worldScale,maxX:b.max[0]/this.worldScale,minZ:b.min[2]/this.worldScale,maxZ:b.max[2]/this.worldScale}});if(park.trunks.length){await this.map.addStaticAsset(park.root);this.map.addTrunks(park.trunks);}}
   }
+  if(sourcePavement)await this.map.addStaticAsset(sourcePavement.create());
   if(manifest.markings)await this.map.loadMarkings(manifest.markings);
   if(manifest.authoredMarkings)await this.map.loadMarkings(manifest.authoredMarkings);
   const waterHoles:THREE.Vector2[][]=[];
@@ -139,7 +144,7 @@ export class LibertyCityView {
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  }
  sync(actors:readonly LibertyPerson[],gameNow:number,timeScale=120){if(!Number.isFinite(timeScale)||timeScale<=0)throw Error('Invalid city clock');this.timeScale=timeScale;this.lifeProjection?.setTimeScale(timeScale);this.metroPlanner?.setTimeScale(timeScale);this.actors=actors;this.gameNow=gameNow;this.life?.sync(actors,gameNow);}
- update(camera:THREE.Camera,now:number,gameNow:number){this.gameNow=gameNow;this.map.update(camera,now);if(this.farMap){this.farMap.update(camera,now);for(const tile of this.farMap.manifest?.tiles||[])this.farMap.setTileVisibility(tile.id,!this.map.hasTile(tile.id));}this.life?.update(camera,gameNow);this.metro?.update(camera,gameNow/this.timeScale);this.railway?.update(camera,gameNow/this.timeScale);this.aviation?.update(gameNow);}
+ update(camera:THREE.Camera,now:number,gameNow:number,groundRequired=true){this.gameNow=gameNow;this.map.setGroundRequired(groundRequired);this.map.update(camera,now);if(this.farMap){this.farMap.update(camera,now);for(const tile of this.farMap.manifest?.tiles||[])this.farMap.setTileVisibility(tile.id,!this.map.hasTile(tile.id));}this.life?.update(camera,gameNow);this.metro?.update(camera,gameNow/this.timeScale);this.railway?.update(camera,gameNow/this.timeScale);this.aviation?.update(gameNow);}
  position(id:string){return this.life?.position(id)||null;}
  residentViewpoint(target:THREE.Vector3){
   const cached=this.residentCamera,now=performance.now();

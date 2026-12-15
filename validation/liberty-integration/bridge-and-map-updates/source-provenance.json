@@ -1,0 +1,30 @@
+{
+  "sourceRelease": "c6ce6db759afc14e",
+  "sources": [
+    {
+      "tile": "2_2",
+      "url": "c6ce6db759afc14e/a0825d63f73ae196/tiles/code-2_2.glb.lcpc",
+      "sha256": "2ed5e59ad4ad2e09abb6ece058bce6bd2bdb25f7513bda6b1b41c89d01c752fa",
+      "faces": 67
+    }
+  ],
+  "faces": 67,
+  "sourceVerticesMoved": 0,
+  "sourceCoordinateSpace": "native-y-up",
+  "selection": {
+    "x": [
+      645,
+      678
+    ],
+    "z": [
+      580,
+      625
+    ],
+    "y": [
+      18.3,
+      18.65
+    ],
+    "minimumNormalY": 0.95
+  },
+  "review": "Actual rust-red lift-bridge east junction, located by source geometry and rendered comparison with the user screenshot; no spanning infill."
+}

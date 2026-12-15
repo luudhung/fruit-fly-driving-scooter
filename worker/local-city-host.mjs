@@ -136,7 +136,7 @@ async function save(release=false){
    baseline=packet.document;owner.sequence=receipt.sequence;pendingCheckpoint=null;lastSave=Date.now();quotaRetryAt=0;
    applyCommands(receipt.commands);
    send('saved',{savedAt:lastSave,savedAge:baseline.world.simulationAgeSeconds});
-   if(packet.release){running=false;session=null;baseline=null;return true;}
+   if(packet.release){running=false;session=null;baseline=null;send('released',{saved:true});return true;}
    // A lost regular-save response must first be retried verbatim; closing then
    // sends a separate final delta from that acknowledged base to the latest step.
    // A recovered receipt may describe an older step. Send the latest delta
@@ -210,6 +210,18 @@ async function heartbeat(){
  finally{controlBusy=false;}
 }
 self.onmessage=async({data})=>{
+ if(data.type==='prepare-visual-reload'){
+  stopping=true;running=false;
+  while(busy||checkpointBusy||controlBusy||draftBusy)await new Promise(r=>setTimeout(r,20));
+  const owner=session,complete=await save(true);
+  let safe=complete||!owner&&(!recovery?.unsaved||recovery.saved);
+  if(!safe&&owner&&session===owner)safe=await retainQuotaDraft('visual_map_update');
+  if(safe&&session){await request('/api/civilization/local/leave',{token:session.token,epoch:session.epoch}).catch(()=>{});session=null;baseline=null;pendingCheckpoint=null;}
+  // If BOTH cloud and device storage fail, keep the exact private step and
+  // ownership in this worker. A scenery update cannot discard city progress.
+  if(!safe)running=Boolean(session);
+  stopping=false;send('command-result',{requestId:data.requestId,result:{ok:Boolean(safe),active:Boolean(running&&session)}});return;
+ }
  if(data.type==='player-taxi'){
   while(busy)await new Promise(resolve=>setTimeout(resolve,20));
   const result=running&&session?playerTaxiCommand(data.body):{ok:false,error:'city_not_active'};
