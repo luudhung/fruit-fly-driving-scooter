@@ -6,7 +6,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {publishLibertyAssets} from '../tools/publish-liberty-assets.mjs';
 import {parseLibertyManifest} from '../src/liberty-map-manifest.ts';
-import {encodeLibertyCompactAsset} from '../tools/liberty-compact-assets.mjs';
+import {encodeLibertyCompactAsset,chooseLibertyCompactAsset} from '../tools/liberty-compact-assets.mjs';
 import {decodeLibertyCompactAsset} from '../src/liberty-compact-assets.ts';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -78,4 +78,9 @@ test('manifest validation preserves separate stored and decoded sizes',async t=>
  const f=await fixture(t);assert.equal(parseLibertyManifest(f.manifest),f.manifest);
  const bad=structuredClone(f.manifest);bad.tiles[0].compact.decodedBytes=-1;assert.throws(()=>parseLibertyManifest(bad),/Invalid Liberty City tile/);
  const badNav=structuredClone(f.manifest);badNav.navigation.compact.decodedSha256='bad';assert.throws(()=>parseLibertyManifest(badNav),/Invalid Liberty City manifest/);
+});
+
+test('code junction templates are fingerprinted and published as required release assets',async t=>{
+ const f=await fixture(t),raw=Buffer.from('LCJC source junction fixture'),asset=chooseLibertyCompactAsset(raw,{sourceUrl:'recipes/junctions.lcjc',minBytesSaved:-1000}),url='recipes/junctions.lcjc'+(asset.compact?'.lcpc':'');await fs.mkdir(path.join(f.source,'recipes'));await fs.writeFile(path.join(f.source,url),asset.bytes);f.manifest.codeCrossings={url,bytes:asset.bytes.length,...(asset.compact?{compact:asset.compact}:{})};await f.save();const r=await publishLibertyAssets(f.source,f.destination),m=JSON.parse(await fs.readFile(path.join(f.destination,'manifest.json')));assert.equal(r.files,7);assert.equal(m.codeCrossings.url,r.release+'/'+url);assert.deepEqual(Buffer.from(await decodeLibertyCompactAsset(arrayBuffer(await fs.readFile(path.join(f.destination,m.codeCrossings.url))),{compact:m.codeCrossings.compact})),raw);
+ f.manifest.codeCrossings.bytes++;await f.save();await assert.rejects(publishLibertyAssets(f.source,f.destination),/byte count mismatch/);
 });

@@ -1,0 +1,46 @@
+{
+  "browser": "Mac WebKit synthetic",
+  "errors": [],
+  "views": [
+    {
+      "hour": 13,
+      "cloud": 0.1,
+      "name": "day",
+      "calls": 1,
+      "triangles": 528,
+      "textures": 1,
+      "geometries": 1
+    },
+    {
+      "hour": 18.5,
+      "cloud": 0.3,
+      "name": "sunset",
+      "calls": 1,
+      "triangles": 528,
+      "textures": 1,
+      "geometries": 1
+    },
+    {
+      "hour": 1,
+      "cloud": 0.1,
+      "name": "night",
+      "calls": 1,
+      "triangles": 528,
+      "textures": 1,
+      "geometries": 1
+    },
+    {
+      "hour": 13,
+      "cloud": 1,
+      "name": "overcast",
+      "calls": 1,
+      "triangles": 528,
+      "textures": 1,
+      "geometries": 1
+    }
+  ],
+  "disposed": {
+    "textures": 0,
+    "geometries": 0
+  }
+}

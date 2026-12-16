@@ -1,0 +1,25 @@
+{
+  "records": [
+    {
+      "mode": "original",
+      "nodes": 203362,
+      "identitySha256": "b8c85dbb1142ff621dbe028bdb348bd8b38d97c4a3cd28984a20c1fcc51551c3",
+      "heap": 21055200,
+      "arrayBuffers": 55950789,
+      "labelMapEntries": 201745,
+      "numericLookupBytes": 0
+    },
+    {
+      "mode": "current",
+      "nodes": 203362,
+      "identitySha256": "b8c85dbb1142ff621dbe028bdb348bd8b38d97c4a3cd28984a20c1fcc51551c3",
+      "heap": 13787368,
+      "arrayBuffers": 56812121,
+      "labelMapEntries": 1477,
+      "numericLookupBytes": 861332
+    }
+  ],
+  "savedHeapBytes": 7267832,
+  "additionalArrayBufferBytes": 861332,
+  "scope": "Same complete filtered source graph and every retained ID lookup, isolated Node processes after GC; not whole-game/iPad FPS."
+}

@@ -11,14 +11,19 @@ export function routingTableNode(t,index){return{x:t.positions[index*3],y:t.posi
 export function routingTableIndex(t,id){
  if(typeof id!=='string')return-1;
  const custom=t.labelIndices.get(id);if(custom!==undefined)return custom;
- const n=Number(id);return Number.isSafeInteger(n)&&n>=0&&n<t.nodeModes.length&&String(n)===id&&!Object.hasOwn(t.labels,n)?n:-1;
+ const n=Number(id);if(!Number.isSafeInteger(n)||n<0||String(n)!==id)return-1;const mapped=t.numericLabelIndices?.[n];if(mapped!==undefined&&mapped>=0)return mapped;return n<t.nodeModes.length&&!Object.hasOwn(t.labels,n)?n:-1;
 }
 export function libertyRoutingIdentity(positions,nodeModes,sourceLabels={}){
- const n=nodeModes.length,labels={},labelIndices=new Map();
+ const n=nodeModes.length,labels={},labelIndices=new Map(),numericPairs=[];
  if(!(positions instanceof Float64Array)||positions.length!==n*3||!(nodeModes instanceof Uint8Array)||!n||n>2000000)throw Error('Invalid routing node columns');
- for(const [key,id]of Object.entries(sourceLabels)){const i=Number(key);if(!Number.isSafeInteger(i)||i<0||i>=n||String(i)!==key||typeof id!=='string'||!id||labelIndices.has(id))throw Error('Invalid routing identity');if(id!==String(i)){labels[i]=id;labelIndices.set(id,i);}}
- for(const[id,index]of labelIndices){const k=Number(id);if(Number.isSafeInteger(k)&&k>=0&&k<n&&String(k)===id&&k!==index&&!Object.hasOwn(labels,k))throw Error('Duplicate routing node identity');}
- return{positions,nodeModes,labels,labelIndices};
+ for(const [key,id]of Object.entries(sourceLabels)){const i=Number(key);if(!Number.isSafeInteger(i)||i<0||i>=n||String(i)!==key||typeof id!=='string'||!id||labelIndices.has(id))throw Error('Invalid routing identity');if(id!==String(i)){labels[i]=id;const numeric=Number(id);if(Number.isSafeInteger(numeric)&&numeric>=0&&numeric<=2000000&&String(numeric)===id)numericPairs.push([numeric,i]);else labelIndices.set(id,i);}}
+ // After removing unsupported vehicle-only nodes, source numeric IDs no longer
+ // equal table offsets. A bounded integer lookup avoids a second huge string
+ // Map while preserving every retained external ID and implicit-ID collision.
+ let maximum=-1;for(const[id]of numericPairs)maximum=Math.max(maximum,id);const dense=numericPairs.length>=Math.max(32,(maximum+1)/16),numericLabelIndices=new Int32Array(dense?maximum+1:0).fill(-1);
+ for(const[id,index]of numericPairs){if(dense){if(numericLabelIndices[id]>=0)throw Error('Invalid routing identity');numericLabelIndices[id]=index;}else{const key=String(id);if(labelIndices.has(key))throw Error('Invalid routing identity');labelIndices.set(key,index);}}
+ for(const[key,id]of Object.entries(labels)){const index=Number(key),k=Number(id);if(Number.isSafeInteger(k)&&k>=0&&k<n&&String(k)===id&&k!==index&&!Object.hasOwn(labels,k))throw Error('Duplicate routing node identity');}
+ return{positions,nodeModes,labels,labelIndices,numericLabelIndices};
 }
 /** Assemble exact numeric columns, shared by JSON/reference and direct compact
  * readers. The temporary from/to columns are not retained by the router. */
@@ -43,7 +48,7 @@ export function assembleLibertyRoutingColumns(c){
  const componentCounts={},largestComponentNodes={};for(const mode of names){const parents=components[mode],sizes=new Map();for(let i=0;i<n;i++)if(permits(nodeModes[i],mode)){parents[i]=root(parents,i);sizes.set(parents[i],(sizes.get(parents[i])||0)+1);}componentCounts[mode]=sizes.size;largestComponentNodes[mode]=[...sizes.values()].reduce((a,b)=>Math.max(a,b),0);}
  const bins=new Map();for(let i=0;i<n;i++){const key=Math.floor(positions[i*3]/32)+','+Math.floor(positions[i*3+2]/32),list=bins.get(key)||[];list.push(i);bins.set(key,list);}for(const[key,list]of bins)bins.set(key,Uint32Array.from(list));
  const tables={...partial,viaOffsets,viaPositions,edgeModes,costs,offsets,neighbors,arcEdges,components,bins,edges,componentCounts,largestComponentNodes};
- tables.byteLength=[positions,nodeModes,viaOffsets,viaPositions,edgeModes,costs,offsets,neighbors,arcEdges,...Object.values(components),...bins.values()].reduce((sum,a)=>sum+a.byteLength,0);return tables;
+ tables.byteLength=[partial.numericLabelIndices,positions,nodeModes,viaOffsets,viaPositions,edgeModes,costs,offsets,neighbors,arcEdges,...Object.values(components),...bins.values()].reduce((sum,a)=>sum+a.byteLength,0);return tables;
 }
 export function buildLibertyRoutingTables(source,{extraEdges=[]}={}){
  if(!Array.isArray(source?.nodes)||!source.nodes.length||source.nodes.length>2000000||!Array.isArray(source.edges)||source.edges.length>4000000)throw Error('Invalid source routing graph');

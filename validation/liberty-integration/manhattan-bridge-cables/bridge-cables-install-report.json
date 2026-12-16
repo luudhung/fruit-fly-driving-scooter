@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "coordinateSpace": "native-y-up",
+  "sourceSceneBytes": 10886550044,
+  "sourceModified": false,
+  "sourceVerticesMoved": 0,
+  "sourceObjects": 8,
+  "triangles": 38672,
+  "drawCalls": 1,
+  "textureBytes": 0,
+  "collision": false,
+  "binaryBytes": 2785492,
+  "binarySha256": "971f659d67efa153014817cec67160642e10bfb9f0fe1a9e3c8c4a3cebcdbd32",
+  "records": [
+    {
+      "sourceObject": "bkn_mhb_cablebas.model.001",
+      "previousExclusion": "wires-decals-trash",
+      "triangles": 6686,
+      "positionSha256": "35804a8b7ed61812c26b0d6714c511b0d7b2b9f7453bcba6b77e288ae5317924",
+      "bounds": {
+        "min": [
+          2143.634765625,
+          4.78955078125,
+          1485.1748046875
+        ],
+        "max": [
+          2188.6103515625,
+          45.7255859375,
+          1533.89306640625
+        ]
+      }
+    },
+    {
+      "sourceObject": "bkn_mhb_eastcables.model.001",
+      "previousExclusion": "wires-decals-trash",
+      "triangles": 1202,
+      "positionSha256": "2076f667f55a2502fd0a604c872bbd9c420b2283077989dadf25c5193a509f32",
+      "bounds": {
+        "min": [
+          1971.09912109375,
+          39.63068389892578,
+          1490.096923828125
+        ],
+        "max": [
+          2155.474609375,
+          108.44709014892578,
+          1528.488037109375
+        ]
+      }
+    },
+    {
+      "sourceObject": "bkn_mhc_midcables.model.001",
+      "previousExclusion": "wires-decals-trash",
+      "triangles": 1396,
+      "positionSha256": "07ba64a2a93eae3f7d577f267b099c4cacd09482c4ffa8017e84427120a906bb",
+      "bounds": {
+        "min": [
+          1411.8251953125,
+          17.68497085571289,
+          1489.937255859375
+        ],
+        "max": [
+          1641.15576171875,
+          107.85879516601562,
+          1528.031005859375
+        ]
+      }
+    },
+    {
+      "sourceObject": "mhb_cable02_bkn.model.001",
+      "previousExclusion": "wires-decals-trash",
+      "triangles": 5328,
+      "positionSha256": "204da15c99dc13cc1c71321e2e2fbe1f81fb02d39d6293e40df9a39244bf4092",
+      "bounds": {
+        "min": [
+          1647.37158203125,
+          42.42919158935547,
+          1489.45703125
+        ],
+        "max": [
+          1806.7255859375,
+          107.86864471435547,
+          1528.36962890625
+        ]
+      }
+    },
+    {
+      "sourceObject": "mhb_cable02a_bkn.model.001",
+      "previousExclusion": "wires-decals-trash",
+      "triangles": 3514,
+      "positionSha256": "3e08058b89ff4600ca33a359226e367893bdf89e6850519555175f4e9d03bc41",
+      "bounds": {
+        "min": [
+          1498.5673828125,
+          29.371349334716797,
+          1489.72412109375
+        ],
+        "max": [
+          1636.98388671875,
+          103.62818908691406,
+          1528.36962890625
+        ]
+      }
+    },
+    {
+      "sourceObject": "mhb_cable03_bkn.model.001",
+      "previousExclusion": "wires-decals-trash",
+      "triangles": 5040,
+      "positionSha256": "dfbf18dbeaca69f820d47814c73f533d4a08dcffef5672bfbb980cc95f544b42",
+      "bounds": {
+        "min": [
+          1806.72265625,
+          40.682220458984375,
+          1489.48681640625
+        ],
+        "max": [
+          1966.07861328125,
+          108.24862670898438,
+          1528.546875
+        ]
+      }
+    },
+    {
+      "sourceObject": "mhb_cable04_bkn.model.001",
+      "previousExclusion": "wires-decals-trash",
+      "triangles": 3952,
+      "positionSha256": "1f4a87ddc43ff5b9dca8570384013c645a48219a478bfa846b139cc4c6802b64",
+      "bounds": {
+        "min": [
+          1979.4912109375,
+          38.58357238769531,
+          1489.892822265625
+        ],
+        "max": [
+          2100.60400390625,
+          101.28620910644531,
+          1528.581787109375
+        ]
+      }
+    },
+    {
+      "sourceObject": "ws_cc_cables02_mh7.model.001",
+      "previousExclusion": "wires-decals-trash",
+      "triangles": 11554,
+      "positionSha256": "efd11b1caafe365b85fd7fc6591ab545b01c056d1e9c79dbbc843be5c3e63b93",
+      "bounds": {
+        "min": [
+          1420.1728515625,
+          14.109045028686523,
+          1490.802978515625
+        ],
+        "max": [
+          1498.79296875,
+          26.998693466186523,
+          1526.947509765625
+        ]
+      }
+    }
+  ],
+  "installedOverview": {
+    "url": "skyline-bridge-cables.glb",
+    "bytes": 6819432,
+    "gpuBytes": 15349564,
+    "triangles": 610992
+  },
+  "previousOverviewSha256": "7815fa1d9d80d0882dc16f6587971c7ae631d137ce93fc8bad283ff4fb00ee90",
+  "overviewSha256": "68693521c4f405a98cba4be07bd51008feb276f74c627b71a0859c266a02dcd7",
+  "independentlyDecodedPositionsExact": true,
+  "alwaysVisibleBeyondDetailRadius": true,
+  "retainedSkylineSurfaces": 309,
+  "retainedSkylineCoordinatesAndNormalsExact": true
+}

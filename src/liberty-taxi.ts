@@ -141,7 +141,7 @@ export class LibertyTaxiController{
   if(this.manualTarget&&!this.manualPending&&this.manualMode!==(this.options.car.active?'car':'walk'))void this.navigate(this.manualTarget);
   if(this.job&&now-this.lastPoseSave>3000){this.lastPoseSave=now;try{localStorage.setItem('liberty-taxi-pose',JSON.stringify({...this.pose(),driverId:this.driverId,heading:this.options.car.heading}));}catch{}}
   if(this.large&&this.options.car.active)this.options.car.speed=0;
-  this.options.view.life?.setTaxiPose(this.driverId,{...this.pose(),heading:this.options.car.heading});
+  this.options.view.life?.setTaxiPose(this.driverId,{...this.pose(),heading:this.options.car.heading,pitch:this.options.car.pitch});
   if(this.enabled&&!this.job&&now>=this.nextOfferAt)void this.findJob();
   const jobTarget=this.job?(this.job.phase==='pickup'?this.job.pickup:this.job.destination):null,target=this.manualTarget||jobTarget||this.route.at(-1);
   const jobNear=jobTarget&&metres(position,jobTarget)<(this.job?.phase==='pickup'?10:12)&&Math.abs(position.y-jobTarget.y)<3;this.action.hidden=!this.job||!jobNear;

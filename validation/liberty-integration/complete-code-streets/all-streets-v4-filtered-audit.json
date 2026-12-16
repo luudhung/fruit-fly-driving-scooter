@@ -1,0 +1,17 @@
+{
+  "status": "passed-source-and-complete-car-centre-network",
+  "manifestSha256": "20decce4e0cd8b00741d6bd13af2d2cddf0f0c91107dcd060d23e56840d41fa0",
+  "sourceBinarySha256": "81e6dd748b78c4d77aaa76a6a9fb9ac123a7b4b0762516803fc4b4745bcd0224",
+  "sourceFaces": 1208022,
+  "sourceSamples": 4832088,
+  "sourceMissing": 0,
+  "sourceGroups": [],
+  "carNodes": 110116,
+  "missingCarNodes": 0,
+  "carEdges": 210141,
+  "carSpanSamples": 3864187,
+  "missingCarSpans": 0,
+  "failures": [],
+  "scope": "Independent exact source floor samples on every accepted source face and full original car-node/edge-centre coverage at <=0.5 native metres. Centre/grade check only: not a full-width lane, steering, body or all-observer-car journey certificate.",
+  "productionTouched": false
+}

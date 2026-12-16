@@ -1,0 +1,141 @@
+{
+  "status": "passed-four-scenic-views",
+  "device": "Mac WebKit touch-sized viewport, not physical iPad",
+  "errors": [],
+  "warnings": [],
+  "poses": [
+    {
+      "id": "jersey-junction",
+      "near": {
+        "loadedTiles": 4,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 226340203.33333337,
+        "triangles": 2438216,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 5,
+        "tileEvictions": 1,
+        "budgetBytes": 234881024
+      },
+      "far": {
+        "loadedTiles": 9,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 71840504.66666666,
+        "triangles": 806667,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 9,
+        "tileEvictions": 0,
+        "budgetBytes": 83886080
+      },
+      "coarseRegions": 194,
+      "codeJunctionGroups": 807,
+      "retiredFaces": 77941,
+      "codePaintMeshes": 98,
+      "drawCalls": 212,
+      "triangles": 524997
+    },
+    {
+      "id": "jersey-scenic",
+      "near": {
+        "loadedTiles": 4,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 230468012.00000003,
+        "triangles": 2506321,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 9,
+        "tileEvictions": 5,
+        "budgetBytes": 234881024
+      },
+      "far": {
+        "loadedTiles": 23,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 83207237.66666666,
+        "triangles": 1029370,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 24,
+        "tileEvictions": 1,
+        "budgetBytes": 83886080
+      },
+      "coarseRegions": 194,
+      "codeJunctionGroups": 807,
+      "retiredFaces": 77767,
+      "codePaintMeshes": 98,
+      "drawCalls": 1785,
+      "triangles": 3047208
+    },
+    {
+      "id": "airport-scenic",
+      "near": {
+        "loadedTiles": 5,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 231365043.33333337,
+        "triangles": 2509801,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 10,
+        "tileEvictions": 5,
+        "budgetBytes": 234881024
+      },
+      "far": {
+        "loadedTiles": 2,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 37286893.33333333,
+        "triangles": 616909,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 26,
+        "tileEvictions": 24,
+        "budgetBytes": 83886080
+      },
+      "coarseRegions": 194,
+      "codeJunctionGroups": 807,
+      "retiredFaces": 77718,
+      "codePaintMeshes": 98,
+      "drawCalls": 121,
+      "triangles": 76100
+    },
+    {
+      "id": "north-bridge",
+      "near": {
+        "loadedTiles": 6,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 233295590.00000006,
+        "triangles": 2527552,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 15,
+        "tileEvictions": 9,
+        "budgetBytes": 234881024
+      },
+      "far": {
+        "loadedTiles": 12,
+        "loadingTiles": 0,
+        "queuedTiles": 0,
+        "residentBytes": 68851192.66666666,
+        "triangles": 754387,
+        "failedTiles": 0,
+        "ready": true,
+        "tileLoads": 38,
+        "tileEvictions": 26,
+        "budgetBytes": 83886080
+      },
+      "coarseRegions": 194,
+      "codeJunctionGroups": 807,
+      "retiredFaces": 78106,
+      "codePaintMeshes": 98,
+      "drawCalls": 188,
+      "triangles": 263545
+    }
+  ],
+  "readyMs": 3737
+}

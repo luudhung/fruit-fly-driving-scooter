@@ -1,3 +1,4 @@
+import type {LibertyCodeCrossings} from './liberty-code-crossings.ts';
 import {LibertyFacadeRecipes} from './liberty-facade-recipes.ts';
 import {installLibertyCodeFacade} from './liberty-code-facade.ts';
 import {configureLibertyFacadeMaterial} from './liberty-facade-material.ts';
@@ -358,7 +359,7 @@ export class LibertyMapRenderer{
    };
    root.traverse(o=>{if(o instanceof THREE.Mesh)o.material=Array.isArray(o.material)?o.material.map(simplify):simplify(o.material);});
   }
-  root.updateMatrixWorld(true);if(this.sourcePavement)root.traverse(o=>{if(o instanceof THREE.Mesh&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.sourcePavement!.retire(o,this.options.worldScale??1);});root.traverse(o=>{if(o instanceof THREE.Mesh&&!installLibertyCodeFacade(o)&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.windowBuildings.apply(o,this.options.worldScale??1);});
+  root.updateMatrixWorld(true);if(this.codeCrossings)root.traverse(o=>{if(o instanceof THREE.Mesh)this.codeCrossings!.retire(o,this.options.worldScale??1);});if(this.sourcePavement)root.traverse(o=>{if(o instanceof THREE.Mesh&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.sourcePavement!.retire(o,this.options.worldScale??1);});root.traverse(o=>{if(o instanceof THREE.Mesh&&!installLibertyCodeFacade(o)&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData.libertyAtlas))this.windowBuildings.apply(o,this.options.worldScale??1);});
   if(this.facadeRecipes)root.traverse(o=>{if(o instanceof THREE.Mesh)this.facadeRecipes!.apply(o);});
   this.deduplicateTextures(root);const retained=collect(root);this.acquire(retained);
   try{
@@ -414,27 +415,29 @@ export class LibertyMapRenderer{
   const resources=collect(root);this.acquire(resources);this.supportCarry={root,resources,collision,box:asset.box,lastSeen:this.tickTime,tileId:asset.tileId};
  }
  private clearSupportCarry(){if(!this.supportCarry)return;this.release(this.supportCarry.resources);this.supportCarry=null;}
- get minimumDryGroundHeight(){const rows=this.staticAssets.filter(a=>a.root.userData.libertyTunnelGround).map(a=>Number(a.root.userData.libertyMinimumNativeFloor)*(this.options.worldScale??1)).filter(Number.isFinite);return rows.length?Math.min(...rows):Infinity;}
+ get minimumDryGroundHeight(){const rows=this.staticAssets.filter(a=>Number.isFinite(a.root.userData.libertyMinimumNativeFloor)).map(a=>Number(a.root.userData.libertyMinimumNativeFloor)*(this.options.worldScale??1)).filter(Number.isFinite);return rows.length?Math.min(...rows):Infinity;}
  isDryPavement(x:number,z:number,y:number){const floor=this.groundHeight(x,z,y+.18,true,true,false,true);return floor!==null&&Math.abs(floor-y)<.22;}
  /** Real imported surfaces only. Null means this position has no loaded ground. */
  pavementHeight(x:number,z:number,maxY=10000){return this.groundHeight(x,z,maxY,true,true);}
  roadRepairs:LibertyRoadRepairs|null=null;
  sourcePavement:LibertySourcePavement|null=null;
+ codeCrossings:LibertyCodeCrossings|null=null;
  collisionCoverageAt(x:number,z:number){const required=(this.manifest?.tiles||[]).filter(t=>{const b=t.streamingBounds||t.bounds;return x>=b.min[0]&&x<=b.max[0]&&z>=b.min[2]&&z<=b.max[2];}).map(t=>t.id);return{required,loaded:required.filter(id=>this.loaded.has(id)),complete:required.length>0&&required.every(id=>this.loaded.has(id))};}
  roadHeight(x:number,z:number,maxY=10000){const marked=this.groundHeight(x,z,maxY,true,true,true),scale=this.options.worldScale??1,repair=this.roadRepairs?.floor(x/scale,z/scale,maxY/scale,(px,pz,py)=>{const h=this.pavementHeight(px*scale,pz*scale,py*scale);return h===null?null:h/scale;})??null;return repair===null?marked:marked===null?repair*scale:Math.max(marked,repair*scale);}
  groundHeight(x:number,z:number,maxY=10000,permanentOnly=false,pavementOnly=false,roadOnly=false,dryOnly=false):number|null{
   this.lastGroundTileId=null;
-  this.raycaster.firstHitOnly=!roadOnly;
+  this.raycaster.firstHitOnly=!roadOnly&&!dryOnly;
   if(![x,z,maxY].every(Number.isFinite))return null;
   // Tile transforms are immutable and updated once when installed. Rewalking
   // the imported object hierarchy for every physics ray dominates frame time.
   this.raycaster.set(this.rayOrigin.set(x,maxY+.02,z),this.rayDirection.set(0,-1,0));this.raycaster.near=0;this.raycaster.far=Infinity;
   let height=-Infinity;
   for(const asset of permanentOnly?this.staticAssets:this.collisionAssets()){
-   if(dryOnly&&!asset.root.userData.libertyTunnelGround)continue;
+   if(dryOnly&&!asset.root.userData.libertyTunnelGround&&!asset.collision.some(mesh=>mesh.userData.libertyDryMask))continue;
    if(x<asset.box.min.x||x>asset.box.max.x||z<asset.box.min.z||z>asset.box.max.z)continue;
    this.hits.length=0;this.raycaster.intersectObjects(pavementOnly?asset.collision.filter(mesh=>mesh.userData.libertyPavement):asset.collision,false,this.hits);
    for(const hit of this.hits){
+    if(dryOnly&&!asset.root.userData.libertyTunnelGround){const flags=hit.object.userData.libertyDryMask as Uint8Array|undefined,index=hit.faceIndex;if(!flags||index==null||!(flags[index>>>3]&(1<<(index&7))))continue;}
     if(hit.point.y>maxY+.025||hit.point.y<=height||!hit.face||roadOnly&&(hit.object.userData.libertyDrivingMask?!((hit.object.userData.libertyDrivingMask as Uint8Array)[(hit.faceIndex??0)>>>3]&(1<<((hit.faceIndex??0)&7))):(hit.faceIndex??Infinity)*3>=Number(hit.object.userData.libertyRoadIndexCount||0)))continue;
     this.normalMatrix.getNormalMatrix(hit.object.matrixWorld);this.scratch.copy(hit.face.normal).applyNormalMatrix(this.normalMatrix);
     if(this.scratch.y>.45){height=hit.point.y;this.lastGroundTileId=asset.tileId??null;}

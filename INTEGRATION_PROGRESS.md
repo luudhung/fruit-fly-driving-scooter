@@ -512,3 +512,96 @@ Candidate `c6ce6db759afc14e` converts eligible opaque facade materials on 141 ne
 The broad classified-floor audit missed a real unclassified source deck at the New Jersey lift-bridge east intersection (native x about 660, z 600). Source art was at 18.47 m; the code floor was at 8.68 m or absent. Candidate `bfa7a4b254b937be` adds 67 exact source floor faces as permanent texture-free code pavement and retires matching old art. Real car sweeps in four directions reproduce the drop before and pass after; the lower road remains separate. This counterexample invalidates any inference that all visible roads were proved safe merely from the older classified-floor centroid audit.
 
 A visual release guard now waits for final durable progress or complete device recovery, reloads once per new map and restores the observer pose. Real WebKit synthetic-world rollover passes with the exact same observer position. When cloud and device recovery both fail, it retains the private worker and blocks reload. Flying over water no longer churns neighborhoods to find a floor under the camera. The actual statue is retained and rendered at its correct island coordinates. 92 focused checks, typecheck and build pass. These are incremental repairs; the complete code-city, native facility/clock activation, full populated traffic/tourism and physical iPad performance goals remain unfinished. Public release requires the separate receipt in `validation/liberty-integration/bridge-and-map-updates/`.
+
+## 16 December: scope clarified; original 3D models with complete code streets
+
+The user reports substantial physical-iPad lag and explicitly permits restoring
+original retained 3D buildings/bridges. A complete procedural building conversion
+is no longer required. The current priority is source-faithful, complete **code
+streets and reliable driving**, followed by physical homes/shops/venue locations.
+Do not resume the waived whole-building conversion merely because older sections
+above describe it. The persistent goal was cleared by the user; the direct road
+review/deployment request remains the current task.
+
+The rollout worktree contains an offline candidate in
+`work/retained-3d-streets-candidate`; it is **not deployed** yet. All 197 near
+regions use the original 3D source; 141 former partial code-facade regions were
+restored. 127 near regions have independently verified removal of 15,702 matching
+legacy street-art faces; every retained oriented world-space triangle is exact.
+The 194-region scenic fallback and clean/stable night-window recipes remain.
+
+A whole-scene material-first street inventory examines 22,972 placed objects and
+24,473 candidate groups. 1,208,022 accepted original street/walk faces compile to
+1,207,633 physical triangles by sharing only identical Float32 vertices and
+oriented duplicate faces. No vertex weld tolerance, surface approximation,
+height flattening, rectangle infill or source coordinate movement is used.
+4,832,088 independent source samples have no absent code floor. Reviewed
+source-tunnel faces receive a separate dry mask below sea; water and unmarked
+submerged geometry do not become dry. Underpass recovery height follows the real
+minimum dry floor. Downward source street faces are being independently checked
+for underside/orientation omissions before final rollout.
+
+The original vehicle graph included unsupported structural/grass/raised points.
+The candidate removes vehicle permissions at unsupported nodes/portal polylines,
+retiring 11,971 vehicle-only nodes and 29,886 vehicle-only edges while preserving
+retained source IDs, coordinates, portals and original pedestrian permissions.
+All remaining 110,116 car nodes and 210,141 source car edges have centre/grade
+support at <=0.5 native metre spacing (3,864,187 checks, no misses). This is not a
+full-width lane/turn/body proof. With the two reviewed source bridge repairs,
+the largest car component has 61,382 nodes; borough connectivity and real drives
+still require final runtime checks.
+
+Door access was re-audited against the new exact code floor, original 3D body
+geometry and permanent floor planes as overhead/body obstacles: 10,741 legs,
+4,367 accepted, 1,689 entrance/mode rows with verified access. Final fingerprints
+are being compiled for the new graph/floors, including station access. The graph
+uses dense identity arrays to keep exact retained IDs under the existing 24 MiB
+canonical navigation limit. Every unpacked node/edge/portal is independently
+compared with its previous encoding. A numeric lookup avoids a duplicate huge
+string Map: all 203,362 IDs are checked; isolated Node measurements save 7,267,832
+heap bytes at a cost of 861,332 typed-buffer bytes. The bare route-floor loader
+also avoids unused render chunks/normals. These are narrow memory checks, not
+physical-iPad FPS claims.
+
+Source geography/facility/15x-clock/native lifecycle/tourism work in the complete
+worktree remains staged. No private world, residents, brains, money or save
+journals have been read, reset or migrated for this visual/runtime candidate.
+Do not describe it as public until the deployment receipt and public asset/game
+checks exist. Public production last verified remains commit `28a2b26`, release
+`d6ead45a22516d3c`.
+
+### 16 December: verified retained-3D/code-street rollout candidate
+
+Candidate release `bccddf56ac2ab8e4` is now assembled: 689 dependencies,
+222,765,704 bytes. `validation/liberty-integration/complete-code-streets/` records
+the final graph/access fingerprints, all-source floor checks and actual drives.
+The separate downward-face review found no high-confidence inverted-road hole
+requiring unsafe addition of ceilings/undersides. Four junction car traversals
+and ten northern bridge/approach traversals pass with no falls; independent
+centre/height coverage does not prove every width/turn/body journey. Source door
+proof accepts 4,367 of 10,741 legs; 19/20 station accesses remain verified, with
+the airport station intentionally blocked. Unreachable city journeys remain.
+
+The explicitly delegated taxi agent fixed the real passenger's opposite front
+seat and chassis-relative heading/pitch; WebKit forward/side-seat images and 20
+focused tests are saved. A second user-requested agent restored eight exact
+Manhattan suspension/anchor assemblies removed by an overbroad cable filter:
+38,672 triangles, one permanent draw call, no textures/collision. All old skyline
+records/coordinates remain exact. These cable/facade changes do not move roads.
+
+Clouds are now a painting inside the existing sky pass: one 64 KiB base noise
+texture with mipmaps, soft sun-facing shading, real-time drift and authoritative
+hour/weather colours. WebKit verifies day/sunset/night/overcast and clean disposal.
+No cloud particles, simulation, additional lights or shadow passes are used.
+
+219 focused tests, typecheck and current-map-only build pass. The real full game
+with a fresh synthetic 1,050-resident world and intercepted APIs passes WebKit
+with six checkpoints, no errors/warnings and an actual Jersey crossing. Six
+scenic views, including actual airport/Alderney/whole-city cameras, retain all 194 coarse regions. The concurrent-load WebKit frame
+sample is 35.9 FPS / p95 42 ms / 295.6 MiB map resources; this does not prove the
+restored 3D version faster or physical-iPad performance. The 2,000 session visitors
+are still not enabled publicly. No backend/private world change is included.
+
+This candidate is **not yet recorded as public**; the next production receipt
+must establish the deployed commit, exact assets, excluded old URLs and public
+full-game smoke test before its status is called deployed.

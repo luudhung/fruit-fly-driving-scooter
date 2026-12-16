@@ -1,0 +1,4 @@
+<body style="margin:0"><script type="module">
+import * as THREE from 'three';import{LibertyDayNight}from'/src/liberty-day-night.ts';
+const scene=new THREE.Scene(),hemi=new THREE.HemisphereLight(),sun=new THREE.DirectionalLight();scene.add(hemi,sun);const sky=new LibertyDayNight(scene,hemi,sun),renderer=new THREE.WebGLRenderer({antialias:false});renderer.setSize(1024,640);document.body.append(renderer.domElement);const camera=new THREE.PerspectiveCamera(75,1.6,.1,20000);camera.lookAt(.5,.3,-1);window.qa={draw:(hour,cloud)=>{sky.update(hour,cloud);renderer.render(scene,camera);return{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}},dispose:()=>{sky.dispose();renderer.render(scene,camera);return{textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}}};qa.draw(13,.1);
+</script>

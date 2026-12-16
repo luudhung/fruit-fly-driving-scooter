@@ -1,0 +1,9 @@
+{
+  "originalBytes": 26000631,
+  "denseBytes": 24281483,
+  "storedBytes": 4508154,
+  "decodedWithinExisting24MiB": true,
+  "allNodeIdsCoordinatesModesEdgesAndPortalsExact": true,
+  "previousFingerprint": "b9e4dbef3bb65490816e4a9cce2bdbdcd52e7cd0af30f5c5109c31e7111fa2be",
+  "fingerprint": "011b83d8c5ec560f3db11e520300dcf8da30c3bb2e7755db2ddae88dbd7f3e96"
+}

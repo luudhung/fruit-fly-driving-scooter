@@ -1,0 +1,22 @@
+{
+  "sourceBinarySha256": "81e6dd748b78c4d77aaa76a6a9fb9ac123a7b4b0762516803fc4b4745bcd0224",
+  "sourceCandidateGroups": 24473,
+  "sourcePlacedObjects": 22972,
+  "sourceFaces": 1208022,
+  "sourceRoadFaces": 576324,
+  "sourceWalkFaces": 631698,
+  "vertices": 976578,
+  "triangles": 1207633,
+  "dryTunnelTriangles": 3758,
+  "roadTriangles": 576164,
+  "walkTriangles": 631469,
+  "byteIdenticalDuplicateFacesRemoved": 389,
+  "vertexWeldTolerance": 0,
+  "surfaceApproximation": 0,
+  "sourceVerticesMoved": 0,
+  "allSourceCoordinatesBitExact": true,
+  "bytes": 26210552,
+  "sha256": "e3816449e4c04bbc33d4776301ac7ab3586462fdd7a632f052279ff0cf338d93",
+  "belowSeaFacesRequireSeparateDryVerification": 3343,
+  "scope": "All accepted source street candidates; classification review and independent whole-network floor/car checks are required before publishing. Not a proof of unknown/mislabelled source geometry."
+}

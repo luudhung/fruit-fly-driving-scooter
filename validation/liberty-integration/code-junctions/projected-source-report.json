@@ -1,0 +1,392 @@
+{
+  "sourceDataSha256": "976a1a56d115f335fa4efd843fae3e8ddf58a6b335f365e3dcffa777e42f293a",
+  "dataSha256": "ea012942ef5b50fbaf88358bf143ff46a84af14e39f5202c6161eebfa30df707",
+  "pedestrianDataSha256": "36ede4ad7c0545bd2cb62a17c4200e8a7eafa322f47c80ab49487d81cde19aa9",
+  "sourceFaces": 26855,
+  "sourceGroups": 807,
+  "pedestrianFaces": 40859,
+  "sourcePositionsMoved": 0,
+  "paintFrame": "one boundary-aligned physical frame per connected source slab, independent of fragmented photograph UVs",
+  "crossingWidthNativeMetres": 2.5,
+  "excluded": [
+    {
+      "id": "newj4e_road09.model.001|6",
+      "component": 0,
+      "faces": 12,
+      "nativeSpan": [
+        8.565759200116304,
+        3.604727018984704
+      ]
+    },
+    {
+      "id": "newj4e_road09.model.001|6",
+      "component": 1,
+      "faces": 12,
+      "nativeSpan": [
+        7.1636436044147445,
+        5.215717881055525
+      ]
+    },
+    {
+      "id": "nj03road06.model.001|0",
+      "component": 0,
+      "faces": 4,
+      "nativeSpan": [
+        6.445930188357096,
+        4.917819207224966
+      ]
+    },
+    {
+      "id": "nj03road06.model.001|0",
+      "component": 1,
+      "faces": 4,
+      "nativeSpan": [
+        6.404262274653661,
+        3.999029197633263
+      ]
+    },
+    {
+      "id": "nj03road06.model.001|0",
+      "component": 2,
+      "faces": 4,
+      "nativeSpan": [
+        6.410345451087238,
+        4.172826282027472
+      ]
+    },
+    {
+      "id": "nj03road51.model.001|0",
+      "component": 1,
+      "faces": 1,
+      "nativeSpan": [
+        0.005240293477100977,
+        6.000489552711997
+      ]
+    },
+    {
+      "id": "nj03road51.model.001|0",
+      "component": 2,
+      "faces": 4,
+      "nativeSpan": [
+        6.400485760424516,
+        4.088453409735166
+      ]
+    },
+    {
+      "id": "nj03road30.model.001|3",
+      "component": 1,
+      "faces": 4,
+      "nativeSpan": [
+        0.4234581943304079,
+        2.849189494630309
+      ]
+    },
+    {
+      "id": "newj4e_road11.model.001|7",
+      "component": 0,
+      "faces": 1,
+      "nativeSpan": [
+        0.078421469947898,
+        0.05138594479126368
+      ]
+    },
+    {
+      "id": "newj4e_road27.model.001|6",
+      "component": 0,
+      "faces": 8,
+      "nativeSpan": [
+        11.685641760031558,
+        0.15759095328826334
+      ]
+    },
+    {
+      "id": "nj02road_38jdj.model.001|16",
+      "component": 0,
+      "faces": 1,
+      "nativeSpan": [
+        1.6213381537824318,
+        0.2092689458327186
+      ]
+    },
+    {
+      "id": "nj02road_38jdj.model.001|16",
+      "component": 2,
+      "faces": 2,
+      "nativeSpan": [
+        3.19541134091844,
+        1.905761716567099
+      ]
+    },
+    {
+      "id": "nj02road_38jdj.model.001|16",
+      "component": 4,
+      "faces": 6,
+      "nativeSpan": [
+        7.288545220926977,
+        1.9301730902235477
+      ]
+    },
+    {
+      "id": "road_qnw_12_b.model.001|2",
+      "component": 1,
+      "faces": 9,
+      "nativeSpan": [
+        4.798813894619798,
+        12.01834577738964
+      ]
+    },
+    {
+      "id": "road_bkn_19.model.001|4",
+      "component": 4,
+      "faces": 2,
+      "nativeSpan": [
+        0.39167070252915437,
+        0.16387191275089208
+      ]
+    },
+    {
+      "id": "road_bkn_19.model.001|4",
+      "component": 5,
+      "faces": 4,
+      "nativeSpan": [
+        0.6313718178171257,
+        2.1652144724812388
+      ]
+    },
+    {
+      "id": "road_bkn_20.model.001|3",
+      "component": 0,
+      "faces": 1,
+      "nativeSpan": [
+        0.44319345958865597,
+        0.150687115352639
+      ]
+    },
+    {
+      "id": "road_bkn_20.model.001|3",
+      "component": 5,
+      "faces": 4,
+      "nativeSpan": [
+        0.6311554397234431,
+        2.165231744006178
+      ]
+    },
+    {
+      "id": "road_bkn_20.model.001|3",
+      "component": 6,
+      "faces": 4,
+      "nativeSpan": [
+        3.3131819544057635,
+        0.6051078847053759
+      ]
+    },
+    {
+      "id": "road_bkn_25.model.001|5",
+      "component": 0,
+      "faces": 12,
+      "nativeSpan": [
+        2.6184175738681006,
+        3.3294477005294993
+      ]
+    },
+    {
+      "id": "tg_f_n.model.001|4",
+      "component": 0,
+      "faces": 26,
+      "nativeSpan": [
+        24.015972752001744,
+        5.979056759570085
+      ]
+    },
+    {
+      "id": "road_qm_ho10.model.001|2",
+      "component": 0,
+      "faces": 8,
+      "nativeSpan": [
+        5.55414455476739,
+        8.45554997025829
+      ]
+    },
+    {
+      "id": "road_bkn_28b01.model.001|5",
+      "component": 0,
+      "faces": 2,
+      "nativeSpan": [
+        5.636163913888595,
+        2.734123720822481
+      ]
+    },
+    {
+      "id": "overpass_a_mh4.model.001|13",
+      "component": 0,
+      "faces": 20,
+      "nativeSpan": [
+        13.469851074895587,
+        3.766119721413588
+      ]
+    },
+    {
+      "id": "road_33b_mh04.model.001|13",
+      "component": 0,
+      "faces": 1,
+      "nativeSpan": [
+        0.7612737965808947,
+        4.7355136440631895
+      ]
+    },
+    {
+      "id": "newroads_23_mh3.model.001|16",
+      "component": 0,
+      "faces": 1,
+      "nativeSpan": [
+        6.281784841192234,
+        0.12265012913962892
+      ]
+    },
+    {
+      "id": "road_77_mh5.model.001|8",
+      "component": 0,
+      "faces": 5,
+      "nativeSpan": [
+        13.600846834461322,
+        0.4154585390148213
+      ]
+    },
+    {
+      "id": "road_32_mh2.model.001|1",
+      "component": 0,
+      "faces": 9,
+      "nativeSpan": [
+        5.588416266837839,
+        11.211848601887596
+      ]
+    },
+    {
+      "id": "road_25_mh04.model.001|6",
+      "component": 0,
+      "faces": 6,
+      "nativeSpan": [
+        6.555171238750745,
+        0.40694489688985414
+      ]
+    },
+    {
+      "id": "ts_roads11_dc9.model.001|3",
+      "component": 2,
+      "faces": 41,
+      "nativeSpan": [
+        18.46436965235921,
+        5.708136853465703
+      ]
+    },
+    {
+      "id": "ts_roads34_dc9.model.001|2",
+      "component": 0,
+      "faces": 12,
+      "nativeSpan": [
+        4.862889777938221,
+        11.232421874499096
+      ]
+    },
+    {
+      "id": "road03_01_mh1.model.001|0",
+      "component": 3,
+      "faces": 4,
+      "nativeSpan": [
+        6.401456676911039,
+        5.601009303097271
+      ]
+    },
+    {
+      "id": "road03_01_mh1.model.001|0",
+      "component": 4,
+      "faces": 4,
+      "nativeSpan": [
+        6.401456676911039,
+        5.601009303096816
+      ]
+    },
+    {
+      "id": "road08_01_mh1.model.001|0",
+      "component": 1,
+      "faces": 4,
+      "nativeSpan": [
+        6.401399686810009,
+        5.601139550205062
+      ]
+    },
+    {
+      "id": "road08_01_mh1.model.001|0",
+      "component": 2,
+      "faces": 4,
+      "nativeSpan": [
+        6.401570581104579,
+        5.601237125203625
+      ]
+    },
+    {
+      "id": "road1_01_mh1.model.001|0",
+      "component": 0,
+      "faces": 4,
+      "nativeSpan": [
+        5.601757912299945,
+        6.403052574996309
+      ]
+    },
+    {
+      "id": "bxe_road_40b.model.001|6",
+      "component": 0,
+      "faces": 8,
+      "nativeSpan": [
+        0.16997319088159202,
+        12.00052879317343
+      ]
+    },
+    {
+      "id": "bxe_road_40b.model.001|6",
+      "component": 1,
+      "faces": 8,
+      "nativeSpan": [
+        0.16554862515613422,
+        11.78080386098145
+      ]
+    },
+    {
+      "id": "ag_roads_brks00.model.001|0",
+      "component": 0,
+      "faces": 1,
+      "nativeSpan": [
+        6.287016806828433,
+        1.1042057115828356
+      ]
+    },
+    {
+      "id": "busstoprd_bkn.model.001|1",
+      "component": 3,
+      "faces": 10,
+      "nativeSpan": [
+        13.865895366220684,
+        5.84217056422176
+      ]
+    },
+    {
+      "id": "road04_ks2un_01.model.001|5",
+      "component": 0,
+      "faces": 1,
+      "nativeSpan": [
+        6.467257046333543,
+        0.03774115184114635
+      ]
+    },
+    {
+      "id": "ag_roads_brks07.model.001|0",
+      "component": 0,
+      "faces": 2,
+      "nativeSpan": [
+        14.000488279317324,
+        0.6935919988495698
+      ]
+    }
+  ],
+  "scope": "Four perimeter crossings clipped to exact original surfaces, clear centre and corner areas. Does not certify door-to-door pedestrian journeys."
+}

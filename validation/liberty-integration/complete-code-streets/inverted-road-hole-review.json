@@ -1,0 +1,5 @@
+{
+  "scope": "Read-only high-confidence inverted road hole candidates: downward source road/tarmac faces >1 m² missing accepted floor at centroid +/-0.25m, with same-height accepted floor just beyond >=2 edges. Strong geometric adjacency only; requires appearance/route confirmation.",
+  "tested": 337,
+  "found": []
+}

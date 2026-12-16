@@ -1,0 +1,32 @@
+{
+  "reports": [
+    {
+      "mode": "render",
+      "vertices": 993598,
+      "triangles": 1024701,
+      "elapsedMs": 353.0385,
+      "retainedArrayBuffers": 37061744,
+      "retainedHeap": 850368,
+      "rss": 315506688,
+      "attributes": [
+        "position",
+        "normal"
+      ]
+    },
+    {
+      "mode": "bare",
+      "vertices": 993598,
+      "triangles": 1024701,
+      "elapsedMs": 60.79133300000001,
+      "retainedArrayBuffers": 12844820,
+      "retainedHeap": 85264,
+      "rss": 252231680,
+      "attributes": [
+        "position"
+      ]
+    }
+  ],
+  "savedRetainedArrayBuffers": 24216924,
+  "savedRetainedHeap": 765104,
+  "scope": "Routing floor loader only, separate Node processes with full original ground and prepared BVH. Not whole game FPS or physical iPad performance."
+}

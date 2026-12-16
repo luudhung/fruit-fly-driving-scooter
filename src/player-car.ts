@@ -1,3 +1,4 @@
+import {playerCarCabinPoint,PLAYER_CAR_DRIVER_EYE} from './player-car-seats.ts';
 import {CITY_ACTOR_SCALE} from './city-actor-scale.ts';
 import {northF1MovementBlocked,northF1PointRestricted} from '../worker/north-f1-closure.mjs';
 import * as THREE from 'three';
@@ -180,8 +181,7 @@ export class PlayerCar{
   }
  }
  driverPosition(){
-  const side=.38*CITY_ACTOR_SCALE,forward=(-.30*Math.cos(this.pitch)-1.45*Math.sin(this.pitch))*CITY_ACTOR_SCALE;
-  return {x:this.x+side*Math.cos(this.heading)+forward*Math.sin(this.heading),y:this.ground+(1.45*Math.cos(this.pitch)-.30*Math.sin(this.pitch))*CITY_ACTOR_SCALE,z:this.z-side*Math.sin(this.heading)+forward*Math.cos(this.heading)};
+  return playerCarCabinPoint({x:this.x,y:this.ground,z:this.z,heading:this.heading,pitch:this.pitch},PLAYER_CAR_DRIVER_EYE);
  }
  exitPosition(){return this.world.exit?this.world.exit(this):carExitPosition(this.x,this.z,this.ground,this.trackClosed);}
 }

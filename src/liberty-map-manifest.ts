@@ -8,11 +8,12 @@ export type LibertyMapManifest={
  buildingUses?:LibertyAsset;
  roadRepairs?:LibertyAsset;
  pavementPatches?:LibertyAsset;
+ codeCrossings?:LibertyAsset;
  anchorAccess?:LibertyAsset;
  tunnels?:LibertyAsset;
  facadeRecipes?:LibertyAsset;
  overview?:LibertyAsset;overviewTiles?:LibertyTile[];tiles:LibertyTile[];
- roads?:LibertyAsset&{bvh?:LibertyAsset;drivingMask?:LibertyAsset};
+ roads?:LibertyAsset&{bvh?:LibertyAsset;drivingMask?:LibertyAsset;dryMask?:LibertyAsset};
  greenery?:LibertyAsset&{bvh?:LibertyAsset};
  markings?:LibertyAsset;
  authoredMarkings?:LibertyAsset;
@@ -46,8 +47,8 @@ export function parseLibertyManifest(value:unknown):LibertyMapManifest{
  if(m.version!==1||typeof m.name!=='string'||!bounds(m.bounds)||!vector(m.spawn?.position)
   ||m.release!==undefined&&(typeof m.release!=='string'||!/^[a-f0-9]{16}$/.test(m.release))
   ||m.spawn.heading!==undefined&&!finite(m.spawn.heading)||!Array.isArray(m.tiles)||m.tiles.length===0||m.tiles.length>10000
-  ||m.pavementPatches!==undefined&&!asset(m.pavementPatches)||m.anchorAccess!==undefined&&!asset(m.anchorAccess)||m.roadRepairs!==undefined&&!asset(m.roadRepairs)||m.buildingUses!==undefined&&!asset(m.buildingUses)||m.tunnels!==undefined&&!asset(m.tunnels)||m.facadeRecipes!==undefined&&!asset(m.facadeRecipes)||m.overview!==undefined&&!asset(m.overview)||m.roads!==undefined&&!asset(m.roads)||m.greenery!==undefined&&!asset(m.greenery)||m.markings!==undefined&&!asset(m.markings)
-  ||m.roads?.drivingMask!==undefined&&!asset(m.roads.drivingMask)
+  ||m.codeCrossings!==undefined&&!asset(m.codeCrossings)||m.pavementPatches!==undefined&&!asset(m.pavementPatches)||m.anchorAccess!==undefined&&!asset(m.anchorAccess)||m.roadRepairs!==undefined&&!asset(m.roadRepairs)||m.buildingUses!==undefined&&!asset(m.buildingUses)||m.tunnels!==undefined&&!asset(m.tunnels)||m.facadeRecipes!==undefined&&!asset(m.facadeRecipes)||m.overview!==undefined&&!asset(m.overview)||m.roads!==undefined&&!asset(m.roads)||m.greenery!==undefined&&!asset(m.greenery)||m.markings!==undefined&&!asset(m.markings)
+  ||m.roads?.dryMask!==undefined&&!asset(m.roads.dryMask)||m.roads?.drivingMask!==undefined&&!asset(m.roads.drivingMask)
   ||m.roads?.bvh!==undefined&&!asset(m.roads.bvh)||m.greenery?.bvh!==undefined&&!asset(m.greenery.bvh)||m.authoredMarkings!==undefined&&!asset(m.authoredMarkings)
   ||m.services!==undefined&&!asset(m.services)
   ||m.navigation!==undefined&&typeof m.navigation==='object'&&m.navigation?.compact!==undefined&&!asset(m.navigation)

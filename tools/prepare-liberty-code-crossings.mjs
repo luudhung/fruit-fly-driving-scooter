@@ -1,0 +1,18 @@
+import fs from'node:fs/promises';import path from'node:path';import assert from'node:assert/strict';import{createHash}from'node:crypto';
+import{chooseLibertyCompactAsset}from'./liberty-compact-assets.mjs';import{LibertyCodeCrossings}from'../src/liberty-code-crossings.ts';
+const source=path.resolve(process.argv[2]),output=path.resolve(process.argv[3]),root='public/maps/liberty-city',m=JSON.parse(await fs.readFile(root+'/manifest.json'));
+try{await fs.access(output);throw Error('Refusing to overwrite crossing candidate');}catch(e){if(e.code!=='ENOENT')throw e;}
+const input=await fs.readFile(source+'/junctions.json'),report=JSON.parse(await fs.readFile(source+'/report.json'));assert.equal(createHash('sha256').update(input).digest('hex'),report.dataSha256);
+const data=JSON.parse(input),groups=[];assert.equal(data.version,1);assert.equal(data.coordinateSpace,'native-y-up');let count=0;
+for(const group of data.groups){groups.push({id:group.id,sourceTile:group.sourceTile,sourceMaterial:group.sourceMaterial,style:group.style,start:count,count:group.triangles.length*3});count+=group.triangles.length*3;}
+const meta=Buffer.from(JSON.stringify(groups)),offset=20+Math.ceil(meta.length/4)*4,bytes=Buffer.alloc(offset+count*20);[0x434a434c,1,count,meta.length,offset].forEach((v,i)=>bytes.writeUInt32LE(v,i*4));meta.copy(bytes,20);
+const pos=new Float32Array(bytes.buffer,bytes.byteOffset+offset,count*3),uv=new Float32Array(bytes.buffer,bytes.byteOffset+offset+count*12,count*2);let at=0;
+for(const group of data.groups)for(const t of group.triangles)for(let i=0;i<3;i++){pos.set(t.positions[i],at*3);uv.set(t.uv[i],at*2);at++;}
+const decoded=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),check=new LibertyCodeCrossings(decoded);assert.equal(check.groups.length,groups.length);
+// Every physical coordinate is the same Float32 source value, never snapped to
+// a road grid or replaced by a rectangular junction fill.
+for(let j=0;j<data.groups.length;j++){const original=data.groups[j].triangles,roundtrip=check.pavement.data.patches[j].triangles;assert.equal(original.length,roundtrip.length);for(let t=0;t<original.length;t++)for(let i=0;i<3;i++)for(let k=0;k<3;k++)assert.equal(roundtrip[t][i][k],Math.fround(original[t].positions[i][k]));}
+await fs.cp(root+'/'+m.release,output,{recursive:true});
+function strip(x){if(Array.isArray(x))return x.map(strip);if(x&&typeof x==='object')return Object.fromEntries(Object.entries(x).filter(([k])=>k!=='release').map(([k,v])=>[k,['url','navigation','entrances','entrancesURL'].includes(k)&&typeof v==='string'&&v.startsWith(m.release+'/')?v.slice(m.release.length+1):strip(v)]));return x;}
+const manifest=strip(m),name='recipes/code-junctions.lcjc',encoded=chooseLibertyCompactAsset(bytes,{sourceUrl:name}),url=name+(encoded.compact?'.lcpc':'');await fs.mkdir(output+'/recipes',{recursive:true});await fs.writeFile(output+'/'+url,encoded.bytes);manifest.codeCrossings={url,bytes:encoded.bytes.length,triangles:count/3,...(encoded.compact?{compact:encoded.compact}:{})};await fs.writeFile(output+'/manifest.json',JSON.stringify(manifest));
+const proof={sourceRelease:m.release,sourceDataSha256:report.dataSha256,groups:groups.length,sourceFaces:count/3,sourcePositionsMoved:0,decodedBytes:bytes.length,storedBytes:encoded.bytes.length,sourceBinarySha256:createHash('sha256').update(bytes).digest('hex'),scope:'Code perimeter zebra bars on exact source urban junction floors; detail replacement and car gravity require browser/physics QA. Not full city reconstruction.'};await fs.writeFile(output+'/code-crossings-report.json',JSON.stringify(proof,null,2));console.log(JSON.stringify(proof));

@@ -1,0 +1,13 @@
+{
+  "scope": "Read-only all candidate car node and edge samples every <=0.5 native metres; missing exact accepted floor +/-0.45m checked against excluded downward source faces at same tolerance. Downward matches are proposed inspection sites, not automatically valid floors.",
+  "stats": {
+    "nodes": 110116,
+    "missingNodes": 0,
+    "edges": 210141,
+    "samples": 3974303,
+    "missingSamples": 0,
+    "downwardCovers": 0
+  },
+  "groups": [],
+  "examples": []
+}

@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "scope": "Actual player car and instanced resident renderer in synthetic cabin WebKit scene. No private API/world used, not full main game.",
+  "errors": [],
+  "stats": {
+    "actors": 1,
+    "projected": 1,
+    "metroPassengers": 0,
+    "travelling": 1,
+    "unreachable": 0,
+    "people": 1,
+    "cars": 0,
+    "drawCalls": 9
+  }
+}

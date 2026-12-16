@@ -1,3 +1,4 @@
+import {PLAYER_CAR_PASSENGER_SCALE} from './player-car-seats.ts';
 import * as THREE from 'three';
 import {InstancedResidents} from './instanced-residents.ts';
 import {SceneViewBudget,selectViewBudget} from './view-budget.ts';
@@ -61,7 +62,7 @@ export class LibertyLifeRenderer{
  private project(id:string,gameNow:number){
   const actor=this.actors.get(id);if(!actor)return;
   const pose=this.projection.project(actor,gameNow,false);this.poses.set(id,pose);
-  const position=this.positions.get(id)||new THREE.Vector3();position.set(pose.x,pose.y+.9,pose.z);this.positions.set(id,position);
+  const position=this.positions.get(id)||new THREE.Vector3();position.set(pose.x,pose.y+(pose.seated?0:.9),pose.z);this.positions.set(id,position);
  }
  update(camera:THREE.Camera,gameNow:number){
   if(!Number.isFinite(gameNow))return;this.lastGameNow=gameNow;
@@ -78,7 +79,7 @@ export class LibertyLifeRenderer{
    const actor=this.actors.get(pose.id);if(!actor)continue;
    if(pose.mode==='walk'||pose.status!=='travelling'){
     if(pedestrians>=this.maxPeople)continue;
-    const scale=pose.seated?this.personScale*.4:this.personScale;this.people.add(pose.id,pose.x,pose.y+.9*scale,pose.z,scale);pedestrians++;retained.add(pose.id);continue;
+    const scale=pose.seated?PLAYER_CAR_PASSENGER_SCALE:this.personScale;this.people.add(pose.id,pose.x,pose.y+(pose.seated?0:.9*scale),pose.z,scale,true,pose.seated?pose.heading:0,pose.seated?pose.pitch||0:0);pedestrians++;retained.add(pose.id);continue;
    }
    if(cars>=this.maxCars)continue;
    const d=this.dummy;d.scale.setScalar(CITY_ACTOR_SCALE);d.rotation.set(0,pose.heading,0);d.position.set(pose.x,pose.y+.62*CITY_ACTOR_SCALE,pose.z);d.updateMatrix();this.carBody.setMatrixAt(cars,d.matrix);
@@ -104,7 +105,7 @@ export class LibertyLifeRenderer{
  projected(id:string){return this.poses.get(id)||null;}
  entranceFor(id:string,person?:LibertyPerson){return this.projection.entranceFor(id,person);}
  taxiTransfer(id:string,to:import('./liberty-life-projection.ts').LibertyPosition,seconds:number,from?:import('./liberty-life-projection.ts').LibertyPosition){this.projection.taxiTransfer(id,to,seconds,from||this.poses.get(id),!from);}
- setTaxiPose(driverId:string,pose:{x:number;y:number;z:number;heading?:number}){this.projection.setTaxiPose(driverId,pose);}
+ setTaxiPose(driverId:string,pose:{x:number;y:number;z:number;heading?:number;pitch?:number}){this.projection.setTaxiPose(driverId,pose);}
  confirmArrival(personId:string,entrance:import('./liberty-life-projection.ts').LibertyEntrance){this.projection.confirmArrival(personId,entrance);}
  trafficNear(x:number,z:number,radius=60):TrafficActor[]{
   const rows:TrafficActor[]=[];

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {readLibertyGroundGeometry} from './liberty-ground-geometry.ts';
 import {createLibertyGrassTexture,applyLibertyGrass} from './liberty-grass-material.ts';
 export class LibertyGround extends THREE.Group{
  readonly groundGeometry:THREE.BufferGeometry;
@@ -7,13 +8,7 @@ export class LibertyGround extends THREE.Group{
 /** Source-shaped streets assembled by code, with no downloaded road materials.
  * Separate source heights retain underpasses, flyovers, ramps and sidewalks. */
 export function createLibertyRoads(buffer:ArrayBuffer,colors:{road?:number;walk?:number;greenery?:boolean}={}){
- const data=new DataView(buffer);
- if(buffer.byteLength<20||data.getUint32(0,true)!==0x4452434c||data.getUint32(4,true)!==1)throw Error('Invalid Liberty procedural roads');
- const vertices=data.getUint32(8,true),count=data.getUint32(12,true),roadCount=data.getUint32(16,true);
- if(vertices>2000000||count>6000000||count%3||roadCount%3||roadCount>count||buffer.byteLength!==20+vertices*12+count*4)throw Error('Invalid Liberty road buffers');
- const positions=new Float32Array(buffer,20,vertices*3),indices=new Uint32Array(buffer,20+vertices*12,count);
- if(!positions.every(Number.isFinite)||!indices.every(i=>i<vertices))throw Error('Invalid Liberty road coordinates');
- const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setIndex(new THREE.BufferAttribute(indices,1));geometry.computeVertexNormals();
+ const {geometry,roadCount}=readLibertyGroundGeometry(buffer);geometry.computeVertexNormals();const positions=geometry.getAttribute('position').array as Float32Array,indices=geometry.index!.array as Uint32Array,count=indices.length;
  geometry.addGroup(0,roadCount,0);geometry.addGroup(roadCount,count-roadCount,1);
  const materials=[new THREE.MeshLambertMaterial({color:colors.road??0x565b5e}),new THREE.MeshLambertMaterial({color:colors.walk??0x95968f})];
  if(colors.greenery){const texture=createLibertyGrassTexture();for(const material of materials)applyLibertyGrass(material,texture);}

@@ -1,3 +1,4 @@
+import {playerCarCabinPoint,PLAYER_CAR_PASSENGER_BODY} from './player-car-seats.ts';
 import{LibertyTrafficIndex}from'./liberty-traffic-index.ts';
 import type{LibertyBuildingDirectory}from'./liberty-building-uses.ts';
 import {LibertyNeighborhoodLife} from './liberty-neighborhood-life.ts';
@@ -8,7 +9,7 @@ export type LibertyNavigation={route:(from:LibertyPosition,to:LibertyPosition,mo
 export type LibertyTaxiRide={rideId:string;driverId:string;status:'reserved'|'aboard';pickup:LibertyPosition;waiting?:LibertyPosition;destination:LibertyPosition;targetLocationId:string;fare:number;expiresAt:number};
 export type LibertyNativeResident={version:1;revision:string;worldScale:number;groundOffset:number;homeId:string;homeEntranceId:string;homeUnitId:string;currentId:string;currentEntranceId:string;targetId:string|null;targetEntranceId:string|null;heading:number};
 export type LibertyPerson={id:string;x?:number;y?:number;z?:number;nativeGeography?:LibertyNativeResident|null;name?:string;ageYears?:number;health?:number;energy?:number;illness?:string|null;action?:string;recoveringEnergy?:boolean;money?:number;playerTaxi?:LibertyTaxiRide|null;alive?:boolean;kind?:string;presenceScope?:'device-session';originLocationId?:string;brainId?:string;currentLocationId?:string|null;targetLocationId?:string|null;housingUnitId?:string|null;homeId?:string|null;citizenshipCountryId?:string|null;residencyCountryId?:string|null;homeDistrict?:string|null;traveling?:boolean;indoors?:boolean;sleeping?:boolean;onPlane?:boolean;onTrain?:boolean;metroTrainId?:string|null;vehicle?:string|null;transitMode?:string;motion?:{speed?:number;blocked?:boolean;at?:number;mode?:string}|null};
-export type LibertyProjectedPerson=LibertyPosition&{onMetro?:boolean;metroTrainId?:string;id:string;heading:number;visible:boolean;indoors:boolean;home:LibertyEntrance|null;entrance:LibertyEntrance|null;mode:'walk'|'car'|'scooter';status:'at-building'|'travelling'|'routing'|'unreachable'|'unmapped';path:LibertyPosition[];seated?:boolean;trip?:{fromId:string;targetId:string;purpose:string}};
+export type LibertyProjectedPerson=LibertyPosition&{onMetro?:boolean;metroTrainId?:string;id:string;heading:number;visible:boolean;indoors:boolean;home:LibertyEntrance|null;entrance:LibertyEntrance|null;mode:'walk'|'car'|'scooter';status:'at-building'|'travelling'|'routing'|'unreachable'|'unmapped';path:LibertyPosition[];seated?:boolean;pitch?:number;trip?:{fromId:string;targetId:string;purpose:string}};
 type Trip={goal:string;from:LibertyEntrance;target:LibertyEntrance;path:LibertyPosition[];lengths:number[];length:number;startedAt:number;duration:number;mode:'walk'|'car'|'scooter';pausedAt:number|null;driven:number;lastDrivenAt:number;speed:number};
 const hash=(text:string)=>{let h=2166136261;for(let n=0;n<text.length;n++)h=Math.imul(h^text.charCodeAt(n),16777619);return h>>>0;};
 const distance=(a:LibertyPosition,b:LibertyPosition)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
@@ -34,13 +35,13 @@ export class LibertyLifeProjection{
  get parkedVehicles(){return this.parking;}
  setTimeScale(value:number){if(!Number.isFinite(value)||value<=0)throw Error('Invalid city presentation clock');if(value===this.timeScale)return;this.timeScale=value;this.trips.clear();this.metroTrips.clear();this.taxiTransfers.clear();}
  private readonly drivingPoses=new LibertyTrafficIndex();
- private readonly taxiPoses=new Map<string,LibertyPosition&{heading?:number}>();
+ private readonly taxiPoses=new Map<string,LibertyPosition&{heading?:number;pitch?:number}>();
  private readonly taxiTransfers=new Map<string,{from:LibertyPosition;to:LibertyPosition;start:number;duration:number;holdForTaxi:boolean}>();
  private lastNow=0;
  taxiTransfer(personId:string,to:LibertyPosition,seconds:number,from?:LibertyPosition,holdForTaxi=false){const previous=this.taxiTransfers.get(personId),p=from||previous?.to||this.lastEntrances.get(personId);if(p)this.taxiTransfers.set(personId,{from:{...p},to:{...to},start:this.lastNow,duration:seconds*this.timeScale,holdForTaxi});}
  private readonly metroTrips=new Map<string,{target:LibertyEntrance;journey:LibertyMetroJourney}>();
  private readonly metro?:{plan:(from:LibertyPosition,to:LibertyPosition,gameNow:number)=>LibertyMetroJourney|null};
- setTaxiPose(driverId:string,position:LibertyPosition&{heading?:number}){this.taxiPoses.set(driverId,{...position});}
+ setTaxiPose(driverId:string,position:LibertyPosition&{heading?:number;pitch?:number}){this.taxiPoses.set(driverId,{...position});}
  confirmArrival(personId:string,entrance:LibertyEntrance){this.trips.delete(personId);this.lastEntrances.set(personId,entrance);}
  constructor(options:{buildingDirectory?:LibertyBuildingDirectory;entrances:readonly LibertyEntrance[];navigation:LibertyNavigation;timeScale?:number;neighborhoodLife?:boolean;localFacilities?:readonly string[];bindings?:Readonly<Record<string,string>>;facilityPools?:Readonly<Record<string,readonly string[]>>;metro?:{plan:(from:LibertyPosition,to:LibertyPosition,gameNow:number)=>LibertyMetroJourney|null}}){
   this.metro=options.metro;this.buildingDirectory=options.buildingDirectory;
@@ -101,8 +102,8 @@ export class LibertyLifeProjection{
   const result=(pose:LibertyPosition,heading:number,status:LibertyProjectedPerson['status'],entrance:LibertyEntrance,path:LibertyPosition[]=[])=>({id:person.id,x:pose.x,y:pose.y,z:pose.z,heading,visible:visible&&!person.indoors,indoors:Boolean(person.indoors),home,entrance,mode,status,path});
   const transfer=this.taxiTransfers.get(person.id);if(transfer){const t=Math.max(0,Math.min(1,(gameNow-transfer.start)/transfer.duration)),a=transfer.from,b=transfer.to;if(t<1||transfer.holdForTaxi&&person.playerTaxi?.status==='reserved')return{...result({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t},Math.atan2(b.x-a.x,b.z-a.z),'travelling',target||fallback),visible,indoors:false,mode:'walk'};this.taxiTransfers.delete(person.id);}
   if(person.playerTaxi&&person.playerTaxi.expiresAt>gameNow){
-   this.trips.delete(person.id);this.metroTrips.delete(person.id);const ride=person.playerTaxi,car=this.taxiPoses.get(ride.driverId)||ride.pickup,heading='heading' in car?Number(car.heading)||0:0,pose=ride.status==='aboard'?{x:car.x+Math.cos(heading)*.45,y:car.y+.6,z:car.z-Math.sin(heading)*.45}:ride.waiting||ride.pickup;
-   return{...result(pose,0,'travelling',target||fallback),visible,indoors:false,mode:'walk',seated:ride.status==='aboard'};
+   this.trips.delete(person.id);this.metroTrips.delete(person.id);const ride=person.playerTaxi,car=this.taxiPoses.get(ride.driverId)||ride.pickup,heading='heading' in car?Number(car.heading)||0:0,pose=ride.status==='aboard'?playerCarCabinPoint(car,PLAYER_CAR_PASSENGER_BODY):ride.waiting||ride.pickup;
+   return{...result(pose,heading,'travelling',target||fallback),visible,indoors:false,mode:'walk',seated:ride.status==='aboard',pitch:'pitch' in car?Number(car.pitch)||0:0};
   }
   // Canonical trips still use the legacy map's shorter distances. Finish the
   // physical imported route before accepting arrival, indoor state or a new

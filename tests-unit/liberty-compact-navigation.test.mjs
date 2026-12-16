@@ -79,3 +79,7 @@ test('measured selection considers navigation without changing the public envelo
  assert.ok(result.report.candidates.some(c=>c.transform==='navigation-v2'));
  assert.deepEqual(Buffer.from(await decodeLibertyCompactAsset(buffer(result.bytes))),raw);
 });
+
+test('dense source identity arrays preserve every retained ID through compact transport and direct routing columns',async()=>{
+ const {packLibertyGraph}=await import('../tools/build-liberty-navigation.mjs'),{readLibertyRoutingSource}=await import('../src/liberty-routing-source.ts'),{routingTableNode,routingTableIndex}=await import('../worker/liberty-routing-tables.mjs');const graph={nodes:Array.from({length:64},(_,i)=>({id:String(i+128),x:i,y:0,z:0,modes:['walk','car']})),edges:[]};for(let i=1;i<64;i++)graph.edges.push({from:graph.nodes[i-1].id,to:graph.nodes[i].id,modes:['walk','car']});const packed=packLibertyGraph(graph);assert.ok(Array.isArray(packed.labels));const raw=Buffer.from(JSON.stringify(packed)),encoded=encodeLibertyCompactAsset(raw,{transform:'navigation-v2'}),loaded=await readLibertyRoutingSource(new Response(encoded));assert.equal(loaded.format,'packed-columns');for(let i=0;i<64;i++){assert.equal(routingTableNode(loaded.tables,i).id,graph.nodes[i].id);assert.equal(routingTableIndex(loaded.tables,graph.nodes[i].id),i);}
+});

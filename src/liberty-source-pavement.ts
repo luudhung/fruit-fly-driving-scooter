@@ -50,9 +50,21 @@ export class LibertySourcePavement{
  create(){
   const n=this.triangles.length*3,b=new ArrayBuffer(20+n*12+n*4),h=new DataView(b);[0x4452434c,1,n,n,n].forEach((v,i)=>h.setUint32(i*4,v,true));const p=new Float32Array(b,20,n*3),index=new Uint32Array(b,20+n*12,n);let at=0;for(const t of this.triangles)for(const v of t){p.set(v,at*3);index[at]=at;at++;}const root=createLibertyRoads(b);root.name='Source-authored code pavement patches';for(const row of this.data.paint||[]){if(!row.triangles.length)continue;const g=new THREE.BufferGeometry(),coords=row.triangles.flat(2);for(let i=1;i<coords.length;i+=3)coords[i]+=.045;g.setAttribute('position',new THREE.Float32BufferAttribute(coords,3));g.computeVertexNormals();const mesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:row.color}));mesh.name='Code restored street lane markings';mesh.userData.libertyNoCollision=true;mesh.material.userData.libertyStreet=true;mesh.material.userData.libertyStreetRole='paint';root.add(mesh);}return root;
  }
- retire(mesh:THREE.Mesh,scale:number){
+ retire(mesh:THREE.Mesh,scale:number,tolerance=.025,edgeTolerance=.002){
   const g=mesh.geometry,p=g.getAttribute('position');if(!p||Array.isArray(mesh.material))return;const count=g.index?.count??p.count,kept:number[]=[],point=new THREE.Vector3(),cache=new Uint8Array(p.count);let removed=0;
-  for(let at=0;at<count;at+=3){const ids=[0,1,2].map(k=>g.index?g.index.getX(at+k):at+k),matches=ids.every(i=>{if(!cache[i]){point.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld).multiplyScalar(1/scale);cache[i]=this.contains(point.x,point.y,point.z)?2:1;}return cache[i]===2;});if(matches)removed++;else kept.push(...ids);}
-  if(!removed)return;const next=new THREE.BufferGeometry();for(const[name,a]of Object.entries(g.attributes))next.setAttribute(name,a);next.setIndex(kept);next.computeBoundingBox();next.computeBoundingSphere();mesh.geometry=next;mesh.userData.libertyRetiredPavementTriangles=removed;if(!kept.length){mesh.visible=false;mesh.userData.libertyNoCollision=true;}
+  for(let at=0;at<count;at+=3){const ids=[0,1,2].map(k=>g.index?g.index.getX(at+k):at+k),matches=ids.every(i=>{if(!cache[i]){point.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld).multiplyScalar(1/scale);cache[i]=this.contains(point.x,point.y,point.z,tolerance,edgeTolerance)?2:1;}return cache[i]===2;});if(matches)removed++;else kept.push(...ids);}
+  if(!removed)return;const next=new THREE.BufferGeometry(),used=[...new Set(kept)];
+  // Removed artwork must release its unused vertex buffers as well as indices.
+  // Copy raw typed components so normalized atlas colours/UVs stay bit-exact.
+  const compact=used.length<p.count*.75&&!Object.keys(g.morphAttributes).length;
+  for(const[name,a]of Object.entries(g.attributes)){
+   if(!compact){next.setAttribute(name,a);continue;}
+   const source=a instanceof THREE.InterleavedBufferAttribute?a.data.array:a.array,stride=a instanceof THREE.InterleavedBufferAttribute?a.data.stride:a.itemSize,offset=a instanceof THREE.InterleavedBufferAttribute?a.offset:0;
+   const values=new (source.constructor as {new(length:number):THREE.TypedArray})(used.length*a.itemSize);
+   for(let i=0;i<used.length;i++)for(let c=0;c<a.itemSize;c++)values[i*a.itemSize+c]=source[used[i]*stride+offset+c];
+   next.setAttribute(name,new THREE.BufferAttribute(values,a.itemSize,a.normalized));
+  }
+  if(compact){const remap=new Map(used.map((id,i)=>[id,i]));next.setIndex(kept.map(i=>remap.get(i)!));}else next.setIndex(kept);
+  next.computeBoundingBox();next.computeBoundingSphere();mesh.geometry=next;mesh.userData.libertyRetiredPavementTriangles=(mesh.userData.libertyRetiredPavementTriangles||0)+removed;if(!kept.length){mesh.visible=false;mesh.userData.libertyNoCollision=true;}
  }
 }

@@ -19,7 +19,7 @@ export async function prepareLibertyBuildPublic(project){
   const validate=url=>{if(typeof url!=='string'||!url.startsWith(release+'/')||!records.has(url.slice(release.length+1)))throw Error('Manifest references an unpublished/old map dependency');};
   // Exporter per-tile navigation/collision diagnostics are not runtime assets.
   // Follow exactly the typed fields consumed by the renderer and publisher.
-  for(const asset of[manifest.pavementPatches,manifest.anchorAccess,manifest.roadRepairs,manifest.buildingUses,manifest.tunnels,manifest.facadeRecipes,manifest.overview,...(manifest.overviewTiles||[]),manifest.roads,manifest.roads?.bvh,manifest.roads?.drivingMask,manifest.greenery,manifest.greenery?.bvh,manifest.markings,manifest.authoredMarkings,manifest.services,manifest.cartography,...(manifest.tiles||[])])if(asset)validate(asset.url);
+  for(const asset of[manifest.codeCrossings,manifest.pavementPatches,manifest.anchorAccess,manifest.roadRepairs,manifest.buildingUses,manifest.tunnels,manifest.facadeRecipes,manifest.overview,...(manifest.overviewTiles||[]),manifest.roads,manifest.roads?.bvh,manifest.roads?.drivingMask,manifest.roads?.dryMask,manifest.greenery,manifest.greenery?.bvh,manifest.markings,manifest.authoredMarkings,manifest.services,manifest.cartography,...(manifest.tiles||[])])if(asset)validate(asset.url);
   for(const tile of [...(manifest.tiles||[]),...(manifest.overviewTiles||[])])for(const texture of tile.textures||[])validate(texture.url);
   if(manifest.navigation)validate(typeof manifest.navigation==='string'?manifest.navigation:manifest.navigation.url);
   for(const key of['entrances','entrancesURL'])if(typeof manifest[key]==='string')validate(manifest[key]);

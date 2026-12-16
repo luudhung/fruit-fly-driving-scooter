@@ -234,7 +234,7 @@ export function contractLibertyCorridors(graph,{maxSpan=40,protectedNodes=new Se
 export function packLibertyGraph(graph,{preserveNodeIds=new Set(graph.nodes.map(n=>n.id))}={}){
  const flags=modes=>modes.reduce((bits,m)=>bits|({walk:1,car:2,scooter:4}[m]||0),0);
  const indices=new Map(graph.nodes.map((n,i)=>[n.id,i])),labels={};for(const n of graph.nodes)if(preserveNodeIds.has(n.id))labels[indices.get(n.id)]=n.id;
- return {version:1,format:'liberty-navigation-packed-v2',coordinateSystem:'y-up',labels,nodes:graph.nodes.map(n=>{const row=[n.x,n.y,n.z],bits=flags(n.modes||['walk','car']);if(bits!==3)row.push(bits);return row;}),edges:graph.edges.map(e=>{if(e.oneWay)throw Error('Offline packed graph requires bidirectional imported surfaces');const via=e.via?(Array.isArray(e.via)?e.via:[e.via]):[],row=[indices.get(e.from),indices.get(e.to),via.flatMap(p=>[p.x,p.y,p.z])];if(e.modes)row.push(flags(e.modes));return row;})};
+ return {version:1,format:'liberty-navigation-packed-v2',coordinateSystem:'y-up',labels:Object.keys(labels).length===graph.nodes.length?graph.nodes.map(n=>n.id):labels,nodes:graph.nodes.map(n=>{const row=[n.x,n.y,n.z],bits=flags(n.modes||['walk','car']);if(bits!==3)row.push(bits);return row;}),edges:graph.edges.map(e=>{if(e.oneWay)throw Error('Offline packed graph requires bidirectional imported surfaces');const via=e.via?(Array.isArray(e.via)?e.via:[e.via]):[],row=[indices.get(e.from),indices.get(e.to),via.flatMap(p=>[p.x,p.y,p.z])];if(e.modes)row.push(flags(e.modes));return row;})};
 }
 
 /** Entrances are inferred facade access points ON actual walkable polygons,

@@ -1,0 +1,1226 @@
+{
+  "status": "compiled-source-station-access",
+  "productionTouched": false,
+  "scope": "0.48 m full-width non-driving source floor plus continuous original source triangle body corridor for station street anchors. Source graph interior edges unchanged.",
+  "layoutSignature": "07d13d27ec4b11db",
+  "stations": 20,
+  "verifiedStations": 19,
+  "legs": 77,
+  "approvedLegs": 61,
+  "checks": [
+    {
+      "stationId": "port-tudor",
+      "nodeId": "24127",
+      "distance": 9.323993135990671,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "-1_7",
+          "-2_7",
+          "-1_7",
+          "-2_7"
+        ],
+        "rays": 18,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "port-tudor",
+      "nodeId": "24128",
+      "distance": 14.640091051629362,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "-1_7",
+          "-2_7",
+          "-1_7",
+          "-2_7"
+        ],
+        "rays": 18,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "westdyke",
+      "nodeId": "2166",
+      "distance": 2.6669310077314017,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "-1_2",
+          "-1_2"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "westdyke",
+      "nodeId": "2191",
+      "distance": 2.8998332710691668,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "-1_2",
+          "-1_2"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "westdyke",
+      "nodeId": "2190",
+      "distance": 11.92725358160873,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "westdyke",
+      "nodeId": "2396",
+      "distance": 12.370631390515346,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "-1_2",
+          "-1_2"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney-mid",
+      "nodeId": "6796",
+      "distance": 2.105985992355785,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "-1_4",
+          "-1_4"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney-mid",
+      "nodeId": "6713",
+      "distance": 3.131153940642567,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "alderney-mid",
+      "nodeId": "6820",
+      "distance": 3.8577580276628307,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "-1_4",
+          "-1_4"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney-mid",
+      "nodeId": "6702",
+      "distance": 8.71681249081346,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "prison",
+      "nodeId": "47085",
+      "distance": 0.5314644366716619,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_7",
+          "0_7"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "prison",
+      "nodeId": "47086",
+      "distance": 1.5817769995374447,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_7",
+          "0_7"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "prison",
+      "nodeId": "47083",
+      "distance": 3.663226520258328,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_7",
+          "0_7"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "prison",
+      "nodeId": "47084",
+      "distance": 3.901896953649172,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_7",
+          "0_7"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney-n",
+      "nodeId": "35365",
+      "distance": 4.093225932061935,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_0",
+          "0_0"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney-n",
+      "nodeId": "35366",
+      "distance": 4.6768344772390975,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_0",
+          "0_0"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney-n",
+      "nodeId": "35158",
+      "distance": 5.460662563265659,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "alderney-n",
+      "nodeId": "35157",
+      "distance": 5.572849501652789,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_0",
+          "0_0"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney-s",
+      "nodeId": "46635",
+      "distance": 1.502753805518345,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_6",
+          "0_6"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney-s",
+      "nodeId": "46644",
+      "distance": 8.934567700790003,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_6",
+          "0_6"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney-s",
+      "nodeId": "46638",
+      "distance": 9.412792199979824,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_6",
+          "0_6"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney-s",
+      "nodeId": "46506",
+      "distance": 10.529885944301592,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "alderney",
+      "nodeId": "43149",
+      "distance": 4.128855929392458,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_3",
+          "0_3"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney",
+      "nodeId": "41747",
+      "distance": 5.743328305182816,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_3",
+          "0_3"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney",
+      "nodeId": "43150",
+      "distance": 6.452310207730735,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_3",
+          "0_3"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "alderney",
+      "nodeId": "43151",
+      "distance": 7.221395003678822,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "0_3",
+          "0_3"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "park-n",
+      "nodeId": "110882",
+      "distance": 1.2934721045087156,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "3_2",
+          "3_2"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "park-n",
+      "nodeId": "110870",
+      "distance": 2.7095687972521123,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "3_2",
+          "3_2"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "park-n",
+      "nodeId": "110872",
+      "distance": 3.149679929767826,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "3_2",
+          "3_2"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "park-n",
+      "nodeId": "110873",
+      "distance": 3.5167634085264696,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "3_2",
+          "3_2"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "park-s",
+      "nodeId": "114364",
+      "distance": 2.9024367893750527,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "3_4",
+          "3_4"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "park-s",
+      "nodeId": "114366",
+      "distance": 3.004560264897982,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "3_4",
+          "3_4"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "park-s",
+      "nodeId": "114439",
+      "distance": 3.659716901787709,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "park-s",
+      "nodeId": "114438",
+      "distance": 7.093227351467969,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "north",
+      "nodeId": "126914",
+      "distance": 1.1810402194675769,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_1",
+          "4_1"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "north",
+      "nodeId": "126917",
+      "distance": 5.351275081697787,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_1",
+          "4_1"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "north",
+      "nodeId": "126933",
+      "distance": 6.196497720486993,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_1",
+          "4_1"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "north",
+      "nodeId": "126906",
+      "distance": 6.348079552116594,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_1",
+          "4_1"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "midtown",
+      "nodeId": "139173",
+      "distance": 0.5809615275055249,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_5",
+          "4_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "midtown",
+      "nodeId": "139175",
+      "distance": 2.427186537354559,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_5",
+          "4_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "midtown",
+      "nodeId": "139174",
+      "distance": 4.539632076115447,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_5",
+          "4_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "midtown",
+      "nodeId": "139754",
+      "distance": 5.1622828670584076,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "civic",
+      "nodeId": "143318",
+      "distance": 2.9255406262270576,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "civic",
+      "nodeId": "143329",
+      "distance": 3.36499327443532,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_7",
+          "4_7"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "civic",
+      "nodeId": "143331",
+      "distance": 6.068867894055484,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_7",
+          "4_7"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "civic",
+      "nodeId": "143332",
+      "distance": 7.011377820713309,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_7",
+          "4_7"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "south",
+      "nodeId": "144969",
+      "distance": 1.7078663655421198,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_8",
+          "4_8"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "south",
+      "nodeId": "145020",
+      "distance": 3.1545508611375763,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_8",
+          "4_8"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "south",
+      "nodeId": "145019",
+      "distance": 3.315093569071971,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_8",
+          "4_8"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "south",
+      "nodeId": "145018",
+      "distance": 3.4240013861692,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_8",
+          "4_8"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "star",
+      "nodeId": "136896",
+      "distance": 0.9838785494156314,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_4",
+          "4_4"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "star",
+      "nodeId": "e10v",
+      "distance": 1.9803353251406597,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_4",
+          "4_4"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "star",
+      "nodeId": "136882",
+      "distance": 3.6481284242746366,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_4",
+          "4_4"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "star",
+      "nodeId": "137205",
+      "distance": 3.9416348131201273,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "4_4",
+          "4_4"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "broker",
+      "nodeId": "189521",
+      "distance": 1.3267975892917323,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "8_5",
+          "8_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "broker",
+      "nodeId": "189522",
+      "distance": 1.5508642583359153,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "8_5",
+          "8_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "broker",
+      "nodeId": "189520",
+      "distance": 2.9356964421054093,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "8_5",
+          "8_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "broker",
+      "nodeId": "189381",
+      "distance": 4.409220266859932,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "8_5",
+          "8_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "bohan",
+      "nodeId": "198395",
+      "distance": 1.5179182859647637,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "9_-1",
+          "9_-1"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "bohan",
+      "nodeId": "198220",
+      "distance": 3.8068267588401397,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "9_-1",
+          "9_-1"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "bohan",
+      "nodeId": "e9o",
+      "distance": 4.440117384104871,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "9_-1",
+          "9_-1"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "bohan",
+      "nodeId": "198249",
+      "distance": 6.105352743311199,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "9_-1",
+          "9_-1"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "port",
+      "nodeId": "66880",
+      "distance": 1.7864646393873298,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "10_8",
+          "10_8"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "port",
+      "nodeId": "67135",
+      "distance": 2.2596368036579864,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "10_8",
+          "10_8"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "port",
+      "nodeId": "66876",
+      "distance": 6.457972787658683,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "port",
+      "nodeId": "67130",
+      "distance": 8.555987698841317,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "10_8",
+          "10_8"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "dukes",
+      "nodeId": "58857",
+      "distance": 6.452848517801514,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "10_5",
+          "10_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "dukes",
+      "nodeId": "60366",
+      "distance": 11.807997863387,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": false,
+        "tiles": [
+          "10_5"
+        ],
+        "rays": 0,
+        "bodyVolumeChecked": true,
+        "obstacle": {
+          "tile": "10_5",
+          "kind": "source-triangle-intersects-body-volume"
+        }
+      },
+      "allowed": false
+    },
+    {
+      "stationId": "dukes",
+      "nodeId": "60217",
+      "distance": 13.97445690634046,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "dukes",
+      "nodeId": "60364",
+      "distance": 14.018956970647485,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": false,
+        "tiles": [
+          "10_5"
+        ],
+        "rays": 0,
+        "bodyVolumeChecked": true,
+        "obstacle": {
+          "tile": "10_5",
+          "kind": "source-triangle-intersects-body-volume"
+        }
+      },
+      "allowed": false
+    },
+    {
+      "stationId": "stadium",
+      "nodeId": "68766",
+      "distance": 0.11787856455974534,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "11_3",
+          "11_3"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "stadium",
+      "nodeId": "68776",
+      "distance": 3.861092046522026,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "11_3",
+          "11_3"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "stadium",
+      "nodeId": "68777",
+      "distance": 4.186788904103669,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "11_3",
+          "11_3"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "stadium",
+      "nodeId": "68775",
+      "distance": 4.325264469108986,
+      "supported": true,
+      "sourceFloorBodyClear": true,
+      "body": {
+        "clear": true,
+        "tiles": [
+          "11_3",
+          "11_3"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "allowed": true
+    },
+    {
+      "stationId": "airport",
+      "nodeId": "86932",
+      "distance": 2.6095777436207475,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "airport",
+      "nodeId": "86922",
+      "distance": 16.64772744250685,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    },
+    {
+      "stationId": "airport",
+      "nodeId": "86928",
+      "distance": 21.530134254110028,
+      "supported": false,
+      "sourceFloorBodyClear": false,
+      "body": null,
+      "allowed": false
+    }
+  ],
+  "oracle": {
+    "loadedTiles": 20,
+    "queries": 63,
+    "rays": 567,
+    "volumeTests": 102,
+    "peakCachedTiles": 4
+  }
+}

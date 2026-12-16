@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse, collections, functools, hashlib, importlib.util, io, json, math, os, re, struct, subprocess, sys, time, shutil
 from pathlib import Path
 import numpy as np
+from importlib.machinery import SourceFileLoader
+_bridge_cable_policy=SourceFileLoader("liberty_bridge_cable_policy",str(Path(__file__).with_name("liberty-bridge-cable-policy.py"))).load_module()
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'work/liberty-python'))
 try:import fast_simplification
@@ -175,6 +177,8 @@ class Exporter:
   placed=self.objects_by_name.get(obj['name']+'.001')
   if placed is not None and np.allclose(obj['matrix'],np.eye(4),atol=1e-5) and not np.allclose(placed['matrix'],np.eye(4),atol=1e-5):return 'unplaced-library-prototypes'
   extent=np.array(obj['sourceMax'])-np.array(obj['sourceMin']);span=float(max(extent));height=float(extent[2])
+  # Suspension/structural cables are not disposable utility wires.
+  if _bridge_cable_policy.is_bridge_cable_object(obj["name"]):return None
   # Road surfaces, entrances, major structure and vegetation always survive.
   if re.search(r'(?:road|asphalt|tarmac|highway|freeway|ground|terrain|pave|sidewalk|step|stair|door|entry|entrance|facade|bridge|tree|vegetation|bush|hedge)',name):return None
   if re.search(r'(?:wire|cable|graffiti|graff|decal|trash|rubbish|garbage|litter|dumpster|binbag)',name):return 'wires-decals-trash'
