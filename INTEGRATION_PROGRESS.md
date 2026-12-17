@@ -666,3 +666,26 @@ explicit --git-dir/--work-tree flags, with an independent index and branch
 codex/liberty-house-frontages. The disconnected SSD Git metadata and .git link
 remain untouched. This removes the SSD dependency for this reviewed hotfix's
 commit/deploy; future raw scene classification still needs the original SSD.
+
+### 17 December: house-frontage production rollout completed
+
+Commit `f0a7d786c28edbe7bab8ba540718a76b4e057ec6`, release `2fa50faabf75a3d0`,
+is live at the existing Vercel game URL. The production job reports success and
+read-only checks confirm exact HTML/manifest/inventory,689 successful asset HEADs,
+critical content SHA hashes and obsolete map/page404s. Six transient network
+requests needed bounded retries. Public Mac WebKit tablet emulation passes the
+actual bridge crossing with16 synthetic save acknowledgments, no JS errors or
+warnings, night lighting and large-map UI. All city APIs were intercepted; the
+real private world/lease was not read/claimed/reset. Evidence is under
+`validation/liberty-integration/house-frontages/rollout/`.
+
+The canonical native lifecycle/15x clock and2000 session tourists remain staged,
+not enabled publicly. Physical iPad performance remains unmeasured. The source
+registry still has75 visitable housing frontages without verified walking access;
+some aliases represent infrastructure/trim and need proper raw source review.
+Do not call the complete living-source-city task finished. Continue source
+classification/valid entrances, then coordinated lifecycle/host handover while
+preserving actual brains/contracts/journals. Original SSD is still absent, so
+future raw scene work requires reconnecting it. The isolated Git metadata branch
+holds this deploy and a receipt; the disconnected original worktree Git/index
+were not modified. Review/fetch and reconcile it safely when the SSD returns.

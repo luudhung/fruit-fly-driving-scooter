@@ -1,6 +1,6 @@
 # Source home frontage and daily-site connections
 
-Local candidate2fa50faabf75a3d0, not yet deployed. The preceding retained-3D/code-street release
+Production commitf0a7d786c28edbe7bab8ba540718a76b4e057ec6 / release2fa50faabf75a3d0, verified17December15:01UTC. The preceding retained-3D/code-street release
 91770296 / bccddf56ac2ab8e4 is public; its 689 assets and actual WebKit game were
 verified separately under complete-code-streets/rollout/.
 
@@ -49,3 +49,11 @@ The corrected staged native catalogue yields235 viable homes /240 walk-valid
 housing groups /21,355 estimated beds;1050 fresh synthetic resident handover and
 a ten-person24h metro/facility day preserve identities and finite money. These
 staged native results are not production global lifecycle activation.
+
+Production receipt: all689 asset HEADs pass with bounded transport retries;
+HTML/manifest/inventory and critical content hashes match the exact local build.
+Old map URLs and reference pages return404. Public Mac WebKit tablet emulation
+passes with16 synthetic checkpoint acknowledgments, no JS errors/warnings,
+night/large-map UI and an actual bridge crossing. All city APIs are intercepted;
+the private production city is not read/claimed/reset. Physical iPad performance,
+full canonical native lifecycle and2000 session guests are not established.
