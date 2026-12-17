@@ -605,3 +605,64 @@ are still not enabled publicly. No backend/private world change is included.
 This candidate is **not yet recorded as public**; the next production receipt
 must establish the deployed commit, exact assets, excluded old URLs and public
 full-game smoke test before its status is called deployed.
+
+### 17 December: production receipt and next house-frontage candidate
+
+Commit `91770296c42d4aa1baa5c7e00ea86ee2e4852b52` and release
+`bccddf56ac2ab8e4` are confirmed public at the existing game URL. All 689 asset
+HEADs and critical content hashes match the built output; obsolete map/pages
+return 404. Public Mac WebKit tablet emulation passes the real northern bridge
+crossing with no fall, 22 synthetic checkpoint acknowledgments and no JS errors.
+All private city APIs were intercepted. This cold network sample took 76.9 s to
+full readiness and 28.3 s to preview; frame samples were 31.2 FPS / p95 90 ms.
+These do not establish an iPad or old-map performance improvement. Full-map
+rendering remains complete coarse coverage with detailed nearby original models.
+
+Independent household audit found 315 visitable housing groups but only 236
+verified walk frontages. Anonymous uses are simulation assignments, not GTA facts;
+some infrastructure was misclassified and still needs a proper source review.
+The native prototype rejects inaccessible sites: 231 viable homes, 1,050 synthetic
+people migrated with whole brains/contracts unchanged, ten real source walks
+across all five districts. A ten-person 24h sample at the approved15x clock used
+metro, actual work/home arrivals and finite money (14 boardings,8 transfers), but
+global native lifecycle/car-curb coverage and production activation remain open.
+No server/private population activation was made.
+
+Four previously blocked inferred housing frontages now have separately repeated
+0.48m floor/body corridor proof and existing-node access. Source building/household
+IDs, footprints, all other entrance coordinates and graph remain unchanged. The
+superseded bad points remain explicitly blocked. Another reviewed Bohan frontage
+is still blocked. The source door policy is annotated on the entrance catalogue
+so generic daily sites do not choose a known blocked door. Existing home IDs and
+explicit named venues are retained. Explicit LC housing IDs also anchor daily
+shopping/work selection at that actual home rather than a second hashed home.
+Eight real source routes to food/shopping with presentation arrival pass;10
+focused tests and typecheck pass. Skyline compaction preserves decoded bytes
+exactly (6,819,432 to3,536,814 stored bytes), and does not claim GPU geometry savings.
+
+The next house-frontage candidate is local-only until its final build/browser QA
+and deployment receipt. SSD OUTSIDE is currently absent (17Dec21:30 local), so
+Git/worktree metadata and original .blend cannot be accessed; the user has been
+asked to reconnect it. Do not reinitialize Git or overwrite the published city.
+
+The17Dec house-frontage candidate is `2fa50faabf75a3d0`,689 dependencies,
+219,523,930 bytes. The corrected eight source food/shopping routes, ten focused
+checks, typecheck, build and built Mac WebKit game pass (seven synthetic saves,
+actual bridge drive, no JS errors). The staged native source fixture has235
+viable homes and240 walk-valid housing groups, retaining1050 synthetic whole
+brains/identities; the ten-person24h metro/facility sample preserves finite money.
+These are not a production population/native lifecycle activation.
+
+To finish the already-authorized deploy with the SSD absent, a separate shallow
+bare Git metadata copy is being fetched from GitHub into
+`/Users/hansdrexluu/.cache/codex-recovery/liberty-house-2026-12-17.git`. The existing
+worktree .git pointer and disconnected SSD repository are not overwritten or
+reinitialized. Only reviewed task files will be staged against the verified917
+base; the original .blend is still needed for future source-geometry extraction.
+
+The isolated Git metadata copy fetched successfully (filtered,180KiB) and confirms
+GitHub main is exactly91770296. It uses the existing source working tree via
+explicit --git-dir/--work-tree flags, with an independent index and branch
+codex/liberty-house-frontages. The disconnected SSD Git metadata and .git link
+remain untouched. This removes the SSD dependency for this reviewed hotfix's
+commit/deploy; future raw scene classification still needs the original SSD.

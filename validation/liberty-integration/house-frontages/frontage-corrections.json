@@ -1,0 +1,71 @@
+{
+  "status": "prepared-awaiting-independent-access-audit",
+  "reviewSha256": "d058a6779e41a366144b4927eee8622272a7b1eb4d6d21f66d488cc1b1e27d59",
+  "previousEntrancesSha256": "71395c0920ba9420a3ecb536faed562c6efa6f6c1f0ba2d9ec5ff66440ff78e3",
+  "buildingIdsPreserved": true,
+  "sourceBuildingsMoved": 0,
+  "graphChanged": false,
+  "canonicalWorldTouched": false,
+  "changes": [
+    {
+      "id": "nj01_appart03y.model.001",
+      "oldPoint": {
+        "x": 143.509,
+        "y": 22.165,
+        "z": 454.924
+      },
+      "newPoint": {
+        "x": 143.759,
+        "y": 22.1593573441351,
+        "z": 454.424
+      },
+      "nodeId": "36946",
+      "delta": 0.5590454718224714
+    },
+    {
+      "id": "05_backs_01_mh5.model.001",
+      "oldPoint": {
+        "x": 1075.172,
+        "y": 19.076,
+        "z": 260.955
+      },
+      "newPoint": {
+        "x": 1073.172,
+        "y": 19.10960578918457,
+        "z": 261.23400000000004
+      },
+      "nodeId": "125219",
+      "delta": 2.0196460950044557
+    },
+    {
+      "id": "bkn_bs1_bldgs2.model.001",
+      "oldPoint": {
+        "x": 2623.155,
+        "y": 35.86,
+        "z": 1511.922
+      },
+      "newPoint": {
+        "x": 2623.477,
+        "y": 35.85895334593037,
+        "z": 1512.422
+      },
+      "nodeId": "60825",
+      "delta": 0.5947142973601052
+    },
+    {
+      "id": "am_ho4_lawbk.model.001",
+      "oldPoint": {
+        "x": 3059.001,
+        "y": 27.93,
+        "z": 1234.943
+      },
+      "newPoint": {
+        "x": 3058.751,
+        "y": 28.075020645870023,
+        "z": 1235.943
+      },
+      "nodeId": "72109",
+      "delta": 1.0409279455027416
+    }
+  ]
+}

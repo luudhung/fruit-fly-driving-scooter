@@ -1,0 +1,96 @@
+{
+  "status": "passed-eight-source-home-daily-routes",
+  "scope": "Four corrected inferred frontages to food and shopping on the actual verified source graph, with real presentation arrival. Endpoint clearance audited independently; does not certify every interior graph edge/body or authoritative lifecycle.",
+  "privateWorldTouched": false,
+  "navigationSha256": "011b83d8c5ec560f3db11e520300dcf8da30c3bb2e7755db2ddae88dbd7f3e96",
+  "journeys": [
+    {
+      "homeId": "nj01_appart03y.model.001",
+      "purpose": "restaurant",
+      "destinationId": "nj01oldstore1c.model.001",
+      "waypoints": 131,
+      "lengthNativeMetres": 354.2372681503377,
+      "pathSha256": "a7e6ba97c0a44defebaa1849f1e48739db84e09768a08c822215e2eea0c32f71",
+      "identityAndMoneyUnchanged": true,
+      "oldPointRejected": true,
+      "sourceArrival": true
+    },
+    {
+      "homeId": "nj01_appart03y.model.001",
+      "purpose": "corner-shop",
+      "destinationId": "nj01_39_gutter.model.001",
+      "waypoints": 184,
+      "lengthNativeMetres": 418.1451371475545,
+      "pathSha256": "fe84ac75fea1a8a4ffd553bd8a6938ae9ab440e00694d134f251b88579a80e05",
+      "identityAndMoneyUnchanged": true,
+      "oldPointRejected": true,
+      "sourceArrival": true
+    },
+    {
+      "homeId": "05_backs_01_mh5.model.001",
+      "purpose": "restaurant",
+      "destinationId": "10_nitewins2_mh5.model.001",
+      "waypoints": 251,
+      "lengthNativeMetres": 608.431545245225,
+      "pathSha256": "709ba5b7a9e892b5eef373dd8524f8ada24404550c6d3d101761ad9b79075157",
+      "identityAndMoneyUnchanged": true,
+      "oldPointRejected": true,
+      "sourceArrival": true
+    },
+    {
+      "homeId": "05_backs_01_mh5.model.001",
+      "purpose": "corner-shop",
+      "destinationId": "26_05_dtl1_mh5.model.001",
+      "waypoints": 200,
+      "lengthNativeMetres": 493.95790067308036,
+      "pathSha256": "eabaa8329c3d2979fa20d50fafe613088bced63802d7ae51655acb852affd32d",
+      "identityAndMoneyUnchanged": true,
+      "oldPointRejected": true,
+      "sourceArrival": true
+    },
+    {
+      "homeId": "bkn_bs1_bldgs2.model.001",
+      "purpose": "restaurant",
+      "destinationId": "qw2_cjblk1_b2.model.001",
+      "waypoints": 247,
+      "lengthNativeMetres": 782.1197587401587,
+      "pathSha256": "5cdb2afbb615a3ba85dc456a01510242bfbfb5b18952890e82aebac7d7aefc08",
+      "identityAndMoneyUnchanged": true,
+      "oldPointRejected": true,
+      "sourceArrival": true
+    },
+    {
+      "homeId": "bkn_bs1_bldgs2.model.001",
+      "purpose": "corner-shop",
+      "destinationId": "bkn2_jima.model.001",
+      "waypoints": 27,
+      "lengthNativeMetres": 81.38849600215327,
+      "pathSha256": "9608dc87e126583691152996d9a0de4fcd6251c479e21969fc35f7a7fa9dccdc",
+      "identityAndMoneyUnchanged": true,
+      "oldPointRejected": true,
+      "sourceArrival": true
+    },
+    {
+      "homeId": "am_ho4_lawbk.model.001",
+      "purpose": "restaurant",
+      "destinationId": "am_qm_drips_gl.model.001",
+      "waypoints": 99,
+      "lengthNativeMetres": 309.4530641759954,
+      "pathSha256": "465967d6fb0eb5aa08f6d98ffc8d5c9d4a47e28cbb6019b9d5679c8d9284e908",
+      "identityAndMoneyUnchanged": true,
+      "oldPointRejected": true,
+      "sourceArrival": true
+    },
+    {
+      "homeId": "am_ho4_lawbk.model.001",
+      "purpose": "corner-shop",
+      "destinationId": "am_qm_drips_gl.model.001",
+      "waypoints": 99,
+      "lengthNativeMetres": 309.4530641759954,
+      "pathSha256": "465967d6fb0eb5aa08f6d98ffc8d5c9d4a47e28cbb6019b9d5679c8d9284e908",
+      "identityAndMoneyUnchanged": true,
+      "oldPointRejected": true,
+      "sourceArrival": true
+    }
+  ]
+}

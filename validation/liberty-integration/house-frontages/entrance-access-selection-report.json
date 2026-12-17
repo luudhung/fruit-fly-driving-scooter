@@ -1,0 +1,9 @@
+{
+  "scope": "Endpoint decision only; not full interior path/width/turn certification. Generic workplaces/food/shops exclude known blocked source doors. House addresses and explicit named-site identities remain intact.",
+  "policySha256": "52f74bf802d2382ec382bb5cf91e4fbfafd88b756827ae6dba38557753157285",
+  "proofSha256": "756907c08cedca8285a264c829d347164945b5aea476d7965107959f97012268",
+  "entries": 1508,
+  "verified": 792,
+  "blocked": 716,
+  "unknown": 0
+}

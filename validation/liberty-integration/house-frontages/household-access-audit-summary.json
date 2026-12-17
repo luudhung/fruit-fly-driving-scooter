@@ -1,0 +1,357 @@
+{
+  "status": "completed-source-only",
+  "scope": "Current published local source registry/entrances/final verified endpoint policy/nav components; independent of live residents and private save. Simulation-purpose assignments are not GTA canon. Component access does not certify complete path body clearance.",
+  "manifestSha256": "d6aa72ffb9f5f7d3319897800cab41cfac3fcd59a58b84eb031198eda269a21c",
+  "navigationSha256": "011b83d8c5ec560f3db11e520300dcf8da30c3bb2e7755db2ddae88dbd7f3e96",
+  "policyNavigationMatches": true,
+  "buildingUsesSha256": "48cee2967fb927e115619cd6017dbdda452d4d7c9f935d7755ef31654d9f72ad",
+  "proofSource": {
+    "path": "work/rollout/street-final-entrances.json",
+    "sha256": "acb035b194f958a1bdead4c4a034d3fa88451fa5bfe7cdbc0a2c153e55472678",
+    "recordedPolicyProofSha256": "89d21617c9efc8ba4e218b94678fa2f3b39524b7d3806aa0d9a9bdccd13779a2",
+    "scope": "Failure reasons are contextual original source proof; current eligibility comes only from final policy+navigation anchors."
+  },
+  "entrances": 1508,
+  "buildings": 1719,
+  "purposeCounts": {
+    "housing": {
+      "total": 856,
+      "registryVisitable": 315,
+      "verifiedWalk": 402,
+      "verifiedCar": 428,
+      "verifiedBoth": 267,
+      "visitableVerifiedWalk": 236,
+      "visitableVerifiedCar": 218,
+      "visitableVerifiedBoth": 170,
+      "staleReady": 79,
+      "blockedCapacity": 6841
+    },
+    "service": {
+      "total": 5,
+      "registryVisitable": 5,
+      "verifiedWalk": 2,
+      "verifiedCar": 4,
+      "verifiedBoth": 2,
+      "visitableVerifiedWalk": 2,
+      "visitableVerifiedCar": 4,
+      "visitableVerifiedBoth": 2,
+      "staleReady": 3,
+      "blockedCapacity": 1009
+    },
+    "government": {
+      "total": 14,
+      "registryVisitable": 13,
+      "verifiedWalk": 13,
+      "verifiedCar": 9,
+      "verifiedBoth": 8,
+      "visitableVerifiedWalk": 12,
+      "visitableVerifiedCar": 9,
+      "visitableVerifiedBoth": 8,
+      "staleReady": 1,
+      "blockedCapacity": 28
+    },
+    "food": {
+      "total": 178,
+      "registryVisitable": 84,
+      "verifiedWalk": 83,
+      "verifiedCar": 103,
+      "verifiedBoth": 64,
+      "visitableVerifiedWalk": 63,
+      "visitableVerifiedCar": 66,
+      "visitableVerifiedBoth": 50,
+      "staleReady": 21,
+      "blockedCapacity": 1475
+    },
+    "leisure": {
+      "total": 117,
+      "registryVisitable": 52,
+      "verifiedWalk": 57,
+      "verifiedCar": 57,
+      "verifiedBoth": 40,
+      "visitableVerifiedWalk": 40,
+      "visitableVerifiedCar": 36,
+      "visitableVerifiedBoth": 31,
+      "staleReady": 12,
+      "blockedCapacity": 1331
+    },
+    "work": {
+      "total": 262,
+      "registryVisitable": 107,
+      "verifiedWalk": 112,
+      "verifiedCar": 147,
+      "verifiedBoth": 84,
+      "visitableVerifiedWalk": 79,
+      "visitableVerifiedCar": 82,
+      "visitableVerifiedBoth": 63,
+      "staleReady": 28,
+      "blockedCapacity": 2244
+    },
+    "industrial": {
+      "total": 9,
+      "registryVisitable": 6,
+      "verifiedWalk": 6,
+      "verifiedCar": 6,
+      "verifiedBoth": 5,
+      "visitableVerifiedWalk": 5,
+      "visitableVerifiedCar": 5,
+      "visitableVerifiedBoth": 5,
+      "staleReady": 1,
+      "blockedCapacity": 237
+    },
+    "shopping": {
+      "total": 211,
+      "registryVisitable": 106,
+      "verifiedWalk": 109,
+      "verifiedCar": 129,
+      "verifiedBoth": 87,
+      "visitableVerifiedWalk": 82,
+      "visitableVerifiedCar": 85,
+      "visitableVerifiedBoth": 68,
+      "staleReady": 24,
+      "blockedCapacity": 2332
+    },
+    "hotel": {
+      "total": 10,
+      "registryVisitable": 8,
+      "verifiedWalk": 8,
+      "verifiedCar": 8,
+      "verifiedBoth": 8,
+      "visitableVerifiedWalk": 8,
+      "visitableVerifiedCar": 8,
+      "visitableVerifiedBoth": 8,
+      "staleReady": 0,
+      "blockedCapacity": 0
+    },
+    "education": {
+      "total": 11,
+      "registryVisitable": 11,
+      "verifiedWalk": 6,
+      "verifiedCar": 6,
+      "verifiedBoth": 4,
+      "visitableVerifiedWalk": 6,
+      "visitableVerifiedCar": 6,
+      "visitableVerifiedBoth": 4,
+      "staleReady": 5,
+      "blockedCapacity": 884
+    },
+    "scenery": {
+      "total": 80,
+      "registryVisitable": 0,
+      "verifiedWalk": 20,
+      "verifiedCar": 34,
+      "verifiedBoth": 13,
+      "visitableVerifiedWalk": 0,
+      "visitableVerifiedCar": 0,
+      "visitableVerifiedBoth": 0,
+      "staleReady": 0,
+      "blockedCapacity": 0
+    },
+    "health": {
+      "total": 9,
+      "registryVisitable": 9,
+      "verifiedWalk": 5,
+      "verifiedCar": 7,
+      "verifiedBoth": 4,
+      "visitableVerifiedWalk": 5,
+      "visitableVerifiedCar": 7,
+      "visitableVerifiedBoth": 4,
+      "staleReady": 4,
+      "blockedCapacity": 1149
+    },
+    "transport": {
+      "total": 3,
+      "registryVisitable": 3,
+      "verifiedWalk": 2,
+      "verifiedCar": 2,
+      "verifiedBoth": 2,
+      "visitableVerifiedWalk": 2,
+      "visitableVerifiedCar": 2,
+      "visitableVerifiedBoth": 2,
+      "staleReady": 1,
+      "blockedCapacity": 170
+    },
+    "park": {
+      "total": 1,
+      "registryVisitable": 1,
+      "verifiedWalk": 1,
+      "verifiedCar": 1,
+      "verifiedBoth": 1,
+      "visitableVerifiedWalk": 1,
+      "visitableVerifiedCar": 1,
+      "visitableVerifiedBoth": 1,
+      "staleReady": 0,
+      "blockedCapacity": 0
+    }
+  },
+  "homes": {
+    "total": 315,
+    "verifiedWalk": 236,
+    "verifiedWalkAndDailyFoodShopping": 231,
+    "missingDailyPurpose": {
+      "food": 5,
+      "shopping": 5,
+      "work": 5,
+      "education": 8,
+      "health": 160,
+      "leisure": 1
+    }
+  },
+  "syntheticHashedHomes": {
+    "scope": "Fresh 1050 distinct invented home IDs using actual current BuildingDirectory; not a replay of existing game actors or 510 journey count.",
+    "total": 1050,
+    "blocked": 243,
+    "walkAndCar": 562,
+    "examples": [
+      {
+        "id": "AUDIT-2",
+        "home": "bkn2_bshnu3.model.001",
+        "homeVerified": 0,
+        "homeCarVerified": 0
+      },
+      {
+        "id": "AUDIT-14",
+        "home": "percyblk11b_mh8.model.001",
+        "homeVerified": 0,
+        "homeCarVerified": 0
+      },
+      {
+        "id": "AUDIT-15",
+        "home": "22_back_01_mh12.model.001",
+        "homeVerified": 0,
+        "homeCarVerified": 2
+      },
+      {
+        "id": "AUDIT-18",
+        "home": "nj01rundown.model.002",
+        "homeVerified": 0,
+        "homeCarVerified": 1
+      },
+      {
+        "id": "AUDIT-22",
+        "home": "nj03ac2013.model.001",
+        "homeVerified": 0,
+        "homeCarVerified": 4
+      },
+      {
+        "id": "AUDIT-26",
+        "home": "qm_dblgrge_ix.model.003",
+        "homeVerified": 0,
+        "homeCarVerified": 4
+      },
+      {
+        "id": "AUDIT-46",
+        "home": "aprts_02d2__lmap.model.001",
+        "homeVerified": 0,
+        "homeCarVerified": 3
+      },
+      {
+        "id": "AUDIT-54",
+        "home": "bbrd03_mh8.model.001",
+        "homeVerified": 0,
+        "homeCarVerified": 0
+      },
+      {
+        "id": "AUDIT-58",
+        "home": "percyblk11b_mh8.model.001",
+        "homeVerified": 0,
+        "homeCarVerified": 0
+      },
+      {
+        "id": "AUDIT-59",
+        "home": "22_back_01_mh12.model.001",
+        "homeVerified": 0,
+        "homeCarVerified": 2
+      },
+      {
+        "id": "AUDIT-65",
+        "home": "prjects01_aprt2_imx5.model.014",
+        "homeVerified": 0,
+        "homeCarVerified": 4
+      },
+      {
+        "id": "AUDIT-71",
+        "home": "qm_tmentc_ix.model.003",
+        "homeVerified": 0,
+        "homeCarVerified": 0
+      },
+      {
+        "id": "AUDIT-75",
+        "home": "nj2_cd27_00glu.model.001",
+        "homeVerified": 0,
+        "homeCarVerified": 2
+      },
+      {
+        "id": "AUDIT-80",
+        "home": "prjects01_aprt1_imx5.model.004",
+        "homeVerified": 0,
+        "homeCarVerified": 1
+      },
+      {
+        "id": "AUDIT-85",
+        "home": "nj01retail_6x14.model.001",
+        "homeVerified": 0,
+        "homeCarVerified": 1
+      }
+    ]
+  },
+  "stagedNative": {
+    "source": "/Users/hansdrexluu/.codex/worktrees/liberty-complete/fruit-fly-driving-scooter/validation/liberty-integration/source-catalog/locations.json",
+    "sha256": "ac6e7cad91cbe801817ab6cfdba46b7668ec7775ca3e23447e6ff0f6f4de80f2",
+    "locations": 720,
+    "verified": 541,
+    "byPurpose": {
+      "housing": {
+        "total": 315,
+        "verified": 236
+      },
+      "service": {
+        "total": 5,
+        "verified": 2
+      },
+      "government": {
+        "total": 13,
+        "verified": 12
+      },
+      "food": {
+        "total": 84,
+        "verified": 63
+      },
+      "leisure": {
+        "total": 52,
+        "verified": 40
+      },
+      "work": {
+        "total": 107,
+        "verified": 79
+      },
+      "industrial": {
+        "total": 6,
+        "verified": 5
+      },
+      "shopping": {
+        "total": 106,
+        "verified": 82
+      },
+      "hotel": {
+        "total": 8,
+        "verified": 8
+      },
+      "education": {
+        "total": 11,
+        "verified": 6
+      },
+      "health": {
+        "total": 9,
+        "verified": 5
+      },
+      "transport": {
+        "total": 3,
+        "verified": 2
+      },
+      "park": {
+        "total": 1,
+        "verified": 1
+      }
+    }
+  }
+}

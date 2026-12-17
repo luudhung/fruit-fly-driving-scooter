@@ -1,0 +1,6359 @@
+{
+  "status": "passed-staged-native-resident-walking",
+  "productionTouched": false,
+  "scope": "Synthetic engine address migration and actual startJourney/moveFly on approved source access. Optional metro, sampled routines and population work are reported separately; production activation, global lifecycle, car/airport and native host restore remain pending.",
+  "release": "bccddf56ac2ab8e4",
+  "navigationSha256": "011b83d8c5ec560f3db11e520300dcf8da30c3bb2e7755db2ddae88dbd7f3e96",
+  "catalogSha256": "adfa0bfa43b008b30afff1ea4dee071ae22d20a4ee9a79375d728f8ad62e333b",
+  "residents": 1050,
+  "registry": {
+    "eligible": 560,
+    "rejected": 179,
+    "viableHomes": 231,
+    "visionBuildingBounds": 1719,
+    "bedCapacity": 21253,
+    "byPurpose": {
+      "housing": 236,
+      "service": 2,
+      "government": 12,
+      "food": 63,
+      "work": 79,
+      "industrial": 5,
+      "shopping": 82,
+      "hotel": 8,
+      "leisure": 40,
+      "education": 6,
+      "health": 5,
+      "transport": 21,
+      "park": 1
+    }
+  },
+  "employment": {
+    "assigned": 877,
+    "unavailable": [
+      {
+        "residentId": "FLY-00014",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00192",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00205",
+        "contractId": "school",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00215",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00227",
+        "contractId": "power",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00428",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00738",
+        "contractId": "military-base",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00838",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00921",
+        "contractId": "hospital-east",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00964",
+        "contractId": "military-base",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01011",
+        "contractId": "island-resort",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01045",
+        "contractId": "island-airport",
+        "reason": "no-reachable-source-workplace"
+      }
+    ],
+    "deferred": [],
+    "sharedSites": 0
+  },
+  "migration": {
+    "migrated": 1050,
+    "deferred": 0,
+    "unmapped": 0,
+    "retiredSiteHomeHandover": 2,
+    "assignedHouseholds": 1050
+  },
+  "districts": {
+    "algonquin": 546,
+    "broker": 261,
+    "alderney": 161,
+    "dukes": 40,
+    "bohan": 42
+  },
+  "journeys": [
+    {
+      "id": "FLY-00001",
+      "district": "algonquin",
+      "homeId": "LC:aprts_02d2_mh4.model.001:housing",
+      "sourceDoorId": "LC:24_nitewins01_mh5.model.001:food",
+      "waypoints": 338,
+      "pathSha256": "53618aac71d2c075ef13e5bac6cb4dae72ab41709bf45b8a4f330d36d71522d9",
+      "arrival": {
+        "x": 607.9458,
+        "y": 9.2111,
+        "z": 409.3649
+      },
+      "brainId": "BRAIN-000001",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00002",
+      "district": "broker",
+      "homeId": "LC:bw4_guttering07.model.001:housing",
+      "sourceDoorId": "LC:bkn2_bshit.model.001:food",
+      "waypoints": 80,
+      "pathSha256": "b96ea926fd0647dd562417ce376341b2b4aa5218cf89c46be86ba0cbacfb4bc9",
+      "arrival": {
+        "x": 2046.8965999999998,
+        "y": 15.7596,
+        "z": 1073.0664
+      },
+      "brainId": "BRAIN-000002",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00003",
+      "district": "algonquin",
+      "homeId": "LC:blk03_curbs_mh5.model.001:housing",
+      "sourceDoorId": "LC:10_nitewins2_mh5.model.001:food",
+      "waypoints": 322,
+      "pathSha256": "cd9d67f61f5a06a8291288356b038452bc802033e3c0ba8bd696fad751e8bbd4",
+      "arrival": {
+        "x": 681.1504,
+        "y": 13.1668,
+        "z": 204.19979999999998
+      },
+      "brainId": "BRAIN-000003",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00004",
+      "district": "alderney",
+      "homeId": "LC:nj03ac3439.model.001:housing",
+      "sourceDoorId": "LC:ld03_11.model.001:food",
+      "waypoints": 762,
+      "pathSha256": "0fe6211faca0633e2b92e044d893e0318a4bd74c5a459635247c066aeaf71216",
+      "arrival": {
+        "x": -356.7802,
+        "y": 11.5169,
+        "z": 1093.9026
+      },
+      "brainId": "BRAIN-000004",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00006",
+      "district": "alderney",
+      "homeId": "LC:nj03ac2005.model.001:housing",
+      "sourceDoorId": "LC:ld03_11.model.001:food",
+      "waypoints": 157,
+      "pathSha256": "c39209a4ea5444492a54f4ac1061d73c09abf59f9a82530230753b39f4f642f9",
+      "arrival": {
+        "x": -356.7802,
+        "y": 11.5169,
+        "z": 1093.9026
+      },
+      "brainId": "BRAIN-000006",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00008",
+      "district": "broker",
+      "homeId": "LC:og_bs3blk06buildout.model.001:housing",
+      "sourceDoorId": "LC:og_bs3park_leaves.model.001:food",
+      "waypoints": 489,
+      "pathSha256": "65f4c09a8a34be2f9a40d705183ef9a36461d20187de1cfe0858892f8a81246f",
+      "arrival": {
+        "x": 1692.2492999999997,
+        "y": 14.6949,
+        "z": 1421.4871999999998
+      },
+      "brainId": "BRAIN-000008",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00014",
+      "district": "dukes",
+      "homeId": "LC:am_fh4_stanbltp2_e.model.001:housing",
+      "sourceDoorId": "LC:am_qm_drips_gl.model.001:food",
+      "waypoints": 73,
+      "pathSha256": "6526e97ee7c44d871659e4e53f4f60c20e387b0bcab694b0af9f6736193f0e6d",
+      "arrival": {
+        "x": 2110.1171,
+        "y": 20.538499999999996,
+        "z": 851.9958999999999
+      },
+      "brainId": "BRAIN-000014",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00033",
+      "district": "dukes",
+      "homeId": "LC:qm_dvillaa_i_ix.model.002:housing",
+      "sourceDoorId": "LC:am_qm_drips_gl.model.001:food",
+      "waypoints": 257,
+      "pathSha256": "6aa337a13b9140a679298ebb7ccddcf36d57e63848262577e58ad2586249fc91",
+      "arrival": {
+        "x": 2110.1171,
+        "y": 20.538499999999996,
+        "z": 851.9958999999999
+      },
+      "brainId": "BRAIN-000033",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00105",
+      "district": "bohan",
+      "homeId": "LC:bxe_bc_brstone01.model.001:housing",
+      "sourceDoorId": "LC:bxe_bc_brstone02.model.001:food",
+      "waypoints": 33,
+      "pathSha256": "52de4d1667f65bc3d4b0e278190421579ce5d1d226a2adef6522e0ce47595fba",
+      "arrival": {
+        "x": 1811.3536,
+        "y": 7.3414,
+        "z": -48.249599999999994
+      },
+      "brainId": "BRAIN-000105",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00117",
+      "district": "bohan",
+      "homeId": "LC:cc_shopsnt_01.model.001:housing",
+      "sourceDoorId": "LC:bxe2_ten2_bc3.model.001:food",
+      "waypoints": 225,
+      "pathSha256": "da186ed086a9e56274866528e17484f4c5868d7714ad284f36f9acb854ebc811",
+      "arrival": {
+        "x": 1839.5755,
+        "y": 11.9096,
+        "z": 53.186
+      },
+      "brainId": "BRAIN-000117",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    }
+  ],
+  "attemptedUnreachable": 0,
+  "identityAndContractsPreserved": true,
+  "wholeBrainPreservedDuringHandover": true,
+  "milliseconds": 18516.775333999998,
+  "curbHandover": {
+    "scope": "Endpoint policy inventory only; neither a walking-to-car transfer proof nor a lane/swept-body validation.",
+    "sourceHomeAddresses": 231,
+    "withSourceCurb": 222,
+    "withVerifiedCarAnchor": 166,
+    "withVerifiedWalkAnchorAtCurb": 0
+  },
+  "routine": {
+    "status": "partial-clocked-native-routines",
+    "mechanicalChecks": "passed-no-teleports-or-brain-replacements",
+    "scope": "Ten resident routines for 24 game hours. Other actors and global lifecycle are not advanced.",
+    "ticks": 57600,
+    "wholePopulation": false,
+    "sourceFacilities": true,
+    "finiteMoney": {
+      "before": 8515356.349759221,
+      "after": 8515356.349759221,
+      "netExternal": 0,
+      "printed": 0,
+      "error": 0
+    },
+    "timeScale": 15,
+    "metroEnabled": true,
+    "metroBoardings": 14,
+    "metroTransfers": 8,
+    "people": [
+      {
+        "id": "FLY-00001",
+        "district": "algonquin",
+        "brainId": "BRAIN-000001",
+        "jobId": "hospital-central",
+        "vehicle": "compact car",
+        "decisionsBefore": 0,
+        "moved": 9240.245135094658,
+        "arrivals": 5,
+        "workingFrames": 1053,
+        "sleepingFrames": 865,
+        "walkingFrames": 1966,
+        "metroFrames": 451,
+        "nightHomeFrames": 865,
+        "expensesBefore": 0,
+        "salaryBefore": 0,
+        "decisions": 19,
+        "expenses": 0.23333333333333334,
+        "salary": 26.075338059961044,
+        "alive": true,
+        "finalAction": "waiting for work shift",
+        "finalSourceId": "LC:nj03ac2905sgn.model.001:health"
+      },
+      {
+        "id": "FLY-00002",
+        "district": "broker",
+        "brainId": "BRAIN-000002",
+        "jobId": "paramedic",
+        "vehicle": null,
+        "decisionsBefore": 0,
+        "moved": 5895.940609896489,
+        "arrivals": 7,
+        "workingFrames": 433,
+        "sleepingFrames": 195,
+        "walkingFrames": 3089,
+        "metroFrames": 0,
+        "nightHomeFrames": 195,
+        "expensesBefore": 0,
+        "salaryBefore": 0,
+        "decisions": 210,
+        "expenses": 1.16,
+        "salary": 8.715874881746279,
+        "alive": true,
+        "finalAction": "working as paramedic",
+        "finalSourceId": "LC:bw4_guttering07.model.001:housing"
+      },
+      {
+        "id": "FLY-00003",
+        "district": "algonquin",
+        "brainId": "BRAIN-000003",
+        "jobId": null,
+        "vehicle": null,
+        "decisionsBefore": 0,
+        "moved": 3184.589976673286,
+        "arrivals": 6,
+        "workingFrames": 0,
+        "sleepingFrames": 1538,
+        "walkingFrames": 1547,
+        "metroFrames": 33,
+        "nightHomeFrames": 1324,
+        "expensesBefore": 0,
+        "salaryBefore": 0,
+        "decisions": 25,
+        "expenses": 1.16,
+        "salary": 0,
+        "alive": true,
+        "finalAction": "sleeping",
+        "finalSourceId": "LC:blk03_curbs_mh5.model.001:housing"
+      },
+      {
+        "id": "FLY-00004",
+        "district": "alderney",
+        "brainId": "BRAIN-000004",
+        "jobId": "market",
+        "vehicle": "compact car",
+        "decisionsBefore": 0,
+        "moved": 8717.593613685727,
+        "arrivals": 5,
+        "workingFrames": 1288,
+        "sleepingFrames": 377,
+        "walkingFrames": 3294,
+        "metroFrames": 184,
+        "nightHomeFrames": 210,
+        "expensesBefore": 0,
+        "salaryBefore": 0,
+        "decisions": 9,
+        "expenses": 2.16,
+        "salary": 25.510744031364272,
+        "alive": true,
+        "finalAction": "sleeping",
+        "finalSourceId": "LC:nj03ac3439.model.001:housing"
+      },
+      {
+        "id": "FLY-00006",
+        "district": "alderney",
+        "brainId": "BRAIN-000006",
+        "jobId": "nightclub",
+        "vehicle": "compact car",
+        "decisionsBefore": 0,
+        "moved": 2165.8172017289744,
+        "arrivals": 5,
+        "workingFrames": 1858,
+        "sleepingFrames": 1609,
+        "walkingFrames": 1104,
+        "metroFrames": 0,
+        "nightHomeFrames": 1517,
+        "expensesBefore": 0,
+        "salaryBefore": 0,
+        "decisions": 21,
+        "expenses": 1.16,
+        "salary": 39.200587324280015,
+        "alive": true,
+        "finalAction": "sleeping",
+        "finalSourceId": "LC:nj03ac2005.model.001:housing"
+      },
+      {
+        "id": "FLY-00008",
+        "district": "broker",
+        "brainId": "BRAIN-000008",
+        "jobId": "power",
+        "vehicle": "scooter",
+        "decisionsBefore": 0,
+        "moved": 3429.97907950112,
+        "arrivals": 4,
+        "workingFrames": 1479,
+        "sleepingFrames": 992,
+        "walkingFrames": 1780,
+        "metroFrames": 0,
+        "nightHomeFrames": 992,
+        "expensesBefore": 0,
+        "salaryBefore": 0,
+        "decisions": 18,
+        "expenses": 1.16,
+        "salary": 35.7405969531033,
+        "alive": true,
+        "finalAction": "waiting for work shift",
+        "finalSourceId": "LC:tg_f_boardwalk.model.001:industrial"
+      },
+      {
+        "id": "FLY-00014",
+        "district": "dukes",
+        "brainId": "BRAIN-000014",
+        "jobId": "riverside-hotel",
+        "vehicle": null,
+        "decisionsBefore": 0,
+        "moved": 595.1380405619834,
+        "arrivals": 5,
+        "workingFrames": 0,
+        "sleepingFrames": 1928,
+        "walkingFrames": 307,
+        "metroFrames": 0,
+        "nightHomeFrames": 1805,
+        "expensesBefore": 0,
+        "salaryBefore": 0,
+        "decisions": 33,
+        "expenses": 1.16,
+        "salary": 0,
+        "alive": true,
+        "finalAction": "sleeping",
+        "finalSourceId": "LC:am_fh4_stanbltp2_e.model.001:housing"
+      },
+      {
+        "id": "FLY-00033",
+        "district": "dukes",
+        "brainId": "BRAIN-000033",
+        "jobId": "restaurant",
+        "vehicle": null,
+        "decisionsBefore": 0,
+        "moved": 1603.7990279657488,
+        "arrivals": 5,
+        "workingFrames": 1744,
+        "sleepingFrames": 1800,
+        "walkingFrames": 823,
+        "metroFrames": 0,
+        "nightHomeFrames": 1560,
+        "expensesBefore": 0,
+        "salaryBefore": 0,
+        "decisions": 20,
+        "expenses": 1.16,
+        "salary": 34.01228048284125,
+        "alive": true,
+        "finalAction": "sleeping",
+        "finalSourceId": "LC:qm_dvillaa_i_ix.model.002:housing"
+      },
+      {
+        "id": "FLY-00105",
+        "district": "bohan",
+        "brainId": "BRAIN-000105",
+        "jobId": "nightclub",
+        "vehicle": "scooter",
+        "decisionsBefore": 0,
+        "moved": 1530.5593066505833,
+        "arrivals": 5,
+        "workingFrames": 1836,
+        "sleepingFrames": 1978,
+        "walkingFrames": 812,
+        "metroFrames": 0,
+        "nightHomeFrames": 1741,
+        "expensesBefore": 0,
+        "salaryBefore": 0,
+        "decisions": 21,
+        "expenses": 0.9440000000000001,
+        "salary": 38.29308363226771,
+        "alive": true,
+        "finalAction": "sleeping",
+        "finalSourceId": "LC:bxe_bc_brstone01.model.001:housing"
+      },
+      {
+        "id": "FLY-00117",
+        "district": "bohan",
+        "brainId": "BRAIN-000117",
+        "jobId": "pharmacy",
+        "vehicle": "scooter",
+        "decisionsBefore": 0,
+        "moved": 2340.2308296397205,
+        "arrivals": 6,
+        "workingFrames": 1852,
+        "sleepingFrames": 1553,
+        "walkingFrames": 1215,
+        "metroFrames": 0,
+        "nightHomeFrames": 1553,
+        "expensesBefore": 0,
+        "salaryBefore": 0,
+        "decisions": 18,
+        "expenses": 0.9440000000000001,
+        "salary": 36.768386145349,
+        "alive": true,
+        "finalAction": "waiting for work shift",
+        "finalSourceId": "LC:bc2ghostad.model.001:work"
+      }
+    ],
+    "sourceBuildingBoundsSha256": "db1d0a1f6de96e7418b710f98772be150821d5b2f9eeaaefc3a9655638bac055",
+    "boundsAreConservative": true,
+    "globalNativeTickActivated": false,
+    "remaining": [
+      "Source metro is enabled with the approved 15x clock. Native car/curb and full resident commute coverage still require validation.",
+      "Source outdoor destination coverage and service staffing need expansion; this report does not claim a complete native day."
+    ],
+    "unsettledEstates": []
+  },
+  "facilitySites": [
+    {
+      "id": "LC:04_nitewins1_mh5.model.001:service",
+      "name": "Pay N Spray Northwood",
+      "purpose": "service",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 131,
+      "x": 697.9300999999999,
+      "y": 12.8485,
+      "z": 183.8389,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:04_nitewins1_mh5.model.001:government",
+      "name": "Northwood Fire Station",
+      "purpose": "government",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 131,
+      "x": 697.9300999999999,
+      "y": 12.8485,
+      "z": 183.8389,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:06x_mh1.model.001:food",
+      "name": "People Restaurant/Liberty City Telecom",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 43,
+      "x": 942.0207999999999,
+      "y": 9.636899999999999,
+      "z": 1561.4619999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:10_nitewins2_mh5.model.001:food",
+      "name": "Cluckin' Bell",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 161,
+      "x": 681.1504,
+      "y": 12.2668,
+      "z": 204.19979999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:10_nitewins2_mh5.model.001:work",
+      "name": "Holland Business Outreach Center",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 161,
+      "x": 681.1504,
+      "y": 12.2668,
+      "z": 204.19979999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:12_warehs01dtl_mh5.model.001:industrial",
+      "name": "algonquin · industrial",
+      "purpose": "industrial",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 37,
+      "x": 542.4552,
+      "y": 11.409299999999998,
+      "z": 281.03529999999995,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:13_nitewins1_mh5.model.001:shopping",
+      "name": "Father & Son Barber Shop",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 136,
+      "x": 629.9832,
+      "y": 8.329299999999998,
+      "z": 253.60229999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:14_nitewins1_mh5.model.001:shopping",
+      "name": "Twat Internet Cafe North Holland",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 163,
+      "x": 681.1098,
+      "y": 10.6813,
+      "z": 291.6991,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:14_nitewins1_mh5.model.001:hotel",
+      "name": "Hotel Hamilton",
+      "purpose": "hotel",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 163,
+      "x": 681.1098,
+      "y": 10.6813,
+      "z": 291.6991,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:14d_mh1.model.001:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 48,
+      "x": 1069.768,
+      "y": 5.5496,
+      "z": 1609.2509999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:14e_mh1.model.001:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 17,
+      "x": 1037.8298,
+      "y": 8.5946,
+      "z": 1628.9938,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:15_nitewins_mh5.model.001:food",
+      "name": "Jamaican Deep Pot Restaurant",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 212,
+      "x": 785.8039,
+      "y": 13.5625,
+      "z": 291.4989,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:16_02_dtl2_mh5.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 31,
+      "x": 835.1385,
+      "y": 13.590499999999999,
+      "z": 293.31539999999995,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:16a_mh1.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 47,
+      "x": 926.7215999999999,
+      "y": 9.6334,
+      "z": 1674.6709,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:16c_mh1.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 17,
+      "x": 912.7783,
+      "y": 9.627799999999999,
+      "z": 1669.8346,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:17a_mh1.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 161,
+      "x": 1010.4387999999999,
+      "y": 4.9539,
+      "z": 1684.7480999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:17b_mh1.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 23,
+      "x": 1009.5084999999999,
+      "y": 7.7483,
+      "z": 1660.617,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:19_nitewins1_mh5.model.001:leisure",
+      "name": "Movie Pit",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 161,
+      "x": 681.1623,
+      "y": 15.449,
+      "z": 339.98789999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:19_nitewins1_mh5.model.001:shopping",
+      "name": "Barber Shop",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 161,
+      "x": 681.1623,
+      "y": 15.449,
+      "z": 339.98789999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:20_01_dtl1_mh5.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 25,
+      "x": 743.0758999999999,
+      "y": 16.6082,
+      "z": 342.1579,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:20_nitewins1_mh5.model.001:food",
+      "name": "Da Cruz Restaurant & Deli",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 212,
+      "x": 780.6007999999999,
+      "y": 14.520099999999998,
+      "z": 346.1045,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:21_alleyway_mh1.model.001:shopping",
+      "name": "Clothing Store The Exchange",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 357,
+      "x": 915.8765,
+      "y": 2.9189999999999996,
+      "z": 1773.0818,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:22_build01_mh5.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 19,
+      "x": 930.3545999999999,
+      "y": 10.9368,
+      "z": 307.9706,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:22_build02_mh5.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 24,
+      "x": 925.5806,
+      "y": 11.297299999999998,
+      "z": 309.4329,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:23_nitewins01_mh12.model.001:government",
+      "name": "Police Station Lancaster",
+      "purpose": "government",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 194,
+      "x": 954.7706,
+      "y": 10.958499999999999,
+      "z": 390.2528,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:24_nitewins01_mh5.model.001:food",
+      "name": "Burger Shot (Varsity Heights)",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 213,
+      "x": 607.9458,
+      "y": 8.3111,
+      "z": 409.3649,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:250bwayngt_mh2.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 690.6809,
+      "y": 3.7184,
+      "z": 1474.2175,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:26_05_dtl1_mh5.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 10,
+      "x": 805.1652,
+      "y": 13.600999999999999,
+      "z": 319.0985,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:26_bld3_dtl1_lmap.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 23,
+      "x": 767.9692999999999,
+      "y": 9.533299999999999,
+      "z": 397.83029999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:27_bld4_dtl2_lmap.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 15,
+      "x": 831.4046999999999,
+      "y": 13.5933,
+      "z": 365.93829999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:27_build_02_lmap.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 23,
+      "x": 858.9238,
+      "y": 9.636899999999999,
+      "z": 408.96169999999995,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:28_plaza_1_mh5.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 177,
+      "x": 938.2058,
+      "y": 9.6306,
+      "z": 409.0086,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:2k_mh1.model.001:food",
+      "name": "Big Wang Restaurant",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 35,
+      "x": 935.2455,
+      "y": 9.6299,
+      "z": 1483.3861,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:2k_mh1.model.001:shopping",
+      "name": "Lax Convenient Store",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 35,
+      "x": 935.2455,
+      "y": 9.6299,
+      "z": 1483.3861,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:3a_mh1.model.001:shopping",
+      "name": "Gun Shop Chinatown",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 24,
+      "x": 971.0980999999998,
+      "y": 9.6334,
+      "z": 1464.5127,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:3x_mh1.model.001:food",
+      "name": "New Century Fast Food Restaurant",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 34,
+      "x": 964.8009,
+      "y": 9.6334,
+      "z": 1486.8398999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:4_mh1.model.001:government",
+      "name": "Fire Station Fishmarket South",
+      "purpose": "government",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 110,
+      "x": 1119.1425,
+      "y": 2.7713,
+      "z": 1506.3664,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:49_base_mh1.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 167,
+      "x": 1119.0011,
+      "y": 2.7713,
+      "z": 1579.2398999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:4high_bkn_d2.model.001:shopping",
+      "name": "dukes · shopping",
+      "purpose": "shopping",
+      "district": "dukes",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 9,
+      "x": 1551.0754,
+      "y": 26.5167,
+      "z": 969.8107999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:4high_bkn_d2.model.001:education",
+      "name": "dukes · education",
+      "purpose": "education",
+      "district": "dukes",
+      "openHours": [
+        7,
+        18
+      ],
+      "open": false,
+      "capacity": 9,
+      "x": 1551.0754,
+      "y": 26.5167,
+      "z": 969.8107999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:am_fh4_plfrml_e.model.001:shopping",
+      "name": "dukes · shopping",
+      "purpose": "shopping",
+      "district": "dukes",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 105,
+      "x": 2110.0197999999996,
+      "y": 19.4971,
+      "z": 950.6265999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:am_fh4_plfrmr_e.model.001:work",
+      "name": "dukes · work",
+      "purpose": "work",
+      "district": "dukes",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 106,
+      "x": 2023.8281,
+      "y": 19.7428,
+      "z": 956.8943999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:am_fh4_pltfrmm_sn.model.001:food",
+      "name": "dukes · food",
+      "purpose": "food",
+      "district": "dukes",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 66,
+      "x": 2061.9368,
+      "y": 19.5167,
+      "z": 954.597,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:am_fh4_pltfrmm_sn.model.001:leisure",
+      "name": "dukes · leisure",
+      "purpose": "leisure",
+      "district": "dukes",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 66,
+      "x": 2061.9368,
+      "y": 19.5167,
+      "z": 954.597,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:am_fh4_statntwr.model.001:shopping",
+      "name": "dukes · shopping",
+      "purpose": "shopping",
+      "district": "dukes",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 18,
+      "x": 2079.1182999999996,
+      "y": 19.6539,
+      "z": 921.8852999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:am_ho10_lawofficebk.model.001:work",
+      "name": "dukes · work",
+      "purpose": "work",
+      "district": "dukes",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 40,
+      "x": 2129.8333,
+      "y": 19.6434,
+      "z": 881.5261,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:am_qm_big_hole01.model.001:leisure",
+      "name": "dukes · leisure",
+      "purpose": "leisure",
+      "district": "dukes",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 27,
+      "x": 2014.9877999999999,
+      "y": 18.7201,
+      "z": 987.8028999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:am_qm_drips_gl.model.001:food",
+      "name": "Pizza Feast",
+      "purpose": "food",
+      "district": "dukes",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 2110.1171,
+      "y": 19.638499999999997,
+      "z": 851.9958999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 26160
+    },
+    {
+      "id": "LC:am_qm_drips_gl.model.001:shopping",
+      "name": "Kerr's Discount Deals/Jake's Liquor Store",
+      "purpose": "shopping",
+      "district": "dukes",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 2110.1171,
+      "y": 19.638499999999997,
+      "z": 851.9958999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:am_qm_drips_gl.model.001:health",
+      "name": "Medical Office",
+      "purpose": "health",
+      "district": "dukes",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 500,
+      "x": 2110.1171,
+      "y": 19.638499999999997,
+      "z": 851.9958999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:angpiller_mh06.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 13,
+      "x": 682.367,
+      "y": 9.679599999999999,
+      "z": 793.982,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:apart_grd_mh12.model.001:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 195,
+      "x": 896.3793999999999,
+      "y": 12.1996,
+      "z": 190.12979999999996,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:aprt07_upper_mh4.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 11,
+      "x": 609.1189999999999,
+      "y": 6.2726999999999995,
+      "z": 501.03409999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:aprtmntx6_dtl1_mh12.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 7,
+      "x": 618.4052,
+      "y": 12.521600000000001,
+      "z": 179.9504,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:aprts_01_mh4_old.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 153,
+      "x": 630.7315,
+      "y": 7.9219,
+      "z": 484.0548999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:aprts_02_mh4.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 155,
+      "x": 614.3886,
+      "y": 6.309799999999999,
+      "z": 538.7389,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:apt_corn_12_4_mh4.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 10,
+      "x": 609.5159,
+      "y": 6.2734,
+      "z": 483.77349999999996,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:apt_corn_12_gmh4.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 12,
+      "x": 593.1569,
+      "y": 6.2734,
+      "z": 632.4233999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:base_resid8_3_mh4.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 19,
+      "x": 617.7696,
+      "y": 6.5961,
+      "z": 488.1177,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bc_03_crner.model.001:shopping",
+      "name": "bohan · shopping",
+      "purpose": "shopping",
+      "district": "bohan",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 66,
+      "x": 1873.1684999999998,
+      "y": 6.3196,
+      "z": 2.2085,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bc2_build_fukd_.model.001:food",
+      "name": "bohan · food",
+      "purpose": "food",
+      "district": "bohan",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 93,
+      "x": 1784.9733999999999,
+      "y": 6.7186,
+      "z": 28.6118,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bc2ghostad.model.001:work",
+      "name": "bohan · work",
+      "purpose": "work",
+      "district": "bohan",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 4,
+      "x": 1764.5375999999999,
+      "y": 10.8934,
+      "z": 102.45479999999999,
+      "workers": 0,
+      "visitors": 1,
+      "workSeconds": 27765.234314593108
+    },
+    {
+      "id": "LC:bc2ghostad.model.001:education",
+      "name": "bohan · education",
+      "purpose": "education",
+      "district": "bohan",
+      "openHours": [
+        7,
+        18
+      ],
+      "open": false,
+      "capacity": 4,
+      "x": 1764.5375999999999,
+      "y": 10.8934,
+      "z": 102.45479999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bedsttemp_bkn07.model.001:shopping",
+      "name": "American & West Indian Grocery",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 80,
+      "x": 1905.9334,
+      "y": 17.3404,
+      "z": 1157.646,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bedsttempnightl.model.001:work",
+      "name": "broker · work",
+      "purpose": "work",
+      "district": "broker",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 6,
+      "x": 1889.8480999999997,
+      "y": 19.7715,
+      "z": 1142.8949,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bedsttunn_bkn01.model.001:work",
+      "name": "broker · work",
+      "purpose": "work",
+      "district": "broker",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 21,
+      "x": 1879.6099,
+      "y": 20.1852,
+      "z": 1068.0103,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bigld_14_mh8.model.001:food",
+      "name": "Restaurant Middle Park East",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 26,
+      "x": 998.6871999999998,
+      "y": 9.5977,
+      "z": 795.9805,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkfm_gunshp.model.001:shopping",
+      "name": "Gun Shop Downtown Broker",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 11,
+      "x": 1660.6317,
+      "y": 22.7619,
+      "z": 1170.2236,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn_bdsty_blokb7b.model.001:food",
+      "name": "broker · food",
+      "purpose": "food",
+      "district": "broker",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 155,
+      "x": 1905.9411,
+      "y": 17.479,
+      "z": 1207.7225999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn_bs6_fact5new.model.001:shopping",
+      "name": "Grocery Store",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 19,
+      "x": 1810.9762999999998,
+      "y": 26.487299999999998,
+      "z": 1155.6706,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn_bs6_shopsigs.model.001:shopping",
+      "name": "99c Store",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 68,
+      "x": 1863.2046999999998,
+      "y": 21.033599999999996,
+      "z": 1156.3552,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn_bs8a.model.001:work",
+      "name": "broker · work",
+      "purpose": "work",
+      "district": "broker",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 82,
+      "x": 1815.3632,
+      "y": 19.1387,
+      "z": 1263.7513,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn_bsh_blok1.model.001:shopping",
+      "name": "Grocery Store",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 76,
+      "x": 1953.0546,
+      "y": 13.6913,
+      "z": 1125.3857999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn_firestablok.model.001:government",
+      "name": "Fire Station Rotterdam Hill",
+      "purpose": "government",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 188,
+      "x": 1572.5821999999998,
+      "y": 18.526899999999998,
+      "z": 1208.9469,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn_firestablok.model.001:shopping",
+      "name": "Deli Grocery",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 188,
+      "x": 1572.5821999999998,
+      "y": 18.526899999999998,
+      "z": 1208.9469,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn_prom1.model.001:leisure",
+      "name": "broker · leisure",
+      "purpose": "leisure",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 290,
+      "x": 1571.8261999999997,
+      "y": 18.124399999999998,
+      "z": 1076.1708999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn_wi3_mingvas.model.001:leisure",
+      "name": "broker · leisure",
+      "purpose": "leisure",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 4,
+      "x": 1567.9398,
+      "y": 18.2049,
+      "z": 1037.4994,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn_wi3_stuff.model.001:shopping",
+      "name": "broker · shopping",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 106,
+      "x": 1545.2815,
+      "y": 18.631899999999998,
+      "z": 1036.3073,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn2_bs8_block2.model.001:leisure",
+      "name": "broker · leisure",
+      "purpose": "leisure",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 124,
+      "x": 1859.2993999999997,
+      "y": 17.7975,
+      "z": 1253.6902,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn2_bshit.model.001:food",
+      "name": "Burger Shot",
+      "purpose": "food",
+      "district": "broker",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 242,
+      "x": 2046.8965999999998,
+      "y": 14.8596,
+      "z": 1073.0664,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn2_bw2_gutter.model.001:leisure",
+      "name": "Pool Hall Beechwood City",
+      "purpose": "leisure",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 97,
+      "x": 1951.7259999999997,
+      "y": 16.402399999999997,
+      "z": 1216.7777999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn2_bw2_gutter.model.001:food",
+      "name": "Homebrew Cafe",
+      "purpose": "food",
+      "district": "broker",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 97,
+      "x": 1951.7259999999997,
+      "y": 16.402399999999997,
+      "z": 1216.7777999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn2_bw2_gutter.model.001:shopping",
+      "name": "Grocery",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 97,
+      "x": 1951.7259999999997,
+      "y": 16.402399999999997,
+      "z": 1216.7777999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn2_drugden_graf.model.001:shopping",
+      "name": "broker · shopping",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 84,
+      "x": 1887.8180999999997,
+      "y": 18.1587,
+      "z": 1105.2824999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn2_gg_cab3.model.001:shopping",
+      "name": "Deli Grocery",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 1845.5052,
+      "y": 25.0117,
+      "z": 1069.9836,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bkn2_jima.model.001:shopping",
+      "name": "broker · shopping",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 9,
+      "x": 1839.5048,
+      "y": 25.064199999999996,
+      "z": 1073.8020999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:blk07_b_mh10.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 15,
+      "x": 957.7687,
+      "y": 9.6334,
+      "z": 1412.5887999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:blk07_d_mh10.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 17,
+      "x": 941.8387999999999,
+      "y": 9.6355,
+      "z": 1449.0195999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:blk08_b_mh10.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 22,
+      "x": 1010.2742999999999,
+      "y": 9.6481,
+      "z": 1431.0618,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:blk08_c_mh10.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 19,
+      "x": 1009.7394999999999,
+      "y": 9.625,
+      "z": 1449.5327,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:blk09_d_mh10.model.001:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 38,
+      "x": 1038.1378,
+      "y": 8.575,
+      "z": 1448.9377,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:blk10_01det_mh10.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 35,
+      "x": 1094.037,
+      "y": 2.7657,
+      "z": 1424.6336999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:blk13_nighta_mh8.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 984.3995,
+      "y": 9.562,
+      "z": 671.7361,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:boardwalk03_mh2.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 74,
+      "x": 723.5514999999999,
+      "y": 2.7544999999999997,
+      "z": 1624.8897,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bpc_redcream_mh2.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 79,
+      "x": 517.643,
+      "y": 3.9794999999999994,
+      "z": 1437.7265,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bpc_rgreenngt_mh2.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 93,
+      "x": 566.6016999999999,
+      "y": 4.8916,
+      "z": 1439.7817,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bs_bkn_corners.model.001:shopping",
+      "name": "broker · shopping",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 45,
+      "x": 1697.6791999999998,
+      "y": 21.9254,
+      "z": 1114.3251,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bs_hosp_gd_bkn.model.001:leisure",
+      "name": "broker · leisure",
+      "purpose": "leisure",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 249,
+      "x": 1796.7571999999998,
+      "y": 22.083599999999997,
+      "z": 1117.984,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bs_rndhus02_bkn.model.001:shopping",
+      "name": "broker · shopping",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 33,
+      "x": 1583.9851999999998,
+      "y": 16.5067,
+      "z": 1290.2105999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:builds_25_5_lmap.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 40,
+      "x": 680.1865,
+      "y": 13.3126,
+      "z": 382.7383,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:busstation.model.001:work",
+      "name": "broker · work",
+      "purpose": "work",
+      "district": "broker",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 1586.1775999999998,
+      "y": 18.8069,
+      "z": 1026.676,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bx2_altypeware2.model.001:leisure",
+      "name": "The Triangle Club",
+      "purpose": "leisure",
+      "district": "bohan",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 56,
+      "x": 1733.8166999999999,
+      "y": 6.502999999999999,
+      "z": 28.576799999999995,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bxe_bc_brstone02.model.001:food",
+      "name": "bohan · food",
+      "purpose": "food",
+      "district": "bohan",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 37,
+      "x": 1811.3536,
+      "y": 6.4414,
+      "z": -48.249599999999994,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bxe2_ten2_bc3.model.001:food",
+      "name": "bohan · food",
+      "purpose": "food",
+      "district": "bohan",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 15,
+      "x": 1839.5755,
+      "y": 11.009599999999999,
+      "z": 53.186,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:bxe2back_bc05_2.model.001:shopping",
+      "name": "bohan · shopping",
+      "purpose": "shopping",
+      "district": "bohan",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 11,
+      "x": 1857.0006,
+      "y": 7.4437999999999995,
+      "z": 10.931199999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:cc_01firedept.model.001:government",
+      "name": "Fire Station Northern Gardens",
+      "purpose": "government",
+      "district": "bohan",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 187,
+      "x": 1680.7461999999998,
+      "y": 7.266699999999999,
+      "z": 49.1274,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:cc_shopsnt_02.model.001:leisure",
+      "name": "bohan · leisure",
+      "purpose": "leisure",
+      "district": "bohan",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 40,
+      "x": 1743.2492,
+      "y": 6.5604,
+      "z": 13.7907,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 27540
+    },
+    {
+      "id": "LC:ch_genstore_mh3.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 16,
+      "x": 623.1582,
+      "y": 7.175699999999999,
+      "z": 1118.8478,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:chunkd1_mh8.model.001:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 38,
+      "x": 971.5999999999999,
+      "y": 9.525599999999999,
+      "z": 468.64789999999994,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ci_bowls01.model.001:leisure",
+      "name": "Bowling Alley Firefly Island",
+      "purpose": "leisure",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 148,
+      "x": 1788.6722,
+      "y": 9.8329,
+      "z": 1697.2382,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ci3a_ksun_01.model.001:food",
+      "name": "broker · food",
+      "purpose": "food",
+      "district": "broker",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 101,
+      "x": 1573.9661,
+      "y": 9.154599999999999,
+      "z": 1643.2192,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:coop_projektwall3.model.001:health",
+      "name": "Hospital Industrial",
+      "purpose": "health",
+      "district": "bohan",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 133,
+      "x": 1617.1813,
+      "y": 12.3333,
+      "z": 11.7138,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:cop_ngt_mh2.model.001:government",
+      "name": "Police Station Suffolk",
+      "purpose": "government",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 199,
+      "x": 649.9639999999999,
+      "y": 2.7853,
+      "z": 1458.5087999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ct8b_shop_mh1.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 102,
+      "x": 1067.9045999999998,
+      "y": 3.1353,
+      "z": 1489.1429,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:deco2_mh8.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 20,
+      "x": 954.9910999999998,
+      "y": 9.558499999999999,
+      "z": 850.4250999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:dh_theatcanpixr_dc9.model.002:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 4,
+      "x": 823.6753,
+      "y": 9.6691,
+      "z": 961.2231999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:dm_un_drip01_mh7.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 29,
+      "x": 1046.4153,
+      "y": 9.920399999999999,
+      "z": 1022.3835999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:e_bkfm_smarke.model.001:shopping",
+      "name": "24/7 Supermarket",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 135,
+      "x": 1674.0157,
+      "y": 23.0384,
+      "z": 1234.8707,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:e_bkfm_smarke.model.001:food",
+      "name": "Restaurant",
+      "purpose": "food",
+      "district": "broker",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 135,
+      "x": 1674.0157,
+      "y": 23.0384,
+      "z": 1234.8707,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:e_bkn_dt4oloffice.model.001:work",
+      "name": "broker · work",
+      "purpose": "work",
+      "district": "broker",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 153,
+      "x": 1674.9809999999998,
+      "y": 21.408099999999997,
+      "z": 1104.6175,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:e_bknbs2_office2.model.001:work",
+      "name": "broker · work",
+      "purpose": "work",
+      "district": "broker",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 160,
+      "x": 1700.1698,
+      "y": 22.1053,
+      "z": 1133.1985,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:e_bs_emmi_bkn.model.001:shopping",
+      "name": "Imperial Deli Company",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 123,
+      "x": 1778.3639999999998,
+      "y": 22.0423,
+      "z": 1133.4862,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:e_bs_funeral_bkn.model.001:shopping",
+      "name": "broker · shopping",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 139,
+      "x": 1759.6614,
+      "y": 25.0901,
+      "z": 1184.4903,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:e_dmbwaref_bkn.model.001:work",
+      "name": "broker · work",
+      "purpose": "work",
+      "district": "broker",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 43,
+      "x": 1472.4605,
+      "y": 3.5042,
+      "z": 1177.9922,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:easttowerd_mh8.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 106,
+      "x": 896.4640999999999,
+      "y": 9.5543,
+      "z": 757.0955,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:em05_mh3.model.001:leisure",
+      "name": "Nightclub Purgatory",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 187,
+      "x": 609.6125,
+      "y": 6.1922,
+      "z": 942.4499,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:em05_mh3.model.001:shopping",
+      "name": "Superb Deli",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 187,
+      "x": 609.6125,
+      "y": 6.1922,
+      "z": 942.4499,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:em05e_mh4.model.001:education",
+      "name": "Vespucci University North (NW)",
+      "purpose": "education",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        18
+      ],
+      "open": false,
+      "capacity": 76,
+      "x": 535.0323999999999,
+      "y": 6.931399999999999,
+      "z": 520.4675,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:em08_mh3.model.001:government",
+      "name": "Fire Station Star Junction",
+      "purpose": "government",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 136,
+      "x": 638.8452,
+      "y": 8.985899999999999,
+      "z": 1068.8531,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:em08_mh3.model.001:food",
+      "name": "Restaurant Westminster",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 136,
+      "x": 638.8452,
+      "y": 8.985899999999999,
+      "z": 1068.8531,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:em11_mh3.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 79,
+      "x": 591.6154999999999,
+      "y": 6.1998999999999995,
+      "z": 1070.9923,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:em14_mh3.model.001:work",
+      "name": "Frankfort Avenue Office",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 165,
+      "x": 616.7406,
+      "y": 6.5562,
+      "z": 1211.3255,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:em15a_mh3.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 82,
+      "x": 575.8998,
+      "y": 4.802,
+      "z": 1185.3022999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:embankment5_mh8.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 67,
+      "x": 1012.4631999999999,
+      "y": 9.5984,
+      "z": 791.1756999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:eobject14.model.001:food",
+      "name": "broker · food",
+      "purpose": "food",
+      "district": "broker",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 386,
+      "x": 1615.5517,
+      "y": 17.255,
+      "z": 1235.6273999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:essex_highrise_mh04.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 36,
+      "x": 763.9365999999999,
+      "y": 9.6642,
+      "z": 850.4685,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:fet_build_mh1.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 132,
+      "x": 695.4353,
+      "y": 2.7552,
+      "z": 1641.094,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:firestn_det_x1_mh5.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 4,
+      "x": 727.1446,
+      "y": 13.590499999999999,
+      "z": 174.1033,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:flash_bulbs_01_dc9.model.001:shopping",
+      "name": "Candybox Store",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 118,
+      "x": 716.3050999999999,
+      "y": 9.686599999999999,
+      "z": 866.1687999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:flash_bulbs_01_dc9.model.001:hotel",
+      "name": "The Star Plaza Hotel",
+      "purpose": "hotel",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 118,
+      "x": 716.3050999999999,
+      "y": 9.686599999999999,
+      "z": 866.1687999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:flash_bulbs_03_dc9.model.001:food",
+      "name": "Pizzeria",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 160,
+      "x": 763.8014999999999,
+      "y": 9.600499999999998,
+      "z": 1228.7933,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ft_sandhole_mh1.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 305,
+      "x": 1014.7949,
+      "y": 2.7727,
+      "z": 1827.9359,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:gctral_ent02_mh7.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 22,
+      "x": 996.6845,
+      "y": 9.668399999999998,
+      "z": 1197.9933,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ggbkn_bs8a.model.001:leisure",
+      "name": "broker · leisure",
+      "purpose": "leisure",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 7,
+      "x": 1813.5669999999998,
+      "y": 26.489399999999996,
+      "z": 1172.1716999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hilinebend3_mh3.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 36,
+      "x": 635.334,
+      "y": 8.599499999999999,
+      "z": 1269.8469,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hiway_fram02_mh2.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 157,
+      "x": 588.2918999999999,
+      "y": 4.8559,
+      "z": 1421.9695,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hiway_fram05_mh2.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 94,
+      "x": 708.3769,
+      "y": 2.7678,
+      "z": 1584.4507,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hiway_fram06_mh2.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 106,
+      "x": 763.9778999999999,
+      "y": 2.7734,
+      "z": 1619.5473,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hk_brncrntn2_mh3.model.001:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 10,
+      "x": 652.2894,
+      "y": 9.632699999999998,
+      "z": 877.3183999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hk_cnrten01_mh3.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 35,
+      "x": 608.7655,
+      "y": 6.1852,
+      "z": 917.791,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hk_crntenbrn1_mh3.model.001:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 22,
+      "x": 618.107,
+      "y": 6.5618,
+      "z": 903.2618,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hk_parksgn_alp01_mh3.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 13,
+      "x": 627.0459999999999,
+      "y": 7.571899999999999,
+      "z": 866.8295999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hl_warehsedet_02_mh3.model.001:industrial",
+      "name": "algonquin · industrial",
+      "purpose": "industrial",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 106,
+      "x": 560.7595,
+      "y": 4.0866,
+      "z": 1044.0793999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hotel1_mh2.model.001:hotel",
+      "name": "algonquin · hotel",
+      "purpose": "hotel",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 73,
+      "x": 728.8673,
+      "y": 3.0093,
+      "z": 1552.3928,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hotel2_block11_mh4.model.001:hotel",
+      "name": "algonquin · hotel",
+      "purpose": "hotel",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 47,
+      "x": 708.7968999999999,
+      "y": 9.6551,
+      "z": 851.0047,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:hway01_mh12.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 26,
+      "x": 514.3354999999999,
+      "y": 11.319,
+      "z": 306.9241,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ld03_11.model.001:food",
+      "name": "alderney · food",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 322,
+      "x": -356.7802,
+      "y": 10.6169,
+      "z": 1093.9026,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 19320
+    },
+    {
+      "id": "LC:ld04_15.model.001:education",
+      "name": "alderney · education",
+      "purpose": "education",
+      "district": "alderney",
+      "openHours": [
+        7,
+        18
+      ],
+      "open": false,
+      "capacity": 55,
+      "x": -282.5494,
+      "y": 13.652099999999999,
+      "z": 1086.5350999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ld12_01.model.001:work",
+      "name": "alderney · work",
+      "purpose": "work",
+      "district": "alderney",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 333,
+      "x": -369.7946,
+      "y": 9.7188,
+      "z": 1116.5756,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:lghtsrc2_mh08.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 98,
+      "x": 1219.0639999999999,
+      "y": 5.1842,
+      "z": 1094.1154,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:liquorstored_mh8.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 38,
+      "x": 998.9875,
+      "y": 9.5984,
+      "z": 489.2552,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:lod_e_upumbo02.model.001:shopping",
+      "name": "Deli Supreme",
+      "purpose": "shopping",
+      "district": "dukes",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 169,
+      "x": 1543.5301,
+      "y": 25.4828,
+      "z": 999.761,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:lodbxe2_hiwaysin02.model.001:education",
+      "name": "bohan · education",
+      "purpose": "education",
+      "district": "bohan",
+      "openHours": [
+        7,
+        18
+      ],
+      "open": false,
+      "capacity": 23,
+      "x": 1845.0397,
+      "y": 10.0429,
+      "z": -106.9747,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:lodbxe2_hiwaysin02.model.001:leisure",
+      "name": "bohan · leisure",
+      "purpose": "leisure",
+      "district": "bohan",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 23,
+      "x": 1845.0397,
+      "y": 10.0429,
+      "z": -106.9747,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:lty01_ngt_mh2.model.001:food",
+      "name": "Drusilla's",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 142,
+      "x": 856.8895999999999,
+      "y": 8.9404,
+      "z": 1409.1293999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:lty2_ngt_mh2.model.001:food",
+      "name": "Restaurant Little Italy",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 224,
+      "x": 818.3385,
+      "y": 9.6334,
+      "z": 1443.0101,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:lty2_ngt_mh2.model.001:shopping",
+      "name": "Superb Deli",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 224,
+      "x": 818.3385,
+      "y": 9.6334,
+      "z": 1443.0101,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mar_ngt01_mh2.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 238,
+      "x": 647.6904,
+      "y": 2.7754999999999996,
+      "z": 1504.2874,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mar_ngt03_mh2.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 163,
+      "x": 613.7397,
+      "y": 2.758,
+      "z": 1575.812,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:metb_gv6.model.001:leisure",
+      "name": "The Libertonian",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 181,
+      "x": 862.211,
+      "y": 9.5711,
+      "z": 683.8327999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_07_apartdet.model.001:government",
+      "name": "Westminster Police Station",
+      "purpose": "government",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 30,
+      "x": 647.9865,
+      "y": 9.5718,
+      "z": 1044.1465999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_07_barbers_det.model.001:leisure",
+      "name": "Nightclub Westminster 2",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 74,
+      "x": 640.6651999999999,
+      "y": 9.1686,
+      "z": 978.0183,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_07_barbers_det.model.001:food",
+      "name": "Rimmers/Pizza",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 74,
+      "x": 640.6651999999999,
+      "y": 9.1686,
+      "z": 978.0183,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_07_barbers_det.model.001:shopping",
+      "name": "Leroy's Barber Shop/Hercules",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 74,
+      "x": 640.6651999999999,
+      "y": 9.1686,
+      "z": 978.0183,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_07_warehouse2.model.001:government",
+      "name": "Police Station Westminster",
+      "purpose": "government",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 15,
+      "x": 608.6577,
+      "y": 6.291599999999999,
+      "z": 1039.1766,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_10_office_det.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 11,
+      "x": 652.0801,
+      "y": 9.6579,
+      "z": 1102.2234999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_11_prefab.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 12,
+      "x": 576.429,
+      "y": 4.794999999999999,
+      "z": 1161.1781999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_12_modoffice.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 161,
+      "x": 608.4455999999999,
+      "y": 6.2048000000000005,
+      "z": 1154.4980999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_12_office1_det.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 6,
+      "x": 652.1011,
+      "y": 9.6663,
+      "z": 1160.376,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_13_store.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 64,
+      "x": 576.1202999999999,
+      "y": 4.802,
+      "z": 1244.0155,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_16_old.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 24,
+      "x": 606.6984,
+      "y": 6.2076,
+      "z": 1297.3638999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mh3_16_store.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 20,
+      "x": 606.9826,
+      "y": 6.2076,
+      "z": 1307.9115,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:mun_ngt_mh2.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 303,
+      "x": 835.4520999999999,
+      "y": 9.632,
+      "z": 1571.2095,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:n15b_mh1.model.001:food",
+      "name": "Al Dente's",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 60,
+      "x": 834.7387999999999,
+      "y": 9.6285,
+      "z": 1679.1082,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:night1_16_mh8.model.001:hotel",
+      "name": "The Emissary",
+      "purpose": "hotel",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 500,
+      "x": 871.8051999999999,
+      "y": 9.559899999999999,
+      "z": 811.5128,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj_pulsky26.model.001:work",
+      "name": "alderney · work",
+      "purpose": "work",
+      "district": "alderney",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 6,
+      "x": 15.148699999999998,
+      "y": 10.1962,
+      "z": 889.7322,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_25_gutter1.model.001:food",
+      "name": "Restaurant Leftwood",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 89,
+      "x": 116.51219999999999,
+      "y": 16.4626,
+      "z": 237.10119999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_25_gutter2.model.001:shopping",
+      "name": "Westdyke Deli",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 63,
+      "x": 63.83089999999999,
+      "y": 15.4553,
+      "z": 207.14679999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_27_gutter.model.001:shopping",
+      "name": "alderney · shopping",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 237,
+      "x": 257.14709999999997,
+      "y": 16.723,
+      "z": 258.4239,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_32_gutter.model.001:work",
+      "name": "alderney · work",
+      "purpose": "work",
+      "district": "alderney",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 155,
+      "x": 26.9899,
+      "y": 13.204099999999999,
+      "z": 250.4999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_39_gutter.model.001:shopping",
+      "name": "Eris Store",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 141,
+      "x": 82.69309999999999,
+      "y": 14.5796,
+      "z": 387.29179999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_40_gutter.model.001:shopping",
+      "name": "alderney · shopping",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 265,
+      "x": 204.89209999999997,
+      "y": 10.9459,
+      "z": 431.2469,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_appart02y.model.001:food",
+      "name": "Squid Row",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 41,
+      "x": 39.76,
+      "y": 14.546699999999998,
+      "z": 360.5952,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_cliff02.model.001:leisure",
+      "name": "Leftwood Theater",
+      "purpose": "leisure",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 500,
+      "x": 270.88599999999997,
+      "y": 16.0349,
+      "z": 129.7121,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_cliff02.model.001:food",
+      "name": "Nails & Salon - Gift Shop - Express & Restaurant",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 270.88599999999997,
+      "y": 16.0349,
+      "z": 129.7121,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_sw04_apha.model.001:service",
+      "name": "Pay N Spray Leftwood",
+      "purpose": "service",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 365,
+      "x": 74.3449,
+      "y": 10.294199999999998,
+      "z": 454.86839999999995,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01_townhouseb.model.001:food",
+      "name": "alderney · food",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 12,
+      "x": 148.0059,
+      "y": 18.9616,
+      "z": 181.63809999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01acblue.model.001:food",
+      "name": "alderney · food",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 11,
+      "x": 250.57969999999997,
+      "y": 17.6302,
+      "z": 145.3746,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01acwhite.model.001:shopping",
+      "name": "alderney · shopping",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 11,
+      "x": 259.97159999999997,
+      "y": 17.210199999999997,
+      "z": 154.9716,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01alleyblock01a.model.001:shopping",
+      "name": "Manzano Road Liquor Store",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 171,
+      "x": 98.749,
+      "y": 14.947799999999999,
+      "z": 277.77959999999996,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01alleyblock02.model.001:shopping",
+      "name": "Pedro's Mini Market",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 165,
+      "x": 131.0883,
+      "y": 16.4332,
+      "z": 317.56059999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01block40shops1.model.001:food",
+      "name": "alderney · food",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 7,
+      "x": 160.78159999999997,
+      "y": 16.4535,
+      "z": 373.8273,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01block41.model.001:leisure",
+      "name": "alderney · leisure",
+      "purpose": "leisure",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 252,
+      "x": 356.7319,
+      "y": 5.7001,
+      "z": 413.4837,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01creamhouse02.model.001:leisure",
+      "name": "alderney · leisure",
+      "purpose": "leisure",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 8,
+      "x": 165.3029,
+      "y": 16.487799999999996,
+      "z": 182.82179999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01creamhouse02.model.003:work",
+      "name": "alderney · work",
+      "purpose": "work",
+      "district": "alderney",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 15,
+      "x": 60.16359999999999,
+      "y": 14.730799999999999,
+      "z": 264.6287,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01mansbgrge.model.001:work",
+      "name": "alderney · work",
+      "purpose": "work",
+      "district": "alderney",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 24,
+      "x": 61.2633,
+      "y": 21.0952,
+      "z": 44.941399999999994,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01oldstore1c.model.001:food",
+      "name": "alderney · food",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 14,
+      "x": 74.1293,
+      "y": 14.7532,
+      "z": 262.5322,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01redbrickapp.model.001:shopping",
+      "name": "alderney · shopping",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 23,
+      "x": 47.3998,
+      "y": 14.740599999999999,
+      "z": 285.9493,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01retail_6x14.model.002:food",
+      "name": "alderney · food",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 4,
+      "x": 144.3911,
+      "y": 16.45,
+      "z": 278.11699999999996,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01retail_6x14c.model.002:work",
+      "name": "alderney · work",
+      "purpose": "work",
+      "district": "alderney",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 4,
+      "x": 112.0854,
+      "y": 16.264499999999998,
+      "z": 301.8449,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01retail10x14tdx.model.001:leisure",
+      "name": "alderney · leisure",
+      "purpose": "leisure",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 10,
+      "x": 86.9316,
+      "y": 15.290099999999999,
+      "z": 301.99679999999995,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01rundown.model.001:shopping",
+      "name": "alderney · shopping",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 20,
+      "x": 171.6162,
+      "y": 16.4514,
+      "z": 373.9904,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01shopfront14.model.001:leisure",
+      "name": "alderney · leisure",
+      "purpose": "leisure",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 6,
+      "x": 249.46249999999998,
+      "y": 16.2267,
+      "z": 374.6673,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01tenblk224.model.001:work",
+      "name": "alderney · work",
+      "purpose": "work",
+      "district": "alderney",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 44,
+      "x": 356.04799999999994,
+      "y": 11.470199999999998,
+      "z": 350.98769999999996,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01whitehousea.model.003:work",
+      "name": "alderney · work",
+      "purpose": "work",
+      "district": "alderney",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 12,
+      "x": 78.6023,
+      "y": 16.2456,
+      "z": 195.97339999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj01whtres03.model.001:education",
+      "name": "alderney · education",
+      "purpose": "education",
+      "district": "alderney",
+      "openHours": [
+        7,
+        18
+      ],
+      "open": false,
+      "capacity": 65,
+      "x": 211.60999999999999,
+      "y": 16.4892,
+      "z": 200.85869999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj03_blk3_build09.model.001:food",
+      "name": "alderney · food",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 131,
+      "x": -198.7643,
+      "y": 17.1052,
+      "z": 770.0924,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj03_blk3_graf2.model.001:food",
+      "name": "Cluckin' Bell",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 123,
+      "x": -135.9967,
+      "y": 12.9955,
+      "z": 854.4088,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj03_globebol01.model.001:work",
+      "name": "alderney · work",
+      "purpose": "work",
+      "district": "alderney",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": -69.7445,
+      "y": 12.9927,
+      "z": 771.2753999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj03_skybuisgn3.model.001:shopping",
+      "name": "alderney · shopping",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 14,
+      "x": -140.931,
+      "y": 13.4351,
+      "z": 827.4413,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj03ac1346.model.001:leisure",
+      "name": "Bar Acter",
+      "purpose": "leisure",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 500,
+      "x": -23.9127,
+      "y": 8.029,
+      "z": 849.8742,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj03ac1346.model.001:food",
+      "name": "Acter Diner",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": -23.9127,
+      "y": 8.029,
+      "z": 849.8742,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj03ac1346.model.001:shopping",
+      "name": "Markup Tire Shop",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": -23.9127,
+      "y": 8.029,
+      "z": 849.8742,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj03ac2905sgn.model.001:health",
+      "name": "Hospital Acter",
+      "purpose": "health",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 72,
+      "x": -152.8695,
+      "y": 13.3476,
+      "z": 995.6253999999999,
+      "workers": 0,
+      "visitors": 1,
+      "workSeconds": 15789.061383162702
+    },
+    {
+      "id": "LC:nj03ac3208.model.001:government",
+      "name": "Police Station Acter",
+      "purpose": "government",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 50,
+      "x": -273.90579999999994,
+      "y": 15.5575,
+      "z": 1028.3854,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj03hiway08.model.001:leisure",
+      "name": "alderney · leisure",
+      "purpose": "leisure",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 500,
+      "x": -345.69919999999996,
+      "y": 17.110799999999998,
+      "z": 1015.5824,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 27870
+    },
+    {
+      "id": "LC:nj04e_dwntwn08.model.001:work",
+      "name": "alderney · work",
+      "purpose": "work",
+      "district": "alderney",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 43,
+      "x": 7.5809999999999995,
+      "y": 6.8656,
+      "z": 1070.6157,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj2_sw05_01alley.model.001:food",
+      "name": "Restaurant Alderney City",
+      "purpose": "food",
+      "district": "alderney",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 121.5186,
+      "y": 8.821399999999999,
+      "z": 521.1548999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nj2_sw05_01alley.model.001:shopping",
+      "name": "Happy Grocery",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 121.5186,
+      "y": 8.821399999999999,
+      "z": 521.1548999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nl_b2_apt1u2_mh7.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 159,
+      "x": 993.7801999999999,
+      "y": 9.610299999999999,
+      "z": 889.7475999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nl_bx12_01_mh7.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 296,
+      "x": 957.0847999999999,
+      "y": 9.652999999999999,
+      "z": 1282.6198,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nl_chrshop_mh7.model.001:work",
+      "name": "Zirconium Building",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 154,
+      "x": 901.2121999999998,
+      "y": 9.625,
+      "z": 1133.8781999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nl_gc_mh7.model.001:transport",
+      "name": "Grand Easton Terminal",
+      "purpose": "transport",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 321,
+      "x": 904.4791,
+      "y": 9.668399999999998,
+      "z": 1265.9254999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nl_gsky_mh7.model.001:food",
+      "name": "Stews Coffee Shop",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 132,
+      "x": 997.0058,
+      "y": 9.6334,
+      "z": 1265.9836,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nl_helmsley_mh7.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 175,
+      "x": 900.1880999999998,
+      "y": 9.6579,
+      "z": 1163.5686999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nl_hotel_g_mh7.model.001:hotel",
+      "name": "algonquin · hotel",
+      "purpose": "hotel",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 265,
+      "x": 901.2149999999999,
+      "y": 9.645299999999999,
+      "z": 1044.7576999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nl_newsky_mh7.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 113,
+      "x": 955.7674,
+      "y": 9.5865,
+      "z": 961.2484,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nl_un_01_mh7.model.001:government",
+      "name": "Civilization Committee Complex Tower",
+      "purpose": "government",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 53,
+      "x": 1053.0478,
+      "y": 9.920399999999999,
+      "z": 987.3233999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:nl_un_02_mh7.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 32,
+      "x": 1026.4401,
+      "y": 9.920399999999999,
+      "z": 1011.3270999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:offid2_mh8.model.001:leisure",
+      "name": "Bar Hatton Gardens",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 78,
+      "x": 999.0105999999998,
+      "y": 9.4857,
+      "z": 852.1065,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:og_bs3blk03.model.001:leisure",
+      "name": "broker · leisure",
+      "purpose": "leisure",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 243,
+      "x": 1602.9132,
+      "y": 10.3768,
+      "z": 1506.6575999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:og_bs3blk04c.model.001:food",
+      "name": "Hedgebury Cafe",
+      "purpose": "food",
+      "district": "broker",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 182,
+      "x": 1669.8667999999998,
+      "y": 10.9942,
+      "z": 1490.7934999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:og_bs3blk08.model.001:shopping",
+      "name": "Biff's Curtain/Table Deli & Superior Market",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 48,
+      "x": 1708.0965999999999,
+      "y": 8.8774,
+      "z": 1626.002,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:og_bs3park_leaves.model.001:shopping",
+      "name": "Twat Internet Cafe Outlook",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 1692.2492999999997,
+      "y": 13.7949,
+      "z": 1421.4871999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:og_bs3park_leaves.model.001:food",
+      "name": "Taylor's Coffee & Snack House",
+      "purpose": "food",
+      "district": "broker",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 1692.2492999999997,
+      "y": 13.7949,
+      "z": 1421.4871999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:og_bs3park_leaves.model.001:park",
+      "name": "Outlook Park",
+      "purpose": "park",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 500,
+      "x": 1692.2492999999997,
+      "y": 13.7949,
+      "z": 1421.4871999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:one_nyp_2_mh1.model.001:work",
+      "name": "South Parkway Building",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 243,
+      "x": 1063.244,
+      "y": 5.9227,
+      "z": 1644.4917999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:overpass_bab_mh12.model.001:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 130,
+      "x": 592.9818999999999,
+      "y": 8.3111,
+      "z": 408.87559999999996,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:overpass_i_mh12.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 510.91249999999997,
+      "y": 7.982799999999999,
+      "z": 375.963,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:percyblk11a_mh8.model.001:shopping",
+      "name": "Clothing Store Middle Park East",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 24,
+      "x": 926.4324999999999,
+      "y": 9.5354,
+      "z": 670.9254999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:pol_01d02_mh2.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 13,
+      "x": 648.6990999999999,
+      "y": 4.9077,
+      "z": 1438.2479999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:postofficed1_mh8.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 56,
+      "x": 939.5910999999999,
+      "y": 9.401699999999998,
+      "z": 605.4517,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:postofficed3_mh8.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 56,
+      "x": 939.5910999999999,
+      "y": 9.4115,
+      "z": 643.6297,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:postofficed4_mh8.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 47,
+      "x": 919.7348999999999,
+      "y": 9.5984,
+      "z": 651.4717999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:prjects01_aprt1_imx5.model.003:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 23,
+      "x": 833.2162999999999,
+      "y": 12.200299999999999,
+      "z": 166.1765,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:qm_dblgrge_ix.model.004:work",
+      "name": "dukes · work",
+      "purpose": "work",
+      "district": "dukes",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 4,
+      "x": 2062.5213,
+      "y": 20.071099999999998,
+      "z": 693.7882,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:qm_fh3_e.model.001:work",
+      "name": "dukes · work",
+      "purpose": "work",
+      "district": "dukes",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 118,
+      "x": 2028.5083,
+      "y": 19.6455,
+      "z": 894.8722999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:qw2_cj4nwem1.model.001:food",
+      "name": "dukes · food",
+      "purpose": "food",
+      "district": "dukes",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 102,
+      "x": 1843.8902999999998,
+      "y": 18.991699999999998,
+      "z": 890.9753999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:qw2_cj5.model.001:shopping",
+      "name": "dukes · shopping",
+      "purpose": "shopping",
+      "district": "dukes",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 134,
+      "x": 1916.9667999999997,
+      "y": 11.685799999999999,
+      "z": 959.5663,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:qw2_cjblk1_b2.model.001:food",
+      "name": "dukes · food",
+      "purpose": "food",
+      "district": "dukes",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 40,
+      "x": 1763.888,
+      "y": 15.040899999999997,
+      "z": 959.812,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:qw2_parkx1.model.001:health",
+      "name": "dukes · health",
+      "purpose": "health",
+      "district": "dukes",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 175,
+      "x": 1917.5394,
+      "y": 14.914899999999998,
+      "z": 914.5885,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 6484.219587757006
+    },
+    {
+      "id": "LC:rac_hotel_mh4.model.001:hotel",
+      "name": "algonquin · hotel",
+      "purpose": "hotel",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 290,
+      "x": 594.3945,
+      "y": 2.7642999999999995,
+      "z": 811.8908,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:resi_backs_a_mh12.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 19,
+      "x": 923.3455,
+      "y": 11.422600000000001,
+      "z": 291.85869999999994,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:resi_builds9_mh4.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 28,
+      "x": 585.6955999999999,
+      "y": 6.2566,
+      "z": 647.7282,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:rez_bild8_33d_ix06.model.001:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 17,
+      "x": 632.1804999999999,
+      "y": 8.0815,
+      "z": 522.788,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:rh5c_ksun.model.001:shopping",
+      "name": "broker · shopping",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 1455.5163,
+      "y": 4.340699999999999,
+      "z": 1504.5015999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:rh6_emm_ksun.model.001:shopping",
+      "name": "Mini Market",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 1487.7435999999998,
+      "y": 4.7222,
+      "z": 1483.8145,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ritz2_tf8.model.001:hotel",
+      "name": "The Majestic Hotel",
+      "purpose": "hotel",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 80,
+      "x": 787.9963,
+      "y": 9.639,
+      "z": 808.5336,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ron_mh8.model.001:leisure",
+      "name": "algonquin · leisure",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 75,
+      "x": 981.0030999999999,
+      "y": 9.524899999999999,
+      "z": 483.62719999999996,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:roosevelt_239_gv6.model.001:transport",
+      "name": "Algonquin Bridge",
+      "purpose": "transport",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 31,
+      "x": 1267.8042999999998,
+      "y": 5.3886,
+      "z": 1055.7371999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:roosevelt_242_gv6.model.001:shopping",
+      "name": "broker · shopping",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 63,
+      "x": 1270.6420999999998,
+      "y": 5.344499999999999,
+      "z": 1111.7567999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:roosevelt_501_gv6b.model.001:leisure",
+      "name": "broker · leisure",
+      "purpose": "leisure",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 106,
+      "x": 1318.156,
+      "y": 5.413099999999999,
+      "z": 1077.937,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:roosland_04_mh10.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 191,
+      "x": 1171.6376,
+      "y": 2.9427999999999996,
+      "z": 1110.9644,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:rstr2_uneeqbx2r_01.model.001:government",
+      "name": "Police Station Northern Gardens",
+      "purpose": "government",
+      "district": "bohan",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 49,
+      "x": 1612.4115,
+      "y": 14.627899999999999,
+      "z": -89.2486,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:rt1b_emm_ksun.model.001:shopping",
+      "name": "Clothing Store Hove Beach",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 1519.2561999999998,
+      "y": 9.3345,
+      "z": 1559.2129,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:rt1b_emm_ksun.model.001:health",
+      "name": "Medical Office",
+      "purpose": "health",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 500,
+      "x": 1519.2561999999998,
+      "y": 9.3345,
+      "z": 1559.2129,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:rtblk_ksun_05det.model.001:shopping",
+      "name": "broker · shopping",
+      "purpose": "shopping",
+      "district": "broker",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 31,
+      "x": 1454.0645,
+      "y": 3.6106,
+      "z": 1594.4831,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:scrollbar_dum02_dc9.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 271,
+      "x": 767.0264,
+      "y": 9.6355,
+      "z": 916.5890999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:scrollbar_dum03_dc9.model.001:food",
+      "name": "Cluckin' Bell (The Triangle)",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 234,
+      "x": 826.56,
+      "y": 9.6516,
+      "z": 1180.4309999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:shp_corner1d_12_mh05.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 31,
+      "x": 571.4463999999999,
+      "y": 5.288499999999999,
+      "z": 710.4643,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:soh0_05_ngt_mh2.model.001:shopping",
+      "name": "Store for Rent",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 136,
+      "x": 636.4798999999999,
+      "y": 8.6912,
+      "z": 1362.0774999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:soho_06d03_mh2.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 5,
+      "x": 757.7346,
+      "y": 9.412199999999999,
+      "z": 1362.0516,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:soho_09d01_mh2.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 11,
+      "x": 743.5301999999999,
+      "y": 9.482899999999999,
+      "z": 1387.6107,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:soho_bank01det_mh2.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 43,
+      "x": 820.4230999999999,
+      "y": 8.264199999999999,
+      "z": 1381.3401,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:soho_ten21det_mh2.model.001:leisure",
+      "name": "Three Five Gallery/Radge",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 9,
+      "x": 717.9564,
+      "y": 9.3583,
+      "z": 1394.5897,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:stn_glass_2_mh5.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 10,
+      "x": 679.0587999999999,
+      "y": 8.845199999999998,
+      "z": 224.35559999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:sw07blocknewaly.model.001:leisure",
+      "name": "Bar Alderney City",
+      "purpose": "leisure",
+      "district": "alderney",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 157,
+      "x": 229.98219999999998,
+      "y": 8.873899999999999,
+      "z": 596.4693,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:sw07blocknewaly.model.001:shopping",
+      "name": "Bucket of Wisdom Book Store",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 157,
+      "x": 229.98219999999998,
+      "y": 8.873899999999999,
+      "z": 596.4693,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:sw09blokglu.model.001:shopping",
+      "name": "Thrush Boy Pharmacy",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 345,
+      "x": -113.70239999999998,
+      "y": 15.4231,
+      "z": 539.1036,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:sw16_alley.model.001:shopping",
+      "name": "Happy Grocery",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 402,
+      "x": 119.07349999999998,
+      "y": 12.9913,
+      "z": 617.491,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:sw16blockbaly.model.001:shopping",
+      "name": "alderney · shopping",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 170,
+      "x": 198.48919999999998,
+      "y": 8.8704,
+      "z": 596.5015,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:sw24temp_12.model.001:shopping",
+      "name": "Bucket of Wisdom Book Store",
+      "purpose": "shopping",
+      "district": "alderney",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 500,
+      "x": 249.0411,
+      "y": 2.3036999999999996,
+      "z": 686.6244,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:terroil_mh8.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 57,
+      "x": 985.5769,
+      "y": 9.5319,
+      "z": 467.98079999999993,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:tg_f_boardwalk.model.001:industrial",
+      "name": "School Bus Storage Area",
+      "purpose": "industrial",
+      "district": "broker",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 47,
+      "x": 1781.4937,
+      "y": 8.692599999999999,
+      "z": 1644.2495999999999,
+      "workers": 0,
+      "visitors": 1,
+      "workSeconds": 22183.908346497374
+    },
+    {
+      "id": "LC:timewarnert_mh4.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 146,
+      "x": 646.7083,
+      "y": 9.5977,
+      "z": 850.2171999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ts_branding6_dc9.model.001:leisure",
+      "name": "Amdram Theater",
+      "purpose": "leisure",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 60,
+      "x": 732.13,
+      "y": 9.6334,
+      "z": 1246.4325999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ts_genoffice01_dc9.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 37,
+      "x": 699.013,
+      "y": 9.632,
+      "z": 1266.1544,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ts_mbway01b_dc9.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 399,
+      "x": 785.8823,
+      "y": 9.6586,
+      "z": 999.8218999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:ts_offbank01_dc9.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 51,
+      "x": 704.9259,
+      "y": 9.5865,
+      "z": 1266.2488999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:waf_mh4.model.001:food",
+      "name": "algonquin · food",
+      "purpose": "food",
+      "district": "algonquin",
+      "openHours": [
+        7,
+        23
+      ],
+      "open": false,
+      "capacity": 12,
+      "x": 540.4476,
+      "y": 6.2587,
+      "z": 648.5164,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:warehsea1_mh12.model.001:industrial",
+      "name": "algonquin · industrial",
+      "purpose": "industrial",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 41,
+      "x": 483.13789999999995,
+      "y": 3.5412999999999997,
+      "z": 383.8828,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:warehsea4_mh12.model.001:industrial",
+      "name": "algonquin · industrial",
+      "purpose": "industrial",
+      "district": "algonquin",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 52,
+      "x": 514.745,
+      "y": 10.857,
+      "z": 334.86809999999997,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:weeshops_bc_03.model.001:work",
+      "name": "bohan · work",
+      "purpose": "work",
+      "district": "bohan",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 26,
+      "x": 1822.2182999999998,
+      "y": 10.962,
+      "z": 75.2045,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:white_com_mh4-old.model.001:shopping",
+      "name": "algonquin · shopping",
+      "purpose": "shopping",
+      "district": "algonquin",
+      "openHours": [
+        9,
+        21
+      ],
+      "open": false,
+      "capacity": 41,
+      "x": 765.6061,
+      "y": 9.696399999999999,
+      "z": 810.4789,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "LC:wworth_ngt_mh2.model.001:work",
+      "name": "algonquin · work",
+      "purpose": "work",
+      "district": "algonquin",
+      "openHours": [
+        8,
+        18
+      ],
+      "open": false,
+      "capacity": 427,
+      "x": 751.2504999999999,
+      "y": 6.5653,
+      "z": 1541.4510999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:south",
+      "name": "South Ferry",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 778.0888066950902,
+      "y": 8.978611715045655,
+      "z": 1508.2562298288942,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:civic",
+      "name": "Civic Center",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 767.6262746179368,
+      "y": 9.528400325775145,
+      "z": 1278.9430272212444,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:midtown",
+      "name": "Midtown",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 765.8156552566586,
+      "y": 9.639845586315129,
+      "z": 1045.3332100426353,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:star",
+      "name": "Star Junction",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 786.8,
+      "y": 9.680190822773874,
+      "z": 848.4,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:park-s",
+      "name": "Middle Park South",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 654.6748539483306,
+      "y": 9.592718210515999,
+      "z": 782.975321930346,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:park-n",
+      "name": "Middle Park North",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 654.6748539483306,
+      "y": 9.625102256193486,
+      "z": 438.5753219303461,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:north",
+      "name": "Northwood",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 743.4,
+      "y": 13.609803991363854,
+      "z": 218.39999999999998,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:alderney",
+      "name": "Alderney City",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 110.29250580329031,
+      "y": 12.993629038374262,
+      "z": 660.692397570258,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:broker",
+      "name": "Broker Central",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 1590.1795589451815,
+      "y": 20.72677154621897,
+      "z": 1013.9890943761,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:dukes",
+      "name": "Dukes",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 1890.0291413922428,
+      "y": 15.362199401855468,
+      "z": 949.2291413922397,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:prison",
+      "name": "Alderney Correctional",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 34.10954544295049,
+      "y": 2.26100001335144,
+      "z": 1343.4904545570494,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:alderney-s",
+      "name": "Alderney South",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 106.39999999999999,
+      "y": 2.2624000787734984,
+      "z": 1142.3999999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:port",
+      "name": "Broker Docks",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 1885.3437701711055,
+      "y": 12.685359227005527,
+      "z": 1498.3111933049095,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:stadium",
+      "name": "Dukes Stadium",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 2006.7109773976208,
+      "y": 9.088800144195556,
+      "z": 558.6397667044771,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:bohan",
+      "name": "Bohan",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 1702.2533375707887,
+      "y": 6.910651900994787,
+      "z": -7.113872400336906,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:alderney-n",
+      "name": "Alderney North",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": 70.31119330490978,
+      "y": 15.959512761278779,
+      "z": 172.65622982889425,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:westdyke",
+      "name": "Westdyke",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": -95.19999999999999,
+      "y": 15.482138857638562,
+      "z": 403.1999999999999,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:alderney-mid",
+      "name": "Alderney Centre",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": -25.2,
+      "y": 7.959198595179088,
+      "z": 862.4000000000004,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    },
+    {
+      "id": "METRO:port-tudor",
+      "name": "Port Tudor",
+      "purpose": "transport",
+      "openHours": [
+        0,
+        24
+      ],
+      "open": true,
+      "capacity": 240,
+      "x": -179.2,
+      "y": 3.478360706386672,
+      "z": 1318.8000000000002,
+      "workers": 0,
+      "visitors": 0,
+      "workSeconds": 0
+    }
+  ]
+}

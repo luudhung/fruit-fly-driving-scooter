@@ -1,0 +1,660 @@
+{
+  "status": "passed-staged-native-resident-walking",
+  "productionTouched": false,
+  "scope": "Synthetic engine address migration and actual startJourney/moveFly on approved source access. Optional metro, sampled routines and population work are reported separately; production activation, global lifecycle, car/airport and native host restore remain pending.",
+  "release": "bccddf56ac2ab8e4",
+  "navigationSha256": "011b83d8c5ec560f3db11e520300dcf8da30c3bb2e7755db2ddae88dbd7f3e96",
+  "catalogSha256": "adfa0bfa43b008b30afff1ea4dee071ae22d20a4ee9a79375d728f8ad62e333b",
+  "residents": 1050,
+  "registry": {
+    "eligible": 541,
+    "rejected": 179,
+    "viableHomes": 231,
+    "visionBuildingBounds": 1719,
+    "bedCapacity": 21253,
+    "byPurpose": {
+      "housing": 236,
+      "service": 2,
+      "government": 12,
+      "food": 63,
+      "work": 79,
+      "industrial": 5,
+      "shopping": 82,
+      "hotel": 8,
+      "leisure": 40,
+      "education": 6,
+      "health": 5,
+      "transport": 2,
+      "park": 1
+    }
+  },
+  "employment": {
+    "assigned": 802,
+    "unavailable": [
+      {
+        "residentId": "FLY-00001",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00005",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00013",
+        "contractId": "clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00014",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00060",
+        "contractId": "riverside-clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00066",
+        "contractId": "riverside-clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00072",
+        "contractId": "heliport",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00073",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00091",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00123",
+        "contractId": "hospital-east",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00158",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00170",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00180",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00183",
+        "contractId": "clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00185",
+        "contractId": "riverside-clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00192",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00201",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00205",
+        "contractId": "school",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00215",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00227",
+        "contractId": "power",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00261",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00265",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00266",
+        "contractId": "hospital-east",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00272",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00291",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00345",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00369",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00394",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00395",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00406",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00415",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00416",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00428",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00434",
+        "contractId": "riverside-clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00439",
+        "contractId": "riverside-clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00450",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00451",
+        "contractId": "clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00465",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00476",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00477",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00484",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00496",
+        "contractId": "hospital-east",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00504",
+        "contractId": "power",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00505",
+        "contractId": "clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00544",
+        "contractId": "clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00573",
+        "contractId": "riverside-clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00621",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00627",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00634",
+        "contractId": "hospital-east",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00661",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00671",
+        "contractId": "power",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00711",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00728",
+        "contractId": "clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00738",
+        "contractId": "military-base",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00749",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00751",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00778",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00779",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00784",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00809",
+        "contractId": "hospital-east",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00812",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00825",
+        "contractId": "hospital-east",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00832",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00838",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00857",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00904",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00921",
+        "contractId": "hospital-east",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00927",
+        "contractId": "riverside-hotel",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00938",
+        "contractId": "riverside-clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00942",
+        "contractId": "riverside-clinic",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00950",
+        "contractId": "hospital-central",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00961",
+        "contractId": "marina-bay",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-00964",
+        "contractId": "military-base",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01001",
+        "contractId": "island-resort",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01002",
+        "contractId": "island-resort",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01006",
+        "contractId": "island-resort",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01010",
+        "contractId": "island-airport",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01011",
+        "contractId": "island-resort",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01015",
+        "contractId": "island-airport",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01017",
+        "contractId": "island-resort",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01027",
+        "contractId": "island-resort",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01035",
+        "contractId": "island-airport",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01040",
+        "contractId": "island-airport",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01041",
+        "contractId": "island-resort",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01042",
+        "contractId": "island-resort",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01045",
+        "contractId": "island-airport",
+        "reason": "no-reachable-source-workplace"
+      },
+      {
+        "residentId": "FLY-01050",
+        "contractId": "island-airport",
+        "reason": "no-reachable-source-workplace"
+      }
+    ],
+    "deferred": [],
+    "sharedSites": 0
+  },
+  "migration": {
+    "migrated": 1050,
+    "deferred": 0,
+    "unmapped": 0,
+    "retiredSiteHomeHandover": 2,
+    "assignedHouseholds": 1050
+  },
+  "districts": {
+    "algonquin": 546,
+    "broker": 261,
+    "alderney": 161,
+    "dukes": 40,
+    "bohan": 42
+  },
+  "journeys": [
+    {
+      "id": "FLY-00001",
+      "district": "algonquin",
+      "homeId": "LC:aprts_02d2_mh4.model.001:housing",
+      "sourceDoorId": "LC:24_nitewins01_mh5.model.001:food",
+      "waypoints": 338,
+      "pathSha256": "53618aac71d2c075ef13e5bac6cb4dae72ab41709bf45b8a4f330d36d71522d9",
+      "arrival": {
+        "x": 607.9458,
+        "y": 9.2111,
+        "z": 409.3649
+      },
+      "brainId": "BRAIN-000001",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00002",
+      "district": "broker",
+      "homeId": "LC:bw4_guttering07.model.001:housing",
+      "sourceDoorId": "LC:bkn2_bshit.model.001:food",
+      "waypoints": 80,
+      "pathSha256": "b96ea926fd0647dd562417ce376341b2b4aa5218cf89c46be86ba0cbacfb4bc9",
+      "arrival": {
+        "x": 2046.8965999999998,
+        "y": 15.7596,
+        "z": 1073.0664
+      },
+      "brainId": "BRAIN-000002",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00003",
+      "district": "algonquin",
+      "homeId": "LC:blk03_curbs_mh5.model.001:housing",
+      "sourceDoorId": "LC:10_nitewins2_mh5.model.001:food",
+      "waypoints": 322,
+      "pathSha256": "cd9d67f61f5a06a8291288356b038452bc802033e3c0ba8bd696fad751e8bbd4",
+      "arrival": {
+        "x": 681.1504,
+        "y": 13.1668,
+        "z": 204.19979999999998
+      },
+      "brainId": "BRAIN-000003",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00004",
+      "district": "alderney",
+      "homeId": "LC:nj03ac3439.model.001:housing",
+      "sourceDoorId": "LC:ld03_11.model.001:food",
+      "waypoints": 762,
+      "pathSha256": "0fe6211faca0633e2b92e044d893e0318a4bd74c5a459635247c066aeaf71216",
+      "arrival": {
+        "x": -356.7802,
+        "y": 11.5169,
+        "z": 1093.9026
+      },
+      "brainId": "BRAIN-000004",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00006",
+      "district": "alderney",
+      "homeId": "LC:nj03ac2005.model.001:housing",
+      "sourceDoorId": "LC:ld03_11.model.001:food",
+      "waypoints": 157,
+      "pathSha256": "c39209a4ea5444492a54f4ac1061d73c09abf59f9a82530230753b39f4f642f9",
+      "arrival": {
+        "x": -356.7802,
+        "y": 11.5169,
+        "z": 1093.9026
+      },
+      "brainId": "BRAIN-000006",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00008",
+      "district": "broker",
+      "homeId": "LC:og_bs3blk06buildout.model.001:housing",
+      "sourceDoorId": "LC:og_bs3park_leaves.model.001:food",
+      "waypoints": 489,
+      "pathSha256": "65f4c09a8a34be2f9a40d705183ef9a36461d20187de1cfe0858892f8a81246f",
+      "arrival": {
+        "x": 1692.2492999999997,
+        "y": 14.6949,
+        "z": 1421.4871999999998
+      },
+      "brainId": "BRAIN-000008",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00014",
+      "district": "dukes",
+      "homeId": "LC:am_fh4_stanbltp2_e.model.001:housing",
+      "sourceDoorId": "LC:am_qm_drips_gl.model.001:food",
+      "waypoints": 73,
+      "pathSha256": "6526e97ee7c44d871659e4e53f4f60c20e387b0bcab694b0af9f6736193f0e6d",
+      "arrival": {
+        "x": 2110.1171,
+        "y": 20.538499999999996,
+        "z": 851.9958999999999
+      },
+      "brainId": "BRAIN-000014",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00033",
+      "district": "dukes",
+      "homeId": "LC:qm_dvillaa_i_ix.model.002:housing",
+      "sourceDoorId": "LC:am_qm_drips_gl.model.001:food",
+      "waypoints": 257,
+      "pathSha256": "6aa337a13b9140a679298ebb7ccddcf36d57e63848262577e58ad2586249fc91",
+      "arrival": {
+        "x": 2110.1171,
+        "y": 20.538499999999996,
+        "z": 851.9958999999999
+      },
+      "brainId": "BRAIN-000033",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00105",
+      "district": "bohan",
+      "homeId": "LC:bxe_bc_brstone01.model.001:housing",
+      "sourceDoorId": "LC:bxe_bc_brstone02.model.001:food",
+      "waypoints": 33,
+      "pathSha256": "52de4d1667f65bc3d4b0e278190421579ce5d1d226a2adef6522e0ce47595fba",
+      "arrival": {
+        "x": 1811.3536,
+        "y": 7.3414,
+        "z": -48.249599999999994
+      },
+      "brainId": "BRAIN-000105",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    },
+    {
+      "id": "FLY-00117",
+      "district": "bohan",
+      "homeId": "LC:cc_shopsnt_01.model.001:housing",
+      "sourceDoorId": "LC:bxe2_ten2_bc3.model.001:food",
+      "waypoints": 225,
+      "pathSha256": "da186ed086a9e56274866528e17484f4c5868d7714ad284f36f9acb854ebc811",
+      "arrival": {
+        "x": 1839.5755,
+        "y": 11.9096,
+        "z": 53.186
+      },
+      "brainId": "BRAIN-000117",
+      "logicalContract": "market",
+      "savedItineraryResumed": true
+    }
+  ],
+  "attemptedUnreachable": 0,
+  "identityAndContractsPreserved": true,
+  "wholeBrainPreservedDuringHandover": true,
+  "milliseconds": 4339.269125,
+  "curbHandover": {
+    "scope": "Endpoint policy inventory only; neither a walking-to-car transfer proof nor a lane/swept-body validation.",
+    "sourceHomeAddresses": 231,
+    "withSourceCurb": 222,
+    "withVerifiedCarAnchor": 166,
+    "withVerifiedWalkAnchorAtCurb": 0
+  }
+}

@@ -1,0 +1,445 @@
+{
+  "scope": "Read-only frontage proposals only. Native source floor, .48m full-width corridor and original full-detail source body proof. No roads/source/runtime/state edits.",
+  "results": [
+    {
+      "id": "nj01_appart03y.model.001",
+      "purposes": [
+        "housing"
+      ],
+      "assignment": "simulation-design",
+      "capacity": 7,
+      "oldPoint": {
+        "x": 143.509,
+        "y": 22.165,
+        "z": 454.924
+      },
+      "facade": {
+        "x": 143.409,
+        "y": 22.165,
+        "z": 454.924
+      },
+      "originalProof": {
+        "entranceId": "nj01_appart03y.model.001",
+        "mode": "walk",
+        "from": {
+          "x": 143.509,
+          "y": 22.165,
+          "z": 454.924
+        },
+        "checks": [
+          {
+            "nodeId": "emm",
+            "distance": 0,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "36946",
+            "distance": 3.011040019660946,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "37063",
+            "distance": 4.661547489836375,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "37064",
+            "distance": 4.9036712777264855,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          }
+        ]
+      },
+      "testedPoints": 1,
+      "supportedCorridors": 1,
+      "sourceBodyChecks": 1,
+      "candidate": {
+        "point": {
+          "x": 143.759,
+          "y": 22.1593573441351,
+          "z": 454.424
+        },
+        "nodeId": "36946",
+        "nodeComponent": "82126",
+        "nodePoint": {
+          "x": 143.24,
+          "y": 22.098,
+          "z": 451.925
+        },
+        "floorFullWidthMetres": 0.48,
+        "floorToleranceNativeMetres": 0.45,
+        "sourceFloorBodyClear": true,
+        "sourceBody": {
+          "clear": true,
+          "tiles": [
+            "0_1",
+            "0_1"
+          ],
+          "rays": 9,
+          "bodyVolumeChecked": true
+        },
+        "delta": 0.5590454718224714,
+        "claim": "Proposed inferred frontage access correction on the same physical building; not an authenticated authored GTA door. Requires explicit source endpoint identity/edge update and rebuilt proof before use."
+      }
+    },
+    {
+      "id": "05_backs_01_mh5.model.001",
+      "purposes": [
+        "housing"
+      ],
+      "assignment": "simulation-design",
+      "capacity": 13,
+      "oldPoint": {
+        "x": 1075.172,
+        "y": 19.076,
+        "z": 260.955
+      },
+      "facade": {
+        "x": 1075.172,
+        "y": 19.076,
+        "z": 260.884
+      },
+      "originalProof": {
+        "entranceId": "05_backs_01_mh5.model.001",
+        "mode": "walk",
+        "from": {
+          "x": 1075.172,
+          "y": 19.076,
+          "z": 260.955
+        },
+        "checks": [
+          {
+            "nodeId": "e2",
+            "distance": 0,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "125219",
+            "distance": 3.164590336836657,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "125224",
+            "distance": 3.8091117074718577,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "125218",
+            "distance": 4.5543821754438305,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          }
+        ]
+      },
+      "testedPoints": 1,
+      "supportedCorridors": 1,
+      "sourceBodyChecks": 1,
+      "candidate": {
+        "point": {
+          "x": 1073.172,
+          "y": 19.10960578918457,
+          "z": 261.23400000000004
+        },
+        "nodeId": "125219",
+        "nodeComponent": "162316",
+        "nodePoint": {
+          "x": 1072.546,
+          "y": 19.11,
+          "z": 262.721
+        },
+        "floorFullWidthMetres": 0.48,
+        "floorToleranceNativeMetres": 0.45,
+        "sourceFloorBodyClear": true,
+        "sourceBody": {
+          "clear": true,
+          "tiles": [
+            "4_1",
+            "4_1"
+          ],
+          "rays": 9,
+          "bodyVolumeChecked": true
+        },
+        "delta": 2.0196460950044557,
+        "claim": "Proposed inferred frontage access correction on the same physical building; not an authenticated authored GTA door. Requires explicit source endpoint identity/edge update and rebuilt proof before use."
+      }
+    },
+    {
+      "id": "bkn_bs1_bldgs2.model.001",
+      "purposes": [
+        "housing"
+      ],
+      "assignment": "simulation-design",
+      "capacity": 42,
+      "oldPoint": {
+        "x": 2623.155,
+        "y": 35.86,
+        "z": 1511.922
+      },
+      "facade": {
+        "x": 2623.127,
+        "y": 35.86,
+        "z": 1511.922
+      },
+      "originalProof": {
+        "entranceId": "bkn_bs1_bldgs2.model.001",
+        "mode": "walk",
+        "from": {
+          "x": 2623.155,
+          "y": 35.86,
+          "z": 1511.922
+        },
+        "checks": [
+          {
+            "nodeId": "e5p",
+            "distance": 0,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "60825",
+            "distance": 4.485885419847586,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "60812",
+            "distance": 5.04901584469671,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "60732",
+            "distance": 7.84163764783862,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          }
+        ]
+      },
+      "testedPoints": 3,
+      "supportedCorridors": 1,
+      "sourceBodyChecks": 1,
+      "candidate": {
+        "point": {
+          "x": 2623.477,
+          "y": 35.85895334593037,
+          "z": 1512.422
+        },
+        "nodeId": "60825",
+        "nodeComponent": "201358",
+        "nodePoint": {
+          "x": 2620.727,
+          "y": 35.792,
+          "z": 1515.694
+        },
+        "floorFullWidthMetres": 0.48,
+        "floorToleranceNativeMetres": 0.45,
+        "sourceFloorBodyClear": true,
+        "sourceBody": {
+          "clear": true,
+          "tiles": [
+            "10_5",
+            "10_5"
+          ],
+          "rays": 9,
+          "bodyVolumeChecked": true
+        },
+        "delta": 0.5947142973601052,
+        "claim": "Proposed inferred frontage access correction on the same physical building; not an authenticated authored GTA door. Requires explicit source endpoint identity/edge update and rebuilt proof before use."
+      }
+    },
+    {
+      "id": "am_ho4_lawbk.model.001",
+      "purposes": [
+        "housing"
+      ],
+      "assignment": "simulation-design",
+      "capacity": 40,
+      "oldPoint": {
+        "x": 3059.001,
+        "y": 27.93,
+        "z": 1234.943
+      },
+      "facade": {
+        "x": 3059.101,
+        "y": 27.93,
+        "z": 1234.943
+      },
+      "originalProof": {
+        "entranceId": "am_ho4_lawbk.model.001",
+        "mode": "walk",
+        "from": {
+          "x": 3059.001,
+          "y": 27.93,
+          "z": 1234.943
+        },
+        "checks": [
+          {
+            "nodeId": "72109",
+            "distance": 6.638488156199574,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "72100",
+            "distance": 8.653939045313596,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "72102",
+            "distance": 9.503020835503062,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "72099",
+            "distance": 9.899013789262195,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          }
+        ]
+      },
+      "testedPoints": 2,
+      "supportedCorridors": 1,
+      "sourceBodyChecks": 1,
+      "candidate": {
+        "point": {
+          "x": 3058.751,
+          "y": 28.075020645870023,
+          "z": 1235.943
+        },
+        "nodeId": "72109",
+        "nodeComponent": "65346",
+        "nodePoint": {
+          "x": 3056.368,
+          "y": 28.09,
+          "z": 1241.037
+        },
+        "floorFullWidthMetres": 0.48,
+        "floorToleranceNativeMetres": 0.45,
+        "sourceFloorBodyClear": true,
+        "sourceBody": {
+          "clear": true,
+          "tiles": [
+            "11_4",
+            "11_4"
+          ],
+          "rays": 9,
+          "bodyVolumeChecked": true
+        },
+        "delta": 1.0409279455027416,
+        "claim": "Proposed inferred frontage access correction on the same physical building; not an authenticated authored GTA door. Requires explicit source endpoint identity/edge update and rebuilt proof before use."
+      }
+    },
+    {
+      "id": "bxe_fkd_tenns.model.001",
+      "purposes": [
+        "housing"
+      ],
+      "assignment": "simulation-design",
+      "capacity": 37,
+      "oldPoint": {
+        "x": 2458.878,
+        "y": 15.986,
+        "z": 180.348
+      },
+      "facade": {
+        "x": 2458.878,
+        "y": 15.986,
+        "z": 180.276
+      },
+      "originalProof": {
+        "entranceId": "bxe_fkd_tenns.model.001",
+        "mode": "walk",
+        "from": {
+          "x": 2458.878,
+          "y": 15.986,
+          "z": 180.348
+        },
+        "checks": [
+          {
+            "nodeId": "e8j",
+            "distance": 0,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "200857",
+            "distance": 4.008344920288076,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "200856",
+            "distance": 4.689013222416951,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          },
+          {
+            "nodeId": "200859",
+            "distance": 5.987220807686723,
+            "supported": false,
+            "sourceFloorBodyClear": false,
+            "clearance": null,
+            "allowed": false
+          }
+        ]
+      },
+      "testedPoints": 0,
+      "supportedCorridors": 0,
+      "sourceBodyChecks": 0,
+      "candidate": null
+    }
+  ],
+  "oracle": {
+    "loadedTiles": 4,
+    "queries": 4,
+    "rays": 36,
+    "volumeTests": 7,
+    "peakCachedTiles": 4
+  }
+}

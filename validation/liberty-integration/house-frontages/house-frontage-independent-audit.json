@@ -1,0 +1,496 @@
+{
+  "status": "completed-read-only",
+  "scope": "Source full-width floor, original full-detail continuous body-volume plus body-ray clearance; car requires driving mask/approved repairs across2.8native m; walk0.48m requires non-driving floor (airport apron is a named operational exception). No new graph links.",
+  "manifestSha256": "b9fd16f5a417df4e64ac405041c1d7c073ba2bb09c23153279ed4d188cf68b9b",
+  "privateWorldTouched": false,
+  "rows": [
+    {
+      "entranceId": "nj01_appart03y.model.001",
+      "mode": "walk",
+      "from": {
+        "x": 143.759,
+        "y": 22.1593573441351,
+        "z": 454.424
+      },
+      "checks": [
+        {
+          "nodeId": "emm",
+          "distance": 0.5590169943749475,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        },
+        {
+          "nodeId": "36946",
+          "distance": 2.5523248225881847,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "0_1",
+              "0_1"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "37063",
+          "distance": 4.815083073011284,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "0_1",
+              "0_1"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "37064",
+          "distance": 4.922549339519078,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "0_1",
+              "0_1"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "entranceId": "nj01_appart03y.model.001",
+      "mode": "car",
+      "from": {
+        "x": 144.447,
+        "y": 21.923,
+        "z": 448.724
+      },
+      "checks": [
+        {
+          "nodeId": "36840",
+          "distance": 0,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [],
+            "rays": 0
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "36839",
+          "distance": 1.6000028124974939,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "0_1",
+              "0_1"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "36838",
+          "distance": 4.056419357019184,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        },
+        {
+          "nodeId": "36814",
+          "distance": 6.025000000000006,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        }
+      ]
+    },
+    {
+      "entranceId": "05_backs_01_mh5.model.001",
+      "mode": "walk",
+      "from": {
+        "x": 1073.172,
+        "y": 19.10960578918457,
+        "z": 261.23400000000004
+      },
+      "checks": [
+        {
+          "nodeId": "125219",
+          "distance": 1.6133954877834111,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "4_1",
+              "4_1"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "e2",
+          "distance": 2.0193664848164707,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        },
+        {
+          "nodeId": "125218",
+          "distance": 3.9068196784596907,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "4_1",
+              "4_1"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "125225",
+          "distance": 5.442064681717678,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "4_1",
+              "4_1"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "entranceId": "05_backs_01_mh5.model.001",
+      "mode": "car",
+      "from": {
+        "x": 1076.441,
+        "y": 18.355,
+        "z": 266.602
+      },
+      "checks": [
+        {
+          "nodeId": "125284",
+          "distance": 0,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [],
+            "rays": 0
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "125282",
+          "distance": 0.9988518408653638,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        },
+        {
+          "nodeId": "125283",
+          "distance": 2.991999999999962,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        },
+        {
+          "nodeId": "125281",
+          "distance": 3.3885349341567297,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        }
+      ]
+    },
+    {
+      "entranceId": "bkn_bs1_bldgs2.model.001",
+      "mode": "walk",
+      "from": {
+        "x": 2623.477,
+        "y": 35.85895334593037,
+        "z": 1512.422
+      },
+      "checks": [
+        {
+          "nodeId": "e5p",
+          "distance": 0.5947133763417316,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        },
+        {
+          "nodeId": "60825",
+          "distance": 4.274164713718877,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "10_5",
+              "10_5"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "60812",
+          "distance": 4.592208727834743,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "10_5",
+              "10_5"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "60732",
+          "distance": 7.5330448691082355,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "10_5",
+              "10_5"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "entranceId": "bkn_bs1_bldgs2.model.001",
+      "mode": "car",
+      "from": {
+        "x": 2624.633,
+        "y": 35.849,
+        "z": 1519.332
+      },
+      "checks": [
+        {
+          "nodeId": "60865",
+          "distance": 0,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [],
+            "rays": 0
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "60539",
+          "distance": 3.350988660082247,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "10_5",
+              "10_5"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "60863",
+          "distance": 4.00934907435091,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        },
+        {
+          "nodeId": "60864",
+          "distance": 4.283963818707716,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        }
+      ]
+    },
+    {
+      "entranceId": "am_ho4_lawbk.model.001",
+      "mode": "walk",
+      "from": {
+        "x": 3058.751,
+        "y": 28.075020645870023,
+        "z": 1235.943
+      },
+      "checks": [
+        {
+          "nodeId": "72109",
+          "distance": 5.623835435003569,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "11_4",
+              "11_4"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "72100",
+          "distance": 7.6400367145716555,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "11_4",
+              "11_4"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "72102",
+          "distance": 8.54771343693768,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "11_4",
+              "11_4"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        },
+        {
+          "nodeId": "72099",
+          "distance": 8.869975986438902,
+          "supported": true,
+          "sourceFloorBodyClear": true,
+          "clearance": {
+            "clear": true,
+            "tiles": [
+              "11_4",
+              "11_4"
+            ],
+            "rays": 9,
+            "bodyVolumeChecked": true
+          },
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "entranceId": "am_ho4_lawbk.model.001",
+      "mode": "car",
+      "from": {
+        "x": 3059.001,
+        "y": 27.93,
+        "z": 1234.943
+      },
+      "checks": [
+        {
+          "nodeId": "e3j",
+          "distance": 0,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        },
+        {
+          "nodeId": "78622",
+          "distance": 1.5436113500488702,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        },
+        {
+          "nodeId": "78605",
+          "distance": 3.3733729411377187,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        },
+        {
+          "nodeId": "78542",
+          "distance": 3.4820051694390375,
+          "supported": false,
+          "sourceFloorBodyClear": false,
+          "clearance": null,
+          "allowed": false
+        }
+      ]
+    }
+  ],
+  "oracle": {
+    "loadedTiles": 4,
+    "queries": 18,
+    "rays": 135,
+    "volumeTests": 26,
+    "peakCachedTiles": 4
+  },
+  "summary": {
+    "legs": 32,
+    "allowed": 18,
+    "doorsWithVerifiedAccess": 7
+  }
+}

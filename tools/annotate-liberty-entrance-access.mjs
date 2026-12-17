@@ -1,0 +1,7 @@
+/** Carry the compiled source-door decision into generic daily-site selection.
+ * Addresses and geometry remain unchanged; this never unblocks a route. */
+import fs from'node:fs/promises';import path from'node:path';import{createHash}from'node:crypto';import{decodeLibertyCompactAssetNode as decode}from'./liberty-compact-assets.mjs';
+const root=path.resolve(process.argv[2]),m=JSON.parse(await fs.readFile(root+'/manifest.json')),source=await fs.readFile(root+'/'+m.anchorAccess.url),policy=JSON.parse(decode(source)),file=root+'/'+m.entrances,entries=JSON.parse(await fs.readFile(file)),key=p=>[p.x,p.y,p.z].map(n=>Math.round(n*1000)).join(','),walk=new Map();
+for(const row of policy.rows)if(row.mode==='walk')walk.set(key(row.from),Boolean(walk.get(key(row.from)))||row.allowed.length>0);
+let verified=0,blocked=0,unknown=0;for(const e of entries){const k=key(e);if(walk.has(k)){e.walkAccessVerified=walk.get(k);if(e.walkAccessVerified)verified++;else blocked++;}else{delete e.walkAccessVerified;unknown++;}}
+await fs.writeFile(file,JSON.stringify(entries));const report={scope:'Endpoint decision only; not full interior path/width/turn certification. Generic workplaces/food/shops exclude known blocked source doors. House addresses and explicit named-site identities remain intact.',policySha256:createHash('sha256').update(decode(source)).digest('hex'),proofSha256:policy.proofSha256,entries:entries.length,verified,blocked,unknown};await fs.writeFile(root+'/entrance-access-selection-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

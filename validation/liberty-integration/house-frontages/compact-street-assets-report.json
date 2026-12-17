@@ -1,0 +1,14 @@
+[
+  {
+    "source": "anchor-access-frontages.json",
+    "url": "anchor-access-frontages.json.lcpc",
+    "decodedBytes": 236964,
+    "storedBytes": 50228
+  },
+  {
+    "source": "skyline-bridge-cables.glb",
+    "url": "skyline-bridge-cables.glb.lcpc",
+    "decodedBytes": 6819432,
+    "storedBytes": 3536814
+  }
+]
