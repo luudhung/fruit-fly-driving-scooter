@@ -1,5 +1,14 @@
 # Liberty City integration — active work, 2026-12-13
 
+Latest staged simulation evidence: `validation/liberty-integration/native-facilities/`.
+All 1,050 source routines completed a mechanical/financial 24-hour audit with
+865 workplace assignments, 863 physical workers, 843 wage recipients and 881
+actual metro boardings. Money is conserved including one settled death estate.
+The new 15× physiology calibration and source facilities remain unactivated;
+24 contracts have no reachable worksite, and global lifecycle/car/server migration
+are still unfinished. User priority is now complete code geometry and iPad loading;
+do not activate native simulation merely because this partial audit passes.
+
 The user's goal is to finish the full living, source-faithful city and deploy it.
 The verified code checkpoint `165400b` is now an **incremental production release**
 (13 December, 15:20 UTC), not a completed procedural rebuild. Do not reset/reseed
@@ -689,3 +698,29 @@ preserving actual brains/contracts/journals. Original SSD is still absent, so
 future raw scene work requires reconnecting it. The isolated Git metadata branch
 holds this deploy and a receipt; the disconnected original worktree Git/index
 were not modified. Review/fetch and reconcile it safely when the SSD returns.
+
+### 19 December: named source addresses connected to staged resident routines
+
+The two requested public map sources were rechecked. Source-body/frontage
+matching now retains27 factual place names at24 stable address/purpose records,
+including retail tags previously ignored. Only22 addresses (25 names) pass actual
+engine journey coverage; two new proposed addresses remain explicitly excluded
+from native admission. All720 existing catalogue IDs/positions remain unchanged;
+six proposed source-backed purposes are added. Names share capacity rather than
+creating extra households/buildings. A1643-object wall/roof candidate registry
+replaces trim/light alias bounds for staged perception. Unknown/historical/
+ambiguous public references remain in review, not invented canonical tenants.
+
+42 focused tests and typecheck pass. Fresh1050-resident migration preserves whole
+brains/contracts/money. All22 admitted named addresses have actual source walks
+and arrival checks; a ten-person24h sample across five boroughs also passes with
+14 metro boardings/eight transfers and zero finite-money error. This is not a
+whole-population/global lifecycle run, live population activation or iPad FPS
+proof. Evidence: validation/liberty-integration/source-venues/README.md.
+
+SSD OUTSIDE is absent again on19December. Cached read-only extracted source data
+allowed this work to continue. Two untracked obsolete generated map candidates
+were removed after confirming they were neither tracked nor referenced by the
+active manifest, to recover420MiB after an ENOSPC report-write failure. A repeat
+run saved the full passing evidence. Production map/private state are unchanged;
+this native lifecycle work remains staged behind its existing activation guards.
