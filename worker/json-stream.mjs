@@ -46,7 +46,7 @@ export function jsonValueStream(value){
 /** Incrementally decode ordinary JSON, including legacy unbroken world headers.
  * Only one scalar token is retained as text. Ignored root projections never
  * allocate their object graph; nesting, delimiters and strings remain checked. */
-export async function readJsonStream(stream,{skipRootKeys=[],keepRootKeys=null,stopBeforeRootKey=null,nativeRecords=false,nativeObjects=false,internStrings=false,onContainer=()=>{},onValue=()=>{},onChunk=()=>{},afterChunk=()=>{}}={}){
+export async function readJsonStream(stream,{skipRootKeys=[],keepRootKeys=null,stopBeforeRootKey=null,nativeRecords=false,nativeObjects=false,internStrings=false,maxChunkBytes=Infinity,onContainer=()=>{},onValue=()=>{},onChunk=()=>{},afterChunk=()=>{}}={}){
  const ignored=new Set(skipRootKeys),kept=keepRootKeys&&new Set(keepRootKeys),stop=Symbol('partial JSON header'),stack=[];let result,rootSet=false,done=false,bytes=0;
  let mode=null,parts=[],escaped=false,unicodeLeft=0,retain=true,scalar='';
  const decoder=new TextDecoder(),strings=internStrings?new Map():null;
@@ -148,9 +148,11 @@ export async function readJsonStream(stream,{skipRootKeys=[],keepRootKeys=null,s
    if(c==='-'||c>='0'&&c<='9'||'tfn'.includes(c)){mode='scalar';scalar=c;continue;}fail();
   }
  }
+ if(!(maxChunkBytes>0))throw RangeError('JSON chunk size must be positive');
+ const chunkSize=Math.max(1,Math.floor(maxChunkBytes));
  const reader=stream.getReader();
  try{
-  while(true){const next=await reader.read();if(next.done)break;bytes+=next.value.byteLength;onChunk(next.value.byteLength,bytes);consume(decoder.decode(next.value,{stream:true}));await afterChunk();}
+  while(true){const next=await reader.read();if(next.done)break;for(let offset=0;offset<next.value.byteLength;offset+=chunkSize){const chunk=next.value.subarray(offset,offset+chunkSize);bytes+=chunk.byteLength;onChunk(chunk.byteLength,bytes);consume(decoder.decode(chunk,{stream:true}));await afterChunk();}}
   consume(decoder.decode());if(mode==='scalar')finishScalar();if(mode||stack.length||!done)throw SyntaxError('Incomplete streamed JSON');return result;
  }catch(error){await reader.cancel(error===stop?undefined:error).catch(()=>{});if(error===stop)return result;throw error;}finally{reader.releaseLock();}
 }

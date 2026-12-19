@@ -41,13 +41,14 @@ async function retainQuotaDraft(reason='cloudflare_free_duration_exhausted'){
 async function request(path,body,compressed=false){
  if(Date.now()<quotaRetryAt)throw quotaError();
  const controller=new AbortController(),claim=path.endsWith('/claim');
+ let lastYield=performance.now(),lastProgress=-Infinity;
  let timeout=setTimeout(()=>controller.abort(),55000);
  // A large world on a mobile connection may legitimately take more than 55s.
  // Bound stalled reads and total transfer time separately; real incoming bytes
  // keep the idle timer alive. Finish before the durable lease expires, leaving
  // thirty seconds for initialization and its first acknowledged save.
  const maximum=claim?setTimeout(()=>controller.abort(),Math.max(55000,LOCAL_HOST_TTL_MS-30000)):null;
- const progress=bytes=>{if(bytes>0){clearTimeout(timeout);timeout=setTimeout(()=>controller.abort(),55000);}};
+ const progress=(bytes,total)=>{if(claim&&performance.now()-lastProgress>=250){lastProgress=performance.now();send('startup-progress',{stage:'download',bytes:total});}if(bytes>0){clearTimeout(timeout);timeout=setTimeout(()=>controller.abort(),55000);}};
  try{
   const response=await fetch(api+path,{method:'POST',cache:'no-store',headers:{'content-type':compressed?'application/x-city-delta+gzip':'application/json'},body:compressed?body:JSON.stringify(body),signal:controller.signal});
   if(path.endsWith('/claim')&&response.ok){
@@ -76,7 +77,11 @@ async function request(path,body,compressed=false){
    session=null;baseline=null;pendingCheckpoint=null;send('fenced',{message:reason,recovery});throw Error(reason);
   }
   if(!response.ok)throw Error('session HTTP '+response.status);
-  return claim?await readJsonStream(response.body,{onChunk:progress,nativeRecords:true}):await response.json();
+  return claim?await readJsonStream(response.body,{onChunk:progress,nativeRecords:true,nativeObjects:true,internStrings:true,maxChunkBytes:65536,afterChunk:async()=>{
+   // Cached responses can arrive as one huge chunk. Bound parser work and let
+   // abort timers / pagehide messages run even when reads resolve immediately.
+   if(performance.now()-lastYield>=12){await new Promise(resolve=>setTimeout(resolve,0));lastYield=performance.now();}
+  }}):await response.json();
  }finally{clearTimeout(timeout);if(maximum!==null)clearTimeout(maximum);}
 }
 async function packCheckpointAttempt(payload){
@@ -152,6 +157,7 @@ async function start(resume=null){
  if(controlBusy||session)return;
  controlBusy=true;stopping=false;
  try{
+  send('startup-progress',{stage:'connecting',bytes:0});
   const result=await request('/api/civilization/local/claim',{clientId:crypto.randomUUID(),clientProtocol:3,clientMapVersion:MAP_VERSION,resume});
   if(!result.granted){
    if(result.updateRequired){send('update-required',{mapVersion:result.mapVersion,clientMapVersion:MAP_VERSION,recovery});return;}
@@ -161,6 +167,7 @@ async function start(resume=null){
   session=result.lease;quotaRetryAt=0;processedCommands.clear();pendingCheckpoint=null;
   recovery=null;
   // Capture the agreed server base before restoration adds local runtime data.
+  send('startup-progress',{stage:'restore'});
   baseline=structuredClone(projectLocalDocument(result.state));
   restoreState(result.state);
   // The server grants the durable lease before doing expensive city work. Its
@@ -168,6 +175,7 @@ async function start(resume=null){
   // agreed delta baseline stays at the exact saved state it sent.
   const catchup=Math.min(15*Math.max(1,Number(getRawState().timeScale||120)),Math.max(0,Number(session.catchupGameSeconds)||0));
   if(catchup&&!stopping){
+   send('startup-progress',{stage:'catchup'});
    busy=true;
    try{await tick({gameSeconds:catchup,syncBrain:false,serialized:true,perceptionBudget:256});getRawState().updatedAt=new Date().toISOString();}
    finally{busy=false;}

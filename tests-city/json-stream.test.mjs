@@ -59,3 +59,11 @@ test('bounded nested records and shared string values keep exact private values 
  const text=JSON.stringify({observer:{note:'unchanged'},state});for(const width of [1,97,65536]){let header=0,actors=0;const result=await readJsonStream(pieces(text,width),{nativeRecords:true,nativeObjects:true,internStrings:true,onContainer(path){if(path.join('.')==='state.flies')header++;},onValue(path){if(path.length===3&&path[0]==='state'&&path[1]==='flies')actors++;}});assert.deepEqual(result,{observer:{note:'unchanged'},state});assert.equal(header,1);assert.equal(actors,30);}
  await assert.rejects(readJsonStream(pieces('{"state":{"rows":[{"id":1,"nested":[1,]}]}}',65536),{nativeObjects:true,internStrings:true}),SyntaxError);
 });
+
+
+test('one cached megachunk is cooperatively sliced without changing any nested private record or UTF-8 value',async()=>{
+ const input={state:{flies:Array.from({length:3000},(_,i)=>({id:'R'+i,brain:{id:'B'+i,memory:{text:'Nhà 🌈 '.repeat(30),value:i/7}},money:i/9}))}};
+ const text=JSON.stringify(input),total=encoder.encode(text).length;let largest=0,bytes=0,yields=0;
+ const parsed=await readJsonStream(pieces(text,total),{nativeRecords:true,nativeObjects:true,internStrings:true,maxChunkBytes:65536,onChunk(n,sum){largest=Math.max(largest,n);bytes=sum;},afterChunk:async()=>{yields++;await new Promise(resolve=>setImmediate(resolve));}});
+ assert.ok(yields>10);assert.equal(yields,Math.ceil(total/65536));assert.equal(largest,65536);assert.equal(bytes,total);assert.deepEqual(parsed,input);
+});

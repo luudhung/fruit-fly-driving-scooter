@@ -517,6 +517,9 @@ window.addEventListener("unhandledrejection",(event)=>{
 
 const apiBase = (import.meta.env.VITE_CIVILIZATION_API || "https://fruit-fly-civilization-free.luuhungdocs.workers.dev").replace(/\/$/, "");
 const countryUI=importedMapRequested?null:new CountryUI({apiBase,onRefresh:()=>{void fetchSnapshot();}});
+// On a tablet, avoid decoding a private world while roads/navigation and GPU
+// resources are being initialized. The compact public census remains available.
+let deviceHostReady=!importedMapRequested||!coarseDevice;
 const connectionHealth=new ConnectionHealth();
 const localCity=new LocalCitySession(apiBase,value=>{
  const incoming=value as CivilizationSnapshot;
@@ -555,10 +558,12 @@ function refreshConnectionHealth(){
   return;
  }
  if(localCity.preparing){
-  setConnection('connecting','LOADING CITY ON THIS DEVICE');
-  connection.title='Loading the latest durable city save into the device simulation. The last confirmed scene stays visible; observer polling resumes if this handoff is unavailable.';
+  const stage=localCity.startupStage==='download'?`ĐANG ĐỌC CƯ DÂN · ${(localCity.startupBytes/1048576).toFixed(1)} MB`:localCity.startupStage==='restore'?'ĐANG KHỞI TẠO CƯ DÂN':localCity.startupStage==='catchup'?'ĐANG ĐỒNG BỘ NHỊP SỐNG':'ĐANG KẾT NỐI THÀNH PHỐ';
+  setConnection('connecting',`${stage} · ${localCity.startupSeconds}s`);
+  connection.title=localCity.lastError||'Đang tải bản lưu mới nhất. Nếu chậm, cảnh và cư dân công khai vẫn được cập nhật trong lúc chờ; tiến trình riêng được giữ nguyên.';
   return;
  }
+ if(!deviceHostReady){setConnection('connecting','ĐANG CHUẨN BỊ BẢN ĐỒ · CƯ DÂN ĐỒNG BỘ SAU');return;}
  const health=connectionHealth.view(Date.now(),navigator.onLine!==false);
  if(health.reason!=="live"){
   const alive=snapshot?.flies?.filter(f=>f.alive).length||residentDirectory.count||0;
@@ -570,7 +575,7 @@ function refreshConnectionHealth(){
   if(health.state==='offline')residentDirectory.offline();
  }else if(lastLiveConnection)setConnection(lastLiveConnection.state,lastLiveConnection.label);
  const title=lastLiveConnection?.title||connection.title.split('\nSnapshot status:')[0];
- connection.title=`${title}\nSnapshot status: ${health.detail}`;
+ connection.title=`${title}\nSnapshot status: ${health.detail}${localCity.lastError?`\nDevice startup: ${localCity.lastError}`:""}`;
  connection.dataset.authoritativeSimulationSeconds=health.simulationTime===null?'unknown':String(health.simulationTime);
  connection.dataset.snapshotAgeSeconds=health.advanceAgeMs===null?'unknown':String(Math.floor(health.advanceAgeMs/1000));
 }
@@ -953,10 +958,10 @@ async function fetchSnapshotOnce() {
   if(localCity.updateRequired){refreshConnectionHealth();return;}
   localCity.select(selectedFlyId);
   if(localCity.active)return;
-  localCity.start(selectedFlyId);
-  // A claim already streams the complete living city. A simultaneous observer
-  // download doubles its server/browser allocation and is discarded on success.
-  if(localCity.preparing){refreshConnectionHealth();void probeCityHealth();return;}
+  if(deviceHostReady)localCity.start(selectedFlyId);
+  // Avoid duplicate downloads during a normal handoff. A stalled startup may
+  // resume a compact public view every 30s without discarding its private worker.
+  if(localCity.preparing&&!localCity.pollObserverDuringStartup()){refreshConnectionHealth();void probeCityHealth();return;}
   // The civilization keeps running without a viewer; hidden tabs do not poll/render it.
   if (document.hidden) return;
   refreshConnectionHealth();
@@ -2238,6 +2243,8 @@ async function loadImportedCity(){
     loading.textContent='Chưa tải được Liberty City · Tải lại trang để thử lại';
     renderer.domElement.dataset.cityMap='load-error';
     window.setTimeout(()=>loading.remove(),10000);
+  }finally{
+    deviceHostReady=true;void fetchSnapshot();
   }
 }
 // Start census polling before the first animation frame. All Three.js globals are initialized by

@@ -1,10 +1,21 @@
 type RecoveryStatus={unsaved:boolean;saved:boolean;age:number;savedAge:number};
-type SessionMessage={type:string;requestId?:number;result?:any;snapshot?:unknown;message?:string;savedAge?:number;mapVersion?:number;retryAt?:number;recovery?:RecoveryStatus|null;lease?:{token:string;epoch:number}};
+type SessionMessage={type:string;requestId?:number;result?:any;snapshot?:unknown;message?:string;savedAge?:number;mapVersion?:number;retryAt?:number;stage?:string;bytes?:number;recovery?:RecoveryStatus|null;lease?:{token:string;epoch:number}};
 export class LocalCitySession{
  private worker:Worker|null=null;
  private retryAt=0;
  private lease:{token:string;epoch:number}|null=null;
  private starting=false;
+ private startupAt=0;
+ private observerAt=0;
+ startupStage='connecting';
+ startupBytes=0;
+ get startupSeconds(){return this.starting?Math.max(0,Math.floor((Date.now()-this.startupAt)/1000)):0;}
+ /** A slow handoff may keep its private worker alive while the lightweight
+  * public view resumes. Never terminate an owner to make a loading label go away. */
+ pollObserverDuringStartup(){
+  if(!this.starting||this.startupSeconds<20||Date.now()-this.observerAt<30000)return false;
+  this.observerAt=Date.now();return true;
+ }
  private releasing=false;
  private commandId=0;
  private visualReload:Promise<boolean>|null=null;
@@ -32,9 +43,11 @@ export class LocalCitySession{
  start(selectedId:string|null){
   if(this.updateRequired||this.active||this.starting||this.releasing||Date.now()<Math.max(this.retryAt,this.quotaUntil)||document.hidden)return;
   if(!this.worker){
-   this.worker=new Worker(new URL('../worker/local-city-host.mjs',import.meta.url),{type:'module'});
+   try{this.worker=new Worker(new URL('../worker/local-city-host.mjs',import.meta.url),{type:'module'});}
+   catch(error){this.lastError=String(error);this.retryAt=Date.now()+30000;return;}
    this.worker.onmessage=({data}:{data:SessionMessage})=>{
     if(data.type==='command-result'&&data.requestId!==undefined){this.commands.get(data.requestId)?.(data.result);this.commands.delete(data.requestId);}
+    if(data.type==='startup-progress'){if(typeof data.stage==='string')this.startupStage=data.stage;if(Number.isFinite(data.bytes))this.startupBytes=Math.max(this.startupBytes,Number(data.bytes));}
     if(data.type==='lease'){this.lease=data.lease||null;this.rememberLease(this.lease);if(document.hidden)this.release();}
     if(data.type==='started'){this.lease=data.lease||null;this.rememberLease(this.lease);this.active=!this.releasing&&!document.hidden;this.starting=false;this.syncing=false;if(document.hidden)this.release();}
     if(data.type==='snapshot'&&this.active)this.onSnapshot(data.snapshot);
@@ -43,6 +56,7 @@ export class LocalCitySession{
     if(data.type==='saved'){this.lastError='';if(this.retryAt===this.quotaUntil)this.retryAt=0;this.quotaUntil=0;this.localRecovery=null;this.syncing=false;this.lastSavedAt=Date.now();this.lastSavedGameAge=Number(data.savedAge||0);}
     if(data.type==='sync-pending'){this.syncing=true;this.lastError=data.message||'Checkpoint pending';}
     if(['observer','fenced','unavailable','released'].includes(data.type)){
+     if(data.message)this.lastError=data.message;
      if(data.recovery)this.localRecovery=data.recovery;
      if(data.type==='released'||data.type==='fenced')this.rememberLease(null);
      this.active=false;this.starting=false;this.releasing=false;this.lease=null;this.retryAt=Math.max(this.quotaUntil,Date.now()+10000);
@@ -63,14 +77,15 @@ export class LocalCitySession{
      }catch{this.updateRequired.reloadBlocked=true;return;}
      try{this.reload();}catch{this.updateRequired.reloadBlocked=true;}
     }
-    if(data.type==='error')console.error('[local-city]',data.message);
+    if(data.type==='error'){this.lastError=data.message||'Device simulation error';console.error('[local-city]',data.message);}
    };
+   this.worker.onmessageerror=()=>{this.lastError='Cannot read device worker response';};
    this.worker.onerror=event=>{
-    console.error('[local-city]',event.message);this.active=false;this.starting=false;this.releasing=false;
+    this.lastError=event.message||'Device worker failed to load';console.error('[local-city]',event.message);this.active=false;this.starting=false;this.releasing=false;
     this.worker?.terminate();this.worker=null;this.retryAt=Date.now()+30000;
    };
   }
-  this.starting=true;
+  this.starting=true;this.startupAt=Date.now();this.observerAt=this.startupAt-10000;this.startupStage='connecting';this.startupBytes=0;this.lastError='';
   this.worker.postMessage({type:'start',observerProfile:this.observerProfile,api:this.api,selectedId,resume:this.resumeLease()});
  }
  select(id:string|null){this.worker?.postMessage({type:'select',id});}
