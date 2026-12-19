@@ -65,12 +65,13 @@ function viewer(options:Record<string,any>={}){
  const poll=source.slice(source.indexOf('let snapshotFetchPending=false;'),source.indexOf('addEventListener("visibilitychange"'));
  const setup=`
  const {ConnectionHealth,CityClock,CITY_VIEW_PREDICTION_SECONDS,OBSERVER_TIMEOUT_MS,options}=deps;
- let now=1000,snapshot=options.initial||null,selectedFlyId='FLY /A',calls=0,offlineCalls=0,renderCalls=0;
+ let now=1000,snapshot=options.initial||null,selectedFlyId='FLY /A',calls=0,offlineCalls=0,renderCalls=0,starts=0;
+ const deviceHostReady=options.hostReady!==false;
  const connectionHealth=new ConnectionHealth(),presentationClock=new CityClock(CITY_VIEW_PREDICTION_SECONDS);
  if(snapshot){connectionHealth.accepted(snapshot.simulationAgeSeconds,now);presentationClock.accept(snapshot.simulationAgeSeconds,now,120);}
  let lastLiveConnection=snapshot?{state:'authoritative',label:'1 ALIVE · CITY LIVE',title:'City status'}:null;
  const connection={dataset:{state:snapshot?'authoritative':'connecting'},title:'City status'},connectionLabel={textContent:''};
- const localCity={active:Boolean(options.localActive),syncing:Boolean(options.savePending),preparing:Boolean(options.localPreparing),updateRequired:options.updateRequired||null,select:()=>{},start:()=>{}};
+ const localCity={active:Boolean(options.localActive),syncing:Boolean(options.savePending),preparing:Boolean(options.localPreparing),updateRequired:options.updateRequired||null,startupStage:'connecting',startupSeconds:0,startupBytes:0,pollObserverDuringStartup:()=>Boolean(options.slowStartup),select:()=>{},start:()=>{starts++;}};
  const importedMapRequested=Boolean(options.liberty);
  const apiBase='https://city.test',document={hidden:false},navigator={onLine:true},events={textContent:''};
  const Date={now:()=>now,parse:deps.parseDate};const console={error:()=>{}};
@@ -87,7 +88,7 @@ function viewer(options:Record<string,any>={}){
 
  const renderSnapshot=value=>{renderCalls++;if(options.renderError)throw Error('WebGL error');snapshot=value;presentationClock.accept(value.simulationAgeSeconds,now,120);setConnection(value.authoritative?'authoritative':'offline','1 ALIVE · CITY LIVE');};
  `;
- const result=`return {fetchSnapshot,refreshConnectionHealth,connection,connectionLabel,connectionHealth,presentationClock,navigator,setNow:value=>{now=value;},get snapshot(){return snapshot;},get selected(){return selectedFlyId;},get calls(){return calls;},get offlineCalls(){return offlineCalls;},get renderCalls(){return renderCalls;}};`;
+ const result=`return {fetchSnapshot,refreshConnectionHealth,connection,connectionLabel,connectionHealth,presentationClock,navigator,setNow:value=>{now=value;},get snapshot(){return snapshot;},get selected(){return selectedFlyId;},get calls(){return calls;},get starts(){return starts;},get offlineCalls(){return offlineCalls;},get renderCalls(){return renderCalls;}};`;
  const compiled=ts.transpileModule(setup+refresh+once+poll+result,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
  return new Function('deps',compiled)({ConnectionHealth,CityClock,CITY_VIEW_PREDICTION_SECONDS,OBSERVER_TIMEOUT_MS,options,parseDate:Date.parse});
 }
@@ -199,7 +200,7 @@ test('an unsaved update blocked by local storage failure states that progress is
 test('a pending device handoff retains the confirmed scene without a duplicate large observer download',async()=>{
  const v=viewer({initial:snapshot,localPreparing:true,error:true,healthReachable:true});
  v.setNow(100000);await v.fetchSnapshot();v.refreshConnectionHealth();
- assert.equal(v.calls,0);assert.equal(v.snapshot,snapshot);assert.equal(v.connectionLabel.textContent,'LOADING CITY ON THIS DEVICE');
+ assert.equal(v.calls,0);assert.equal(v.snapshot,snapshot);assert.match(v.connectionLabel.textContent,/ĐANG KẾT NỐI THÀNH PHỐ/);
  assert.equal(v.connectionHealth.view(100000).failures,0,'an in-progress handoff is not a failed observer response');
 });
 
@@ -210,4 +211,14 @@ test('an exhausted Free service surfaces its reset time without decoding an inva
   read:async()=>{read=true;return {};},usable:()=>true,
  }),error=>{const quota=error as Error&{code?:string;retryAt?:number};return quota.code==='cloudflare_free_duration_exhausted'&&quota.retryAt===100000;});
  assert.equal(read,false);
+});
+
+
+test('a tablet preparing its map can display a public census before allocating the private simulator',async()=>{
+ const v=viewer({liberty:true,hostReady:false,payload:snapshot});await v.fetchSnapshot();
+ assert.equal(v.calls,1);assert.equal(v.starts,0);assert.equal(v.snapshot,snapshot);assert.match(v.connectionLabel.textContent,/ĐANG CHUẨN BỊ BẢN ĐỒ/);
+});
+test('a slow private handoff can refresh the public city without claiming that the device is already running',async()=>{
+ const v=viewer({initial:snapshot,localPreparing:true,slowStartup:true,payload:{...snapshot,simulationAgeSeconds:200}});await v.fetchSnapshot();
+ assert.equal(v.calls,1);assert.equal(v.snapshot.simulationAgeSeconds,200);assert.match(v.connectionLabel.textContent,/ĐANG KẾT NỐI THÀNH PHỐ/);assert.doesNotMatch(v.connectionLabel.textContent,/RUNNING ON THIS DEVICE/);
 });
