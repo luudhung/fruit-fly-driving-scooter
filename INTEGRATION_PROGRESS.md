@@ -724,3 +724,39 @@ were removed after confirming they were neither tracked nor referenced by the
 active manifest, to recover420MiB after an ENOSPC report-write failure. A repeat
 run saved the full passing evidence. Production map/private state are unchanged;
 this native lifecycle work remains staged behind its existing activation guards.
+
+### 19 December: full-population source daily-life fixture and finite commerce
+
+The staged source engine now uses actual source food/shop addresses for needs,
+checks opening hours at arrival, and transfers finite stock/money with receipts
+at those real sites. Branch/street-leg caches and conservative commute estimates
+avoid repeated spatial work without reusing old train departure slots or changing
+actual walking speed. Early arrivals wait at the workplace until shift. Initial
+housing considers household members' reachable workplace purpose, preserving
+whole brains, legal contracts, money, existing source homes and committed travel.
+The16 missing source workplace assignments in the prior fixture become zero.
+
+All1050 synthetic residents complete24 game hours/6048000 resident steps; all
+remain alive and have arrivals.887 have work frames,1045 sleep, with897 train
+boardings/290 transfers and finite-money error3.725290298461914e-9 H$. Two seeded
+job records belong to17-year-olds and correctly do not enter adult work shifts.
+64 focused tests, typecheck and build pass. Local workerd checkpoint plus cold
+process journal replay preserves brains/finances/routes; Mac WebKit tablet
+emulation passes the built main game with no JS warnings/errors and a real
+synthetic bridge drive/checkpoints. See source-daily-life/README.md for scope.
+These are isolated fixtures; native global lifecycle/host handover, vehicles and
+session visitors are not activated in production. Generic proposed source homes
+still require body/use review; two named addresses remain excluded safely.
+
+Current-source pedestrian re-audit accepts68719/100400 candidate edges. The
+candidate is a subset of source walk geometry, not a completed replacement of
+all navigation. Local source-only corridor/door searches did not justify enabling
+the two excluded places. No new proximity jump or invented physical floor was
+published. Large reproducible QA/candidate caches are on SSD OUTSIDE.
+
+Latest steering: user reports physical iPad still displays the interface but
+stays at LOADING CITY ON THIS DEVICE. This label is LocalCitySession.preparing,
+not necessarily map loading. Prior fresh-world Mac WebKit QA cannot reproduce
+that real-device/save issue. Save this source-life milestone, then prioritize
+safe local-host startup diagnostics and bounded recovery without reading/resetting
+the private production world. SSD OUTSIDE was reconnected and is mounted.

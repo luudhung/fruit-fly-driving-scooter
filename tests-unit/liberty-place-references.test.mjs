@@ -17,3 +17,7 @@ test('Bushwick housing is a body while bridge lighting and gutter-only groups st
  const base={bounds:{min:[0,0,0],max:[10,20,10]},materials:[{name:'brick_wall',verticalArea:200,area:200,upperUpArea:0},{name:'roof',verticalArea:0,area:90,upperUpArea:90}]};
  assert.equal(classifyLibertySourceBody({...base,name:'bkn_bush_projab.model.001'}).kind,'body');assert.equal(classifyLibertySourceBody({...base,name:'bbrijcablit1_ks_04.model.001'}).kind,'infrastructure');assert.equal(classifyLibertySourceBody({...base,name:'guttering',materials:[{name:'night_emissive',verticalArea:200,area:200,upperUpArea:0}]}).kind,'fragment-or-review');
 });
+test('opaque facade slices retain exact outward normals and reject remote walls',async()=>{
+ const{libertySourceFacade}=await import('../tools/liberty-source-facade.mjs'),body={facades:[Float32Array.from([0,0,0,0,3,0,0,0,2])]};
+ const hit=libertySourceFacade({x:1,y:0,z:.5},body);assert.equal(hit.distance,1);assert.equal(hit.outside,1);assert.deepEqual(hit.normal,{x:1,z:0});assert.equal(libertySourceFacade({x:-1,y:0,z:.5},body).outside,-1);assert.equal(libertySourceFacade({x:4,y:0,z:.5},body),null);
+});

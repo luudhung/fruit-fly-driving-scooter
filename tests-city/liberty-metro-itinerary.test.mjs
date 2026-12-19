@@ -27,3 +27,12 @@ test('saved clock/source changes fail before they can teleport a resident or att
  for(const mutate of[p=>p.revision='ffffffffffffffff',p=>p.legs[1].start+=10,p=>p.legs.find(l=>l.kind==='ride').slot=99,p=>p.legs[0].points[0].x+=50,p=>p.to.x+=10]){const bad=structuredClone(trip);mutate(bad);assert.throws(()=>planner.validate(bad));}
  const ride=planner.boardings(trip)[0],exit=planner.exitPlan(ride.fromStation,ride.lineId,ride.direction,ride.boardingStart);assert.ok(exit);assert.equal(planner.validate(exit),true);assert.equal(exit.legs.some(l=>l.kind==='ride'),false);const start=planner.sample(trip,ride.boardingStart),out=planner.sample(exit,exit.startedAt);assert.ok(Math.hypot(start.x-out.x,start.y-out.y,start.z-out.z)<.001);assert.equal(planner.sample(exit,exit.arrivesAt).y,0);
 });
+test('pinned street cache reuses geometry while every departure still gets its actual train timetable',()=>{
+ const navigation=metroSourceNavigation(),provider=createLibertySourcePaths(navigation,1);let queries=0;const sourcePaths={...provider,route:(a,b)=>{queries++;return provider.route(a,b);}},options={services:metroFixture(),revision,routeWalk:navigation.route,stationAllowed:()=>true,sourcePaths},planner=createLibertyMetroItineraryPlanner(options),from=point(-20,0),to=point(1000,1020);
+ const first=planner.plan(from,to,0),coldQueries=queries;assert.ok(first);assert.ok(coldQueries>0);const next=planner.plan(from,to,1250);assert.ok(next);assert.equal(queries,coldQueries,'spatial source legs are independent of departure time');const cold=createLibertyMetroItineraryPlanner({...options,sourcePaths:createLibertySourcePaths(metroSourceNavigation(),1)}).plan(from,to,1250);assert.deepEqual(next,cold,'rides and waits cannot come from the old departure');assert.ok(planner.streetCacheStats().hits>0);
+ for(let i=0;i<600;i++)planner.plan(point(-20-i*.001,0),to,i);assert.ok(planner.streetCacheStats().entries<=512);assert.ok(planner.streetCacheStats().points<=65536);
+});
+test('a conservative commute duration bounds fresh timetable departures rather than reusing an old train',()=>{
+ const planner=createLibertyMetroItineraryPlanner({services:metroFixture(),revision,routeWalk:(a,b)=>[a,b],stationAllowed:()=>true}),from=point(-20,0),to=point(1000,1020),first=planner.plan(from,to,0),bound=planner.commuteUpperBound(first);assert.ok(bound>=first.arrivesAt-first.startedAt);
+ for(let now=0;now<14400;now+=47){const trip=planner.plan(from,to,now);assert.ok(trip);assert.ok(trip.arrivesAt-now<=bound+.001);}
+});

@@ -1,0 +1,31 @@
+{
+  "status": "complete-source-pedestrian-edge-audit",
+  "release": "2fa50faabf75a3d0",
+  "inputGraphSha256": "ef81d3138553818c9b13d98aabb6a49b8138f044435dbadff6e05db17836c628",
+  "checked": 100400,
+  "total": 100400,
+  "accepted": 68719,
+  "floorRejected": 23950,
+  "bodyRejected": 7731,
+  "probes": 4815683,
+  "seconds": 67.815283041,
+  "sourceSceneUntouched": true,
+  "productionTouched": false,
+  "fullActorWidth": 0.48,
+  "sourceBodyHeights": [
+    0.3,
+    1.05,
+    1.8
+  ],
+  "floorInterval": 0.35,
+  "graphMayHaveDisconnectedComponents": true,
+  "scope": "Every checked segment, including retained contraction portals, has full-width support on source sidewalks/crossings and actual permanent pavement, plus continuous original source-triangle body clearance. Other surfaces never grant pedestrian permission.",
+  "oracle": {
+    "loadedTiles": 364,
+    "queries": 192097,
+    "rays": 1681866,
+    "volumeTests": 289820,
+    "peakCachedTiles": 8
+  },
+  "scopeLimitation": "Candidate built from older 227943-triangle walk corpus, not every source walk surface. Current exact street inventory has631698 walk faces. Does not replace the published navigation."
+}

@@ -1,0 +1,27 @@
+{
+  "status": "passed-staged-source-daily-life",
+  "productionTouched": false,
+  "release": "2fa50faabf75a3d0",
+  "focusedTests": 64,
+  "build": "passed-current-map-only-external-dist",
+  "residents": 1050,
+  "aliveAfter24GameHours": 1050,
+  "residentsWithArrivals": 1050,
+  "residentsWithWorkingFrames": 887,
+  "residentsWithSleepingFrames": 1045,
+  "employmentAssigned": 889,
+  "employmentUnavailable": [],
+  "residentSteps": 6048000,
+  "metroBoardings": 897,
+  "metroTransfers": 290,
+  "moneyError": 3.725290298461914e-09,
+  "globalLifecycleActivated": false,
+  "publicNativeClockActivated": false,
+  "limitations": [
+    "Two proposed named sites remain excluded: no certified connected access route found.",
+    "Whole-day test advances resident routines, facility sampling and utilities; it does not activate every global controller.",
+    "Some generic proposed residences/uses still need physical body/source-purpose review.",
+    "Production native clock/restore/lease handover, cars/curb transfers and session visitors remain unactivated.",
+    "Mac software/browser QA does not certify physical iPad frame rate or production worker memory."
+  ]
+}

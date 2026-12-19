@@ -1,0 +1,47 @@
+{
+  "status": "source-local-corridor-proposals",
+  "release": "2fa50faabf75a3d0",
+  "navigationSha256": "011b83d8c5ec560f3db11e520300dcf8da30c3bb2e7755db2ddae88dbd7f3e96",
+  "sourceSurfacesSha256": "ea4c7f004bbca5e814df6ac86225866f38f51ce663b4914eb256b196d7ddfaf5",
+  "crossingFloorsSha256": "1f972a369c7ae555cc7a82815bf99e44827ddc8286511acc1571f7ee9c039865",
+  "crossingAccessSha256": "340d61f3e56157ee86c7e1bd7c818e012665dbb4994362f9d7ad287f9bf17891",
+  "sourceSceneModified": false,
+  "productionTouched": false,
+  "results": [
+    {
+      "id": "LC:neproj_e2_mh12.model.001:housing",
+      "entranceId": "neproj_e2_mh12.model.001",
+      "sourceFloorFaces": 3469,
+      "nearbyReachableGoalCells": 10,
+      "attempts": [
+        {
+          "iteration": 0,
+          "explored": 2756,
+          "reason": "no-source-floor-corridor"
+        }
+      ],
+      "found": null
+    },
+    {
+      "id": "LC:qw_lic10.model.001:leisure",
+      "entranceId": "qw_lic10.model.001",
+      "sourceFloorFaces": 1305,
+      "nearbyReachableGoalCells": 10,
+      "attempts": [
+        {
+          "iteration": 0,
+          "explored": 4608,
+          "reason": "no-source-floor-corridor"
+        }
+      ],
+      "found": null
+    }
+  ],
+  "oracle": {
+    "loadedTiles": 0,
+    "queries": 0,
+    "rays": 0,
+    "volumeTests": 0,
+    "peakCachedTiles": 0
+  }
+}

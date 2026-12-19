@@ -2,10 +2,10 @@ import test from'node:test';import assert from'node:assert/strict';
 import{freshState,getRawState,setCityProfile,setResidentGeography,migrateResidentGeography,tickFly,gameClock,professionalService,liquidMoneySupply,needsAndActivities,refreshNativeWorkplaces,payAndFinance,simulatePowerGrid,productionAndRetail,sampleNativeFacilities}from'../worker/civilization-engine.mjs';
 import{createLibertyResidentGeography}from'../worker/liberty-resident-geography.mjs';
 import{buildLibertyRoutingTables,createLibertyTableNavigation}from'../worker/liberty-routing-tables.mjs';
-function fixture(){
+function fixture({foodHours=[0,24]}={}){
  setCityProfile('liberty');freshState();const world=getRawState(),f=world.flies.find(f=>f.alive&&!f.traveling&&!f.cityService&&!f.urbanTask&&!f.onTrain&&!f.onPlane&&!f.publicServiceRole);
  Object.assign(f,{bornAtGameYears:-30,ageYears:30,currentLocationId:f.homeId,indoors:true,jobId:'market',jobTitle:'market vendor',wage:4.8,preferredWorkStart:8,preferredWorkHours:8,workMinutesToday:0,hunger:10,thirst:5,energy:100,sleepDebt:0,health:100,illness:null,recoveringEnergy:false,sleeping:false,actionUntil:0,businessId:null,businessEmployeeOf:null,facilityEmployment:null,internationalWork:null,publicServicePayrollManaged:false});
- world.flies=[f];const row=(id,purpose,x,z)=>({id,entranceId:id,name:id,purpose,type:purpose==='housing'?'home':purpose==='food'?'food':'social',x,y:3,z,capacity:2000,openHours:[0,24]});
+ world.flies=[f];const row=(id,purpose,x,z)=>({id,entranceId:id,name:id,purpose,type:purpose==='housing'?'home':purpose==='food'?'food':'social',x,y:3,z,capacity:2000,openHours:purpose==='food'?foodHours:[0,24]});
  const catalog={version:1,coordinateSpace:'native-y-up',worldScaleApplied:1,locations:[row('H','housing',1000,1000),row('M','food',1000,1100),row('S','shopping',1100,1100),row('P','park',1100,1000),row('C1','health',1100,1120),row('C2','health',1100,1140),row('U','industrial',1100,1160)]};
  const graph={nodes:catalog.locations.map(r=>({...r,modes:['walk']})),edges:[{from:'H',to:'M'},{from:'M',to:'S'},{from:'S',to:'P'},{from:'P',to:'H'},{from:'S',to:'C1'},{from:'C1',to:'C2'},{from:'C2',to:'U'}]},navigation=createLibertyTableNavigation(buildLibertyRoutingTables(graph),{anchorDistance:1,anchorAllowed:(p,n)=>Math.abs(p.x-n.x)<.001&&Math.abs(p.z-n.z)<.001});
  const runtime=createLibertyResidentGeography({catalog,navigation,revision:'1234567890abcdef',logicalPurposes:{market:'food',grocery:'food',bakery:'food',restaurant:'food','corner-shop':'shopping',park:'park','hospital-central':'health',clinic:'health'}});setResidentGeography(runtime);migrateResidentGeography();return{world,f,runtime};
@@ -92,5 +92,39 @@ test('native utilities count source premises and operators physically at the sou
  const{world,f,runtime}=fixture();try{
   Object.assign(f,{jobId:'power',jobTitle:'power operator',preferredWorkStart:6,preferredWorkHours:8,gridRosterVersion:1,gridShiftStart:6,currentLocationId:'power',traveling:false,sleeping:false,action:'working as power operator',health:100});refreshNativeWorkplaces();const p=runtime.locationFor('power',f);Object.assign(f,{x:p.x,y:p.y+.9,z:p.z});f.nativeGeography.currentId=p.physicalId;world.simulationAgeSeconds=6*3600;productionAndRetail(f,gameClock(),15);const sites=sampleNativeFacilities();assert.equal(sites.find(s=>s.id==='U').workers,1);simulatePowerGrid(gameClock());assert.equal(world.utilities.powerPlant.onDuty,1);assert.equal(world.utilities.powerPlant.commercialPremises,5);assert.equal(world.utilities.powerPlant.civicGenerationCapacity,0);assert.deepEqual(world.utilities.powerPlant.nationalConnections.hansdrex,{households:1,premises:5});assert.equal(world.utilities.powerPlant.nationalConnections['north-city'].households,0);
   const before=f.workMinutesToday;f.x+=100;world.simulationAgeSeconds=7*3600;productionAndRetail(f,gameClock(),15);assert.equal(f.workMinutesToday,before,'a stale source label cannot earn work from another position');simulatePowerGrid(gameClock());assert.equal(world.utilities.powerPlant.onDuty,0);
+ }finally{cleanup();}
+});
+test('source-named meals consume inventory and transfer finite money only after arriving during opening hours',()=>{
+ const{world,f,runtime}=fixture();try{
+  Object.assign(f,{currentLocationId:'M',traveling:false,indoors:true,hunger:90,thirst:5,action:'getting a meal'});const p=runtime.locationFor('M',f);Object.assign(f,{x:p.x,y:p.y+.9,z:p.z});f.nativeGeography.currentId='M';
+  const before={money:liquidMoneySupply(),stock:world.businesses.market.inventory,balance:f.money};needsAndActivities(f,{hour:12,minute:0,day:1},0);
+  assert.equal(world.businesses.market.inventory,before.stock-1);assert.ok(f.hunger<45);assert.equal(world.libertyFacilities.activity.M.mealsServed,1);assert.equal(world.libertyFacilities.activity.M.foodFinanceContractId,'market');assert.ok(Math.abs(liquidMoneySupply()-before.money)<1e-6);assert.ok(f.money<before.balance);
+  f.nativeGeography.currentId='S';f.currentLocationId='S';const shop=runtime.locationFor('S',f);Object.assign(f,{x:shop.x,y:shop.y+.9,z:shop.z,hunger:90});const stock=world.businesses.market.inventory;needsAndActivities(f,{hour:12,minute:0,day:1},0);assert.equal(world.businesses.market.inventory,stock,'a clothing/shop site cannot serve an invented restaurant meal');
+ }finally{cleanup();}
+});
+test('a source store transfers existing goods and cash once per shopping interval, never from a remote position',()=>{
+ const{world,f,runtime}=fixture();try{
+  const p=runtime.locationFor('S',f);Object.assign(f,{currentLocationId:'S',action:'shopping',indoors:true,traveling:false,hunger:10,thirst:5,money:100,x:p.x,y:p.y+.9,z:p.z});f.nativeGeography.currentId='S';const store=world.businesses['corner-shop'],stock=store.inventory,supply=liquidMoneySupply(),price=store.price;
+  needsAndActivities(f,{hour:12,minute:0,day:1},0);assert.equal(store.inventory,stock-1);assert.equal(f.money,100-price);assert.equal(f.possessions.generalGoods,1);assert.ok(Math.abs(liquidMoneySupply()-supply)<1e-6);assert.equal(world.libertyFacilities.activity.S.goodsSold,1);assert.equal(runtime.publicFacilities(world,{hour:12,minute:0}).find(p=>p.id==='S').goodsSold,1);
+  needsAndActivities(f,{hour:12,minute:0,day:1},0);assert.equal(store.inventory,stock-1,'a repeated frame is not another shopping trip');world.simulationAgeSeconds+=21600;f.x+=100;needsAndActivities(f,{hour:18,minute:0,day:1},0);assert.equal(store.inventory,stock-1,'a stale source address cannot buy remotely');
+ }finally{cleanup();}
+});
+test('a closed source restaurant does not serve an arrival after closing',()=>{
+ const{world,f,runtime}=fixture({foodHours:[7,23]});try{
+  const p=runtime.locationFor('M',f);Object.assign(f,{currentLocationId:'M',action:'getting a meal',indoors:true,traveling:false,hunger:90,thirst:5,x:p.x,y:p.y+.9,z:p.z});f.nativeGeography.currentId='M';const stock=world.businesses.market.inventory;
+  needsAndActivities(f,{hour:23,minute:0,day:1},0);assert.equal(f.hunger,90);assert.equal(world.businesses.market.inventory,stock);assert.equal(runtime.nearby('food',f,{hour:23,minute:0}).length,0);
+  needsAndActivities(f,{hour:7,minute:0,day:2},0);assert.ok(f.hunger<45);assert.equal(world.businesses.market.inventory,stock-1);
+ }finally{cleanup();}
+});
+test('commute planning rounds speed downward and reuses a spatial estimate without slowing actual walking',()=>{
+ const{f,runtime}=fixture();try{
+  const a=runtime.estimate(f,'market',0,{walkingSpeed:2.41}),b=runtime.estimate(f,'market',1800,{walkingSpeed:2.49});assert.equal(a,b);assert.equal(a.conservative,true);assert.ok(a.planningSpeed<=2.41);assert.equal(a.planningSpeed,2.25);
+  const z=f.z;assert.equal(runtime.start(f,{id:'market',mode:'walk',action:'getting a meal'},1800,{walkingSpeed:2.49}).started,true);runtime.advance(f,1,2.49);assert.ok(Math.abs(f.z-z-2.49)<1e-8,'actual movement keeps the resident speed');
+ }finally{cleanup();}
+});
+test('a resident who arrived early keeps waiting at the actual workplace until the shift starts',()=>{
+ const{world,f,runtime}=fixture();try{
+  const p=runtime.locationFor('market',f);Object.assign(f,{currentLocationId:'market',action:'waiting for work shift',traveling:false,indoors:true,hunger:10,thirst:5,energy:100,actionUntil:0,x:p.x,y:p.y+.9,z:p.z});f.nativeGeography.currentId=p.physicalId;
+  at(world,f,7*3600);assert.equal(f.traveling,false);assert.equal(f.action,'waiting for work shift');at(world,f,7.5*3600);assert.equal(f.action,'waiting for work shift');assert.equal(f.workMinutesToday,0);at(world,f,8*3600);assert.equal(f.traveling,false);assert.match(f.action,/^working/);assert.ok(f.workMinutesToday>0);
  }finally{cleanup();}
 });

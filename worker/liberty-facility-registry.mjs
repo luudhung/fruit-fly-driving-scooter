@@ -68,7 +68,7 @@ export function createLibertyFacilityRegistry({revision,locations,homeFor,canRea
   registry.lastSampleAt=now;world.libertyFacilities=registry;
  }
  function publicSnapshot(world,clock){const registry=saved(world),hour=clock.hour+clock.minute/60;
-  return publicSites.map(p=>{const hours=p.openHours||[0,24],open=hours[0]===0&&hours[1]===24||((hour-hours[0]+24)%24)<((hours[1]-hours[0]+24)%24),a=registry.activity[p.id];return{id:p.id,name:p.name,purpose:p.purpose,district:p.district,openHours:hours,open,capacity:p.capacity,x:p.x*worldScale,y:p.y*worldScale,z:p.z*worldScale,workers:a?.workers?.length||0,visitors:a?.visitors?.length||0,workSeconds:a?.workSeconds||0};});
+  return publicSites.map(p=>{const hours=p.openHours||[0,24],open=hours[0]===0&&hours[1]===24||((hour-hours[0]+24)%24)<((hours[1]-hours[0]+24)%24),a=registry.activity[p.id];return{id:p.id,name:p.name,purpose:p.purpose,district:p.district,openHours:hours,open,capacity:p.capacity,x:p.x*worldScale,y:p.y*worldScale,z:p.z*worldScale,workers:a?.workers?.length||0,visitors:a?.visitors?.length||0,workSeconds:a?.workSeconds||0,mealsServed:a?.mealsServed||0,goodsSold:a?.goodsSold||0,customerPayments:a?.customerPayments||0,lastSaleAt:a?.lastSaleAt??null};});
  }
  return{assign,workSite,recordWork,sample,publicSnapshot};
 }

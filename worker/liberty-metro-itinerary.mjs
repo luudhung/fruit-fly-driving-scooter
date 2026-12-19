@@ -11,7 +11,19 @@ export function createLibertyMetroItineraryPlanner({services,worldScale=1,timeSc
  const signature=metroLayoutSignature(services.metro),schedules=services.metro.lines.map(l=>createMetroSchedule(l)),byLine=new Map(schedules.map(s=>[s.line.id,s])),stations=services.metro.stations.filter(s=>stationAllowed(s.id)),byStation=new Map(stations.map(s=>[s.id,s]));
  const world=p=>({x:p.x*worldScale,y:p.y*worldScale,z:p.z*worldScale});
  function landing(schedule,index,direction){const stop=schedule.stops[index],station=byStation.get(stop.stationId);if(!station)return null;const center=sampleMetroPolyline(schedule.path,stop.distance),side=Math.sign(schedule.offsetAt(stop.distance,direction)||direction),expected=sampleMetroPolyline(schedule.path,stop.distance,side*6),match=station.landings?.find(p=>p.lineId===schedule.line.id&&(p.side===side||Math.hypot(p.x-expected.x,p.z-expected.z)<.2));return match?{point:world({...expected,y:center.y-.075}),lift:world(match),station,top:(Math.max(...station.landings.map(p=>p.y+.075))+4.2)*worldScale}:null;}
- function street(a,b){const sourceRoute=sourcePaths?sourcePaths.route(a,b):null;if(sourcePaths&&!sourceRoute)return null;if(sourceRoute)sourcePaths.validate(sourceRoute);const path=sourceRoute?sourceRoute.points.map((_,i)=>sourcePaths.point(sourceRoute,i)):routeWalk(a,b);if(!Array.isArray(path)||!path.length||path.length>50000||path.some(p=>!finite(p))||distance(path[0],a)>.05||distance(path.at(-1),b)>.05)return null;return{points:path.map(point),sourceRoute};}
+ function computeStreet(a,b){const sourceRoute=sourcePaths?sourcePaths.route(a,b):null;if(sourcePaths&&!sourceRoute)return null;if(sourceRoute)sourcePaths.validate(sourceRoute);const path=sourceRoute?sourceRoute.points.map((_,i)=>sourcePaths.point(sourceRoute,i)):routeWalk(a,b);if(!Array.isArray(path)||!path.length||path.length>50000||path.some(p=>!finite(p))||distance(path[0],a)>.05||distance(path.at(-1),b)>.05)return null;return{points:path.map(point),sourceRoute};}
+ // A pinned source path is spatial and independent of the train timetable.
+ // Cache only those immutable street legs; rides/waits are rebuilt every time.
+ const streetCache=new Map();let streetCachePoints=0,streetCacheHits=0;
+ function street(a,b){
+  if(!sourcePaths)return computeStreet(a,b);
+  const key=[a.x,a.y,a.z,b.x,b.y,b.z].join('|');
+  if(streetCache.has(key)){const value=streetCache.get(key);streetCache.delete(key);streetCache.set(key,value);streetCacheHits++;return value;}
+  const value=computeStreet(a,b),count=value?.points.length||0;
+  if(count<=65536){const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){for(const v of Object.values(o))freeze(v);Object.freeze(o);}};freeze(value);while(streetCache.size&&(streetCache.size>=512||streetCachePoints+count>65536)){const first=streetCache.keys().next().value;streetCachePoints-=streetCache.get(first)?.points.length||0;streetCache.delete(first);}streetCache.set(key,value);streetCachePoints+=count;}
+  return value;
+ }
+
  const walkingData=new WeakMap();
  function walkData(leg){
   if(Object.isFrozen(leg)&&walkingData.has(leg))return walkingData.get(leg);
@@ -72,9 +84,15 @@ export function createLibertyMetroItineraryPlanner({services,worldScale=1,timeSc
   const data=walkData(leg),fraction=Math.max(0,Math.min(1,(at-leg.start)/Math.max(.000001,leg.end-leg.start))),length=data.total*fraction;if(data.count===1)return{...data.at(0),heading:0,onTrain:false,stage:leg.stage,legIndex:index};let low=1,high=data.count-1;while(low<high){const mid=(low+high)>>1;if(data.lengths[mid]>=length)high=mid;else low=mid+1;}const a=data.at(low-1),b=data.at(low),d=data.lengths[low]-data.lengths[low-1],u=d?Math.max(0,Math.min(1,(length-data.lengths[low-1])/d)):0;return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:a.z+(b.z-a.z)*u,heading:Math.atan2(b.x-a.x,b.z-a.z),onTrain:false,stage:leg.stage,legIndex:index};
  }
  function exitPlan(stationId,lineId,direction,gameNow,{walkingSpeed=2.5}={}){const s=byLine.get(lineId),index=s?.stops.findIndex(p=>p.stationId===stationId),p=s&&index>=0?landing(s,index,direction):null;if(!p||!Number.isFinite(gameNow)||!Number.isFinite(walkingSpeed)||walkingSpeed<=0)return null;const legs=[],from=point(p.point);let now=gameNow,current=from;const walk=(to,stage,speed=walkingSpeed)=>{const length=distance(current,to);if(length>1e-8){const end=now+length/speed*timeScale;legs.push({kind:'walk',stage,start:now,end,points:[current,point(to)]});now=end;current=point(to);}};walk(p.lift,'platform');walk({...p.lift,y:p.top},'lift',8*worldScale);const ground=world(p.station);walk({...ground,y:p.top},'concourse');walk(ground,'lift',8*worldScale);return{version:1,revision,layoutSignature:signature,worldScale,timeScale,startedAt:gameNow,arrivesAt:now,walkingSpeed,from,to:ground,legs,rides:[]};}
+ // The same fixed spatial route is considered on each fresh departure.
+ // One service headway plus one dwell per ride bounds the variation in wait
+ // and remaining dwell. This is a commute estimate, never a saved itinerary.
+ function commuteUpperBound(plan){
+  validate(plan);return plan.arrivesAt-plan.startedAt+plan.legs.filter(l=>l.kind==='ride').reduce((sum,l)=>{const schedule=byLine.get(l.lineId);return sum+(schedule.headway+schedule.dwell+1)*timeScale;},0);
+ }
  // Every eligible ride must walk to one of these street entrances and walk
  // out at another. Straight-line access alone is a conservative lower bound;
  // train travel, lifts, transfers and waiting only add time. Never a route.
  function minimumAccessSeconds(from,to,{walkingSpeed=2.5}={}){if(!finite(from)||!finite(to)||!(walkingSpeed>0))return Infinity;const starts=[...stations].sort((a,b)=>distance(from,world(a))-distance(from,world(b))).slice(0,3),ends=[...stations].sort((a,b)=>distance(to,world(a))-distance(to,world(b))).slice(0,3);let bound=Infinity;for(const a of starts)for(const b of ends)if(a.id!==b.id)bound=Math.min(bound,(distance(from,world(a))+distance(to,world(b)))/walkingSpeed);return bound;}
- return{plan,validate,sample,minimumAccessSeconds,exitPlan,boardings,revision,timeScale,layoutSignature:signature,stations,stationComponents:navigation=>new Set(stations.flatMap(s=>navigation.anchors(s,'walk',{verifiedOnly:true}).map(n=>n.component)))};
+ return{plan,validate,sample,commuteUpperBound,streetCacheStats:()=>({entries:streetCache.size,points:streetCachePoints,hits:streetCacheHits}),minimumAccessSeconds,exitPlan,boardings,revision,timeScale,layoutSignature:signature,stations,stationComponents:navigation=>new Set(stations.flatMap(s=>navigation.anchors(s,'walk',{verifiedOnly:true}).map(n=>n.component)))};
 }

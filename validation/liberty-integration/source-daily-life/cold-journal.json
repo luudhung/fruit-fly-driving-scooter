@@ -1,0 +1,16 @@
+{
+  "status": "passed-local-workerd-native-cold-replay",
+  "productionTouched": false,
+  "scope": "Persisted synthetic native journal after restarting local workerd; route references, private brains, finances and positions verified. Does not call guarded full native engine restore.",
+  "residents": 1050,
+  "timeScale": 15,
+  "release": "2fa50faabf75a3d0",
+  "walks": 788,
+  "metroItineraries": 140,
+  "signatures": {
+    "positions": "858c8f57d9a0ae9fec30145e1fe4999b0ce3634ff3d3d62589c7eb91ede5056d",
+    "finances": "7080043799d52af0a3f6ea55d025c7241d37cb7b3235f212011974819e4d412e",
+    "brains": "d229af2d0d78705b1ebbe2221d7ef4dddab27c61547d537900be525068bdda27"
+  },
+  "milliseconds": 1350
+}
