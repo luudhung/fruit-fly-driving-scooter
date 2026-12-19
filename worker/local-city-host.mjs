@@ -81,6 +81,7 @@ async function request(path,body,compressed=false){
    // Cached responses can arrive as one huge chunk. Bound parser work and let
    // abort timers / pagehide messages run even when reads resolve immediately.
    if(performance.now()-lastYield>=12){await new Promise(resolve=>setTimeout(resolve,0));lastYield=performance.now();}
+   if(controller.signal.aborted)throw controller.signal.reason||Error('claim transfer aborted');
   }}):await response.json();
  }finally{clearTimeout(timeout);if(maximum!==null)clearTimeout(maximum);}
 }

@@ -62,7 +62,7 @@ function fixture(options={}){
   getState:()=>({...options.observer,simulationAgeSeconds:state.simulationAgeSeconds,flies:structuredClone(state.flies)}),
   tick:async({gameSeconds})=>{ticks.push(gameSeconds);if(options.holdCatchup&&ticks.length===1)await deferredTick;state.simulationAgeSeconds+=gameSeconds;},setNeuralSyncEnabled:()=>{},countries:{requestConflict:()=>({accepted:true})},
   compactCheckpointObserver,encodeCheckpointObserver,LOCAL_HOST_TTL_MS,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,jsonValueStream,
-  readJsonStream:(stream,options={})=>readJsonStream(stream,{...options,onChunk:(...args)=>{claimChunks++;options.onChunk?.(...args);}}),
+  readJsonStream:(stream,readOptions={})=>readJsonStream(stream,{...readOptions,onChunk:(...args)=>{claimChunks++;readOptions.onChunk?.(...args);if(options.abortCachedClaim&&claimChunks===1)timeouts.find(t=>t.active&&t.ms===55000).callback();}}),
   JSON:{parse:JSON.parse,stringify(value){assert.ok(!value?.patch,'the full progress packet must be streamed instead of duplicated as one JSON string');return JSON.stringify(value);}},
   saveLocalRecoveryDraft:async(api,record)=>{drafts.push(structuredClone({api,record}));if(options.holdRecovery)await deferredRecovery;return !options.failRecovery;},
   postMessage:message=>messages.push(structuredClone(message)),self,fetch,
@@ -298,4 +298,9 @@ test('a device handoff reports download, restoration and clock catchup before pu
  assert.deepEqual(t.messages.filter(m=>m.type==='startup-progress').map(m=>m.stage),['connecting','download','restore','catchup']);
  assert.ok(t.messages.find(m=>m.type==='startup-progress'&&m.stage==='download').bytes>0);
  assert.equal(t.messages.at(-1).type,'snapshot');assert.equal(t.state.flies[0].brain.id,'BRAIN-A');assert.equal(await t.save(),true);assert.equal(t.remote.world.simulationAgeSeconds,10900);
+});
+
+
+test('a cached response cannot ignore a startup abort just because its final bytes were already delivered',async()=>{
+ const t=fixture({abortCachedClaim:true});await t.start();assert.ok(t.messages.some(m=>m.type==='unavailable'));assert.equal(t.messages.some(m=>m.type==='started'),false);assert.equal(t.calls.includes('checkpoint'),false);assert.equal(t.state.restoredLocally,undefined);assert.equal(t.state.flies[0].brain.id,'BRAIN-A');
 });
