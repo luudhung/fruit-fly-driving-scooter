@@ -2173,7 +2173,7 @@ async function loadImportedCity(){
     const view=new LibertyCityView(scene,coarseDevice,prepareAsset);
     libertyView=view;view.map.root.visible=false;
     const cityLoadStarted=performance.now(),mapStages:Record<string,number>={};const manifest=await view.load(undefined,stage=>{
-     const labels:Record<string,string>={manifest:'ĐANG MỞ BẢN ĐỒ 3D',overview:'ĐÃ MỞ TOÀN CẢNH 3D',ground:'ĐANG CHUẨN BỊ ĐƯỜNG', 'roads-download':'ĐANG TẢI ĐƯỜNG CODE','roads-build':'ĐANG DỰNG ĐƯỜNG CODE','road-collision':'ĐANG KIỂM TRA NỀN ĐƯỜNG',greenery:'ĐANG NẠP CÔNG VIÊN',paint:'ĐANG NẠP VẠCH ĐƯỜNG',services:'ĐANG NẠP CẦU VÀ METRO',details:'ĐANG MỞ KHU PHỐ',navigation:'ĐANG NẠP CHỈ ĐƯỜNG'};
+     const labels:Record<string,string>={manifest:'ĐANG MỞ BẢN ĐỒ 3D','source-access':'ĐANG NẠP LỐI ĐI','skyline-download':'ĐANG TẢI TOÀN CẢNH 3D','skyline-decode':'ĐANG GIẢI MÃ TOÀN CẢNH','skyline-prepare':'ĐANG CHUẨN BỊ ĐỒ HỌA',overview:'ĐÃ MỞ TOÀN CẢNH 3D',ground:'ĐANG CHUẨN BỊ ĐƯỜNG', 'roads-download':'ĐANG TẢI ĐƯỜNG CODE','roads-build':'ĐANG DỰNG ĐƯỜNG CODE','road-collision':'ĐANG KIỂM TRA NỀN ĐƯỜNG',greenery:'ĐANG NẠP CÔNG VIÊN',paint:'ĐANG NẠP VẠCH ĐƯỜNG',services:'ĐANG NẠP CẦU VÀ METRO',details:'ĐANG MỞ KHU PHỐ',navigation:'ĐANG NẠP CHỈ ĐƯỜNG'};
      mapStartupLabel=labels[stage]||'ĐANG MỞ BẢN ĐỒ 3D';loading.textContent=mapStartupLabel+'…';
      mapStages[stage]=Math.round(performance.now()-cityLoadStarted);renderer.domElement.dataset.cityLoadingStage=stage;renderer.domElement.dataset.cityLoadStages=JSON.stringify(mapStages);
      refreshConnectionHealth();

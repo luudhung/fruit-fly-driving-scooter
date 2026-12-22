@@ -36,6 +36,8 @@ export type LibertyMapOptions={
  fetcher?:typeof fetch;loadAsset?:(url:string,signal:AbortSignal)=>Promise<THREE.Object3D>;
  /** Compile materials and upload textures before a prepared asset becomes visible. */
  onPrepareAsset?:(root:THREE.Object3D)=>Promise<void>;
+ /** Initial skyline only; streamed detail tiles never replace startup status. */
+ onOverviewStage?:(stage:'download'|'decode'|'prepare')=>void;
  onProgress?:(stats:LibertyMapStats)=>void;onError?:(error:unknown,tileId:string)=>void;
 };
 const MIB=1024*1024;
@@ -188,7 +190,8 @@ export class LibertyMapRenderer{
   }
   if(manifest.overview){
    const controller=new AbortController();this.manifestController=controller;
-   const root=await this.readAsset(manifest.overview,controller.signal);
+   const root=await this.readAsset(manifest.overview,controller.signal,this.options.onOverviewStage);
+   this.options.onOverviewStage?.('prepare');
    const tileIds=new Set(manifest.tiles.map(t=>t.id)),obsolete:THREE.Object3D[]=[];
    root.traverse(object=>{const id=object.userData.libertyTileId||(object.name.startsWith('tile:')?object.name.slice(5):null);if(id&&!tileIds.has(id))obsolete.push(object);});
    for(const object of obsolete)object.removeFromParent();
@@ -342,11 +345,13 @@ export class LibertyMapRenderer{
   // that cannot fit must not empty the cache and trigger endless reloads.
   const excluded=new Set<string>();for(const [id]of victims){excluded.add(id);if(fits(excluded)){for(const [remove,asset]of victims){if(!excluded.has(remove))continue;if(this.pinned.has(remove)){this.keepSupportCarry(asset);this.pinned.delete(remove);}this.evict(remove);}return true;}}return false;
  }
- private async readAsset(asset:LibertyAsset,signal:AbortSignal){
+ private async readAsset(asset:LibertyAsset,signal:AbortSignal,onStage?:(stage:'download'|'decode')=>void){
+  onStage?.('download');
   const url=libertyAssetURL(asset.url,this.manifestURL);if(this.options.loadAsset)return this.options.loadAsset(url,signal);
   if(asset.bytes>64*MIB)throw Error('Liberty City tile exceeds 64 MiB transfer bound');
   const response=await this.fetcher(url,{signal});if(!response.ok)throw Error(`Liberty City tile HTTP ${response.status}`);
   const bytes=await readLibertyCompactResponse(response,{expectedStoredBytes:asset.bytes,maxStoredBytes:64*MIB,maxDecodedBytes:64*MIB,compact:asset.compact});if(signal.aborted)throw signal.reason;
+  onStage?.('decode');
   const gltf=await this.loader.parseAsync(bytes,new URL('.',url).href);return gltf.scene;
  }
  private async prepare(root:THREE.Object3D,box:THREE.Box3,detail:boolean,signal?:AbortSignal):Promise<Loaded>{

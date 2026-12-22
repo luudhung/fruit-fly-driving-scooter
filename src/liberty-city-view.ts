@@ -30,7 +30,7 @@ import {LibertyMetroRenderer} from './liberty-metro-renderer.ts';
 import type {LibertyCityServices} from './liberty-city-services.ts';
 import {LibertyMetroJourneyPlanner} from './liberty-metro-journey.ts';
 
-export type LibertyLoadStage='manifest'|'overview'|'ground'|'roads-download'|'roads-build'|'road-collision'|'greenery'|'paint'|'services'|'navigation'|'details';
+export type LibertyLoadStage='manifest'|'source-access'|'skyline-download'|'skyline-decode'|'skyline-prepare'|'overview'|'ground'|'roads-download'|'roads-build'|'road-collision'|'greenery'|'paint'|'services'|'navigation'|'details';
 
 /** Presentation-only map replacement. The original city and authoritative life
  * state remain intact, so switching maps never reseeds or rewrites residents. */
@@ -84,13 +84,20 @@ export class LibertyCityView {
   let floorBuffers:import('./liberty-route-surfaces.ts').LibertyRoutingSurfaces['buffers'];
   const startNavigation=()=>graph?.load({url:new URL(navURL!,absolute).href,...(source.anchorAccess?{anchorAccessURL:new URL(source.anchorAccess.url,absolute).href}:{}),...(source.roadRepairs?{repairsURL:new URL(source.roadRepairs.url,absolute).href}:{}),...(source.roads?.bvh&&source.roads.drivingMask?{surfaces:{roadsURL:new URL(source.roads.url,absolute).href,bvhURL:new URL(source.roads.bvh.url,absolute).href,maskURL:new URL(source.roads.drivingMask.url,absolute).href,worldScale:this.worldScale,...(floorBuffers?{buffers:floorBuffers}:{})}}:{})});
   let navReady=this.mobile?undefined:startNavigation();void navReady?.catch(()=>{});
-  const sourcePavement=source.pavementPatches?new LibertySourcePavement(await this.json(source.pavementPatches.url,absolute,2*1024*1024)):null;this.map.sourcePavement=sourcePavement;
-  const codeCrossings=source.codeCrossings?new LibertyCodeCrossings(await read(source.codeCrossings)):null;this.map.codeCrossings=codeCrossings;
+  // Two small independent access records, rather than a request waterfall.
+  // Large road/navigation buffers still wait for the tablet skyline to finish.
+  onProgress?.('source-access');
+  const [pavementData,crossingData]=await Promise.all([
+   source.pavementPatches?this.json(source.pavementPatches.url,absolute,2*1024*1024):null,
+   source.codeCrossings?read(source.codeCrossings):null,
+  ]);
+  const sourcePavement=pavementData?new LibertySourcePavement(pavementData):null;this.map.sourcePavement=sourcePavement;
+  const codeCrossings=crossingData?new LibertyCodeCrossings(crossingData):null;this.map.codeCrossings=codeCrossings;
   const regional=source.overviewTiles?.length?source.overviewTiles:null;
   if(regional)this.map.configureEmptyBudget((this.mobile?224:288)*1048576,this.mobile?5000000:8000000);
   const manifest=await this.map.load(regional?{...source,overview:undefined}:source,absolute);
   if(regional){
-   this.farMap=new LibertyMapRenderer(this.scene,{mobile:this.mobile,worldScale:this.worldScale,maxConcurrent:1,visualOnly:true,lightweightMaterials:true,sourceScenery:true,detailDistance:this.mobile?1000:1600,maxResidentBytes:(this.mobile?80:96)*1048576,maxTriangles:4000000,maxLoadedTiles:this.mobile?32:194,retainMilliseconds:4000,onPrepareAsset:this.prepareAsset,onError:(error,id)=>{console.warn('[liberty skyline]',id,error);this.onStreamingError?.(error,id);}});
+   this.farMap=new LibertyMapRenderer(this.scene,{mobile:this.mobile,worldScale:this.worldScale,maxConcurrent:1,visualOnly:true,lightweightMaterials:true,sourceScenery:true,detailDistance:this.mobile?1000:1600,maxResidentBytes:(this.mobile?80:96)*1048576,maxTriangles:4000000,maxLoadedTiles:this.mobile?32:194,retainMilliseconds:4000,onPrepareAsset:this.prepareAsset,onOverviewStage:stage=>onProgress?.(`skyline-${stage}`),onError:(error,id)=>{console.warn('[liberty skyline]',id,error);this.onStreamingError?.(error,id);}});
    this.farMap.sourcePavement=sourcePavement;this.farMap.codeCrossings=codeCrossings;
    this.farMap.root.visible=false;
    await this.farMap.load({...source,overview:source.overview,overviewTiles:undefined,tiles:regional,spawn:{...source.spawn,tileId:regional.some(t=>t.id===source.spawn.tileId)?source.spawn.tileId:undefined}},absolute);
