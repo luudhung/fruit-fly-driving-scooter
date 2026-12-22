@@ -15,7 +15,7 @@ test('bridge/highway names are tied to elevation rather than leaking onto an unr
  assert.equal(n.at({x:NaN,y:0,z:0}),null);
 });
 test('street blades use NYC-style compact spelling without inventing one-way or exit directions',()=>{
- assert.equal(shortStreetName('West 62 Street'),'W 62 St');assert.equal(shortStreetName('Broadway'),'Broadway');assert.equal(shortStreetName('Franklin D. Roosevelt Drive'),'FDR Dr');assert.equal(shortStreetName('Van Wyck Expressway'),'Van Wyck Expy');
+ assert.equal(shortStreetName('West 62 Street'),'W 62 St');assert.equal(shortStreetName('Broadway'),'Broadway');assert.equal(shortStreetName('West Street'),'West St');assert.equal(shortStreetName('West End Avenue'),'West End Ave');assert.equal(shortStreetName('Franklin D. Roosevelt Drive'),'FDR Dr');assert.equal(shortStreetName('Van Wyck Expressway'),'Van Wyck Expy');
 });
 
 test('every displayed base street spelling has a matching borough-specific public reference, including directional Manhattan names',async()=>{

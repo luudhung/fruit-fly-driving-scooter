@@ -2,7 +2,7 @@
  * This never changes geometry, traffic direction, routing or saved residents. */
 export function libertyStreetDistrict(x,z){return x<640?'alderney':x<1750?'algonquin':z<540?'bohan':z<1450?'dukes':'broker';}
 export function shortStreetName(name){
- return name.replace(/^East /,'E ').replace(/^West /,'W ').replace(/^North /,'N ').replace(/^South /,'S ')
+ return name.replace(/^East (?=\d|Houston\b)/,'E ').replace(/^West (?=\d|Houston\b)/,'W ')
   .replace(/ Avenue\b/g,' Ave').replace(/ Street\b/g,' St').replace(/ Boulevard\b/g,' Blvd').replace(/ Parkway\b/g,' Pkwy').replace(/ Expressway\b/g,' Expy').replace(/ Drive\b/g,' Dr').replace(/ Road\b/g,' Rd')
   .replace('Franklin D. Roosevelt Dr','FDR Dr').replace('Brooklyn Queens Expy','Brooklyn–Queens Expy');
 }

@@ -85,7 +85,7 @@ export class LibertyStreetSigns{
    }
   }
   for(const mesh of[poles,plates,insets]){mesh.computeBoundingSphere();mesh.castShadow=false;mesh.receiveShadow=false;this.root.add(mesh);}
-  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.computeVertexNormals();
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   const letters=new THREE.MeshBasicMaterial({map:alphabet.texture,color:style.white,alphaTest:.4,depthWrite:true,toneMapped:false});this.ownedMaterial.add(letters);
   for(const part of partitionLibertyGeometry(geometry,220)){const mesh=new THREE.Mesh(part.geometry,letters);mesh.name='NYC street lettering '+part.id;this.root.add(mesh);this.ownedGeometry.add(part.geometry);}geometry.dispose();
   this.stats.boards=boards;this.stats.triangles=boards*24+this.placements.length*24+positions.length/9;
