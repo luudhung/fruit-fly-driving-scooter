@@ -760,3 +760,23 @@ not necessarily map loading. Prior fresh-world Mac WebKit QA cannot reproduce
 that real-device/save issue. Save this source-life milestone, then prioritize
 safe local-host startup diagnostics and bounded recovery without reading/resetting
 the private production world. SSD OUTSIDE was reconnected and is mounted.
+
+
+### 22 December: source checkpoint continuity preflight
+
+The physical iPad eventually entered the public original-3D/code-road map, per
+the user. This does not establish acceptable cold-load time or iPad FPS. Frontend
+startup phase feedback is deployed independently; native life stays staged.
+
+Added a non-mutating decoded checkpoint preflight for source household units,
+home coordinates/doors, workplace assignments, source walk progress and physical
+metro/event-ledger continuity. Corrupt records reject before adoption without
+freezing/changing the checkpoint, rerouting or charging another fare. Full native
+engine/host capability and global tick guards remain.45 focused tests/typecheck
+pass, and a1050-resident synthetic population validates786 walks/140 metro plans.
+An isolated workerd checkpoint, process stop/restart and cold geography rebuild
+retain all whole brain/position/finance signatures and validate788 walks/140
+metro plans. The difference is the separately seeded local fixture, not lost
+residents. Evidence:source-checkpoint-preflight/README.md. No production API or
+private state was accessed. Global native lifecycle/restore, car/curb and session
+visitors remain open; this milestone is not their activation or completion.

@@ -76,6 +76,7 @@ if(process.argv.includes('--day')||process.argv.includes('--whole-day')){
  if(services)report.facilitySites=runtime.publicFacilities(world,gameClock());
  report.milliseconds=performance.now()-start;
 }
+const checkpoint=JSON.parse(JSON.stringify(world)),checkpointBefore=hash(checkpoint),checkpointStart=performance.now();report.checkpointPreflight={...runtime.validateCheckpoint(checkpoint),milliseconds:performance.now()-checkpointStart,decodedSaveUnchanged:hash(checkpoint)===checkpointBefore,scope:'Physical source homes, workplaces, positions, walk references and metro event ledger only; full host/global lifecycle remains guarded.'};assert.equal(report.checkpointPreflight.decodedSaveUnchanged,true);
 report.milliseconds=performance.now()-start;
 const output=process.argv.includes('--profile-hour')?'work/native-profile-hour':process.argv.includes('--whole-day')?'work/native-facilities-day':process.argv.includes('--facilities')?'work/native-facilities-sample':process.argv.includes('--population-step')?'work/native-population':withMetro?'work/native-metro-day':'work/native-residents';await fs.mkdir(output,{recursive:true});await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({status:report.status,residents:report.residents,registry:report.registry,migration:report.migration,districts,journeys:journeys.length,attemptedUnreachable:failures.length,milliseconds:report.milliseconds}));setResidentGeography(null);
 

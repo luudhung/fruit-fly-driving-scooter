@@ -38,3 +38,23 @@ test('first source housing handover keeps a household together beside reachable 
  const report=runtime.migrate(world,{employment:[{residentId:a.id,purpose:'health'}]});assert.equal(report.workCompatibleHouseholds,1);assert.equal(a.nativeGeography.homeId,'HB');assert.equal(child.nativeGeography.homeId,'HB');assert.deepEqual(world.flies.map(identity),before);const once=JSON.stringify(world);runtime.migrate(world,{employment:[{residentId:a.id,purpose:'work'}]});assert.equal(JSON.stringify(world),once,'later job changes cannot silently move an established home');
  const fresh={flies:[{...resident('invalid'),ageYears:30}]},original=JSON.stringify(fresh);assert.throws(()=>runtime.migrate(fresh,{employment:[{residentId:'missing',purpose:'health'}]}));assert.equal(JSON.stringify(fresh),original);
 });
+
+test('checkpoint preflight cold-validates homes and a mid-corner walk without modifying or freezing the save',()=>{
+ for(const compact of[false,true]){
+  const runtime=fixture(compact).runtime,f=resident(),world={flies:[f],timeScale:15,simulationAgeSeconds:300};runtime.migrate(world);runtime.start(f,{id:'shop'},100);runtime.advance(f,9,1);
+  const decoded=JSON.parse(JSON.stringify(world)),before=structuredClone(decoded),cold=fixture(compact).runtime;
+  assert.deepEqual(cold.validateCheckpoint(decoded),{residents:1,deferred:0,walks:1,metroItineraries:0,idle:0});assert.deepEqual(decoded,before);assert.equal(Object.isFrozen(decoded.flies[0].nativeGeography.walkRoute||decoded.flies[0].routeWaypoints),false);
+  cold.advance(decoded.flies[0],1000,1);runtime.advance(f,1000,1);assert.deepEqual(decoded.flies[0],f);assert.equal(cold.validateCheckpoint(decoded).idle,1);
+ }
+});
+test('wrong homes, route positions, grades, targets, employers and identities reject before checkpoint adoption',()=>{
+ const runtime=fixture(true).runtime,f=resident(),world={flies:[f],timeScale:15,simulationAgeSeconds:300};runtime.migrate(world);runtime.start(f,{id:'shop'},100);runtime.advance(f,9,1);
+ for(const corrupt of[
+  w=>w.libertyGeography.revision='ffffffffffffffff',w=>w.timeScale=120,w=>w.flies[0].nativeGeography.homeEntranceId='other-door',
+  w=>w.flies[0].nativeGeography.homeUnitId='other-unit',w=>w.flies[0].z+=1,w=>w.flies[0].y+=10,
+  w=>w.flies[0].nativeGeography.targetId='F',w=>w.flies[0].routeIndex=9999,w=>w.flies[0].nativeGeography.walkRoute.mode='car',
+  w=>w.flies[0].nativeGeography.workplaceId='F',w=>w.flies.push(structuredClone(w.flies[0])),
+  w=>{const g=structuredClone(w.flies[0]);g.id='other';w.flies.push(g);},
+ ]){const decoded=structuredClone(world);corrupt(decoded);const before=structuredClone(decoded);assert.throws(()=>runtime.validateCheckpoint(decoded));assert.deepEqual(decoded,before);}
+ assert.equal(runtime.validateCheckpoint(world).walks,1);
+});

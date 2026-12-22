@@ -1,0 +1,97 @@
+{
+  "status": "passed-staged-native-resident-walking",
+  "productionTouched": false,
+  "release": "2fa50faabf75a3d0",
+  "residents": 1050,
+  "registry": {
+    "eligible": 568,
+    "rejected": 177,
+    "viableHomes": 235,
+    "visionBuildingBounds": 1643,
+    "bedCapacity": 21355,
+    "cachedBranchChoices": 520,
+    "cachedCommuteEstimates": 0,
+    "namedSourceAddresses": 22,
+    "byPurpose": {
+      "housing": 240,
+      "service": 2,
+      "government": 13,
+      "food": 64,
+      "work": 79,
+      "industrial": 5,
+      "shopping": 84,
+      "hotel": 8,
+      "leisure": 40,
+      "education": 6,
+      "health": 5,
+      "transport": 21,
+      "park": 1
+    }
+  },
+  "employment": {
+    "assigned": 889,
+    "unavailable": [],
+    "deferred": [],
+    "sharedSites": 0
+  },
+  "checkpointPreflight": {
+    "residents": 1050,
+    "deferred": 0,
+    "walks": 786,
+    "metroItineraries": 140,
+    "idle": 124,
+    "milliseconds": 30.737999999999374,
+    "decodedSaveUnchanged": true,
+    "scope": "Physical source homes, workplaces, positions, walk references and metro event ledger only; full host/global lifecycle remains guarded."
+  },
+  "populationStep": {
+    "scope": "One routine step for every migrated synthetic resident at 08:00; global native services/world lifecycle remain unactivated.",
+    "residents": 1050,
+    "milliseconds": 4443.703625,
+    "p95ResidentMs": 16.119292000000314,
+    "maxResidentMs": 44.248874999999316,
+    "traveling": 1028,
+    "metroItineraries": 140,
+    "deltaBytes": 6308179,
+    "decodedDeltaBudget": 12582912,
+    "withinCurrentDeltaBudget": true,
+    "memory": {
+      "rss": 753057792,
+      "heapTotal": 420282368,
+      "heapUsed": 222410200,
+      "external": 47109394,
+      "arrayBuffers": 36496836
+    },
+    "routing": {
+      "nodes": 203362,
+      "edges": 361671,
+      "cachedRoutes": 256,
+      "cachedPoints": 97662,
+      "components": {
+        "walk": 5286,
+        "car": 3585,
+        "scooter": 3585
+      },
+      "largestComponentNodes": {
+        "walk": 37130,
+        "car": 61382,
+        "scooter": 61382
+      },
+      "componentRejections": 532,
+      "searchExpansions": 14572115,
+      "tableBytes": 30743041,
+      "searchBytes": 4880688
+    },
+    "warm": {
+      "realSteps": 60,
+      "gameSeconds": 900,
+      "p50StepMs": 7.1495840000006865,
+      "p95StepMs": 15.018167000000176,
+      "maxStepMs": 21.058499999999185,
+      "lastFiveStepDeltaBytes": 1570156,
+      "finitePositions": true,
+      "brainIdentityPreserved": true
+    }
+  },
+  "scope": "Synthetic source-resident checkpoint physical preflight; not native host activation or global lifecycle completion."
+}
