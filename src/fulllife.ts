@@ -2243,6 +2243,9 @@ async function loadImportedCity(){
     const {LibertyTaxiController}=await import('./liberty-taxi.ts');
     libertyTaxi=new LibertyTaxiController({view,scene,car:playerCar,city:localCity,people:()=>[...latestFlyStates.values()],drive:()=>{if(!playerCar.active)playerCarButton?.click();return playerCar.active;},manifestURL:new URL('/maps/liberty-city/manifest.json',location.href).href,focusResident:id=>{focusResident(id,true);followSelected=true;document.body.classList.add('scenic-view');}});
     loading.remove();
+    // Street naming/signage is display-only and must never hold map entry or
+    // private simulation ownership behind another preprocessing pass.
+    void view.loadStreetNames().then(()=>{if(view.streetSigns)renderer.domElement.dataset.streetSigns=JSON.stringify(view.streetSigns.stats);}).catch(error=>console.warn('[Liberty street signs]',error));
   }catch(error){
     console.error('[Liberty City preview]',error);libertyView?.dispose();libertyView=null;
     loading.textContent='Chưa tải được Liberty City · Tải lại trang để thử lại';

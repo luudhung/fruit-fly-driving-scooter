@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "release": "2fa50faabf75a3d0",
+  "carNodes": 110116,
+  "namedCarNodes": 110116,
+  "junctions": 511,
+  "sourceAttributedLinks": 62,
+  "sourceAttributedAccesses": 33,
+  "oneWayClaims": 0,
+  "privateWorldTouched": false,
+  "namingMethod": {
+    "method": "fictional-network-naming-plan",
+    "notice": "Names are adapted by borough and street corridor to the existing fictional Liberty City network. This is not a georeferenced reproduction of NYC, nor verified real NYC exit numbering. Traffic direction is never inferred from a real NYC name.",
+    "sources": [
+      "https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/DCM_Street_Center_Line/FeatureServer/0/query",
+      "https://services3.arcgis.com/Stu7jwuXrnM0myT0/ArcGIS/rest/services/HudsonCountyRoads2024/FeatureServer/8/query",
+      "https://www.grandtheftwiki.com/Bridges_in_GTA_IV"
+    ],
+    "sourceRelease": "2fa50faabf75a3d0"
+  },
+  "sourceRoadFingerprint": "e3816449e4c04bbc33d4776301ac7ab3586462fdd7a632f052279ff0cf338d93"
+}

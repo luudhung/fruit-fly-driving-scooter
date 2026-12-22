@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>NYC street blade rendering proof</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a8b9bd}canvas{display:block}</style>
+<script type="module">
+import*as THREE from'three';
+import{LibertyStreetSigns,streetSignPosition}from'/src/liberty-street-signs.ts';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb8c8cb);const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.append(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x696a5a,2));const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(8,14,6);scene.add(sun);
+const j={id:'DESIGN-FIXTURE-ONLY',x:0,y:0,z:0,heading:0,names:['Broadway','West 62 Street'],bounds:{min:[-4,0,-4],max:[4,0,4]},directionVerified:false};
+const floor={pavementHeight:()=>0,roadHeight:(x,z)=>Math.abs(x)<7&&Math.abs(z)<7?0:null},point=streetSignPosition(j,floor,1);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshLambertMaterial({color:0xb4b2a6}));g.rotation.x=-Math.PI/2;scene.add(g);
+const wall=new THREE.Mesh(new THREE.BoxGeometry(12,10,.4),new THREE.MeshLambertMaterial({color:0xa69a88}));wall.position.set(point.x,5,point.z-3);scene.add(wall);
+for(let x=-5;x<=5;x+=2)for(let y=1.5;y<10;y+=2){const window=new THREE.Mesh(new THREE.BoxGeometry(1,1.2,.15),new THREE.MeshLambertMaterial({color:0x546367}));window.position.set(point.x+x,y,point.z-2.75);scene.add(window);}
+const directory={scale:1,native:{junctions:[j],links:[]}},signs=new LibertyStreetSigns(scene,directory,floor);await signs.load();camera.position.set(point.x+3.8,3.9,point.z+5.2);camera.lookAt(point.x,3.2,point.z);renderer.render(scene,camera);document.body.dataset.ready='true';window.signStats=signs.stats;
+</script>

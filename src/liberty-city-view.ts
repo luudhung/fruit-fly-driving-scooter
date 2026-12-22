@@ -1,3 +1,5 @@
+import type{LibertyStreetDirectory}from'./liberty-street-directory.ts';
+import type{LibertyStreetSigns}from'./liberty-street-signs.ts';
 import {prepareLibertyGroundDrawing} from './liberty-ground-builder.ts';
 import {LibertyCodeCrossings} from './liberty-code-crossings.ts';
 import {LibertySourcePavement} from './liberty-source-pavement.ts';
@@ -34,6 +36,9 @@ export type LibertyLoadStage='manifest'|'overview'|'ground'|'roads-download'|'ro
  * state remain intact, so switching maps never reseeds or rewrites residents. */
 export class LibertyCityView {
  readonly map:LibertyMapRenderer;
+ streets:LibertyStreetDirectory|null=null;
+ streetSigns:LibertyStreetSigns|null=null;
+ private disposed=false;
  life:LibertyLifeRenderer|null=null;
  metro:LibertyMetroRenderer|null=null;
  railway:LibertyMetroRenderer|null=null;
@@ -166,6 +171,10 @@ export class LibertyCityView {
   this.aviation=new LibertyAviationRenderer(this.scene,this.worldScale,this.services?.airport);
   this.active=true;return manifest;
  }
+ async loadStreetNames(){
+  const [{LibertyStreetDirectory},{LibertyStreetSigns}]=await Promise.all([import('./liberty-street-directory.ts'),import('./liberty-street-signs.ts')]);
+  if(this.disposed)return;this.streets=new LibertyStreetDirectory(this.worldScale);this.streetSigns=new LibertyStreetSigns(this.scene,this.streets,this.map);await this.streetSigns.load();
+ }
  private async json(url:string,base:string,limit:number){
   const response=await fetch(new URL(url,base));
   const bytes=await readLibertyCompactResponse(response,{maxStoredBytes:limit,maxDecodedBytes:limit});
@@ -191,5 +200,5 @@ export class LibertyCityView {
   const manifest=this.manifest;if(!manifest)throw Error('Imported map is not loaded');
   return createLibertyPlayerWorld(this.map,manifest.bounds,this.seaLevel,this.metro?.lifts);
  }
- dispose(){this.active=false;this.railway?.dispose();this.railway=null;this.aviation?.dispose();this.aviation=null;this.metro?.dispose();this.metro=null;this.life?.dispose();this.life=null;this.navigation?.dispose();this.navigation=null;if(this.water){this.water.removeFromParent();this.water.geometry.dispose();const material=this.water.material as THREE.MeshStandardMaterial;material.map?.dispose();material.dispose();this.water=null;}this.farMap?.dispose();this.farMap=null;this.map.dispose();}
+ dispose(){this.disposed=true;this.active=false;this.streetSigns?.dispose();this.streetSigns=null;this.streets=null;this.railway?.dispose();this.railway=null;this.aviation?.dispose();this.aviation=null;this.metro?.dispose();this.metro=null;this.life?.dispose();this.life=null;this.navigation?.dispose();this.navigation=null;if(this.water){this.water.removeFromParent();this.water.geometry.dispose();const material=this.water.material as THREE.MeshStandardMaterial;material.map?.dispose();material.dispose();this.water=null;}this.farMap?.dispose();this.farMap=null;this.map.dispose();}
 }
