@@ -66,7 +66,7 @@ function viewer(options:Record<string,any>={}){
  const setup=`
  const {ConnectionHealth,CityClock,CITY_VIEW_PREDICTION_SECONDS,OBSERVER_TIMEOUT_MS,options}=deps;
  let now=1000,snapshot=options.initial||null,selectedFlyId='FLY /A',calls=0,offlineCalls=0,renderCalls=0,starts=0;
- const deviceHostReady=options.hostReady!==false;
+ const deviceHostReady=options.hostReady!==false,mapStartupLabel='ĐANG MỞ BẢN ĐỒ 3D',mapStartupAt=0;
  const connectionHealth=new ConnectionHealth(),presentationClock=new CityClock(CITY_VIEW_PREDICTION_SECONDS);
  if(snapshot){connectionHealth.accepted(snapshot.simulationAgeSeconds,now);presentationClock.accept(snapshot.simulationAgeSeconds,now,120);}
  let lastLiveConnection=snapshot?{state:'authoritative',label:'1 ALIVE · CITY LIVE',title:'City status'}:null;
@@ -216,7 +216,7 @@ test('an exhausted Free service surfaces its reset time without decoding an inva
 
 test('a tablet preparing its map can display a public census before allocating the private simulator',async()=>{
  const v=viewer({liberty:true,hostReady:false,payload:snapshot});await v.fetchSnapshot();
- assert.equal(v.calls,1);assert.equal(v.starts,0);assert.equal(v.snapshot,snapshot);assert.match(v.connectionLabel.textContent,/ĐANG CHUẨN BỊ BẢN ĐỒ/);
+ assert.equal(v.calls,1);assert.equal(v.starts,0);assert.equal(v.snapshot,snapshot);assert.match(v.connectionLabel.textContent,/ĐANG MỞ BẢN ĐỒ 3D/);
 });
 test('a slow private handoff can refresh the public city without claiming that the device is already running',async()=>{
  const v=viewer({initial:snapshot,localPreparing:true,slowStartup:true,payload:{...snapshot,simulationAgeSeconds:200}});await v.fetchSnapshot();

@@ -1,3 +1,4 @@
+import {prepareLibertyGroundDrawing} from './liberty-ground-builder.ts';
 import {LibertyCodeCrossings} from './liberty-code-crossings.ts';
 import {LibertySourcePavement} from './liberty-source-pavement.ts';
 import{applyLibertyMetroLayout}from'../worker/liberty-metro-layout.mjs';
@@ -26,6 +27,8 @@ import {installLibertyGroundBVH} from './liberty-ground-bvh.ts';
 import {LibertyMetroRenderer} from './liberty-metro-renderer.ts';
 import type {LibertyCityServices} from './liberty-city-services.ts';
 import {LibertyMetroJourneyPlanner} from './liberty-metro-journey.ts';
+
+export type LibertyLoadStage='manifest'|'overview'|'ground'|'roads-download'|'roads-build'|'road-collision'|'greenery'|'paint'|'services'|'navigation'|'details';
 
 /** Presentation-only map replacement. The original city and authoritative life
  * state remain intact, so switching maps never reseeds or rewrites residents. */
@@ -56,30 +59,33 @@ export class LibertyCityView {
  get graphicsStats(){const near=this.map.stats,far=this.farMap?.stats;return{...near,residentBytes:near.residentBytes+(far?.residentBytes||0),triangles:near.triangles+(far?.triangles||0),farTiles:far?.loadedTiles||0};}
  constructor(privateScene:THREE.Scene,mobile=false,prepareAsset?:(root:THREE.Object3D)=>Promise<void>,worldScale=.7){
   this.worldScale=worldScale;this.mobile=mobile;this.prepareAsset=prepareAsset;
-  this.map=new LibertyMapRenderer(privateScene,{mobile,worldScale,maxConcurrent:mobile?1:2,lightweightMaterials:true,detailDistance:mobile?400:700,maxResidentBytes:(mobile?512:640)*1048576,maxLoadedTiles:mobile?60:80,maxTriangles:mobile?11000000:12000000,retainMilliseconds:6000,onPrepareAsset:prepareAsset,onError:(error,id)=>{console.warn('[liberty tile]',id,error);this.onStreamingError?.(error,id);}});
+  this.map=new LibertyMapRenderer(privateScene,{mobile,worldScale,maxConcurrent:mobile?1:2,lightweightMaterials:true,sourceScenery:true,detailDistance:mobile?400:700,maxResidentBytes:(mobile?512:640)*1048576,maxLoadedTiles:mobile?24:80,maxTriangles:mobile?11000000:12000000,retainMilliseconds:6000,onPrepareAsset:prepareAsset,onError:(error,id)=>{console.warn('[liberty tile]',id,error);this.onStreamingError?.(error,id);}});
   this.scene=privateScene;
  }
  private readonly scene:THREE.Scene;
  get manifest(){return this.map.manifest;}
  setNight(night:number){this.map.setNight(night);this.farMap?.setNight(night);this.metro?.setNight(night);this.railway?.setNight(night);}
  setHour(hour:number,cloud=0){const factors=libertyHourFactors(hour,cloud);this.setNight(factors.night);if(this.water)(this.water.material as THREE.MeshStandardMaterial).color.setHex(0x365568).lerp(new THREE.Color(0x132a3d),factors.night);return factors;}
- async load(url='/maps/liberty-city/manifest.json',onProgress?:(stage:'overview'|'ground'|'navigation')=>void){
+ async load(url='/maps/liberty-city/manifest.json',onProgress?:(stage:LibertyLoadStage)=>void){
+  onProgress?.('manifest');
   const absolute=new URL(url,location.href).href,response=await fetch(absolute,{cache:'no-cache'});if(!response.ok)throw Error('Liberty manifest unavailable');const source=parseLibertyManifest(await response.json());
   const buffers=new Map<string,Promise<ArrayBuffer>>();
   const read=(asset:LibertyAsset)=>{let pending=buffers.get(asset.url);if(!pending){pending=(async()=>{const r=await fetch(new URL(asset.url,absolute));return readLibertyCompactResponse(r,{expectedStoredBytes:asset.bytes,compact:asset.compact});})();buffers.set(asset.url,pending);void pending.catch(()=>{});}return pending;};
   // Transfer immutable ground while the distant city is decoding, rather than
   // starting each large download after the previous GPU preparation completes.
-  for(const asset of[source.roads,source.roads?.bvh,source.roads?.drivingMask,source.roads?.dryMask,source.greenery,source.greenery?.bvh,source.codeCrossings])if(asset)void read(asset);
+  if(!this.mobile)for(const asset of[source.roads,source.roads?.bvh,source.roads?.drivingMask,source.roads?.dryMask,source.greenery,source.greenery?.bvh,source.codeCrossings])if(asset)void read(asset);
   const navSource=source.navigation,navURL=typeof navSource==='string'?navSource:typeof navSource?.url==='string'?navSource.url:null;
   const graph=navURL?new LibertyNavigationClient(undefined,{worldScale:this.worldScale,maxCachedRoutes:4096,maxCachedPoints:200000}):null;this.navigation=graph;
-  const navReady=graph?.load({url:new URL(navURL!,absolute).href,...(source.anchorAccess?{anchorAccessURL:new URL(source.anchorAccess.url,absolute).href}:{}),...(source.roadRepairs?{repairsURL:new URL(source.roadRepairs.url,absolute).href}:{}),...(source.roads?.bvh&&source.roads.drivingMask?{surfaces:{roadsURL:new URL(source.roads.url,absolute).href,bvhURL:new URL(source.roads.bvh.url,absolute).href,maskURL:new URL(source.roads.drivingMask.url,absolute).href,worldScale:this.worldScale}}:{})});void navReady?.catch(()=>{});
+  let floorBuffers:import('./liberty-route-surfaces.ts').LibertyRoutingSurfaces['buffers'];
+  const startNavigation=()=>graph?.load({url:new URL(navURL!,absolute).href,...(source.anchorAccess?{anchorAccessURL:new URL(source.anchorAccess.url,absolute).href}:{}),...(source.roadRepairs?{repairsURL:new URL(source.roadRepairs.url,absolute).href}:{}),...(source.roads?.bvh&&source.roads.drivingMask?{surfaces:{roadsURL:new URL(source.roads.url,absolute).href,bvhURL:new URL(source.roads.bvh.url,absolute).href,maskURL:new URL(source.roads.drivingMask.url,absolute).href,worldScale:this.worldScale,...(floorBuffers?{buffers:floorBuffers}:{})}}:{})});
+  let navReady=this.mobile?undefined:startNavigation();void navReady?.catch(()=>{});
   const sourcePavement=source.pavementPatches?new LibertySourcePavement(await this.json(source.pavementPatches.url,absolute,2*1024*1024)):null;this.map.sourcePavement=sourcePavement;
   const codeCrossings=source.codeCrossings?new LibertyCodeCrossings(await read(source.codeCrossings)):null;this.map.codeCrossings=codeCrossings;
   const regional=source.overviewTiles?.length?source.overviewTiles:null;
   if(regional)this.map.configureEmptyBudget((this.mobile?224:288)*1048576,this.mobile?5000000:8000000);
   const manifest=await this.map.load(regional?{...source,overview:undefined}:source,absolute);
   if(regional){
-   this.farMap=new LibertyMapRenderer(this.scene,{mobile:this.mobile,worldScale:this.worldScale,maxConcurrent:1,visualOnly:true,lightweightMaterials:true,detailDistance:this.mobile?1000:1600,maxResidentBytes:(this.mobile?80:96)*1048576,maxTriangles:4000000,maxLoadedTiles:this.mobile?90:194,retainMilliseconds:4000,onPrepareAsset:this.prepareAsset,onError:(error,id)=>{console.warn('[liberty skyline]',id,error);this.onStreamingError?.(error,id);}});
+   this.farMap=new LibertyMapRenderer(this.scene,{mobile:this.mobile,worldScale:this.worldScale,maxConcurrent:1,visualOnly:true,lightweightMaterials:true,sourceScenery:true,detailDistance:this.mobile?1000:1600,maxResidentBytes:(this.mobile?80:96)*1048576,maxTriangles:4000000,maxLoadedTiles:this.mobile?32:194,retainMilliseconds:4000,onPrepareAsset:this.prepareAsset,onError:(error,id)=>{console.warn('[liberty skyline]',id,error);this.onStreamingError?.(error,id);}});
    this.farMap.sourcePavement=sourcePavement;this.farMap.codeCrossings=codeCrossings;
    this.farMap.root.visible=false;
    await this.farMap.load({...source,overview:source.overview,overviewTiles:undefined,tiles:regional,spawn:{...source.spawn,tileId:regional.some(t=>t.id===source.spawn.tileId)?source.spawn.tileId:undefined}},absolute);
@@ -90,16 +96,29 @@ export class LibertyCityView {
   onProgress?.('ground');
   for(const [asset,greenery]of [[manifest.roads,false],[manifest.greenery,true]] as const){
    if(!asset)continue;
-   const buffer=await read(asset);
-   const ground=createLibertyRoads(buffer,greenery?{road:0x397d38,walk:0x397d38,greenery:true}:{});
-   if(asset.bvh){const b=await read(asset.bvh);await installLibertyGroundBVH(ground.groundGeometry,buffer,b);}
-   if(!greenery&&manifest.roads?.drivingMask)installLibertyDrivingMask(ground,await read(manifest.roads.drivingMask));
-   if(!greenery&&manifest.roads?.dryMask)installLibertyDryMask(ground,await read(manifest.roads.dryMask));
+   onProgress?.(greenery?'greenery':'roads-download');
+   let buffer=await read(asset);buffers.delete(asset.url);
+   onProgress?.(greenery?'greenery':'roads-build');
+   const prepared=await prepareLibertyGroundDrawing(buffer);buffer=prepared.buffer;
+   const ground=createLibertyRoads(buffer,greenery?{road:0x397d38,walk:0x397d38,greenery:true}:{},prepared.drawing);
+   let collisionBuffer:ArrayBuffer|undefined;
+   onProgress?.(greenery?'greenery':'road-collision');
+   if(asset.bvh){collisionBuffer=await read(asset.bvh);buffers.delete(asset.bvh.url);await installLibertyGroundBVH(ground.groundGeometry,buffer,collisionBuffer);}
+   if(!greenery&&manifest.roads?.drivingMask){const mask=await read(manifest.roads.drivingMask);buffers.delete(manifest.roads.drivingMask.url);installLibertyDrivingMask(ground,mask);
+    // Physics keeps the source positions. Route validation receives one explicit
+    // copy and the no-longer-needed BVH envelope; it never downloads/decodes a
+    // second complete road set in parallel on a tablet.
+    if(this.mobile&&collisionBuffer&&graph)floorBuffers={roads:buffer.slice(0),bvh:collisionBuffer,mask:mask.slice(0)};
+   }
+   if(!greenery&&manifest.roads?.dryMask){installLibertyDryMask(ground,await read(manifest.roads.dryMask));buffers.delete(manifest.roads.dryMask.url);}
    await this.map.addStaticAsset(ground);
    if(greenery){const b=manifest.cartography?.bounds||manifest.bounds,park=createLibertyPark(ground.groundGeometry,300,{cityLimit:this.mobile?550:900,clearStreet:(x,y,z,radius,height)=>{
      for(const dx of [-radius,-radius/2,0,radius/2,radius])for(const dz of [-radius,-radius/2,0,radius/2,radius]){const floor=this.map.pavementHeight((x+dx)*this.worldScale,(z+dz)*this.worldScale,(y+height)*this.worldScale);if(floor!==null&&floor>=(y-height-5)*this.worldScale)return false;}return true;
     },bounds:{minX:b.min[0]/this.worldScale,maxX:b.max[0]/this.worldScale,minZ:b.min[2]/this.worldScale,maxZ:b.max[2]/this.worldScale}});if(park.trunks.length){await this.map.addStaticAsset(park.root);this.map.addTrunks(park.trunks);}}
   }
+  buffers.clear();
+  if(this.mobile){navReady=startNavigation();floorBuffers=undefined;void navReady?.catch(()=>{});}
+  onProgress?.('paint');
   if(sourcePavement)await this.map.addStaticAsset(sourcePavement.create());
   if(codeCrossings)await this.map.addStaticAsset(codeCrossings.create());
   if(manifest.markings)await this.map.loadMarkings(manifest.markings);
@@ -119,8 +138,13 @@ export class LibertyCityView {
   // Geometry is already world-scaled XZ with its sea-level Y; do not rotate/scale twice.
   material.map!.repeat.set((bounds.max[0]-bounds.min[0]+4000)/64,(bounds.max[2]-bounds.min[2]+4000)/64);
   this.water.name='Liberty static sea';this.water.userData.visualOnly=true;this.map.root.add(this.water);
+  onProgress?.('services');
   if(manifest.services){this.services=applyLibertyMetroLayout(await this.json(manifest.services.url,absolute,8*1024*1024));for(const walk of this.services!.bridgeWalks||[])await this.map.addStaticAsset(createLibertyBridgeWalk(walk));this.metro=await LibertyMetroRenderer.create(this.scene,this.map,this.services!,this.worldScale);this.railway=LibertyMetroRenderer.trainsOnAuthoredRails(this.scene,this.services!,this.worldScale);}
-  await this.map.prime({x:manifest.spawn.position[0],y:manifest.spawn.position[1],z:manifest.spawn.position[2]});
+  onProgress?.('details');
+  const [spawnX,spawnY,spawnZ]=manifest.spawn.position;
+  // The entire exact code street floor is already permanent. A tablet need not
+  // wait for a textured building tile merely to prove the same floor again.
+  if(!this.mobile||this.map.pavementHeight(spawnX,spawnZ,spawnY+.5)===null)await this.map.prime({x:spawnX,y:spawnY,z:spawnZ});
   const extra=manifest as Omit<LibertyMapManifest,'buildings'>&{entrances?:string|LibertyEntrance[];buildings?:Array<{id:string;entrance?:{x:number;y:number;z:number}}>};
   let entrances:LibertyEntrance[]=Array.isArray(extra.entrances)?extra.entrances:[];
   if(typeof extra.entrances==='string')entrances=await this.json(extra.entrances,absolute,16*1024*1024);

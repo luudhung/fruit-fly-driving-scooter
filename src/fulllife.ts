@@ -520,6 +520,8 @@ const countryUI=importedMapRequested?null:new CountryUI({apiBase,onRefresh:()=>{
 // On a tablet, avoid decoding a private world while roads/navigation and GPU
 // resources are being initialized. The compact public census remains available.
 let deviceHostReady=!importedMapRequested||!coarseDevice;
+let mapStartupLabel='ĐANG MỞ BẢN ĐỒ 3D';
+const mapStartupAt=performance.now();
 const connectionHealth=new ConnectionHealth();
 const localCity=new LocalCitySession(apiBase,value=>{
  const incoming=value as CivilizationSnapshot;
@@ -563,7 +565,7 @@ function refreshConnectionHealth(){
   connection.title=localCity.lastError||'Đang tải bản lưu mới nhất. Nếu chậm, cảnh và cư dân công khai vẫn được cập nhật trong lúc chờ; tiến trình riêng được giữ nguyên.';
   return;
  }
- if(!deviceHostReady){setConnection('connecting','ĐANG CHUẨN BỊ BẢN ĐỒ · CƯ DÂN ĐỒNG BỘ SAU');return;}
+ if(!deviceHostReady){setConnection('connecting',`${mapStartupLabel} · ${Math.floor((performance.now()-mapStartupAt)/1000)}s`);return;}
  const health=connectionHealth.view(Date.now(),navigator.onLine!==false);
  if(health.reason!=="live"){
   const alive=snapshot?.flies?.filter(f=>f.alive).length||residentDirectory.count||0;
@@ -2170,8 +2172,11 @@ async function loadImportedCity(){
     };
     const view=new LibertyCityView(scene,coarseDevice,prepareAsset);
     libertyView=view;view.map.root.visible=false;
-    const cityLoadStarted=performance.now();const manifest=await view.load(undefined,stage=>{
-     loading.textContent=stage==='navigation'?'Đang chuẩn bị chỉ đường và giao thông…':stage==='ground'?'Đang chuẩn bị đường đi…':'Đã tải thành phố · đang chuẩn bị đường…';
+    const cityLoadStarted=performance.now(),mapStages:Record<string,number>={};const manifest=await view.load(undefined,stage=>{
+     const labels:Record<string,string>={manifest:'ĐANG MỞ BẢN ĐỒ 3D',overview:'ĐÃ MỞ TOÀN CẢNH 3D',ground:'ĐANG CHUẨN BỊ ĐƯỜNG', 'roads-download':'ĐANG TẢI ĐƯỜNG CODE','roads-build':'ĐANG DỰNG ĐƯỜNG CODE','road-collision':'ĐANG KIỂM TRA NỀN ĐƯỜNG',greenery:'ĐANG NẠP CÔNG VIÊN',paint:'ĐANG NẠP VẠCH ĐƯỜNG',services:'ĐANG NẠP CẦU VÀ METRO',details:'ĐANG MỞ KHU PHỐ',navigation:'ĐANG NẠP CHỈ ĐƯỜNG'};
+     mapStartupLabel=labels[stage]||'ĐANG MỞ BẢN ĐỒ 3D';loading.textContent=mapStartupLabel+'…';
+     mapStages[stage]=Math.round(performance.now()-cityLoadStarted);renderer.domElement.dataset.cityLoadingStage=stage;renderer.domElement.dataset.cityLoadStages=JSON.stringify(mapStages);
+     refreshConnectionHealth();
      if(stage==='overview'&&view.manifest){const [x,y,z]=view.manifest.spawn.position;camera.position.set(x,y,z);camera.lookAt(x,y,z+100);view.map.root.visible=true;renderer.domElement.dataset.cityPreviewMs=(performance.now()-cityLoadStarted).toFixed(0);}
     });renderer.domElement.dataset.cityReadyMs=(performance.now()-cityLoadStarted).toFixed(0);
     renderer.domElement.dataset.mapRelease=manifest.release||'';
@@ -2234,7 +2239,7 @@ async function loadImportedCity(){
      view.onStreamingError=()=>{void guard.check();};const timer=setInterval(()=>{if(!document.hidden)void guard.check();},15000);addEventListener('pagehide',()=>clearInterval(timer),{once:true});
     }
     citySky.setWorldRadius(Math.max(...manifest.bounds.min.map(Math.abs),...manifest.bounds.max.map(Math.abs))+1500);
-    renderer.domElement.dataset.cityMap='liberty';renderer.domElement.dataset.mapWorldScale=String(view.worldScale);renderer.domElement.dataset.mapLighting='lambert';renderer.domElement.dataset.mapRoads=view.manifest?.roads?'procedural':'source';lastSkyMinute=-1;
+    renderer.domElement.dataset.cityMap='liberty';renderer.domElement.dataset.mapWorldScale=String(view.worldScale);renderer.domElement.dataset.mapLighting='lambert';renderer.domElement.dataset.mapScenery='original-3d';renderer.domElement.dataset.mapRoads=view.manifest?.roads?'procedural':'source';lastSkyMinute=-1;
     const {LibertyTaxiController}=await import('./liberty-taxi.ts');
     libertyTaxi=new LibertyTaxiController({view,scene,car:playerCar,city:localCity,people:()=>[...latestFlyStates.values()],drive:()=>{if(!playerCar.active)playerCarButton?.click();return playerCar.active;},manifestURL:new URL('/maps/liberty-city/manifest.json',location.href).href,focusResident:id=>{focusResident(id,true);followSelected=true;document.body.classList.add('scenic-view');}});
     loading.remove();
