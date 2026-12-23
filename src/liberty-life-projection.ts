@@ -1,5 +1,6 @@
 import {playerCarCabinPoint,PLAYER_CAR_PASSENGER_BODY} from './player-car-seats.ts';
 import{LibertyTrafficIndex}from'./liberty-traffic-index.ts';
+import{libertyCarsOverlap,libertyCrossingYield}from'./liberty-traffic-clearance.ts';
 import type{LibertyBuildingDirectory}from'./liberty-building-uses.ts';
 import {LibertyNeighborhoodLife} from './liberty-neighborhood-life.ts';
 export type LibertyPosition={x:number;y:number;z:number};
@@ -10,7 +11,7 @@ export type LibertyTaxiRide={rideId:string;driverId:string;status:'reserved'|'ab
 export type LibertyNativeResident={version:1;revision:string;worldScale:number;groundOffset:number;homeId:string;homeEntranceId:string;homeUnitId:string;currentId:string;currentEntranceId:string;targetId:string|null;targetEntranceId:string|null;heading:number};
 export type LibertyPerson={id:string;x?:number;y?:number;z?:number;nativeGeography?:LibertyNativeResident|null;name?:string;ageYears?:number;health?:number;energy?:number;illness?:string|null;action?:string;recoveringEnergy?:boolean;money?:number;playerTaxi?:LibertyTaxiRide|null;alive?:boolean;kind?:string;presenceScope?:'device-session';originLocationId?:string;brainId?:string;sessionGameNow?:number;sessionWallAt?:number;sessionTimeScale?:number;currentLocationId?:string|null;targetLocationId?:string|null;housingUnitId?:string|null;homeId?:string|null;citizenshipCountryId?:string|null;residencyCountryId?:string|null;homeDistrict?:string|null;traveling?:boolean;indoors?:boolean;sleeping?:boolean;onPlane?:boolean;onTrain?:boolean;metroTrainId?:string|null;vehicle?:string|null;transitMode?:string;motion?:{speed?:number;blocked?:boolean;at?:number;mode?:string}|null};
 export type LibertyProjectedPerson=LibertyPosition&{onMetro?:boolean;metroTrainId?:string;id:string;heading:number;visible:boolean;indoors:boolean;home:LibertyEntrance|null;entrance:LibertyEntrance|null;mode:'walk'|'car'|'scooter';status:'at-building'|'travelling'|'routing'|'unreachable'|'unmapped';path:LibertyPosition[];seated?:boolean;pitch?:number;trip?:{fromId:string;targetId:string;purpose:string}};
-type Trip={goal:string;from:LibertyEntrance;target:LibertyEntrance;path:LibertyPosition[];lengths:number[];length:number;startedAt:number;duration:number;mode:'walk'|'car'|'scooter';pausedAt:number|null;driven:number;lastDrivenAt:number;speed:number};
+type Trip={goal:string;from:LibertyEntrance;target:LibertyEntrance;path:LibertyPosition[];lengths:number[];length:number;startedAt:number;duration:number;mode:'walk'|'car'|'scooter';pausedAt:number|null;driven:number;lastDrivenAt:number;speed:number;admitted:boolean};
 const hash=(text:string)=>{let h=2166136261;for(let n=0;n<text.length;n++)h=Math.imul(h^text.charCodeAt(n),16777619);return h>>>0;};
 const distance=(a:LibertyPosition,b:LibertyPosition)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const homeKey=(person:LibertyPerson)=>person.housingUnitId||person.homeId||(person.presenceScope==='device-session'?person.originLocationId:null)||'resident-home:'+person.id;
@@ -91,6 +92,9 @@ export class LibertyLifeProjection{
   return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:a.z+(b.z-a.z)*u,heading:Math.atan2(b.x-a.x,b.z-a.z),index};
  }
  project(person:LibertyPerson,gameNow:number,includePath=true,trafficNow=gameNow):LibertyProjectedPerson{
+  // Remove the previous moving footprint even when this call returns a walking,
+  // indoor or completed-trip pose. It must not become a phantom road blocker.
+  this.drivingPoses.delete(person.id);
   this.personClocks.set(person.id,gameNow);const timeScale=person.sessionTimeScale||this.timeScale;
   if(person.nativeGeography){
    // Native snapshots already own physical progress and arrival. Never hash a
@@ -140,17 +144,33 @@ export class LibertyLifeProjection{
    const sourcePath=this.navigation.route(mode==='walk'?from:from.carAccess||from,mode==='walk'?desired:desired.carAccess||desired,mode);let geometry=this.routeGeometry.get(sourcePath);if(!geometry){const path=sourcePath.map(({x,y,z})=>({x,y,z})),lengths=[0];for(let n=1;n<path.length;n++)lengths.push(lengths[n-1]+distance(path[n-1],path[n]));geometry={path,lengths,length:lengths.at(-1)||0};if(path.length>1)this.routeGeometry.set(sourcePath,geometry);}const{path,lengths,length}=geometry;
    if(path.length<2){const status=this.navigation.routeStatus?.(mode==='walk'?from:from.carAccess||from,mode==='walk'?desired:desired.carAccess||desired,mode);return{...result(from,0,status==='pending'||status==='unrequested'?'routing':'unreachable',from),visible,indoors:false};}
    const speed=Math.max(.5,Math.min(40,Number(person.motion?.speed)||(mode==='walk'?1.8:mode==='scooter'?7:12)));
-   trip={goal:desired.id+'|'+mode,from,target:desired,path,lengths,length,startedAt:gameNow,duration:Math.max(1,length/speed*timeScale),mode,pausedAt:mode==='walk'&&person.traveling&&person.motion?.blocked?gameNow:null,driven:0,lastDrivenAt:gameNow,speed};this.trips.set(person.id,trip);if(mode!=='walk')this.parking.delete(person.id);
+   trip={goal:desired.id+'|'+mode,from,target:desired,path,lengths,length,startedAt:gameNow,duration:Math.max(1,length/speed*timeScale),mode,pausedAt:mode==='walk'&&person.traveling&&person.motion?.blocked?gameNow:null,driven:0,lastDrivenAt:gameNow,speed,admitted:false};this.trips.set(person.id,trip);if(mode!=='walk')this.parking.delete(person.id);
   }
   let at=trip.pausedAt??gameNow;
   if(trip.mode!=='walk'){
    const previous=this.sample(trip,trip.startedAt+trip.driven/Math.max(.001,trip.length)*trip.duration),dt=Math.max(0,Math.min(2,(gameNow-trip.lastDrivenAt)/timeScale));trip.lastDrivenAt=gameNow;let advance=trip.pausedAt===null?trip.speed*dt:0;
-   const ux=Math.sin(previous.heading),uz=Math.cos(previous.heading);
-   for(const [id,other]of this.drivingPoses.query(previous,{x:previous.x+ux*(advance+3.1),z:previous.z+uz*(advance+3.1)},trafficNow,this.timeScale*5)){if(id===person.id||trafficNow-other.at>this.timeScale*5||Math.abs(other.y-previous.y)>1.5)continue;const dx=other.x-previous.x,dz=other.z-previous.z,along=dx*ux+dz*uz,lateral=Math.abs(dx*uz-dz*ux),alignment=Math.cos(other.heading-previous.heading);
-    if(alignment>.75&&lateral<1.3&&along>.15)advance=Math.min(advance,Math.max(0,along-3.1));
-    else if(Math.hypot(dx,dz)<2.5&&id<person.id)advance=0;
-    else if(along>=0&&along<advance+2.2&&lateral<1.5&&Math.abs(alignment)<.75&&id<person.id)advance=0;
+   const ux=Math.sin(previous.heading),uz=Math.cos(previous.heading),end=this.sample(trip,trip.startedAt+Math.min(trip.length,trip.driven+advance+9)/Math.max(.001,trip.length)*trip.duration);
+   const neighbors=[...this.drivingPoses.query(previous,end,trafficNow,this.timeScale*5)];
+   if(!trip.admitted){
+    // Board from the sidewalk only after the shared road entry is vacant.
+    // Multiple customers leaving the same shop cannot spawn stacked cars.
+    if(neighbors.some(([,other])=>Math.hypot(other.x-previous.x,other.z-previous.z)<3.1))return{...result(trip.from,previous.heading,'routing',trip.target),mode:'walk',visible,indoors:false};
+    trip.admitted=true;advance=0;
    }
+   for(const [id,other]of neighbors){
+    const dx=other.x-previous.x,dz=other.z-previous.z,along=dx*ux+dz*uz,lateral=Math.abs(dx*uz-dz*ux),alignment=Math.cos(other.heading-previous.heading);
+    if(alignment>.75&&lateral<1.3){if(along>.01)advance=Math.min(advance,Math.max(0,along-3.1));}
+    else advance=Math.min(advance,libertyCrossingYield(person.id,previous,id,other));
+   }
+   // Test the real curved path, not an endpoint/chord that can skip over a
+   // perpendicular car on a long frame. Unrelated lanes stay independent.
+   const steps=Math.max(1,Math.ceil(advance/.35));let clear=0;
+   for(let step=1;step<=steps&&advance>0;step++){
+    const next=advance*step/steps,p=this.sample(trip,trip.startedAt+Math.min(trip.length,trip.driven+next)/Math.max(.001,trip.length)*trip.duration);
+    if(neighbors.some(([,other])=>libertyCarsOverlap(p,other)))break;
+    clear=next;
+   }
+   advance=clear;
    trip.driven=Math.min(trip.length,trip.driven+advance);at=trip.startedAt+trip.driven/Math.max(.001,trip.length)*trip.duration;
   }
   const pose=this.sample(trip,at);if(trip.mode!=='walk')this.drivingPoses.set(person.id,{...pose,at:trafficNow});

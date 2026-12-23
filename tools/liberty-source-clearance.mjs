@@ -22,5 +22,17 @@ export async function createLibertySourceClearance(manifestFile,{maximumCachedTi
   for(const{tile}of selected){const geometry=await load(tile);inspected.push(tile.id);for(const side of[-radius,0,radius])for(const height of heights){const a=new THREE.Vector3(from.x+nx*side,from.y+height,from.z+nz*side),b=new THREE.Vector3(to.x+nx*side,to.y+height,to.z+nz*side),distance=a.distanceTo(b);ray.set(a,b.clone().sub(a).normalize());rays++;stats.rays++;for(const g of geometry){if(!g.box.intersectsBox(box))continue;const hit=g.tree.raycastFirst(ray,THREE.DoubleSide);if(hit&&hit.distance<distance-.03&&hit.distance>.015)return{clear:false,tiles:inspected,rays,obstacle:{tile:tile.id,point:hit.point.toArray(),distance:hit.distance,side,height}};}}}
   return{clear:selected.length>0,tiles:inspected,rays,bodyVolumeChecked:true};
  }
- return{bodyClear,stats,dispose(){for(const gs of cache.values())for(const g of gs)g.geometry.dispose();cache.clear();}};
+ async function nearestFacade(box,point){
+  const probe=new THREE.Vector3(point.x,point.y,point.z),closest=new THREE.Vector3(),normal=new THREE.Vector3();let best=null;
+  for(const{tile}of tiles.filter(t=>t.box.intersectsBox(box)))for(const g of await load(tile)){
+   if(!g.box.intersectsBox(box))continue;
+   g.tree.shapecast({intersectsBounds:b=>b.intersectsBox(box),intersectsTriangle:t=>{
+    t.getNormal(normal);if(Math.abs(normal.y)>.35||Math.max(t.a.y,t.b.y,t.c.y)<point.y+.5)return false;
+    t.closestPointToPoint(probe,closest);if(!box.containsPoint(closest))return false;const distance=closest.distanceTo(probe);if(best&&best.distance<=distance)return false;
+    const sign=(probe.x-closest.x)*normal.x+(probe.z-closest.z)*normal.z<0?-1:1;
+    best={point:{x:closest.x,y:closest.y,z:closest.z},normal:{x:normal.x*sign,z:normal.z*sign},distance};return false;
+   }});
+  }return best;
+ }
+ return{bodyClear,nearestFacade,stats,dispose(){for(const gs of cache.values())for(const g of gs)g.geometry.dispose();cache.clear();}};
 }

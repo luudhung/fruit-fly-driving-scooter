@@ -1,0 +1,147 @@
+{
+  "status": "passed-source-terminal-metro-clearance",
+  "sourceRelease": "2fa50faabf75a3d0",
+  "productionTouched": false,
+  "scope": "Constructed terminal access ramp, compact lift, and guarded upper concourse. Source meshes and source navigation graph unchanged; no route through the parking garage. Fleet and platforms unchanged.",
+  "originalGarageRoofEntry": {
+    "x": 3588,
+    "y": 16.22492371054534,
+    "z": 1363
+  },
+  "streetLift": {
+    "id": "airport",
+    "name": "Francis Airport",
+    "x": 3629.851,
+    "y": 5.012,
+    "z": 1430.131,
+    "landings": [
+      {
+        "x": 3588,
+        "y": 41.925,
+        "z": 1302,
+        "lineId": "L2",
+        "side": -1
+      },
+      {
+        "x": 3588,
+        "y": 41.925,
+        "z": 1290,
+        "lineId": "L2",
+        "side": 1
+      }
+    ],
+    "streetLift": {
+      "x": 3629.851,
+      "y": 6.112024879455566,
+      "z": 1434.131
+    },
+    "streetLiftWidth": 1.1,
+    "constructedAccess": true,
+    "accessPath": [
+      {
+        "x": 3629.851,
+        "y": 5.012,
+        "z": 1430.131
+      },
+      {
+        "x": 3629.851,
+        "y": 6.112024879455566,
+        "z": 1432.131
+      },
+      {
+        "x": 3629.851,
+        "y": 6.112024879455566,
+        "z": 1434.131
+      }
+    ]
+  },
+  "sourceSidewalk": {
+    "id": "LC:PUBLIC:88326",
+    "entranceId": "PUBLIC:88326",
+    "nodeId": "88326",
+    "name": "Francis Airport \u00b7 l\u1ec1 c\u1eeda ga",
+    "x": 3629.851,
+    "y": 5.012,
+    "z": 1430.131,
+    "walkComponent": "79426",
+    "carAccess": {
+      "x": 3628.078,
+      "y": 4.891,
+      "z": 1427.274
+    },
+    "hotspot": "airport",
+    "airportTerminal": true,
+    "capacity": 20,
+    "openHours": [
+      0,
+      24
+    ],
+    "purpose": "transport",
+    "district": "dukes",
+    "evidence": "source-walk-node-full-width-floor-and-standing-body-proof"
+  },
+  "concourseTop": 46.2,
+  "layoutSignature": "b6ae49819615f43d",
+  "oracle": {
+    "loadedTiles": 1,
+    "queries": 229,
+    "rays": 42,
+    "volumeTests": 227,
+    "peakCachedTiles": 1
+  },
+  "acceptedCheck": {
+    "entry": {
+      "x": 3629.851,
+      "y": 6.112024879455566,
+      "z": 1434.131
+    },
+    "seedId": "88326",
+    "shaft": {
+      "clear": true,
+      "tiles": [
+        "14_5",
+        "14_5"
+      ],
+      "rays": 6,
+      "bodyVolumeChecked": true
+    },
+    "accessPath": [
+      {
+        "x": 3629.851,
+        "y": 5.012,
+        "z": 1430.131
+      },
+      {
+        "x": 3629.851,
+        "y": 6.112024879455566,
+        "z": 1432.131
+      },
+      {
+        "x": 3629.851,
+        "y": 6.112024879455566,
+        "z": 1434.131
+      }
+    ],
+    "bridges": [
+      {
+        "clear": true,
+        "tiles": [
+          "14_5",
+          "14_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      {
+        "clear": true,
+        "tiles": [
+          "14_5",
+          "14_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      }
+    ]
+  },
+  "candidateChecks": 513
+}

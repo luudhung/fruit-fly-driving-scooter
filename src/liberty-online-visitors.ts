@@ -37,7 +37,7 @@ export class LibertyOnlineVisitors{
   for(const row of publicWalks.points){const p={...row,x:row.x*scale,y:row.y*scale,z:row.z*scale,carAccess:row.carAccess?{x:row.carAccess.x*scale,y:row.carAccess.y*scale,z:row.carAccess.z*scale}:null};if(options.publicStanding&&!options.publicStanding(p))continue;const e:LibertyEntrance={...p,id:row.entranceId,walkAccessVerified:true};this.publicEntrances.push(e);this.addresses.push({...p,purpose:row.purpose as TouristPlace['purpose'],hotspot:row.hotspot as TouristPlace['hotspot'],openHours:[0,24]});}
   this.places=this.addresses.filter(p=>['food','shopping','leisure','hotel','park','scenery'].includes(p.purpose)||p.airportTerminal);
   for(const p of this.addresses)this.sources.set(p.id,p);
-  this.tourism=new LibertySessionTourism({sessionId:this.sessionId,places:this.places,residents:options.residents,persistentVisitors:options.persistentVisitors,gameNow:options.gameNow,canTravel:(a,b,mode)=>{
+  this.tourism=new LibertySessionTourism({sessionId:this.sessionId,places:this.places,residents:options.residents,persistentVisitors:options.persistentVisitors,gameNow:options.gameNow,timeScale:this.timeScale,canTravel:(a,b,mode)=>{
    if(mode==='walk'&&(!a.walkComponent||a.walkComponent!==b.walkComponent))return false;
    if(mode==='car'&&(!a.carAccess||!b.carAccess))return false;
    return options.routeStatus(mode==='car'?a.carAccess!:a,mode==='car'?b.carAccess!:b,mode)!=='unreachable';

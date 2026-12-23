@@ -1,3 +1,4 @@
+import{libertyCarsOverlap}from'../src/liberty-traffic-clearance.ts';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {LibertyLifeProjection,type LibertyEntrance,type LibertyPosition} from '../src/liberty-life-projection.ts';
 const entrances:LibertyEntrance[]=[{id:'A',x:0,y:2,z:0,kind:'apartment',countryId:'hansdrex'},{id:'B',x:10,y:3,z:10,kind:'shop',countryId:'hansdrex'},{id:'C',x:25,y:3,z:10,kind:'apartment',countryId:'north-city'}];
@@ -57,7 +58,25 @@ test('a driver starts and ends at the street curb instead of driving up building
 });
 test('two actual resident drivers keep headway and never make up progress while waiting in a queue',()=>{
  const projection=new LibertyLifeProjection({entrances:[{id:'A',x:0,y:0,z:0},{id:'B',x:0,y:0,z:200}],navigation:{route:(a,b)=>[a,b]},bindings:{HOME:'A',WORK:'B'}}),a={...person,id:'A',currentLocationId:'HOME',targetLocationId:'WORK',traveling:true,transitMode:'car',vehicle:'compact car',motion:{speed:8}},b={...a,id:'B'};
- let lead=projection.project(a,0),follow=projection.project(b,0);for(let t=120;t<=3600;t+=120){lead=projection.project(a,t);follow=projection.project(b,t);assert.ok(lead.z-follow.z>=3||lead.z===0);assert.equal(lead.id,'A');assert.equal(follow.id,'B');if(lead.status==='travelling')assert.equal(lead.trip?.targetId,'B');else assert.equal(lead.z,200);}
+ let lead=projection.project(a,0),follow=projection.project(b,0);for(let t=120;t<=3600;t+=120){lead=projection.project(a,t);follow=projection.project(b,t);if(lead.status==='travelling'&&follow.mode==='car')assert.ok(lead.z-follow.z>=3||lead.z===0);assert.equal(lead.id,'A');assert.equal(follow.id,'B');if(lead.status==='travelling')assert.equal(lead.trip?.targetId,'B');else assert.equal(lead.z,200);}
 });
 test('an owned car does not turn an ordinary pedestrian into a driver',()=>{const projection=fixture(),p=projection.project({...person,traveling:true,vehicle:'compact car',transitMode:'walk'},100);assert.equal(p.mode,'walk');});
 test('a real taxi passenger walks into the car, remains present aboard, and walks out without a replacement identity',()=>{const p=fixture(),resident={...person,playerTaxi:{rideId:'R',driverId:'D',status:'reserved' as const,pickup:{x:3,y:2,z:0},waiting:{x:0,y:2,z:0},destination:{x:10,y:3,z:10},targetLocationId:'SHOP',fare:4,expiresAt:100000}},count=JSON.stringify(resident);p.project(resident,0);p.taxiTransfer(resident.id,{x:3,y:2,z:0},2.4,{x:0,y:2,z:0},true);const middle=p.project(resident,144);assert.ok(middle.x>1&&middle.x<2);assert.equal(middle.id,resident.id);const waiting=p.project(resident,400);assert.equal(waiting.x,3);p.setTaxiPose('D',{x:8,y:2,z:4});const aboard=p.project({...resident,playerTaxi:{...resident.playerTaxi,status:'aboard'}},500);assert.equal(aboard.visible,true);assert.ok(Math.abs(aboard.x-(8-.41*.65))<1e-10);assert.ok(Math.abs(aboard.z-(4-.30*.65))<1e-10);assert.equal(aboard.seated,true);p.taxiTransfer(resident.id,{x:10,y:3,z:10},3,{x:8,y:2,z:4});const out=p.project({...resident,playerTaxi:null},680);assert.ok(out.z>4&&out.z<10);assert.equal(JSON.stringify(resident),count);});
+
+
+test('a lower-ID follower cannot hold its leader at a shared shop departure curb',()=>{
+ const p=new LibertyLifeProjection({timeScale:1,entrances:[{id:'A',x:0,y:0,z:0},{id:'B',x:0,y:0,z:2},{id:'C',x:0,y:0,z:70}],navigation:{route:(a,b)=>[a,b]}});
+ const car=(id:string,origin:string)=>({id,alive:true,currentLocationId:origin,targetLocationId:'C',traveling:true,transitMode:'car',vehicle:'car',motion:{speed:1}});
+ const leader=car('Z-leader','B'),follower=car('A-follower','A');let a=p.project(leader,0),b=p.project(follower,0);
+ assert.equal(b.mode,'walk','the follower waits on the pavement for a vacant road entry');
+ for(let t=.1;t<15;t+=.1){a=p.project(leader,t);b=p.project(follower,t);if(b.mode==='car')assert.ok(a.z-b.z>=3.09);}
+ assert.ok(a.z>15&&b.z>10,'the whole queue must drain regardless of ID ordering');
+});
+
+test('crossing cars keep separate bodies through a junction and both clear it',()=>{
+ const p=new LibertyLifeProjection({timeScale:1,entrances:[{id:'W',x:-15,y:0,z:0},{id:'E',x:15,y:0,z:0},{id:'N',x:0,y:0,z:-15},{id:'S',x:0,y:0,z:15}],navigation:{route:(a,b)=>[a,b]}});
+ const a={id:'A',currentLocationId:'W',targetLocationId:'E',traveling:true,transitMode:'car',vehicle:'car',motion:{speed:4}},b={...a,id:'B',currentLocationId:'N',targetLocationId:'S'};
+ let pa=p.project(a,0),pb=p.project(b,0);
+ for(let t=.1;t<25;t+=.1){pa=p.project(a,t);pb=p.project(b,t);if(pa.mode==='car'&&pb.mode==='car'&&pa.status==='travelling'&&pb.status==='travelling')assert.equal(libertyCarsOverlap(pa,pb),false);}
+ assert.equal(pa.x,15);assert.equal(pb.z,15);assert.equal(pa.status,'at-building');assert.equal(pb.status,'at-building');
+});

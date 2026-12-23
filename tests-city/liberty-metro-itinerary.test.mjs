@@ -27,3 +27,14 @@ test('saved clock/source changes fail before they can teleport a resident or att
  for(const mutate of[p=>p.revision='ffffffffffffffff',p=>p.legs[1].start+=10,p=>p.legs.find(l=>l.kind==='ride').slot=99,p=>p.legs[0].points[0].x+=50,p=>p.to.x+=10]){const bad=structuredClone(trip);mutate(bad);assert.throws(()=>planner.validate(bad));}
  const ride=planner.boardings(trip)[0],exit=planner.exitPlan(ride.fromStation,ride.lineId,ride.direction,ride.boardingStart);assert.ok(exit);assert.equal(planner.validate(exit),true);assert.equal(exit.legs.some(l=>l.kind==='ride'),false);const start=planner.sample(trip,ride.boardingStart),out=planner.sample(exit,exit.startedAt);assert.ok(Math.hypot(start.x-out.x,start.y-out.y,start.z-out.z)<.001);assert.equal(planner.sample(exit,exit.arrivesAt).y,0);
 });
+
+
+test('terminal access ramps feed the actual lift in both directions and in a resumed exit itinerary',()=>{
+ const services=metroFixture(),origin=services.metro.stations[0],target=services.metro.stations.at(-1);
+ for(const st of[origin,target]){st.streetLift={x:st.x+4,y:st.y+1.1,z:st.z};st.accessPath=[{x:st.x,y:st.y,z:st.z},{x:st.x+2,y:st.y+1.1,z:st.z},st.streetLift];}
+ const planner=createLibertyMetroItineraryPlanner({services,revision,routeWalk:(a,b)=>[a,b],stationAllowed:()=>true}),trip=planner.plan(origin,target,0);
+ assert.ok(trip);assert.equal(planner.validate(trip),true);const access=trip.legs.filter(l=>l.stage==='station-access');assert.equal(access.length,2);assert.deepEqual(access[0].points[0],point(origin.x,origin.z,origin.y));assert.deepEqual(access[0].points.at(-1),origin.streetLift);
+ assert.deepEqual(access[1].points[0],target.streetLift);assert.deepEqual(access[1].points.at(-1),point(target.x,target.z,target.y));
+ const lifted=trip.legs.find(l=>l.stage==='lift');assert.deepEqual(lifted.points[0],origin.streetLift);assert.equal(planner.validate(JSON.parse(JSON.stringify(trip))),true);
+ const ride=trip.rides.at(-1),exit=planner.exitPlan(ride.toStation,ride.lineId,ride.direction,ride.arrivesAt);assert.ok(exit);assert.equal(planner.validate(exit),true);assert.ok(exit.legs.some(l=>l.stage==='station-access'));assert.deepEqual(planner.sample(exit,exit.arrivesAt).x,target.x);
+});

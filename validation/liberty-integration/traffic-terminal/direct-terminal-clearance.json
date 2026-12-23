@@ -1,0 +1,81 @@
+{
+  "status": "passed-direct-terminal-metro-connector",
+  "privateWorldTouched": false,
+  "sourceMeshesAndRoadGraphChanged": false,
+  "scope": "New exterior entry next to the original terminal facade, with a constructed short apron and clear lift/overhead connector. Existing source walk-graph street entrance stays available; native residents do not acquire an invented source graph edge.",
+  "terminalModel": "am_ap_termwing.model.001",
+  "facade": {
+    "point": {
+      "x": 3670.991008798505,
+      "y": 7.764365196228027,
+      "z": 1443.3904138568712
+    },
+    "normal": {
+      "x": -0.9517867058785562,
+      "z": -0.3067606013047418
+    },
+    "distance": 43.245506959191935
+  },
+  "entry": {
+    "x": 3664.328501857355,
+    "y": 5.200876700619797,
+    "z": 1441.243089647738
+  },
+  "apron": [
+    {
+      "x": 3670.229579433802,
+      "y": 5.200876700619797,
+      "z": 1443.1450053758274
+    },
+    {
+      "x": 3664.328501857355,
+      "y": 5.200876700619797,
+      "z": 1441.243089647738
+    }
+  ],
+  "concourseTop": 46.2,
+  "layoutSignature": "038a5b1ccd75752c",
+  "checks": [
+    {
+      "point": {
+        "x": 3664.328501857355,
+        "y": 5.200876700619797,
+        "z": 1441.243089647738
+      },
+      "shaft": {
+        "clear": true,
+        "tiles": [
+          "14_5",
+          "14_5"
+        ],
+        "rays": 6,
+        "bodyVolumeChecked": true
+      },
+      "groundClear": {
+        "clear": true,
+        "tiles": [
+          "14_5",
+          "14_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      },
+      "bridge": {
+        "clear": true,
+        "tiles": [
+          "14_5",
+          "14_5"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      }
+    }
+  ],
+  "oracle": {
+    "loadedTiles": 1,
+    "queries": 3,
+    "rays": 24,
+    "volumeTests": 2,
+    "peakCachedTiles": 1
+  }
+}
