@@ -35,10 +35,11 @@ export class LibertyLifeRenderer{
  private readonly personScale:number;
  private readonly prioritizeResidents:boolean;
  private readonly residentAnchors=new Map<string,{x:number;y:number;z:number}>();
+ private readonly onProject?: (id:string,pose:LibertyProjectedPerson)=>void;
  private renderedPeople=0;
  private renderedCars=0;
- constructor(scene:THREE.Scene,projection:LibertyLifeProjection,options:{maxPeople?:number;maxCars?:number;viewDistance?:number;projectionBudget?:number;personScale?:number;prioritizeResidents?:boolean}={}){
-  this.projection=projection;this.maxPeople=Math.max(1,Math.floor(options.maxPeople??240));this.maxCars=Math.max(1,Math.floor(options.maxCars??160));this.routeBudget=Math.max(1,Math.floor(options.projectionBudget??24));
+ constructor(scene:THREE.Scene,projection:LibertyLifeProjection,options:{maxPeople?:number;maxCars?:number;viewDistance?:number;projectionBudget?:number;personScale?:number;prioritizeResidents?:boolean;onProject?:(id:string,pose:LibertyProjectedPerson)=>void}={}){
+  this.onProject=options.onProject;this.projection=projection;this.maxPeople=Math.max(1,Math.floor(options.maxPeople??240));this.maxCars=Math.max(1,Math.floor(options.maxCars??160));this.routeBudget=Math.max(1,Math.floor(options.projectionBudget??24));
   this.personScale=Math.max(.45,Math.min(1.4,options.personScale??CITY_ACTOR_SCALE));this.prioritizeResidents=options.prioritizeResidents??false;
   this.root.name='Imported city residents and road vehicles';scene.add(this.root);
   this.view=new SceneViewBudget({enterDistance:options.viewDistance??650,leaveDistance:(options.viewDistance??650)+80,frustumMargin:20,retainedMargin:36});
@@ -61,7 +62,8 @@ export class LibertyLifeRenderer{
  }
  private project(id:string,gameNow:number){
   const actor=this.actors.get(id);if(!actor)return;
-  const pose=this.projection.project(actor,gameNow,false);this.poses.set(id,pose);
+  const clock=actor.sessionGameNow===undefined?gameNow:actor.sessionGameNow+Math.max(0,Math.min(1,(performance.now()-(actor.sessionWallAt??performance.now()))/1000))*(actor.sessionTimeScale||120);
+  const pose=this.projection.project(actor,clock,false,gameNow);this.poses.set(id,pose);this.onProject?.(id,pose);
   const position=this.positions.get(id)||new THREE.Vector3();position.set(pose.x,pose.y+(pose.seated?0:.9),pose.z);this.positions.set(id,position);
  }
  update(camera:THREE.Camera,gameNow:number){
@@ -117,6 +119,7 @@ export class LibertyLifeRenderer{
  personId(hit:Pick<THREE.Intersection,'object'|'instanceId'>){if(this.drivers.pickables.includes(hit.object))return this.drivers.flyId(hit.instanceId);return hit.object===this.carBody||hit.object===this.carCabin?this.carIds[hit.instanceId??-1]:this.people.flyId(hit.instanceId);}
  get activeRoadTrips(){return [...this.poses.values()].filter(p=>p.mode!=='walk'&&p.status==='travelling').map(p=>({id:p.id,brainId:this.actors.get(p.id)?.brainId,target:this.actors.get(p.id)?.targetLocationId,trip:p.trip,x:p.x,y:p.y,z:p.z}));}
  get drivingResidents(){return this.carIds.map(id=>({id,brainId:this.actors.get(id)?.brainId,target:this.actors.get(id)?.targetLocationId,trip:this.poses.get(id)?.trip}));}
+ get visitorStats(){const rows=[...this.poses.values()].filter(p=>this.actors.get(p.id)?.presenceScope==='device-session');return{projected:rows.length,travelling:rows.filter(p=>p.status==='travelling').length,unreachable:rows.filter(p=>p.status==='unreachable').length,rendered:[...this.retained].filter(id=>this.actors.get(id)?.presenceScope==='device-session').length,samples:[...rows.filter(p=>p.status==='travelling'&&p.mode==='walk').slice(0,32),...rows.filter(p=>p.status==='travelling'&&p.mode!=='walk').slice(0,16)].map(({id,x,y,z,status,mode})=>({id,x,y,z,status,mode}))};}
  get stats(){return{actors:this.actors.size,projected:this.poses.size,metroPassengers:[...this.poses.values()].filter(p=>p.onMetro).length,travelling:[...this.poses.values()].filter(p=>p.status==='travelling').length,unreachable:[...this.poses.values()].filter(p=>p.status==='unreachable').length,people:this.renderedPeople,cars:this.renderedCars,drawCalls:9};}
  dispose(){
   this.root.removeFromParent();this.root.traverse(object=>{if(object instanceof THREE.Mesh){object.geometry.dispose();for(const material of Array.isArray(object.material)?object.material:[object.material])material.dispose();}});

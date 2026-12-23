@@ -34,7 +34,7 @@ export class LibertyTaxiController{
  private lastSearch=-Infinity;
  private lastDraw=-Infinity;
  private lastReroute=-Infinity;
- private cash=0;
+ private cash=0;private canonicalCash=0;private canonicalTrips=0;
  private lastObserverPosition={x:0,y:0,z:0};
  private trips=0;
  private mapBounds={xmin:0,xmax:1,zmin:0,zmax:1};
@@ -65,20 +65,25 @@ export class LibertyTaxiController{
   this.targetMarker=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.08,24),new THREE.MeshBasicMaterial({color:0xf5c84a,transparent:true,opacity:.7,depthWrite:false}));this.targetMarker.visible=false;options.scene.add(this.targetMarker);
   const asset=options.view.manifest?.cartography;if(asset)this.mapImage.src=new URL(asset.url,options.manifestURL).href;
  }
- private destinationName(id:string){return LOCATIONS.find(p=>p.id===id)?.name||(/home|house|apt|residen/i.test(id)?'Nhà riêng':'Điểm hẹn trong thành phố');}
+ private async command(body:Record<string,unknown>){
+  const visitors=this.options.view.visitors,isGuest=typeof body.personId==='string'&&body.personId.startsWith('SVIS:');
+  const receipt=isGuest?visitors?.taxi(body)||{ok:false}:await this.options.city.taxi(body);
+  if(receipt.ok&&receipt.account){if(!isGuest){this.canonicalCash=receipt.account.cash;this.canonicalTrips=receipt.account.trips;}const local=visitors?.taxi({action:'account',driverId:this.driverId});return{...receipt,account:{...receipt.account,cash:this.canonicalCash+(local?.ok?local.account?.cash||0:0),trips:this.canonicalTrips+(local?.ok?local.account?.trips||0:0)}};}return receipt;
+ }
+ private destinationName(id:string){return this.options.view.visitors?.place(id)?.name||LOCATIONS.find(p=>p.id===id)?.name||(/home|house|apt|residen/i.test(id)?'Nhà riêng':'Điểm hẹn trong thành phố');}
  private pose():LibertyPosition{return{x:this.options.car.x,y:this.options.car.ground,z:this.options.car.z};}
  private routeOrigin(){const p=this.options.car.active?this.pose():this.lastObserverPosition;return{...p,y:this.options.view.map.pavementHeight(p.x,p.z,p.y+.55)??p.y};}
  private setLarge(open:boolean){this.large=open;this.root.classList.toggle('map-open',open);this.mapButton.textContent=open?'×':'⤢';this.mapButton.setAttribute('aria-label',open?'Đóng bản đồ':'Mở bản đồ');this.mapButton.title=open?'Đóng bản đồ · M':'Mở bản đồ · M';this.canvas.width=open?1400:640;this.canvas.height=open?850:512;this.lastDraw=-Infinity;this.draw(this.options.car.active?this.pose():this.lastObserverPosition,this.lastHeading);}
  private scheduleOffer(){this.nextOfferAt=performance.now()+5000+Math.random()*4000;}
  private async setEnabled(value:boolean){
-  if(!value&&this.job){const job=this.job;const receipt=await this.options.city.taxi({action:'cancel',driverId:this.driverId,personId:job.personId,rideId:job.ride.rideId});if(!receipt.ok){this.status.textContent='Chưa hủy được chuyến. Chờ kết nối mô phỏng rồi thử lại.';return;}this.options.view.life?.confirmArrival(job.personId,{id:'taxi-drop-'+job.ride.rideId,...this.pose()});this.job=null;this.canvas.dataset.taxiPhase='waiting';if(!this.manualTarget&&!this.manualPending)this.setRoute([]);}
+  if(!value&&this.job){const job=this.job;const receipt=await this.command({action:'cancel',driverId:this.driverId,personId:job.personId,rideId:job.ride.rideId});if(!receipt.ok){this.status.textContent='Chưa hủy được chuyến. Chờ kết nối mô phỏng rồi thử lại.';return;}this.options.view.life?.confirmArrival(job.personId,{id:'taxi-drop-'+job.ride.rideId,...this.pose()});this.job=null;this.canvas.dataset.taxiPhase='waiting';if(!this.manualTarget&&!this.manualPending)this.setRoute([]);}
   if(value&&!this.options.drive()){this.noticeUntil=performance.now()+6000;this.status.textContent='Chưa thể vào xe ở vị trí này.';return;}
   this.enabled=value;this.toggle.setAttribute('aria-pressed',String(value));this.toggle.textContent=value?'🚕 Ngừng nhận khách':'🚕 Nhận khách';this.action.hidden=true;
   if(!value){this.nextOfferAt=Infinity;this.status.textContent='Đã ngừng nhận khách.';return;}
   this.scheduleOffer();this.status.textContent='Đang tìm cư dân cần đi taxi…';void this.findResidentJob();
   const person=this.options.people().find(p=>p.playerTaxi?.driverId===this.driverId);
   if(person?.playerTaxi){const ride=person.playerTaxi,entrance=this.options.view.life?.entranceFor(ride.targetLocationId,person);this.job={personId:person.id,name:person.name||person.id,pickup:ride.pickup,destination:{id:entrance?.id||ride.targetLocationId,...ride.destination},ride,phase:ride.status==='aboard'?'dropoff':'pickup'};const path=await this.path(this.pose(),this.job.phase==='pickup'?this.job.pickup:this.job.destination);if(!this.manualTarget&&!this.manualPending)this.setRoute(path);this.status.textContent=`Tiếp tục chuyến của ${person.name||person.id}`;}
-  if(this.options.city.active){const receipt=await this.options.city.taxi({action:'account',driverId:this.driverId});if(receipt.ok){this.cash=receipt.account.cash;this.trips=receipt.account.trips;}}
+  if(this.options.city.active){const receipt=await this.command({action:'account',driverId:this.driverId});if(receipt.ok){this.cash=receipt.account.cash;this.trips=receipt.account.trips;}}
  }
  private async path(from:LibertyPosition,to:LibertyPosition,timeout=15000,mode:'walk'|'car'='car'){
   const started=performance.now();while(performance.now()-started<timeout){const p=this.options.view.route(from,to,mode),state=this.options.view.routeStatus(from,to,mode);if(p.length>1)return p;if(state==='unreachable'||state==='failed')return[];await new Promise(resolve=>setTimeout(resolve,150));}return[];
@@ -89,6 +94,7 @@ export class LibertyTaxiController{
   try{
    const origin=this.pose(),life=this.options.view.life;if(!life)return;
    const choices=libertyTaxiOpportunities({people:this.options.people(),origin,pose:id=>life.projected(id),entrance:(id,p)=>life.entranceFor(id,p),facilities:LOCATIONS.filter(l=>libertyTaxiTargetAvailable(l.id,l.name,this.options.view.services?.bindings)),rotation:Math.floor(performance.now()/5000)});
+   const tourism=this.options.view.visitors;if(tourism){const visitorChoices=libertyTaxiOpportunities({people:tourism.snapshot(),origin,pose:id=>life.projected(id),entrance:(id,p)=>life.entranceFor(id,p),facilities:tourism.places.filter(p=>['food','shopping','leisure','hotel','park'].includes(p.purpose)&&p.carAccess).map(p=>({id:p.id,type:p.purpose==='leisure'?'social':p.purpose==='hotel'?'social':p.purpose})),rotation:Math.floor(performance.now()/5000)});choices.push(...visitorChoices);choices.sort((a,b)=>{const airport=(c:typeof a)=>Boolean(tourism.place(c.person.currentLocationId||'')?.airportTerminal&&metres(origin,c.pickup)<600);return Number(airport(b))-Number(airport(a))||metres(origin,a.pickup)-metres(origin,b.pickup);});}
    this.status.textContent='Đang gọi khách gần bạn · ưu tiên chuyến xa…';
    for(let offset=0;offset<Math.min(choices.length,12)&&this.enabled;offset+=4){
     const batch=await Promise.allSettled(choices.slice(offset,offset+4).map(async c=>{
@@ -99,7 +105,7 @@ export class LibertyTaxiController{
     for(const result of batch){if(result.status!=='fulfilled'||!result.value||!this.enabled)continue;const c=result.value;
      const latest=life.projected(c.person.id);if(!latest?.visible)continue;
      const pickup=c.pickup;
-     const delay=this.nextOfferAt-performance.now();if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay));if(!this.enabled)return;const receipt=await this.options.city.taxi({action:c.offer?'hail':'reserve',driverId:this.driverId,personId:c.person.id,rideId:crypto.randomUUID(),pickup,waiting:{x:latest.x,y:latest.y,z:latest.z},destination:c.destination,targetLocationId:c.targetLocationId});if(!receipt.ok)continue;if(!this.enabled){await this.options.city.taxi({action:'cancel',driverId:this.driverId,personId:c.person.id,rideId:receipt.ride.rideId});continue;}
+     const delay=this.nextOfferAt-performance.now();if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay));if(!this.enabled)return;const receipt=await this.command({action:c.offer?'hail':'reserve',driverId:this.driverId,personId:c.person.id,rideId:crypto.randomUUID(),pickup,waiting:{x:latest.x,y:latest.y,z:latest.z},destination:c.destination,targetLocationId:c.targetLocationId});if(!receipt.ok)continue;if(!this.enabled){await this.command({action:'cancel',driverId:this.driverId,personId:c.person.id,rideId:receipt.ride.rideId});continue;}
      this.canvas.dataset.taxiPassenger=c.person.id;this.canvas.dataset.taxiPhase='pickup';this.nextOfferAt=Infinity;this.job={exitEntrance:c.exitEntrance,personId:c.person.id,name:receipt.name,pickup:receipt.ride.pickup,destination:c.destination,ride:receipt.ride,phase:'pickup'};if(!this.manualTarget&&!this.manualPending)this.setRoute(c.toPickup);if(!this.manualTarget&&!this.manualPending)this.status.textContent=`Đón ${receipt.name} · đến ${this.destinationName(c.targetLocationId)} · ${receipt.ride.fare.toFixed(2)} H$`;if(!this.manualTarget&&!this.manualPending&&metres(pickup,c.pickup)>2){const route=await this.path(this.pose(),pickup,6000);if(route.length&&!this.manualTarget&&!this.manualPending&&this.job?.ride.rideId===receipt.ride.rideId)this.setRoute(route);}return;
     }
    }
@@ -132,10 +138,10 @@ export class LibertyTaxiController{
   try{
    if(job.phase==='pickup'&&metres(this.pose(),job.pickup)>3.2){this.status.textContent='Dừng xe sát lề tại điểm đón khách.';return;}
    if(job.phase==='pickup'){this.status.textContent='Khách đang đi tới xe…';this.options.view.life?.taxiTransfer(job.personId,this.pose(),2.4);await new Promise(resolve=>setTimeout(resolve,2400));}
-   const receipt=await this.options.city.taxi({action:job.phase==='pickup'?'board':'finish',driverId:this.driverId,personId:job.personId,rideId:job.ride.rideId,position:this.pose()});
+   const receipt=await this.command({action:job.phase==='pickup'?'board':'finish',driverId:this.driverId,personId:job.personId,rideId:job.ride.rideId,position:this.pose()});
    if(!receipt.ok){this.status.textContent='Cần dừng sát điểm đón/trả khách, đúng tầng đường.';return;}
    if(job.phase==='pickup'){job.phase='dropoff';this.canvas.dataset.taxiPhase='dropoff';if(!this.manualTarget&&!this.manualPending){const route=await this.path(this.pose(),job.destination);if(!this.manualTarget&&!this.manualPending)this.setRoute(route);if(!this.manualTarget&&!this.manualPending)this.status.textContent=`Đang chở ${job.name} · tới ${this.destinationName(job.ride.targetLocationId)}`;}}
-   else{this.cash=receipt.account.cash;this.trips=receipt.account.trips;this.options.view.life?.taxiTransfer(job.personId,job.exitEntrance||job.destination,3.2,this.options.view.life?.projected(job.personId)||this.pose());this.options.view.life?.confirmArrival(job.personId,job.exitEntrance||job.destination);this.status.textContent=`Hoàn thành chuyến · +${receipt.fare.toFixed(2)} H$ · tổng ${(this.cash).toFixed(2)} H$`;this.job=null;this.canvas.dataset.taxiPhase='waiting';if(!this.manualTarget&&!this.manualPending)this.setRoute([]);this.lastSearch=performance.now();this.scheduleOffer();queueMicrotask(()=>void this.findResidentJob());}
+   else{this.cash=receipt.account.cash;this.trips=receipt.account.trips;this.options.view.life?.taxiTransfer(job.personId,job.exitEntrance||job.destination,3.2,this.options.view.life?.projected(job.personId)||this.pose());this.options.view.life?.confirmArrival(job.personId,job.exitEntrance||job.destination);this.status.textContent=`${job.personId.startsWith('SVIS:')?'Chuyến du khách trong phiên':'Hoàn thành chuyến'} · +${receipt.fare.toFixed(2)} H$ · tổng ${(this.cash).toFixed(2)} H$`;this.job=null;this.canvas.dataset.taxiPhase='waiting';if(!this.manualTarget&&!this.manualPending)this.setRoute([]);this.lastSearch=performance.now();this.scheduleOffer();queueMicrotask(()=>void this.findResidentJob());}
   }finally{this.busy=false;this.action.hidden=true;}
  }
  update(now:number,position:LibertyPosition,heading:number){

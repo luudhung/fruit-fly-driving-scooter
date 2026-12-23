@@ -1,3 +1,4 @@
+import type{LibertyOnlineVisitors}from'./liberty-online-visitors.ts';
 import type{LibertyStreetDirectory}from'./liberty-street-directory.ts';
 import type{LibertyStreetSigns}from'./liberty-street-signs.ts';
 import {prepareLibertyGroundDrawing} from './liberty-ground-builder.ts';
@@ -45,6 +46,9 @@ export class LibertyCityView {
  aviation:LibertyAviationRenderer|null=null;
  services:LibertyCityServices|null=null;
  buildingDirectory:LibertyBuildingDirectory|null=null;
+ visitors:LibertyOnlineVisitors|null=null;
+ private visitorStart:Promise<void>|null=null;
+ private canonicalFlights:readonly import('../worker/visitor-aviation.mjs').VisitorAircraft[]=[];
  active=false;
  readonly worldScale:number;
  get seaLevel(){return -.5*this.worldScale;}
@@ -172,7 +176,7 @@ export class LibertyCityView {
    if(manifest.buildingUses)this.buildingDirectory=new LibertyBuildingDirectory(parseLibertyBuildingUses(await this.json(manifest.buildingUses.url,absolute,8*1024*1024)),entrances);
    const legacyLocations=manifest.buildingUses?[]:(await import('../worker/city-map.mjs')).LOCATIONS;
    const projection=new LibertyLifeProjection({timeScale:this.timeScale,buildingDirectory:this.buildingDirectory||undefined,entrances,facilityPools,navigation:{route:(a,b,mode)=>this.residentRoute(a,b,mode),routeStatus:(a,b,mode)=>this.tunnelRouting?.status(a,b,mode)||this.navigation?.routeStatus(a,b,mode,mode!=='walk')||'failed'},bindings:this.services?.bindings,metro,neighborhoodLife:true,localFacilities:legacyLocations.filter(l=>(/cafe|market|grocery|bakery|restaurant|corner-shop|office|school|library|gym|arcade|music|nightclub|tea-house|park/.test(l.id)||['job','country-work','production','industrial','storefront','wellness'].includes(l.type))&&!/(?:airport|stadium|f1|prison|space|military|power|police|hospital|fire)/.test(l.id)).map(l=>l.id)});
-   this.lifeProjection=projection;this.life=new LibertyLifeRenderer(this.scene,projection,{personScale:1,prioritizeResidents:true,maxPeople:this.mobile?320:500,maxCars:this.mobile?240:400,projectionBudget:this.mobile?24:36});
+   this.lifeProjection=projection;this.life=new LibertyLifeRenderer(this.scene,projection,{personScale:1,onProject:(id,pose)=>this.visitors?.progress(id,pose),prioritizeResidents:true,maxPeople:this.mobile?320:500,maxCars:this.mobile?240:400,projectionBudget:this.mobile?24:36});
    this.life.sync(this.actors,this.gameNow);
   }
   this.aviation=new LibertyAviationRenderer(this.scene,this.worldScale,this.services?.airport);
@@ -187,8 +191,17 @@ export class LibertyCityView {
   const bytes=await readLibertyCompactResponse(response,{maxStoredBytes:limit,maxDecodedBytes:limit});
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  }
- sync(actors:readonly LibertyPerson[],gameNow:number,timeScale=120){if(!Number.isFinite(timeScale)||timeScale<=0)throw Error('Invalid city clock');this.timeScale=timeScale;this.lifeProjection?.setTimeScale(timeScale);this.metroPlanner?.setTimeScale(timeScale);this.actors=actors;this.gameNow=gameNow;this.life?.sync(actors,gameNow);}
- update(camera:THREE.Camera,now:number,gameNow:number,groundRequired=true){this.gameNow=gameNow;this.map.setGroundRequired(groundRequired);this.map.update(camera,now);if(this.farMap){this.farMap.update(camera,now);for(const tile of this.farMap.manifest?.tiles||[])this.farMap.setTileVisibility(tile.id,!this.map.hasTile(tile.id));}this.life?.update(camera,gameNow);this.metro?.update(camera,gameNow/this.timeScale);this.railway?.update(camera,gameNow/this.timeScale);this.aviation?.update(gameNow);}
+ async startOnlineVisitors(){
+  if(this.visitorStart)return this.visitorStart;if(!this.active||!this.actors.some(p=>p.alive!==false&&p.kind!=='visitor'))return;
+  this.visitorStart=(async()=>{if(!this.active||!this.actors.some(p=>p.alive!==false&&p.kind!=='visitor'))return;
+   const{LibertyOnlineVisitors}=await import('./liberty-online-visitors.ts');if(this.disposed)return;
+   this.visitors=new LibertyOnlineVisitors({release:this.manifest!.release!,timeScale:this.timeScale,airport:this.services?.airport||{version:1,runways:[],stands:[]},worldScale:this.worldScale,entrances:this.lifeProjection!.entrances,residents:this.actors.filter(p=>p.alive!==false&&p.kind!=='visitor').length,persistentVisitors:this.actors.filter(p=>p.alive!==false&&p.kind==='visitor').length,gameNow:this.gameNow,publicStanding:p=>{const h=this.map.pavementHeight(p.x,p.z,p.y+.2),road=this.map.roadHeight(p.x,p.z,p.y+.2);return h!==null&&Math.abs(h-p.y)<.23&&(road===null||Math.abs(road-p.y)>.3);},routeStatus:(a,b,mode)=>this.navigation?.routeStatus(a,b,mode,mode==='car')||'failed'});
+   this.lifeProjection!.registerPublicEntrances(this.visitors.publicEntrances);this.lifeProjection!.registerSourcePlaces(this.visitors.addresses);this.syncFlights(this.canonicalFlights);this.life?.sync([...this.actors,...this.visitors.snapshot()],this.gameNow);
+  })().catch(error=>{this.visitorStart=null;throw error;});return this.visitorStart;
+ }
+ syncFlights(flights:readonly import('../worker/visitor-aviation.mjs').VisitorAircraft[]=[]){this.canonicalFlights=flights;this.aviation?.sync([...flights,...(this.visitors?.flights||[])]);}
+ sync(actors:readonly LibertyPerson[],gameNow:number,timeScale=120){if(!Number.isFinite(timeScale)||timeScale<=0)throw Error('Invalid city clock');this.timeScale=timeScale;this.lifeProjection?.setTimeScale(timeScale);this.metroPlanner?.setTimeScale(timeScale);this.actors=actors;this.gameNow=gameNow;this.visitors?.census(actors.filter(p=>p.alive!==false&&p.kind!=='visitor').length,actors.filter(p=>p.alive!==false&&p.kind==='visitor').length);this.life?.sync([...actors,...(this.visitors?.snapshot()||[])],gameNow);if(this.active&&!this.visitors&&!this.visitorStart)void this.startOnlineVisitors().catch(error=>console.warn('[Liberty visitors]',error));}
+ update(camera:THREE.Camera,now:number,gameNow:number,groundRequired=true){this.gameNow=gameNow;if(this.visitors?.tick(now,gameNow))this.life?.sync([...this.actors,...this.visitors.snapshot()],gameNow);this.map.setGroundRequired(groundRequired);this.map.update(camera,now);if(this.farMap){this.farMap.update(camera,now);for(const tile of this.farMap.manifest?.tiles||[])this.farMap.setTileVisibility(tile.id,!this.map.hasTile(tile.id));}this.life?.update(camera,gameNow);this.metro?.update(camera,gameNow/this.timeScale);this.railway?.update(camera,gameNow/this.timeScale);this.aviation?.update(gameNow,this.visitors?.clock??gameNow);if(this.visitors&&this.aviation){this.visitors.updateFlights(this.aviation.states,this.visitors.clock);this.syncFlights(this.canonicalFlights);}}
  position(id:string){return this.life?.position(id)||null;}
  residentViewpoint(target:THREE.Vector3){
   const cached=this.residentCamera,now=performance.now();
@@ -207,5 +220,5 @@ export class LibertyCityView {
   const manifest=this.manifest;if(!manifest)throw Error('Imported map is not loaded');
   return createLibertyPlayerWorld(this.map,manifest.bounds,this.seaLevel,this.metro?.lifts);
  }
- dispose(){this.disposed=true;this.active=false;this.streetSigns?.dispose();this.streetSigns=null;this.streets=null;this.railway?.dispose();this.railway=null;this.aviation?.dispose();this.aviation=null;this.metro?.dispose();this.metro=null;this.life?.dispose();this.life=null;this.navigation?.dispose();this.navigation=null;if(this.water){this.water.removeFromParent();this.water.geometry.dispose();const material=this.water.material as THREE.MeshStandardMaterial;material.map?.dispose();material.dispose();this.water=null;}this.farMap?.dispose();this.farMap=null;this.map.dispose();}
+ dispose(){this.disposed=true;this.visitors?.close();this.visitors=null;this.active=false;this.streetSigns?.dispose();this.streetSigns=null;this.streets=null;this.railway?.dispose();this.railway=null;this.aviation?.dispose();this.aviation=null;this.metro?.dispose();this.metro=null;this.life?.dispose();this.life=null;this.navigation?.dispose();this.navigation=null;if(this.water){this.water.removeFromParent();this.water.geometry.dispose();const material=this.water.material as THREE.MeshStandardMaterial;material.map?.dispose();material.dispose();this.water=null;}this.farMap?.dispose();this.farMap=null;this.map.dispose();}
 }

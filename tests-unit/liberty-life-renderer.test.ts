@@ -1,6 +1,10 @@
 import test from 'node:test';import assert from 'node:assert/strict';import * as THREE from 'three';
 import {LibertyLifeProjection} from '../src/liberty-life-projection.ts';import {LibertyLifeRenderer} from '../src/liberty-life-renderer.ts';
 const fixture=()=>{const projection=new LibertyLifeProjection({entrances:[{id:'A',x:0,y:2,z:-20},{id:'B',x:10,y:2,z:-20}],navigation:{route:(a,b)=>[a,b]},bindings:{HOME:'A',SHOP:'B'}}),scene=new THREE.Scene(),renderer=new LibertyLifeRenderer(scene,projection,{maxPeople:3,maxCars:2,projectionBudget:8});const camera=new THREE.PerspectiveCamera(75,1,.1,1000);camera.position.set(0,5,20);camera.lookAt(0,2,-20);camera.updateMatrixWorld();return{scene,renderer,camera};};
+test('session pedestrians physically advance while the canonical census clock is waiting',()=>{
+ const t=fixture(),actor={id:'GUEST',presenceScope:'device-session' as const,alive:true,currentLocationId:'HOME',targetLocationId:'SHOP',traveling:true,transitMode:'walk',sessionGameNow:100,sessionTimeScale:15,sessionWallAt:performance.now(),motion:{speed:1.8}};
+ t.renderer.sync([actor],5);t.renderer.update(t.camera,5);const first=t.renderer.position(actor.id)!.clone();actor.sessionGameNow+=15;actor.sessionWallAt=performance.now();t.renderer.update(t.camera,5);assert.ok(t.renderer.position(actor.id)!.x-first.x>1.7);assert.ok(t.renderer.position(actor.id)!.x-first.x<2);t.renderer.dispose();
+});
 
 test('imported actor pools preserve identities, pick actual car instances and hide indoor/airborne people',()=>{
  const t=fixture(),actors=[{id:'WALK',alive:true,housingUnitId:'HOME',currentLocationId:'HOME'},{id:'CAR',alive:true,housingUnitId:'HOME',currentLocationId:'HOME',targetLocationId:'SHOP',traveling:true,vehicle:'car',transitMode:'car'},{id:'INSIDE',alive:true,housingUnitId:'HOME',indoors:true},{id:'PLANE',alive:true,housingUnitId:'HOME',onPlane:true}],original=JSON.stringify(actors);
