@@ -780,3 +780,33 @@ metro plans. The difference is the separately seeded local fixture, not lost
 residents. Evidence:source-checkpoint-preflight/README.md. No production API or
 private state was accessed. Global native lifecycle/restore, car/curb and session
 visitors remain open; this milestone is not their activation or completion.
+
+
+### 23 December: online cohort activated independently on the original3D map
+
+Public app23c2d5c0f82821108bc3c8f9e68de226c8c65fa9 now admits up to2000
+session visitors around the3000-person audience target. Source addresses549,
+named addresses22 and139 certified public standing points are installed lazily
+after map entry. Times Square/Midtown/downtown/Francis Airport receive opening
+interest; actual source walks, venue arrival/needs/finite guest wallets, real
+session-guest airport taxi demand and marked-stand/runway arrival events run.
+The visitor clock progresses during a pending canonical census/host handoff.
+Existing canonical brains/history/contracts/save and clock are untouched. Visitor
+minds are bounded behavioural decision profiles, not2000 full connectomes.
+
+123 focused tests, build/typecheck/current-only inventory and two built Mac
+WebKit tablet game fixtures pass. Direct public HTML/build/manifest/inventory
+match that build; two intercepted public WebKit fixtures verify actual moving
+session guests, an airport visitor fare and acknowledged synthetic canonical
+checkpoints without errors/warnings. GitHub status polling was rate-limited, so
+public assets were checked directly. Physical iPad performance remains unmeasured.
+Receipt:validation/liberty-integration/online-visitor-rollout/public-receipt.json.
+
+This does not activate the full native persistent lifecycle on this older staged
+branch. It is based before the subsequent original-scenery/ground-worker and new
+public tourist/frontend changes. Integrate validated native service/restore work
+onto current public main; never deploy this old frontend tree wholesale. Continue
+native global lifecycle, full engine restore/host capability, actual private-world
+handover, car/curb proof and remaining building-use/entrance review. Some source
+walk journeys remain unreachable and are rejected, not teleported. The source
+.blend/map geometry/navigation graph were not changed for this visitor rollout.

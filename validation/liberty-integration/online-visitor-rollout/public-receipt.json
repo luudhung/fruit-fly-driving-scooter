@@ -1,0 +1,63 @@
+{
+  "status": "passed-online-visitors-frontend-with-unchanged-source-map",
+  "commit": "23c2d5c0f82821108bc3c8f9e68de226c8c65fa9",
+  "origin": "https://fruit-fly-driving-scooter.vercel.app",
+  "checkedAt": "2026-12-23T14:06:36.260Z",
+  "providerStatus": "GitHub status API rate-limited; public build verified directly",
+  "exactFiles": [
+    "fulllife.html",
+    "liberty-build.json",
+    "maps/liberty-city/manifest.json",
+    "maps/liberty-city/2fa50faabf75a3d0/release-files.json"
+  ],
+  "privateWorldTouched": false,
+  "public-hub": {
+    "status": "passed-full-game-offline-with-checkpoint",
+    "visitorPhysicalMotion": {
+      "projected": 1878,
+      "travelling": 586,
+      "unreachable": 4,
+      "rendered": 291,
+      "movingSample": 7
+    },
+    "airportTaxi": null,
+    "checkpoints": 1,
+    "original3D": {
+      "roadPreparationWorker": true,
+      "sourceTexturesLoaded": true,
+      "codeFacadeTriangles": 0,
+      "facadeRecipeRequests": 0,
+      "roadDownloads": 1
+    }
+  },
+  "public-airport": {
+    "status": "passed-full-game-offline-with-checkpoint",
+    "visitorPhysicalMotion": {
+      "projected": 1878,
+      "travelling": 865,
+      "unreachable": 7,
+      "rendered": 169,
+      "movingSample": 35
+    },
+    "airportTaxi": {
+      "passenger": "SVIS:7e9f6bcc-ab43-4e2b-a841-96c8e84261e9:81",
+      "phase": "pickup"
+    },
+    "checkpoints": 1,
+    "original3D": {
+      "roadPreparationWorker": true,
+      "sourceTexturesLoaded": true,
+      "codeFacadeTriangles": 0,
+      "facadeRecipeRequests": 0,
+      "roadDownloads": 1
+    }
+  },
+  "focusedTests": 123,
+  "sourceAddresses": 549,
+  "namedAddresses": 22,
+  "publicStandingPoints": 139,
+  "nativeStagedBranch": "codex/liberty-named-venues",
+  "nativeStagedCommit": "22f67e4",
+  "fullNativePersistentLifecycleActivated": false,
+  "physicalIpadPerformanceMeasured": false
+}
