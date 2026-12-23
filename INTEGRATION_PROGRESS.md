@@ -810,3 +810,35 @@ native global lifecycle, full engine restore/host capability, actual private-wor
 handover, car/curb proof and remaining building-use/entrance review. Some source
 walk journeys remain unreachable and are rejected, not teleported. The source
 .blend/map geometry/navigation graph were not changed for this visitor rollout.
+
+
+## 2026-12-23 — public traffic and terminal metro follow-up
+
+Public main is now `aa553d3e5c11a0e0ccfec7dc57166082cdeb2956`. Vercel
+reports success; 20 public frontend/runtime/manifest/inventory files match the
+tested build byte for byte. 144 focused tests and two actual public-origin Mac
+WebKit tablet fixtures pass, with every civilization API intercepted by a fresh
+synthetic city and no private production read/write. Receipt:
+`validation/liberty-integration/traffic-terminal-rollout/public-receipt.json`.
+
+Follower priority could deadlock its own leader; road departures now wait for a
+vacant curb, crossing cars arbitrate before entry and sweep oriented body checks
+along their paths, and completed drivers leave no phantom moving footprint.
+Visitors distribute across opening public points, stagger initial departures and
+choose destinations according to existing/inbound customer load. Actual food and
+shopping arrivals enter venues. The bounded visitor audience stays enabled.
+
+Francis metro access moves from a parking-garage roof to a source-proved public
+sidewalk with a small constructed ramp, lift and concourse. All20 source station
+access rows are now approved. A second actual player exterior entry beside the
+terminal facade adds a clear apron/lift/upper connector; it does not invent a
+resident source graph edge. Original detailed source meshes and immutable road
+release `2fa50faabf75a3d0` stay unchanged. Source metro layout signature is now
+`038a5b1ccd75752c`; source access and metro itinerary changes must be integrated
+from current main before extending this older native branch.
+
+The full persistent native resident lifecycle remains staged. Do not deploy this
+branch's old frontend wholesale or claim the new exterior player entry proves
+full native resident terminal routing. Carry native validated engine/service
+work onto current main, preserving the new frontend, visitor behaviour, exact
+metro layout/access signature and existing canonical identities/saves.

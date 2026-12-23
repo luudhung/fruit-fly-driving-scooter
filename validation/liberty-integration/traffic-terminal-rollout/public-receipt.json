@@ -1,0 +1,56 @@
+{
+  "status": "verified-public-exact-build",
+  "at": "2026-12-23T14:46:56.374Z",
+  "commit": "aa553d3e5c11a0e0ccfec7dc57166082cdeb2956",
+  "url": "https://fruit-fly-driving-scooter.vercel.app/fulllife.html",
+  "vercel": "success",
+  "mapRelease": "2fa50faabf75a3d0",
+  "privateWorldTouched": false,
+  "verifiedPublicAssets": 20,
+  "focusedTests": {
+    "passed": 144,
+    "failed": 0
+  },
+  "physicalIpadPerformanceMeasured": false,
+  "public-direct-terminal": {
+    "status": "passed-full-game-offline-with-checkpoint",
+    "errors": [],
+    "checkpoints": 1,
+    "airportMetroAccess": {
+      "status": "passed",
+      "start": [
+        2569.16,
+        5.34,
+        1010.2
+      ],
+      "atLift": [
+        2565.56,
+        5.34,
+        1009.04
+      ],
+      "onConcourse": [
+        2565.03,
+        32.17,
+        1008.87
+      ],
+      "walkSamples": 10,
+      "sourceStreetLiftMovedFromGarage": true,
+      "directTerminal": true,
+      "actualPlayerRampAndLift": true
+    },
+    "visitorPhysicalMotion": null
+  },
+  "public-hub": {
+    "status": "passed-full-game-offline-with-checkpoint",
+    "errors": [],
+    "checkpoints": 1,
+    "airportMetroAccess": null,
+    "visitorPhysicalMotion": {
+      "projected": 1878,
+      "travelling": 166,
+      "unreachable": 2,
+      "rendered": 284,
+      "movingSample": 29
+    }
+  }
+}
