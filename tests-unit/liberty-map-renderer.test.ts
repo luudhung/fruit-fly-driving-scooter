@@ -225,3 +225,14 @@ test('complete scenic fallback stays visible before detail, survives failed tile
  r.setTileVisibility('1',false);assert.equal(coarse.getObjectByName('tile:1')!.visible,false);r.setTileVisibility('1',true);assert.equal(coarse.getObjectByName('tile:1')!.visible,true);
  r.update(cameraAt(1000),1000);await r.whenIdle();assert.equal(r.hasTile('1'),false);assert.equal(coarse.getObjectByName('tile:1')!.visible,true);assert.equal(r.groundHeight(1000,0,30),null);r.dispose();
 });
+
+test('original 3D scenery keeps source textures and topology without fetching or constructing code facades/windows',async()=>{
+ const art=tile(0,new THREE.Texture({width:32,height:32})),mesh=art.children[0] as THREE.Mesh;
+ const original=mesh.geometry,positions=original.getAttribute('position').array.slice(),texture=(mesh.material as THREE.MeshStandardMaterial).map;
+ (mesh.material as THREE.Material).userData.libertyAtlas=true;
+ const m=manifest(1,false);m.facadeRecipes={url:'unused-facades.json',bytes:100};m.windowBuildings=[bounds(0)];
+ const renderer=new LibertyMapRenderer(new THREE.Scene(),{sourceScenery:true,lightweightMaterials:true,maxResidentBytes:1000000,fetcher:async()=>{throw Error('Original scenery must not fetch facade recipes');},loadAsset:async()=>art});
+ await renderer.load(m,'https://test/manifest.json');await renderer.prime({x:0,y:2,z:0});renderer.setNight(1);
+ assert.equal(mesh.geometry,original);assert.deepEqual(mesh.geometry.getAttribute('position').array,positions);assert.equal((mesh.material as THREE.MeshLambertMaterial).map,texture);
+ assert.equal(mesh.geometry.hasAttribute('libertyWindowEligible'),false);assert.equal(mesh.geometry.hasAttribute('libertyFacadeCode'),false);assert.equal((mesh.material as THREE.Material).userData.libertyWindowsConfigured,undefined);assert.equal(renderer.codeFacadeTriangles,0);assert.equal(renderer.groundHeight(0,0,2),0);renderer.dispose();
+});

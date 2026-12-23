@@ -1,0 +1,39 @@
+{
+  "release": "2fa50faabf75a3d0",
+  "sources": [
+    "https://gtadb.io/gta-4/landmarks",
+    "https://gtatoday.com/maps/gta-4"
+  ],
+  "admittedSourceSites": 549,
+  "namedSourceAddresses": 22,
+  "publicStandingPoints": 139,
+  "standingReview": [
+    {
+      "zone": "times-square",
+      "candidates": 726,
+      "tested": 80,
+      "accepted": 72
+    },
+    {
+      "zone": "midtown",
+      "candidates": 6910,
+      "tested": 32,
+      "accepted": 32
+    },
+    {
+      "zone": "downtown",
+      "candidates": 4243,
+      "tested": 35,
+      "accepted": 32
+    },
+    {
+      "zone": "airport",
+      "candidates": 83,
+      "tested": 3,
+      "accepted": 3
+    }
+  ],
+  "sourceSceneModified": false,
+  "sourceNavigationModified": false,
+  "privateWorldTouched": false
+}

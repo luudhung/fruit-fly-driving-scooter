@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "release": "2fa50faabf75a3d0",
+  "codeRoadTriangles": 1207633,
+  "orientedFacesAndRoadWalkRolesExact": true,
+  "sourceBytesUnchanged": true,
+  "sourceSha256": "e3816449e4c04bbc33d4776301ac7ab3586462fdd7a632f052279ff0cf338d93",
+  "sourceBytes": 26210552,
+  "drawingTypedIndexBytes": 14491596,
+  "normalBytes": 11718936,
+  "spatialRegions": 182,
+  "source3DTiles": 197,
+  "compiledCodeFacadeTiles": 0,
+  "nodeBuildMilliseconds": 764,
+  "scope": "Full published road drawing functional audit on Mac Node; not physical iPad timing, peak process memory or GPU FPS proof",
+  "privateWorldTouched": false
+}

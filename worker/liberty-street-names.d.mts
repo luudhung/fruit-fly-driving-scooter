@@ -1,0 +1,10 @@
+export type StreetPoint={x:number;y:number;z:number};
+export type StreetBounds={min:number[];max:number[]};
+export type StreetName={id:string;name:string;short:string;district:string;kind:string};
+export type StreetJunction=StreetPoint&{id:string;heading:number;bounds:StreetBounds;names:string[];directionVerified:boolean};
+export type StreetLink={id:string;name:string;district:string;kind:string;bounds:StreetBounds;sourceObjects:string[];directionVerified:boolean;referenceName?:string};
+export type StreetProfile={referenceBorough:string;northSouth:Array<{at:number;name:string;eastName?:string;westName?:string}>;eastWest:Array<{at:number;name:string;eastName?:string;westName?:string}>};
+export type LibertyStreetData={version:1;coordinateSpace:string;provenance:{method:string;notice:string;sources:string[];sourceRelease:string};profiles:Record<string,StreetProfile>;links:StreetLink[];junctions:StreetJunction[]};
+export function libertyStreetDistrict(x:number,z:number):string;
+export function shortStreetName(name:string):string;
+export function createLibertyStreetNames(data:LibertyStreetData):{at:(p:StreetPoint,heading?:number)=>StreetName|null;base:(p:StreetPoint,heading:number)=>StreetName;junctions:StreetJunction[];links:StreetLink[];profiles:Record<string,StreetProfile>;provenance:LibertyStreetData['provenance']};

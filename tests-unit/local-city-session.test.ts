@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 
-function fixture(options:{storageBlocked?:boolean}={}){
+function fixture(options:{storageBlocked?:boolean;workerBlocked?:boolean}={}){
  const workers:Array<{sent:unknown[];onmessage:((event:{data:unknown})=>void)|null;onerror:((event:{message:string})=>void)|null;terminate:()=>void;postMessage:(data:unknown)=>void}>=[];
  const beacons:Array<{url:string;body:Blob}>=[],fallbacks:unknown[]=[],snapshots:unknown[]=[],reloads:number[]=[];
  const document={hidden:false},storage=new Map<string,string>();let now=1000,beaconAccepted=true;
  class WorkerMock{
   sent:unknown[]=[];onmessage:((event:{data:unknown})=>void)|null=null;onerror:((event:{message:string})=>void)|null=null;
-  constructor(){workers.push(this);}postMessage(data:unknown){this.sent.push(data);}terminate(){}
+  constructor(){if(options.workerBlocked)throw Error('Worker blocked');workers.push(this);}postMessage(data:unknown){this.sent.push(data);}terminate(){}
  }
  const source=fs.readFileSync(new URL('../src/local-city-session.ts',import.meta.url),'utf8').replace('export class LocalCitySession','class LocalCitySession').replace("new URL('../worker/local-city-host.mjs',import.meta.url)","new URL('https://city.test/local-worker.js')");
  const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
@@ -136,4 +136,23 @@ test('taxi commands correlate independent receipts and require active ownership'
  assert.equal((await a).account,'A');assert.equal((await b).ride,'B');
  t.emit({type:'sync-pending',message:'transport timeout'});assert.equal(t.session.lastError,'transport timeout');
  t.emit({type:'saved',savedAge:200});assert.equal(t.session.lastError,'');
+});
+
+
+test('a hung startup resumes throttled public viewing without replacing or terminating its private worker',()=>{
+ const t=fixture();t.session.start(null);t.setNow(20999);assert.equal(t.session.pollObserverDuringStartup(),false);
+ t.setNow(21000);assert.equal(t.session.pollObserverDuringStartup(),true);assert.equal(t.session.preparing,true);
+ t.setNow(50999);assert.equal(t.session.pollObserverDuringStartup(),false);t.setNow(51000);assert.equal(t.session.pollObserverDuringStartup(),true);
+ t.session.start(null);assert.equal(t.workers.length,1);assert.equal(t.workers[0].sent.length,1);
+ t.emit({type:'started',lease:{token:'A',epoch:1}});assert.equal(t.session.pollObserverDuringStartup(),false);assert.equal(t.session.active,true);
+});
+test('startup diagnostics retain bytes, stage and a transport failure without treating it as a save',()=>{
+ const t=fixture();t.session.start(null);t.emit({type:'startup-progress',stage:'download',bytes:1048576});t.setNow(6000);
+ assert.equal(t.session.startupSeconds,5);assert.equal(t.session.startupBytes,1048576);assert.equal(t.session.startupStage,'download');
+ t.emit({type:'startup-progress',stage:'restore'});assert.equal(t.session.startupBytes,1048576);assert.equal(t.session.startupStage,'restore');
+ t.emit({type:'unavailable',message:'Transfer aborted'});assert.equal(t.session.preparing,false);assert.equal(t.session.lastError,'Transfer aborted');assert.equal(t.session.lastSavedAt,0);
+});
+
+test('a browser which rejects worker construction stays available as an observer with retry backoff',()=>{
+ const t=fixture({workerBlocked:true});t.session.start(null);assert.equal(t.session.preparing,false);assert.equal(t.session.active,false);assert.equal(t.session.lastError,'Error: Worker blocked');assert.equal(t.workers.length,0);
 });

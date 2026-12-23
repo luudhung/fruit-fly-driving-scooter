@@ -496,7 +496,7 @@ function formatAge(totalSeconds: number): string {
 
 function setConnection(state: "authoritative" | "offline" | "connecting", label: string) {
   connection.dataset.state = state;
-  connectionLabel.textContent = label.replace(/\s*▾$/, "");
+  const visitors=libertyView?.visitors?.stats;connectionLabel.textContent=label.replace(/\s*▾$/, "")+(visitors?` · ${visitors.visitors} KHÁCH${visitors.incomingSeats?` + ${visitors.incomingSeats} ĐANG ĐẾN`:""}`:"");
 }
 
 function extensionOrigin(error:unknown){
@@ -517,6 +517,11 @@ window.addEventListener("unhandledrejection",(event)=>{
 
 const apiBase = (import.meta.env.VITE_CIVILIZATION_API || "https://fruit-fly-civilization-free.luuhungdocs.workers.dev").replace(/\/$/, "");
 const countryUI=importedMapRequested?null:new CountryUI({apiBase,onRefresh:()=>{void fetchSnapshot();}});
+// On a tablet, avoid decoding a private world while roads/navigation and GPU
+// resources are being initialized. The compact public census remains available.
+let deviceHostReady=!importedMapRequested||!coarseDevice;
+let mapStartupLabel='ĐANG MỞ BẢN ĐỒ 3D';
+const mapStartupAt=performance.now();
 const connectionHealth=new ConnectionHealth();
 const localCity=new LocalCitySession(apiBase,value=>{
  const incoming=value as CivilizationSnapshot;
@@ -555,10 +560,12 @@ function refreshConnectionHealth(){
   return;
  }
  if(localCity.preparing){
-  setConnection('connecting','LOADING CITY ON THIS DEVICE');
-  connection.title='Loading the latest durable city save into the device simulation. The last confirmed scene stays visible; observer polling resumes if this handoff is unavailable.';
+  const stage=localCity.startupStage==='download'?`ĐANG ĐỌC CƯ DÂN · ${(localCity.startupBytes/1048576).toFixed(1)} MB`:localCity.startupStage==='restore'?'ĐANG KHỞI TẠO CƯ DÂN':localCity.startupStage==='catchup'?'ĐANG ĐỒNG BỘ NHỊP SỐNG':'ĐANG KẾT NỐI THÀNH PHỐ';
+  setConnection('connecting',`${stage} · ${localCity.startupSeconds}s`);
+  connection.title=localCity.lastError||'Đang tải bản lưu mới nhất. Nếu chậm, cảnh và cư dân công khai vẫn được cập nhật trong lúc chờ; tiến trình riêng được giữ nguyên.';
   return;
  }
+ if(!deviceHostReady){setConnection('connecting',`${mapStartupLabel} · ${Math.floor((performance.now()-mapStartupAt)/1000)}s`);return;}
  const health=connectionHealth.view(Date.now(),navigator.onLine!==false);
  if(health.reason!=="live"){
   const alive=snapshot?.flies?.filter(f=>f.alive).length||residentDirectory.count||0;
@@ -570,7 +577,7 @@ function refreshConnectionHealth(){
   if(health.state==='offline')residentDirectory.offline();
  }else if(lastLiveConnection)setConnection(lastLiveConnection.state,lastLiveConnection.label);
  const title=lastLiveConnection?.title||connection.title.split('\nSnapshot status:')[0];
- connection.title=`${title}\nSnapshot status: ${health.detail}`;
+ connection.title=`${title}\nSnapshot status: ${health.detail}${localCity.lastError?`\nDevice startup: ${localCity.lastError}`:""}`;
  connection.dataset.authoritativeSimulationSeconds=health.simulationTime===null?'unknown':String(health.simulationTime);
  connection.dataset.snapshotAgeSeconds=health.advanceAgeMs===null?'unknown':String(Math.floor(health.advanceAgeMs/1000));
 }
@@ -619,13 +626,13 @@ const residentDirectory=createResidentDirectory(id=>focusResident(id,true));
 const residentAwarenessHost=document.querySelector<HTMLElement>('#fly-card .inspector');
 const residentAwarenessUI=residentAwarenessHost?new ResidentAwarenessUI(residentAwarenessHost,()=>toggleResidentEyes()):null;
 function focusResident(id:string,moveCamera=false){
- const fly=latestFlyStates.get(id);if(!fly?.alive)return;
+ const visitor=libertyView?.visitors?.person(id),fly=latestFlyStates.get(id)||visitor;if(!fly?.alive)return;
  if(residentEyeSession.actorId)leaveResidentEyes();
  document.body.classList.remove('scenic-view','show-city-log');
- selectedFlyId=id;followSelected=false;renderInspector(fly);void fetchSnapshot();
+ selectedFlyId=id;followSelected=false;if(visitor)renderVisitorInspector(visitor);else renderInspector(latestFlyStates.get(id)||null);void fetchSnapshot();
  if(moveCamera){
   if(playerCar.active){playerCar.stop();syncCarButton();}
-  const visual=flyVisuals.get(id),target=libertyView?.active?libertyView.position(id)?.clone():visual?.current.clone()||new THREE.Vector3(fly.x,Math.max(1,fly.y),fly.z);
+  const visual=flyVisuals.get(id),target=libertyView?.active?libertyView.position(id)?.clone():visual?.current.clone()||new THREE.Vector3(fly.x||0,Math.max(1,fly.y||0),fly.z||0);
   if(!target)return;
   const position=libertyView?.active?libertyView.residentViewpoint(target):target.clone().add(new THREE.Vector3(-14,11,17));
   if(!libertyView?.active)for(const b of BUILDINGS)if(contains(b,{x:position.x,z:position.z},.6)&&position.y<b.h+3)position.y=b.h+5;
@@ -640,6 +647,15 @@ function closeSettings(){settingsWrap?.classList.remove('open');document.getElem
 document.getElementById('settings-residents')?.addEventListener('click',()=>{closeSettings();residentDirectory.open();});
 document.getElementById('settings-events')?.addEventListener('click',()=>{closeSettings();document.body.classList.toggle('show-city-log');document.getElementById('events-card')?.classList.remove('collapsed');});
 
+function renderVisitorInspector(guest:import('./liberty-session-tourism.ts').LibertySessionGuest){
+ renderInspector(null);flyIdEl.textContent=guest.name||guest.id;flyBrainIdEl.textContent=guest.brain.id;
+ flyBrainHistoryEl.textContent=`${guest.brain.decisionCount} quyết định · ${guest.brain.memory.episodes.length} ký ức`;
+ flyConnectomeEl.textContent='Hành vi du khách trong phiên';flyAgeEl.textContent=`${guest.ageYears} tuổi`;flyActionEl.textContent=guest.action||guest.phase;flyBrainEl.textContent=guest.brain.lastDecision;
+ flyHomeEl.textContent=guest.hotelId?libertyView?.visitors?.place(guest.hotelId)?.name||'Khách sạn':'Khách tham quan trong ngày';flyJobEl.textContent='Du khách';flyMoneyEl.textContent=guest.money.toFixed(2)+' H$';flyHealthEl.textContent=String(guest.health);
+ flyNeedsEl.textContent=`Đói ${Math.round(guest.hunger)} · khát ${Math.round(guest.thirst)} · năng lượng ${Math.round(guest.energy)}`;
+ flyScheduleEl.textContent=`${libertyView?.visitors?.place(guest.currentLocationId||'')?.name||'Francis Airport'} → ${libertyView?.visitors?.place(guest.targetLocationId||'')?.name||'Đang chọn điểm đến'}`;
+ flyLearningEl.textContent=`${guest.visits} lần tới nơi · chi tiêu ${guest.expenses.toFixed(2)} H$`;
+}
 function renderInspector(fly: FlyState | null) {
   countryUI?.syncSelected(fly);
   residentAwarenessUI?.sync(fly,snapshot?.simulationAgeSeconds||0,residentEyeSession.actorId===fly?.id);
@@ -859,7 +875,7 @@ function renderSnapshot(s: CivilizationSnapshot) {
   const actors=[...(s.flies||[]),...(s.cityVisitors?.visitors||[]),...(importedMapRequested?[]:s.northF1?.foreignVisitors||[]),...(importedMapRequested?[]:s.worldCup?.foreignVisitors||[])];
   latestFlyStates = new Map(actors.map((fly) => [fly.id, fly]));
   libertyView?.sync(actors,s.simulationAgeSeconds,s.timeScale||120);
-  libertyView?.aviation?.sync(s.cityVisitors?.airportTraffic?.flights);
+  libertyView?.syncFlights(s.cityVisitors?.airportTraffic?.flights);
   if(importedMapRequested)photoAlbum.sync(s.cityVisitors?.photos||[]);
   if(!importedMapRequested){
   syncFlyMeshes(actors);
@@ -898,7 +914,8 @@ function renderSnapshot(s: CivilizationSnapshot) {
   // repaint a past signal phase between frames using the presentation clock.
   lastSkyMinute=-1;
 
-  if (selectedFlyId && latestFlyStates.has(selectedFlyId)) {
+  if(selectedFlyId&&libertyView?.visitors?.person(selectedFlyId)){renderVisitorInspector(libertyView.visitors.person(selectedFlyId)!);}
+  else if (selectedFlyId && latestFlyStates.has(selectedFlyId)) {
     renderInspector(latestFlyStates.get(selectedFlyId) || null);
   } else {
     const firstLiving = (s.flies || []).find((f) => f.alive) || null;
@@ -951,19 +968,19 @@ function restoreCachedSnapshot(){
 async function fetchSnapshotOnce() {
   if(Date.now()<localCity.quotaUntil){restoreCachedSnapshot();refreshConnectionHealth();return;}
   if(localCity.updateRequired){refreshConnectionHealth();return;}
-  localCity.select(selectedFlyId);
+  const privateSelectedId=selectedFlyId?.startsWith('SVIS:')?null:selectedFlyId;localCity.select(privateSelectedId);
   if(localCity.active)return;
-  localCity.start(selectedFlyId);
-  // A claim already streams the complete living city. A simultaneous observer
-  // download doubles its server/browser allocation and is discarded on success.
-  if(localCity.preparing){refreshConnectionHealth();void probeCityHealth();return;}
+  if(deviceHostReady)localCity.start(privateSelectedId);
+  // Avoid duplicate downloads during a normal handoff. A stalled startup may
+  // resume a compact public view every 30s without discarding its private worker.
+  if(localCity.preparing&&!localCity.pollObserverDuringStartup()){refreshConnectionHealth();void probeCityHealth();return;}
   // The civilization keeps running without a viewer; hidden tabs do not poll/render it.
   if (document.hidden) return;
   refreshConnectionHealth();
   let payload: CivilizationSnapshot;
   const probeTimer=setTimeout(()=>{void probeCityHealth();},12_000);
   try {
-    payload = await requestCitySnapshot(`${apiBase}/api/civilization/state?view=observer&transport=compact${importedMapRequested?'&profile=liberty':''}${selectedFlyId?`&selected=${encodeURIComponent(selectedFlyId)}`:""}`, {
+    payload = await requestCitySnapshot(`${apiBase}/api/civilization/state?view=observer&transport=compact${importedMapRequested?'&profile=liberty':''}${privateSelectedId?`&selected=${encodeURIComponent(privateSelectedId)}`:""}`, {
       read:async response=>await readCitySnapshot(response) as CivilizationSnapshot,
       usable:usableSnapshot,
       deadlineMs:OBSERVER_TIMEOUT_MS,
@@ -2134,7 +2151,7 @@ function finishCityFrame(now:number,frameWorkStarted:number){
       renderer.domElement.dataset.graphicsMode='fixed';
       renderer.domElement.dataset.scenicTraffic='0';renderer.domElement.dataset.trafficSource='residents';renderer.domElement.dataset.drivingResidents=JSON.stringify(libertyView.life?.drivingResidents||[]);renderer.domElement.dataset.activeRoadTrips=JSON.stringify(libertyView.life?.activeRoadTrips||[]);renderer.domElement.dataset.residentCars=String(libertyView.life?.stats.cars||0);
       renderer.domElement.dataset.mapTiles=String(libertyView.map.stats.loadedTiles);
-      renderer.domElement.dataset.metroPassengers=String(libertyView.life?.stats.metroPassengers||0);renderer.domElement.dataset.mapResidents=String(libertyView.life?.stats.actors||0);renderer.domElement.dataset.mapTravelling=String(libertyView.life?.stats.travelling||0);renderer.domElement.dataset.mapUnreachable=String(libertyView.life?.stats.unreachable||0);renderer.domElement.dataset.metroLines=String(libertyView.metro?.stats.lines||0);renderer.domElement.dataset.metroStations=String(libertyView.metro?.stats.stations||0);renderer.domElement.dataset.metroInterchanges=String(libertyView.metro?.stats.interchanges||0);
+      renderer.domElement.dataset.metroPassengers=String(libertyView.life?.stats.metroPassengers||0);renderer.domElement.dataset.mapResidents=String(libertyView.life?.stats.actors||0);renderer.domElement.dataset.mapTravelling=String(libertyView.life?.stats.travelling||0);renderer.domElement.dataset.mapUnreachable=String(libertyView.life?.stats.unreachable||0);if(libertyView.visitors){renderer.domElement.dataset.sessionVisitors=JSON.stringify(libertyView.visitors.stats);renderer.domElement.dataset.sessionVisitorMotion=JSON.stringify(libertyView.life?.visitorStats);}renderer.domElement.dataset.metroLines=String(libertyView.metro?.stats.lines||0);renderer.domElement.dataset.metroStations=String(libertyView.metro?.stats.stations||0);renderer.domElement.dataset.metroInterchanges=String(libertyView.metro?.stats.interchanges||0);
       renderer.domElement.dataset.metroTrains=String(libertyView.metro?.stats.trains||0);renderer.domElement.dataset.metroServices=JSON.stringify(libertyView.metro?.schedules.map(s=>({id:s.line.id,trains:s.slots.length,trainsPerDirection:s.trainsPerDirection,speed:s.speed,headway:s.headway}))||[]);
       renderer.domElement.dataset.railwayTrains=String(libertyView.railway?.stats.visibleTrains||0);
       renderer.domElement.dataset.airportPlanes=String(libertyView.aviation?.visible||0);
@@ -2165,13 +2182,16 @@ async function loadImportedCity(){
     };
     const view=new LibertyCityView(scene,coarseDevice,prepareAsset);
     libertyView=view;view.map.root.visible=false;
-    const cityLoadStarted=performance.now();const manifest=await view.load(undefined,stage=>{
-     loading.textContent=stage==='navigation'?'Đang chuẩn bị chỉ đường và giao thông…':stage==='ground'?'Đang chuẩn bị đường đi…':'Đã tải thành phố · đang chuẩn bị đường…';
+    const cityLoadStarted=performance.now(),mapStages:Record<string,number>={};const manifest=await view.load(undefined,stage=>{
+     const labels:Record<string,string>={manifest:'ĐANG MỞ BẢN ĐỒ 3D','source-access':'ĐANG NẠP LỐI ĐI','skyline-download':'ĐANG TẢI TOÀN CẢNH 3D','skyline-decode':'ĐANG GIẢI MÃ TOÀN CẢNH','skyline-prepare':'ĐANG CHUẨN BỊ ĐỒ HỌA',overview:'ĐÃ MỞ TOÀN CẢNH 3D',ground:'ĐANG CHUẨN BỊ ĐƯỜNG', 'roads-download':'ĐANG TẢI ĐƯỜNG CODE','roads-build':'ĐANG DỰNG ĐƯỜNG CODE','road-collision':'ĐANG KIỂM TRA NỀN ĐƯỜNG',greenery:'ĐANG NẠP CÔNG VIÊN',paint:'ĐANG NẠP VẠCH ĐƯỜNG',services:'ĐANG NẠP CẦU VÀ METRO',details:'ĐANG MỞ KHU PHỐ',navigation:'ĐANG NẠP CHỈ ĐƯỜNG'};
+     mapStartupLabel=labels[stage]||'ĐANG MỞ BẢN ĐỒ 3D';loading.textContent=mapStartupLabel+'…';
+     mapStages[stage]=Math.round(performance.now()-cityLoadStarted);renderer.domElement.dataset.cityLoadingStage=stage;renderer.domElement.dataset.cityLoadStages=JSON.stringify(mapStages);
+     refreshConnectionHealth();
      if(stage==='overview'&&view.manifest){const [x,y,z]=view.manifest.spawn.position;camera.position.set(x,y,z);camera.lookAt(x,y,z+100);view.map.root.visible=true;renderer.domElement.dataset.cityPreviewMs=(performance.now()-cityLoadStarted).toFixed(0);}
     });renderer.domElement.dataset.cityReadyMs=(performance.now()-cityLoadStarted).toFixed(0);
     renderer.domElement.dataset.mapRelease=manifest.release||'';
-    view.sync([...latestFlyStates.values()],snapshot?.simulationAgeSeconds||0);
-    view.aviation?.sync(snapshot?.cityVisitors?.airportTraffic?.flights);
+    view.sync([...latestFlyStates.values()],snapshot?.simulationAgeSeconds||0,snapshot?.timeScale||120);
+    view.syncFlights(snapshot?.cityVisitors?.airportTraffic?.flights);
     // Detach old render objects to avoid traversing their matrices every frame.
     // Only GPU resources are released; all legacy source/map files stay intact.
     const retired:THREE.Object3D[]=[];
@@ -2229,15 +2249,21 @@ async function loadImportedCity(){
      view.onStreamingError=()=>{void guard.check();};const timer=setInterval(()=>{if(!document.hidden)void guard.check();},15000);addEventListener('pagehide',()=>clearInterval(timer),{once:true});
     }
     citySky.setWorldRadius(Math.max(...manifest.bounds.min.map(Math.abs),...manifest.bounds.max.map(Math.abs))+1500);
-    renderer.domElement.dataset.cityMap='liberty';renderer.domElement.dataset.mapWorldScale=String(view.worldScale);renderer.domElement.dataset.mapLighting='lambert';renderer.domElement.dataset.mapRoads=view.manifest?.roads?'procedural':'source';lastSkyMinute=-1;
+    renderer.domElement.dataset.cityMap='liberty';renderer.domElement.dataset.mapWorldScale=String(view.worldScale);renderer.domElement.dataset.mapLighting='lambert';renderer.domElement.dataset.mapScenery='original-3d';renderer.domElement.dataset.mapRoads=view.manifest?.roads?'procedural':'source';lastSkyMinute=-1;
     const {LibertyTaxiController}=await import('./liberty-taxi.ts');
     libertyTaxi=new LibertyTaxiController({view,scene,car:playerCar,city:localCity,people:()=>[...latestFlyStates.values()],drive:()=>{if(!playerCar.active)playerCarButton?.click();return playerCar.active;},manifestURL:new URL('/maps/liberty-city/manifest.json',location.href).href,focusResident:id=>{focusResident(id,true);followSelected=true;document.body.classList.add('scenic-view');}});
     loading.remove();
+    void view.startOnlineVisitors().catch(error=>console.warn('[Liberty visitors]',error));
+    // Street naming/signage is display-only and must never hold map entry or
+    // private simulation ownership behind another preprocessing pass.
+    void view.loadStreetNames().then(()=>{if(view.streetSigns)renderer.domElement.dataset.streetSigns=JSON.stringify(view.streetSigns.stats);}).catch(error=>console.warn('[Liberty street signs]',error));
   }catch(error){
     console.error('[Liberty City preview]',error);libertyView?.dispose();libertyView=null;
     loading.textContent='Chưa tải được Liberty City · Tải lại trang để thử lại';
     renderer.domElement.dataset.cityMap='load-error';
     window.setTimeout(()=>loading.remove(),10000);
+  }finally{
+    deviceHostReady=true;void fetchSnapshot();
   }
 }
 // Start census polling before the first animation frame. All Three.js globals are initialized by

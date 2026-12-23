@@ -1,0 +1,159 @@
+{
+  "status": "passed-local-before-publication",
+  "privateWorldTouched": false,
+  "sourceRelease": "2fa50faabf75a3d0",
+  "tests": {
+    "passed": 144,
+    "failed": 0,
+    "scope": "Focused traffic, tourism, taxi, map, metro, save/session regressions; not entire repository CI"
+  },
+  "tabletBrowser": "Mac WebKit with touch/tablet emulation; physical iPad performance not measured",
+  "metro": {
+    "status": "passed-full-game-offline-with-checkpoint",
+    "errors": [],
+    "checkpoints": 4,
+    "actualPlayerAccess": {
+      "status": "passed",
+      "start": [
+        2540.9,
+        5.21,
+        1000.72
+      ],
+      "atLift": [
+        2540.9,
+        5.98,
+        1003.71
+      ],
+      "onConcourse": [
+        2540.9,
+        32.46,
+        1003.89
+      ],
+      "walkSamples": 14,
+      "sourceStreetLiftMovedFromGarage": true,
+      "actualPlayerRampAndLift": true
+    }
+  },
+  "timesSquare": {
+    "status": "passed-full-game-offline-with-checkpoint",
+    "errors": [],
+    "checkpoints": 5,
+    "motion": {
+      "projected": 1878,
+      "travelling": 330,
+      "unreachable": 11,
+      "rendered": 274,
+      "movingSample": 33
+    },
+    "movingCarsBetweenTwoSamples": [
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:9",
+        "distance": 55.4
+      },
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:166",
+        "distance": 43.74
+      },
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:168",
+        "distance": 42.64
+      },
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:288",
+        "distance": 36.21
+      },
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:313",
+        "distance": 37.57
+      },
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:404",
+        "distance": 35.59
+      },
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:417",
+        "distance": 31.61
+      },
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:418",
+        "distance": 37.33
+      },
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:436",
+        "distance": 44.33
+      },
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:596",
+        "distance": 37.37
+      },
+      {
+        "id": "SVIS:e8f0289b-4630-465c-9ba7-afd338c2cb2c:620",
+        "distance": 18.29
+      }
+    ],
+    "audience": {
+      "scope": "device-session",
+      "online": true,
+      "targetSessionVisitors": 1950,
+      "availableSeats": 0,
+      "presentPeople": 2928,
+      "reservedPeople": 3000,
+      "sessionId": "e8f0289b-4630-465c-9ba7-afd338c2cb2c",
+      "visitors": 1878,
+      "incomingSeats": 72,
+      "arrivedByFlight": 24,
+      "departedByFlight": 0,
+      "brainProfiles": 1878,
+      "fullConnectomeSimulation": false,
+      "byHotspot": {
+        "times-square": 684,
+        "midtown": 414,
+        "downtown": 252,
+        "airport": 204,
+        "neighborhood": 324
+      },
+      "bookedBeds": 294,
+      "bedCapacity": 1536,
+      "physicalVisits": 14,
+      "travelling": 486,
+      "waitingDeparture": 0,
+      "externalInflow": 2518550,
+      "externalOutflow": 0,
+      "guestCash": 2518525,
+      "venueReceipts": 25,
+      "taxiCash": 0,
+      "taxiTrips": 0,
+      "sourceAddresses": 691,
+      "namedAddresses": 22,
+      "phase": "active"
+    }
+  },
+  "sourceMeshesAndRoadGraphChanged": false,
+  "directTerminal": {
+    "status": "passed-full-game-offline-with-checkpoint",
+    "errors": [],
+    "checkpoints": 4,
+    "actualPlayerAccess": {
+      "status": "passed",
+      "start": [
+        2569.16,
+        5.34,
+        1010.2
+      ],
+      "atLift": [
+        2565.17,
+        5.34,
+        1008.91
+      ],
+      "onConcourse": [
+        2565.03,
+        32.57,
+        1008.87
+      ],
+      "walkSamples": 14,
+      "sourceStreetLiftMovedFromGarage": true,
+      "directTerminal": true,
+      "actualPlayerRampAndLift": true
+    }
+  }
+}

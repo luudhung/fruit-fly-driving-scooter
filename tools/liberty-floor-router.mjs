@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import * as THREE from 'three';
+import{libertyStreetBodyClear}from'./liberty-street-body-clearance.mjs';
 import {createLibertyRoads} from '../src/liberty-procedural-roads.ts';
 import {installLibertyGroundBVH} from '../src/liberty-ground-bvh.ts';
 class Heap{
@@ -30,5 +31,5 @@ export async function createLibertyFloorRouter(root,{step=3,maxExpansions=450000
  }
  const roadCount=new DataView(b).getUint32(16,true);
  function intersectsRoad(box){return tree.shapecast({intersectsBounds:a=>a.intersectsBox(box),intersectsTriangle:(t,index)=>index*3<roadCount&&t.intersectsBox(box)});}
- return{route,surfaces,clear,intersectsRoad,get cachedColumns(){return columns.size;}};
+ return{route,surfaces,clear,intersectsRoad,streetBodyClear:(a,b,options)=>libertyStreetBodyClear(tree,a,b,options),get cachedColumns(){return columns.size;}};
 }

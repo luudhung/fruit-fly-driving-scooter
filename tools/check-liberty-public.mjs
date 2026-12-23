@@ -1,6 +1,6 @@
 /** Read-only production verification. Never calls the city/private-state API. */
 import fs from'node:fs/promises';import path from'node:path';import assert from'node:assert/strict';import{createHash}from'node:crypto';import{execFileSync}from'node:child_process';
-const origin=process.argv[2]||'https://fruit-fly-driving-scooter.vercel.app',output=process.argv[3]||'work/rollout/latest-public-verification.json',local='dist',digest=b=>createHash('sha256').update(b).digest('hex'),expected=JSON.parse(await fs.readFile(local+'/liberty-build.json'));
+const origin=process.argv[2]||'https://fruit-fly-driving-scooter.vercel.app',output=process.argv[3]||'work/rollout/latest-public-verification.json',local=process.argv.find(a=>a.startsWith('--dist='))?.slice(7)||'dist',digest=b=>createHash('sha256').update(b).digest('hex'),expected=JSON.parse(await fs.readFile(local+'/liberty-build.json'));
 const gitDirectory=process.argv.find(a=>a.startsWith('--git-dir='))?.slice(10);
 let networkRetries=0;
 async function request(url,method='GET'){
