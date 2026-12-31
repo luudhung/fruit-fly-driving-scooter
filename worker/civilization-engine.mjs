@@ -1,3 +1,4 @@
+import{LIBERTY_NATIVE_LIFECYCLE_VERSION,validateLibertyNativeWorld}from'./liberty-native-lifecycle.mjs';
 import{libertySiteOpen}from'./liberty-site-hours.mjs';
 import {applyLibertyWellnessPulse} from './liberty-wellness.mjs';
 import {libertyPhysiologySteps,libertyElapsedProbability} from './liberty-clock.mjs';
@@ -10,6 +11,21 @@ let residentGeography=null;
 let activeNativeResident=null;
 export function setResidentGeography(runtime){residentGeography=runtime;}
 export function migrateResidentGeography(){if(!residentGeography||!unifiedCity())throw Error('Native geography must be explicitly installed in Liberty mode');const result=residentGeography.migrate(state,{employment:collectNativeEmployment(true)});result.employment=refreshNativeWorkplaces();GAME_SECONDS_PER_REAL_SECOND=residentGeography.timeScale;state.timeScale=GAME_SECONDS_PER_REAL_SECOND;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;return result;}
+/** Explicit capability handover; no regular host invokes this until it has
+ * loaded and verified source geography. It never replaces a resident brain. */
+export function activateNativeLifecycle(){
+ if(!residentGeography||!unifiedCity())throw Error('Source-native lifecycle requires Liberty source geography');
+ const proof=validateLibertyNativeWorld(state,residentGeography,{activation:true});
+ state.libertyLifecycle||={version:LIBERTY_NATIVE_LIFECYCLE_VERSION,revision:residentGeography.revision,timeScale:residentGeography.timeScale,activatedAt:state.simulationAgeSeconds,lastHouseholdHour:null,lastEmploymentHour:null,steps:0};
+ validateLibertyNativeWorld(state,residentGeography);return proof;
+}
+function restoreNativeWorld(candidate){
+ if(!unifiedCity())throw Error('Source-native world requires Liberty mode');
+ validateLibertyNativeWorld(candidate,residentGeography);
+ // Adopt the saved documents verbatim. Old city initialization/migrations
+ // must never move a source resident, replan a journey or rebuild a brain.
+ state=candidate;GAME_SECONDS_PER_REAL_SECOND=residentGeography.timeScale;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;return state;
+}
 function collectNativeEmployment(includeUnmigrated=false){
  if(!residentGeography)throw Error('Source facilities require native resident geography');
  const sectors={manufacturing:'industrial',logistics:'industrial',food:'food',retail:'shopping',health:'health',education:'education',hotel:'hotel',nightlife:'leisure',leisure:'leisure',technology:'work',finance:'work',services:'service'};
@@ -1278,10 +1294,10 @@ function updateWeather(clock) {
 
 
 function restoreState(persistedState) {
+  if(persistedState?.libertyGeography||Array.isArray(persistedState?.flies)&&persistedState.flies.some(f=>f.nativeGeography))return restoreNativeWorld(persistedState);
   if (!snapshotLooksUsable(persistedState)) return freshState();
   // The host capability and geography loader are not rolled out yet. Refuse
   // this staged format before any old city migration can mutate a native save.
-  if(persistedState.libertyGeography||persistedState.flies.some(f=>f.nativeGeography))throw Error('Source-native world restore awaits host capability rollout');
   GAME_SECONDS_PER_REAL_SECOND=DEFAULT_GAME_SECONDS_PER_REAL_SECOND;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;
   state = persistedState;
   const previousMapVersion=Number(state.mapVersion||0);
@@ -1745,11 +1761,11 @@ function replenishResidents(target,reason) {
   const before=state.flies.filter(f=>f.alive).length;
   const arrivals=[];
   for(let count=before;count<Math.min(target,MAX_POPULATION);count++){
-    const fly=createFly(state.flies.length);seedSocioeconomicProfile(fly);if(reason==='city population support policy')fly.lifeSkillsOnboarding=true;state.flies.push(fly);arrivals.push(fly);
+    const fly=createFly(state.flies.length);seedSocioeconomicProfile(fly);if(reason==='city population support policy')fly.lifeSkillsOnboarding=true;if(state.libertyGeography)Object.assign(fly,{currentLocationId:fly.homeId,targetLocationId:fly.homeId,traveling:false,indoors:true,routeWaypoints:[],routeIndex:0});state.flies.push(fly);arrivals.push(fly);
   }
   const added=state.flies.filter(f=>f.alive).length-before;
   if(added){
-    migrateResidentNavigation(0,arrivals);
+    if(state.libertyGeography){const result=residentGeography.migrate(state);if(arrivals.some(f=>!f.nativeGeography)||result.unmapped.length)throw Error('New resident has no source residence');refreshNativeWorkplaces();}else migrateResidentNavigation(0,arrivals);
     emit("migration",`${added} new residents arrived; ${before+added} now alive.`,{before,added,after:before+added,reason});
   }
   return added;
@@ -1842,7 +1858,7 @@ function nearestCompatiblePartner(fly) {
   let best = null;
   let bestScore = -Infinity;
   for (const other of state.flies) {
-    if (!other.alive || other.id === fly.id || other.traveling || other.sleeping || other.currentLocationId!==fly.currentLocationId || related(fly,other)) continue;
+    if (!other.alive || other.id === fly.id || other.traveling || other.sleeping || (fly.nativeGeography?!samePhysicalVenue(fly,other):other.currentLocationId!==fly.currentLocationId) || related(fly,other)) continue;
     if (other.ageYears < 18 || other.ageYears > 85 || fly.ageYears < 18 || fly.ageYears > 85) continue;
     const dx = fly.x - other.x;
     const dz = fly.z - other.z;
@@ -2140,7 +2156,7 @@ function ensureAcademyTeacher(force=false){
   state.education=state.education||{teacherId:null,teacherGeneration:0,lessons:0};
   let current=academyTeacher();
   if(current && !force){ensureCognitiveProfile(current);return current;}
-  const adults=state.flies.filter((f)=>f.alive&&f.ageYears>=22&&f.ageYears<=72&&!f.facilityEmployment&&!f.businessId&&!f.businessEmployeeOf&&!f.publicServiceRole);
+  const adults=state.flies.filter((f)=>f.alive&&f.ageYears>=22&&f.ageYears<=72&&!f.facilityEmployment&&!f.businessId&&!f.businessEmployeeOf&&!f.publicServiceRole&&(!state.libertyGeography||!f.jobId));
   if(!adults.length)return null;
   for(const f of adults)ensureCognitiveProfile(f);
   const ranked=adults.slice().sort((a,b)=>
@@ -2639,14 +2655,14 @@ function simulateEnterprises(clock) {
 
   for (const business of operating) {
     if(business.industrial||business.garmentRetail)continue;
-    if(business.urbanSuspended||urbanWorld.isUnavailable(business.locationId))continue;
+    if(!state.libertyGeography&&(business.urbanSuspended||urbanWorld.isUnavailable(business.locationId)))continue;
     const owner = state.flies.find((f) => f.id === business.ownerId && f.alive);
     if (!owner) {
       closeEnterprise(business, owner, "owner unavailable");
       continue;
     }
 
-    if(business.hospitality&&!hospitalityReady(state,business))continue;
+    if(business.hospitality&&!state.libertyGeography&&!hospitalityReady(state,business))continue;
     const businessCountry=financialLocationCountry(business.locationId),publicAccount=financialCountryAccount(businessCountry);
     const demand = enterpriseSectorDemand(business.sector, clock);
     const neuralManagement =
@@ -2682,14 +2698,14 @@ function simulateEnterprises(clock) {
     const employees = (business.employees || [])
       .map((id) => state.flies.find((f) => f.id === id && f.alive))
       .filter(Boolean);
-    const workingEmployees=employees.filter((e)=>!e.traveling&&e.currentLocationId===business.locationId&&String(e.action||"").startsWith("working as")&&personalWorkWindow(e,null,clock.hour));
+    const workingEmployees=employees.filter((e)=>!e.traveling&&e.currentLocationId===business.locationId&&String(e.action||"").startsWith("working as")&&personalWorkWindow(e,null,clock.hour)&&(!e.nativeGeography||nativeGeographyFor(e).isAtLocation(business.locationId,e)&&nativeWorkStatus(e,clock).onShift));
     const employeeProductivity = workingEmployees.length
       ? workingEmployees.reduce((sum,e)=>sum+e.energy/100*e.health/100*(0.72+e.intelligence*0.22),0)/workingEmployees.length
       : 0.38;
 
     const receipts=business.hospitality?Math.max(0,Number(business.pendingSales||0)):0;
     const revenue = business.hospitality?receipts:
-      ((!owner.traveling&&owner.currentLocationId===business.locationId)||workingEmployees.length?1:0) * demand *
+      ((!owner.traveling&&owner.currentLocationId===business.locationId&&(!owner.nativeGeography||nativeGeographyFor(owner).isAtLocation(business.locationId,owner)))||workingEmployees.length?1:0) * demand *
       (8 + workingEmployees.length * 13) *
       management *
       (0.58 + employeeProductivity * 0.62) *
@@ -2720,7 +2736,7 @@ function simulateEnterprises(clock) {
     let payrollPaid=0;
     for (const employee of workingEmployees) {
       ensureCognitiveProfile(employee);
-      const pay=Math.min(Math.max(3.8,Number(employee.wage||4.5))*districtProfile(location(business.locationId)).wage,Math.max(0,business.cash));
+      const pay=Math.min(Math.max(3.8,Number(employee.wage||4.5))*(employee.nativeGeography?1:districtProfile(location(business.locationId)).wage),Math.max(0,business.cash));
       if(pay<=0){employee.wageArrears=Number(employee.wageArrears||0)+Math.max(3.8,Number(employee.wage||4.5));continue;}
       const tax=pay*0.05,net=pay-tax;business.cash-=pay;employee.money+=net;employee.salaryLifetime+=net;employee.salaryEarnedToday+=net;payrollPaid+=pay;publicAccount.cash+=tax;publicAccount.taxRevenue=Number(publicAccount.taxRevenue||0)+tax;state.totalTransactions+=1;
       if(brainRand(employee)<0.035)emit("salary",`${business.name} paid ${employee.id} ${pay.toFixed(1)} ${CURRENCY_CODE} for this hour.`,{businessId:business.id,flyId:employee.id,amount:pay});
@@ -3145,7 +3161,7 @@ function tickNativeResident(fly,clock){
   chooseNativeDestination(fly,clock);const wasTraveling=fly.traveling,movement=moveFly(fly),travelGames=wasTraveling?Math.min(activeGameStepSeconds,Number(movement?.movementSeconds||0)*GAME_SECONDS_PER_REAL_SECOND):0;
   if(wasTraveling&&!fly.traveling){fly.traveling=true;try{if(travelGames>0)needsAndActivities(fly,clock,travelGames);}finally{fly.traveling=false;}if(activeGameStepSeconds>travelGames)needsAndActivities(fly,clock,activeGameStepSeconds-travelGames);}
   else needsAndActivities(fly,clock,activeGameStepSeconds);
-  applyPowerEffects(fly,clock);const activitySeconds=fly.traveling?0:Math.max(0,activeGameStepSeconds-travelGames);if(activitySeconds>0)productionAndRetail(fly,clock,activitySeconds);payAndFinance(fly,clock);if(activitySeconds>0)professionalService(fly,activitySeconds);updateSocialClass(fly);mentalHealthAndMortality(fly);if(fly.alive)regulateEmotions(fly,clock);brainLearnFromOutcome(fly,before);
+  applyPowerEffects(fly,clock);const activitySeconds=fly.traveling?0:Math.max(0,activeGameStepSeconds-travelGames);if(activitySeconds>0)productionAndRetail(fly,clock,activitySeconds);payAndFinance(fly,clock);if(activitySeconds>0)professionalService(fly,activitySeconds);if(state.libertyLifecycle){socialLife(fly,clock);reproduction(fly);completePregnancy(fly);}updateSocialClass(fly);mentalHealthAndMortality(fly);if(fly.alive)regulateEmotions(fly,clock);brainLearnFromOutcome(fly,before);
   fly.movementTrace=[...(fly.movementTrace||[]),{x:fly.x,y:fly.y,z:fly.z,t:state.simulationAgeSeconds}].slice(-8);
  }finally{if(!fly.alive)settleResidentEstate(fly);activeNativeResident=previous;}
 }
@@ -3996,14 +4012,14 @@ function maybeJealousyConflict(fly,partner) {
 
 function socialLife(fly, clock) {
   if (!fly.alive||fly.traveling||fly.sleeping) return;
-  if (!["social", "food", "nightlife"].includes(location(fly.currentLocationId).type)) return;
+  if (fly.nativeGeography?!["food","leisure","park"].includes(nativeGeographyFor(fly).resolve(fly.currentLocationId,fly)?.purpose):!["social", "food", "nightlife"].includes(location(fly.currentLocationId).type)) return;
   if (state.simulationAgeSeconds - fly.lastSocialTick < 600) return;
   fly.lastSocialTick = state.simulationAgeSeconds;
 
   const partner = fly.partnerId ? state.flies.find((f) => f.id === fly.partnerId && f.alive) : null;
 
   if (partner) {
-    const partnerPresent=!partner.traveling&&!partner.sleeping&&partner.currentLocationId===fly.currentLocationId&&Math.hypot(partner.x-fly.x,partner.z-fly.z)<=10;
+    const partnerPresent=!partner.traveling&&!partner.sleeping&&(fly.nativeGeography?samePhysicalVenue(fly,partner):partner.currentLocationId===fly.currentLocationId)&&Math.hypot(partner.x-fly.x,partner.z-fly.z)<=10;
     if(partnerPresent){
       if(fly.lastAffairWith&&!fly.affairDiscovered&&state.simulationAgeSeconds-fly.lastAffairAt>600){
         const discoveryChance=0.035+partner.traits.sociability*0.045+Math.min(0.06,Number(fly.infidelityCount||0)*0.012);
@@ -4191,7 +4207,7 @@ function reproduction(fly) {
     (0.50 + (readinessA + readinessB) / 2) *
     (0.65 + Math.min(0.7, relationshipYears));
 
-  if (brainRand(fly) < conceptionChance && brainRand(partner) < 0.55 + readinessB * 0.35) {
+  if (brainRand(fly) < (fly.nativeGeography?libertyElapsedProbability(conceptionChance,activeGameStepSeconds):conceptionChance) && brainRand(partner) < 0.55 + readinessB * 0.35) {
     fly.pregnancyBy = partner.id;
     fly.pregnancyDueAt = gameYears() + 0.72;
     brainRemember(fly, "family_decision", {
@@ -4219,6 +4235,7 @@ function reproduction(fly) {
 
 function completePregnancy(fly) {
   if (!fly.pregnancyDueAt || gameYears() < fly.pregnancyDueAt) return;
+  if(fly.nativeGeography&&!nativeGeographyFor(fly).hasHomeCapacity(state,fly,1))return;
   const father = state.flies.find((f) => f.id === fly.pregnancyBy);
   fly.pregnancyDueAt = null;
   const fatherId = fly.pregnancyBy;
@@ -4227,10 +4244,13 @@ function completePregnancy(fly) {
 
   const litter = rand() < 0.14 ? 2 : 1;
   for (let i = 0; i < litter && state.flies.filter((f) => f.alive).length < MAX_POPULATION; i += 1) {
+    if(fly.nativeGeography&&!nativeGeographyFor(fly).hasHomeCapacity(state,fly,1))break;
     const child = createFly(state.flies.length, [fly, father]);
+    if(fly.nativeGeography){child.money=0;child.savings=0;}
     inheritHousehold(child, fly);
     child.lifeSkillsOnboarding=true;
     state.flies.push(child);
+    if(fly.nativeGeography){const result=residentGeography.migrate(state);if(!child.nativeGeography||result.unmapped.length)throw Error('New child has no source residence');}
     fly.children.push(child.id);
     father.children.push(child.id);
     brainRemember(fly,'child_born',{otherId:child.id,locationId:fly.currentLocationId});
@@ -4629,7 +4649,7 @@ function maintainHouseholds(){
   const partner=state.flies.find(p=>p.id===f.partnerId&&p.alive);
   if(!partner||partner.traveling||partner.householdId===f.householdId||gameYears()-Number(f.relationshipSince??gameYears())<.03)continue;
   const home=state.housing.households[f.householdId],old=state.housing.households[partner.householdId];
-  if(!home||!old||old.members.length>1||partner.ownsHome||partner.homeDistrict==='riverside'&&home.homeX<480)continue;
+  if(!home||!old||old.members.length>1||partner.ownsHome||partner.homeDistrict==='riverside'&&home.homeX<480||f.nativeGeography||partner.nativeGeography)continue;
   old.members=old.members.filter(id=>id!==partner.id);releaseHousingUnit(old);delete state.housing.households[old.id];
   home.members.push(partner.id);partner.householdId=home.id;partner.housingUnitId=home.unitId;partner.housingType=home.housingType;partner.homeId=f.homeId;partner.homeX=home.homeX;partner.homeZ=home.homeZ;partner.actionUntil=0;
   emit("household",`${f.id} and ${partner.id} chose to share a home.`,{householdId:home.id});
@@ -5104,8 +5124,33 @@ function recordSimulationFault(source,error,flyId=null){
  faults.recent.push({source,flyId,message,at,count:1});faults.recent=faults.recent.slice(-24);
  console.error('[civilization] isolated simulation fault',{source,flyId,message,at});
 }
+/** Source-city lifecycle: actual canonical resident routines, facilities,
+ * household finance and shared economy. Retired old-map spatial controllers
+ * do not receive source coordinates. Large elapsed calls use physical steps. */
+async function tickNativeWorld(options={}){
+ if(!residentGeography||!state.libertyLifecycle)throw Error('Source-native city lifecycle handover is not activated');
+ if(state.libertyLifecycle.version!==LIBERTY_NATIVE_LIFECYCLE_VERSION||state.libertyLifecycle.revision!==residentGeography.revision)throw Error('Source-native lifecycle revision mismatch');
+ if(tickBusy&&!options.serialized)return;
+ const elapsed=Number(options.gameSeconds??GAME_SECONDS_PER_REAL_SECOND);if(!Number.isFinite(elapsed)||elapsed<=0||elapsed>86400)throw Error('Invalid source-city elapsed time');
+ tickBusy=true;
+ try{
+  if(state.paused)return;
+  for(let remaining=elapsed;remaining>1e-8;){
+   const seconds=Math.min(residentGeography.timeScale,remaining);remaining-=seconds;activeGameStepSeconds=seconds;state.simulationAgeSeconds+=seconds;const clock=gameClock(),hourKey=Math.floor(state.simulationAgeSeconds/3600);
+   updateWeather(clock);
+   if(state.libertyLifecycle.lastEmploymentHour!==hourKey){ensureAcademyTeacher();ensurePowerPlantStaff();refreshNativeWorkplaces();state.libertyLifecycle.lastEmploymentHour=hourKey;}
+   for(const f of [...state.flies])tickFly(f,clock);
+   residentGeography.sampleFacilities(state,seconds,state.simulationAgeSeconds);
+   simulateEnterprises(clock);simulatePowerGrid(clock);updateMonetaryPolicy(clock);simulatePoliticalLife(clock);
+   if(state.libertyLifecycle.lastHouseholdHour!==hourKey){maintainHouseholds();state.libertyLifecycle.lastHouseholdHour=hourKey;}
+   if(state.foodReserve<2000)restockEssentials();
+   maintainPopulation();cleanupPastWorld(state);state.libertyLifecycle.steps++;
+  }
+  if(neuralSyncEnabled&&options.syncBrain!==false)void syncFullConnectomeBrains();
+ }finally{activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;tickBusy=false;}
+}
 async function tick(options = {}) {
-  if(state?.libertyGeography||state?.flies.some(f=>f.nativeGeography))throw Error('Source-native city lifecycle handover is not activated');
+  if(state?.libertyGeography||state?.flies.some(f=>f.nativeGeography))return tickNativeWorld(options);
   // Durable Object callers already serialize access through their object queue.
   if ((tickBusy && !options.serialized) || !state) return;
   tickBusy = true;

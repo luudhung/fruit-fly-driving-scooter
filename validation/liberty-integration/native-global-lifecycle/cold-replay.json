@@ -1,0 +1,36 @@
+{
+  "status": "passed-local-workerd-native-cold-replay",
+  "productionTouched": false,
+  "scope": "Persisted synthetic native journal after restarting local workerd; source references, whole brains, finances and positions verified before actual engine restore and a new global simulation step.",
+  "globalLifecycle": true,
+  "engineRestore": true,
+  "resumed": {
+    "ageBefore": 29715,
+    "ageAfter": 29730,
+    "preflight": {
+      "residents": 1050,
+      "deferred": 0,
+      "walks": 750,
+      "metroItineraries": 130,
+      "idle": 170
+    }
+  },
+  "residents": 1050,
+  "timeScale": 15,
+  "release": "2fa50faabf75a3d0",
+  "checkpointPreflight": {
+    "residents": 1050,
+    "deferred": 0,
+    "walks": 751,
+    "metroItineraries": 130,
+    "idle": 169
+  },
+  "walks": 751,
+  "metroItineraries": 130,
+  "signatures": {
+    "positions": "06e6514b52a061ac78035a0f5d6ef8231b81c659d3a80c0961bbac1aefa3f4b4",
+    "finances": "ef2cd8627d5a06c27679b82a89f05c449bed67947fdc0cae1820db5ba8e8fd0d",
+    "brains": "ac9b3d6e6d97a42f5606a9703c0efb2145c712b58bb583555036fb0d593583bb"
+  },
+  "milliseconds": 1567
+}
