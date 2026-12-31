@@ -1,0 +1,9 @@
+# Vehicle pass-through, explicit user update
+
+The user's latest instruction supersedes strict inter-car collision and junction reservations: every car must pass through every other car to remove vehicle queue deadlocks. All imported resident vehicles now advance at their actual speed along the existing lane path without admission gating, following stops, junction yields or body collision checks. The observer car explicitly passes through traffic too; its traffic index no longer receives imported cars. Map floor support, gravity, source geometry, route destinations, identities, and financial state are unchanged.
+
+The immediately preceding `traffic-queue-reservations` report is historical and superseded. Its reservation runtime has been deleted. The original textured 3D map and permanent code roads remain release `2fa50faabf75a3d0`.
+
+Validation: 40 simultaneous departures from one curb make identical progress and all arrive. Opposing and perpendicular cars cross the same intersection centre simultaneously. 29 focused projection, lane-path and car-ground/gravity tests passed before the explicit observer-world pass-through flag; the final test/build results accompany the release. The source airport check sends twelve synthetic drivers down the previously stuck actual lane path: all twelve arrive, with 1,914 intentionally overlapping pair samples. Fifteen other sampled endpoint pairs do not produce a lane path, recorded separately in the report. Pass-through removes car-to-car blocking; it does not create missing navigation routes.
+
+Reproduce: `node tools/check-liberty-traffic-queues.mjs work/pass-through-airport`. Full-game browser checks intercept every civilization request against a synthetic world. No production resident state is fetched or reset; physical iPad FPS is not measured.

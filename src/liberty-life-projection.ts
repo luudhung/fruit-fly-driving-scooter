@@ -1,6 +1,4 @@
 import {playerCarCabinPoint,PLAYER_CAR_PASSENGER_BODY} from './player-car-seats.ts';
-import{LibertyTrafficIndex}from'./liberty-traffic-index.ts';
-import{libertyCarsOverlap,libertyCrossingYield}from'./liberty-traffic-clearance.ts';
 import type{LibertyBuildingDirectory}from'./liberty-building-uses.ts';
 import {LibertyNeighborhoodLife} from './liberty-neighborhood-life.ts';
 export type LibertyPosition={x:number;y:number;z:number};
@@ -11,7 +9,7 @@ export type LibertyTaxiRide={rideId:string;driverId:string;status:'reserved'|'ab
 export type LibertyNativeResident={version:1;revision:string;worldScale:number;groundOffset:number;homeId:string;homeEntranceId:string;homeUnitId:string;currentId:string;currentEntranceId:string;targetId:string|null;targetEntranceId:string|null;heading:number};
 export type LibertyPerson={id:string;x?:number;y?:number;z?:number;nativeGeography?:LibertyNativeResident|null;name?:string;ageYears?:number;health?:number;energy?:number;illness?:string|null;action?:string;recoveringEnergy?:boolean;money?:number;playerTaxi?:LibertyTaxiRide|null;alive?:boolean;kind?:string;presenceScope?:'device-session';originLocationId?:string;brainId?:string;sessionGameNow?:number;sessionWallAt?:number;sessionTimeScale?:number;currentLocationId?:string|null;targetLocationId?:string|null;housingUnitId?:string|null;homeId?:string|null;citizenshipCountryId?:string|null;residencyCountryId?:string|null;homeDistrict?:string|null;traveling?:boolean;indoors?:boolean;sleeping?:boolean;onPlane?:boolean;onTrain?:boolean;metroTrainId?:string|null;vehicle?:string|null;transitMode?:string;motion?:{speed?:number;blocked?:boolean;at?:number;mode?:string}|null};
 export type LibertyProjectedPerson=LibertyPosition&{onMetro?:boolean;metroTrainId?:string;id:string;heading:number;visible:boolean;indoors:boolean;home:LibertyEntrance|null;entrance:LibertyEntrance|null;mode:'walk'|'car'|'scooter';status:'at-building'|'travelling'|'routing'|'unreachable'|'unmapped';path:LibertyPosition[];seated?:boolean;pitch?:number;trip?:{fromId:string;targetId:string;purpose:string}};
-type Trip={goal:string;from:LibertyEntrance;target:LibertyEntrance;path:LibertyPosition[];lengths:number[];length:number;startedAt:number;duration:number;mode:'walk'|'car'|'scooter';pausedAt:number|null;driven:number;lastDrivenAt:number;speed:number;admitted:boolean};
+type Trip={goal:string;from:LibertyEntrance;target:LibertyEntrance;path:LibertyPosition[];lengths:number[];length:number;startedAt:number;duration:number;mode:'walk'|'car'|'scooter';pausedAt:number|null;driven:number;lastDrivenAt:number;speed:number};
 const hash=(text:string)=>{let h=2166136261;for(let n=0;n<text.length;n++)h=Math.imul(h^text.charCodeAt(n),16777619);return h>>>0;};
 const distance=(a:LibertyPosition,b:LibertyPosition)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const homeKey=(person:LibertyPerson)=>person.housingUnitId||person.homeId||(person.presenceScope==='device-session'?person.originLocationId:null)||'resident-home:'+person.id;
@@ -36,7 +34,6 @@ export class LibertyLifeProjection{
  private readonly parking=new Map<string,LibertyPosition&{heading:number}>();
  get parkedVehicles(){return this.parking;}
  setTimeScale(value:number){if(!Number.isFinite(value)||value<=0)throw Error('Invalid city presentation clock');if(value===this.timeScale)return;this.timeScale=value;this.trips.clear();this.metroTrips.clear();this.taxiTransfers.clear();}
- private readonly drivingPoses=new LibertyTrafficIndex();
  private readonly taxiPoses=new Map<string,LibertyPosition&{heading?:number;pitch?:number}>();
  private readonly taxiTransfers=new Map<string,{from:LibertyPosition;to:LibertyPosition;start:number;duration:number;holdForTaxi:boolean}>();
  private lastNow=0;private readonly personClocks=new Map<string,number>();
@@ -91,17 +88,14 @@ export class LibertyLifeProjection{
   const a=trip.path[index-1]||trip.from,b=trip.path[index]||a,start=trip.lengths[index-1]||0,span=(trip.lengths[index]||0)-start,u=span>0?Math.max(0,Math.min(1,(length-start)/span)):1;
   return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:a.z+(b.z-a.z)*u,heading:Math.atan2(b.x-a.x,b.z-a.z),index};
  }
- project(person:LibertyPerson,gameNow:number,includePath=true,trafficNow=gameNow):LibertyProjectedPerson{
-  // Remove the previous moving footprint even when this call returns a walking,
-  // indoor or completed-trip pose. It must not become a phantom road blocker.
-  this.drivingPoses.delete(person.id);
+ project(person:LibertyPerson,gameNow:number,includePath=true,_trafficNow=gameNow):LibertyProjectedPerson{
   this.personClocks.set(person.id,gameNow);const timeScale=person.sessionTimeScale||this.timeScale;
   if(person.nativeGeography){
    // Native snapshots already own physical progress and arrival. Never hash a
    // second home, plan another trip, or advance an independent renderer clock.
    const g=person.nativeGeography,valid=g.version===1&&/^[a-f0-9]{16,64}$/.test(g.revision)&&Number.isFinite(g.worldScale)&&g.worldScale>0&&g.worldScale<=1&&Number.isFinite(g.groundOffset)&&g.groundOffset>=0&&g.groundOffset<3&&[person.x,person.y,person.z,g.heading].every(Number.isFinite);
    const home=this.entranceById.get(g.homeEntranceId)||null,entrance=this.entranceById.get(person.traveling?g.targetEntranceId||'':g.currentEntranceId)||null;
-   this.trips.delete(person.id);this.metroTrips.delete(person.id);this.drivingPoses.delete(person.id);this.parking.delete(person.id);this.lastEntrances.delete(person.id);this.taxiTransfers.delete(person.id);
+   this.trips.delete(person.id);this.metroTrips.delete(person.id);this.parking.delete(person.id);this.lastEntrances.delete(person.id);this.taxiTransfers.delete(person.id);
    return{id:person.id,x:valid?person.x!:0,y:valid?person.y!-g.groundOffset:0,z:valid?person.z!:0,heading:valid?g.heading:0,visible:valid&&person.alive!==false&&!person.indoors&&!person.onPlane&&!person.onTrain,indoors:Boolean(person.indoors),home,entrance,mode:modeFor(person),onMetro:Boolean(person.onTrain),metroTrainId:person.metroTrainId||undefined,status:valid?(person.traveling?'travelling':'at-building'):'unmapped',path:[]};
   }
   this.lastNow=gameNow;const home=this.entranceFor(homeKey(person),person),current=this.entranceFor(person.currentLocationId||homeKey(person),person),target=this.entranceFor(person.targetLocationId||person.currentLocationId||homeKey(person),person);
@@ -144,40 +138,21 @@ export class LibertyLifeProjection{
    const sourcePath=this.navigation.route(mode==='walk'?from:from.carAccess||from,mode==='walk'?desired:desired.carAccess||desired,mode);let geometry=this.routeGeometry.get(sourcePath);if(!geometry){const path=sourcePath.map(({x,y,z})=>({x,y,z})),lengths=[0];for(let n=1;n<path.length;n++)lengths.push(lengths[n-1]+distance(path[n-1],path[n]));geometry={path,lengths,length:lengths.at(-1)||0};if(path.length>1)this.routeGeometry.set(sourcePath,geometry);}const{path,lengths,length}=geometry;
    if(path.length<2){const status=this.navigation.routeStatus?.(mode==='walk'?from:from.carAccess||from,mode==='walk'?desired:desired.carAccess||desired,mode);return{...result(from,0,status==='pending'||status==='unrequested'?'routing':'unreachable',from),visible,indoors:false};}
    const speed=Math.max(.5,Math.min(40,Number(person.motion?.speed)||(mode==='walk'?1.8:mode==='scooter'?7:12)));
-   trip={goal:desired.id+'|'+mode,from,target:desired,path,lengths,length,startedAt:gameNow,duration:Math.max(1,length/speed*timeScale),mode,pausedAt:mode==='walk'&&person.traveling&&person.motion?.blocked?gameNow:null,driven:0,lastDrivenAt:gameNow,speed,admitted:false};this.trips.set(person.id,trip);if(mode!=='walk')this.parking.delete(person.id);
+   trip={goal:desired.id+'|'+mode,from,target:desired,path,lengths,length,startedAt:gameNow,duration:Math.max(1,length/speed*timeScale),mode,pausedAt:mode==='walk'&&person.traveling&&person.motion?.blocked?gameNow:null,driven:0,lastDrivenAt:gameNow,speed};this.trips.set(person.id,trip);if(mode!=='walk')this.parking.delete(person.id);
   }
   let at=trip.pausedAt??gameNow;
   if(trip.mode!=='walk'){
-   const previous=this.sample(trip,trip.startedAt+trip.driven/Math.max(.001,trip.length)*trip.duration),dt=Math.max(0,Math.min(2,(gameNow-trip.lastDrivenAt)/timeScale));trip.lastDrivenAt=gameNow;let advance=trip.pausedAt===null?trip.speed*dt:0;
-   const ux=Math.sin(previous.heading),uz=Math.cos(previous.heading),end=this.sample(trip,trip.startedAt+Math.min(trip.length,trip.driven+advance+9)/Math.max(.001,trip.length)*trip.duration);
-   const neighbors=[...this.drivingPoses.query(previous,end,trafficNow,this.timeScale*5)];
-   if(!trip.admitted){
-    // Board from the sidewalk only after the shared road entry is vacant.
-    // Multiple customers leaving the same shop cannot spawn stacked cars.
-    if(neighbors.some(([,other])=>Math.hypot(other.x-previous.x,other.z-previous.z)<3.1))return{...result(trip.from,previous.heading,'routing',trip.target),mode:'walk',visible,indoors:false};
-    trip.admitted=true;advance=0;
-   }
-   for(const [id,other]of neighbors){
-    const dx=other.x-previous.x,dz=other.z-previous.z,along=dx*ux+dz*uz,lateral=Math.abs(dx*uz-dz*ux),alignment=Math.cos(other.heading-previous.heading);
-    if(alignment>.75&&lateral<1.3){if(along>.01)advance=Math.min(advance,Math.max(0,along-3.1));}
-    else advance=Math.min(advance,libertyCrossingYield(person.id,previous,id,other));
-   }
-   // Test the real curved path, not an endpoint/chord that can skip over a
-   // perpendicular car on a long frame. Unrelated lanes stay independent.
-   const steps=Math.max(1,Math.ceil(advance/.35));let clear=0;
-   for(let step=1;step<=steps&&advance>0;step++){
-    const next=advance*step/steps,p=this.sample(trip,trip.startedAt+Math.min(trip.length,trip.driven+next)/Math.max(.001,trip.length)*trip.duration);
-    if(neighbors.some(([,other])=>libertyCarsOverlap(p,other)))break;
-    clear=next;
-   }
-   advance=clear;
-   trip.driven=Math.min(trip.length,trip.driven+advance);at=trip.startedAt+trip.driven/Math.max(.001,trip.length)*trip.duration;
+   // All road vehicles pass through one another. Keep actual lane geometry,
+   // speed and destination progress; traffic cannot reserve or block a lane.
+   const dt=Math.max(0,Math.min(2,(gameNow-trip.lastDrivenAt)/timeScale));trip.lastDrivenAt=gameNow;
+   trip.driven=Math.min(trip.length,trip.driven+trip.speed*dt);
+   at=trip.startedAt+trip.driven/Math.max(.001,trip.length)*trip.duration;
   }
-  const pose=this.sample(trip,at);if(trip.mode!=='walk')this.drivingPoses.set(person.id,{...pose,at:trafficNow});
+  const pose=this.sample(trip,at);
   return{...result(pose,pose.heading,'travelling',trip.target,includePath?trip.path.slice(pose.index):[]),mode:trip.mode,visible,indoors:false,trip:{fromId:trip.from.id,targetId:trip.target.id,purpose:person.action||'travelling'}};
  }
  /** Remove render-only caches for people no longer present, retaining stable
   * logical-building bindings so a home never moves when the camera changes. */
- retainPeople(ids:ReadonlySet<string>){for(const id of this.personClocks.keys())if(!ids.has(id))this.personClocks.delete(id);for(const id of this.parking.keys())if(!ids.has(id))this.parking.delete(id);for(const id of this.drivingPoses.keys())if(!ids.has(id))this.drivingPoses.delete(id);for(const id of this.trips.keys())if(!ids.has(id))this.trips.delete(id);for(const id of this.metroTrips.keys())if(!ids.has(id))this.metroTrips.delete(id);for(const id of this.lastEntrances.keys())if(!ids.has(id))this.lastEntrances.delete(id);}
+ retainPeople(ids:ReadonlySet<string>){for(const id of this.personClocks.keys())if(!ids.has(id))this.personClocks.delete(id);for(const id of this.parking.keys())if(!ids.has(id))this.parking.delete(id);for(const id of this.trips.keys())if(!ids.has(id))this.trips.delete(id);for(const id of this.metroTrips.keys())if(!ids.has(id))this.metroTrips.delete(id);for(const id of this.lastEntrances.keys())if(!ids.has(id))this.lastEntrances.delete(id);}
  get mappedFacilityCount(){return this.bindings.size;}
 }

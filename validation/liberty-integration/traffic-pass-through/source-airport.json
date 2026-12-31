@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "scope": "Synthetic queued drivers on every available lane path in 16 sampled airport/Manhattan pairs; unavailable paths reported separately; no world/API access",
+  "release": "2fa50faabf75a3d0",
+  "actors": 12,
+  "routes": 1,
+  "unreachable": [
+    [
+      "ap_term_em_02.model.001",
+      "ts_mbway01b_dc9.model.001"
+    ],
+    [
+      "ts_mbway01b_dc9.model.001",
+      "ap_term_em_02.model.001"
+    ],
+    [
+      "am_ap_gateleg05.model.001",
+      "em08_mh3.model.001"
+    ],
+    [
+      "em08_mh3.model.001",
+      "am_ap_gateleg05.model.001"
+    ],
+    [
+      "et_ap_support02.model.001",
+      "ts_wigwamdet_01_dc9.model.001"
+    ],
+    [
+      "ts_wigwamdet_01_dc9.model.001",
+      "et_ap_support02.model.001"
+    ],
+    [
+      "cs_ap_office.model.001",
+      "em13_mh3.model.001"
+    ],
+    [
+      "em13_mh3.model.001",
+      "cs_ap_office.model.001"
+    ],
+    [
+      "am_ap_termwing01.model.001",
+      "em14_mh3.model.001"
+    ],
+    [
+      "em14_mh3.model.001",
+      "am_ap_termwing01.model.001"
+    ],
+    [
+      "am_ap_termleg01.model.001",
+      "em15a_mh3.model.001"
+    ],
+    [
+      "em15a_mh3.model.001",
+      "am_ap_termleg01.model.001"
+    ],
+    [
+      "em16_mh3.model.001",
+      "ap_term_em_01.model.001"
+    ],
+    [
+      "am_ap_termleg.model.001",
+      "nl_xapt_mh7.model.001"
+    ],
+    [
+      "nl_xapt_mh7.model.001",
+      "am_ap_termleg.model.001"
+    ]
+  ],
+  "arrived": 12,
+  "intentionalPassThroughSamples": 1914,
+  "stuck": []
+}

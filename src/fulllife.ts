@@ -1971,7 +1971,7 @@ function updateFreeCamera(dt: number,now:number) {
     const forward=Number(pressed.has("KeyW")||pressed.has("ArrowUp"))-Number(pressed.has("KeyS")||pressed.has("ArrowDown"));
     const steer=Number(pressed.has("KeyD")||pressed.has("ArrowRight"))-Number(pressed.has("KeyA")||pressed.has("ArrowLeft"));
     const heading=playerCar.heading;
-    playerCar.setTraffic(libertyView?.active?libertyView.life?.trafficNear(playerCar.x,playerCar.z)||[]:personalCars.trafficActors);
+    playerCar.setTraffic(libertyView?.active?[]:personalCars.trafficActors);
     playerCar.update(dt,{throttle:forward,steer,brake:pressed.has("Space")||pressed.has("KeyQ")});
     cameraYaw+=playerCar.heading-heading;playerCarVisual.sync(playerCar);
     const seat=playerCar.driverPosition();freePosition.set(seat.x,seat.y,seat.z);
