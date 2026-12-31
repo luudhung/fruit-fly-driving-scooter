@@ -1,0 +1,118 @@
+{
+  "status": "staged-rechecked-campus-source-doors",
+  "productionTouched": false,
+  "sourceSceneModified": false,
+  "graphEdgesAdded": 0,
+  "existingEntrancesMoved": 0,
+  "release": "2fa50faabf75a3d0",
+  "doors": [
+    {
+      "id": "LC:SOURCE-DOOR:redarcha01_uni_mh4.model.001:education",
+      "bodyId": "redarcha01_uni_mh4.model.001",
+      "publicNames": [
+        "Vespucci University North (NW)",
+        "Vespucci University North (SW)"
+      ],
+      "point": {
+        "x": 733.1550487078772,
+        "y": 8.943247452885245,
+        "z": 707.963015036897
+      },
+      "approvedNode": "100219",
+      "sourceFloorRepeat": true,
+      "bodyRepeat": {
+        "clear": true,
+        "tiles": [
+          "2_2",
+          "2_2"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      }
+    },
+    {
+      "id": "LC:SOURCE-DOOR:redarchb02_uni_mh4.model.001:education",
+      "bodyId": "redarchb02_uni_mh4.model.001",
+      "publicNames": [
+        "Vespucci University North (NE)",
+        "Vespucci University North (SW)"
+      ],
+      "point": {
+        "x": 847.4801933304265,
+        "y": 8.961999893188477,
+        "z": 706.0676619475342
+      },
+      "approvedNode": "110978",
+      "sourceFloorRepeat": true,
+      "bodyRepeat": {
+        "clear": true,
+        "tiles": [
+          "3_2",
+          "3_2"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      }
+    },
+    {
+      "id": "LC:SOURCE-DOOR:redarchb01_uni_mh4.model.001:education",
+      "bodyId": "redarchb01_uni_mh4.model.001",
+      "publicNames": [
+        "Vespucci University South (NW)",
+        "Vespucci University South (SW)",
+        "Vespucci University South"
+      ],
+      "point": {
+        "x": 751.728164109095,
+        "y": 8.690999984741211,
+        "z": 769.8612118338973
+      },
+      "approvedNode": "110374",
+      "sourceFloorRepeat": true,
+      "bodyRepeat": {
+        "clear": true,
+        "tiles": [
+          "2_2",
+          "2_3",
+          "2_2",
+          "2_3"
+        ],
+        "rays": 18,
+        "bodyVolumeChecked": true
+      }
+    },
+    {
+      "id": "LC:SOURCE-DOOR:redarchb03_uni_mh4.model.001:education",
+      "bodyId": "redarchb03_uni_mh4.model.001",
+      "publicNames": [
+        "Vespucci University South (NE)",
+        "Vespucci University South (SE)"
+      ],
+      "point": {
+        "x": 827.2689775326601,
+        "y": 8.690999984741211,
+        "z": 769.9130929342875
+      },
+      "approvedNode": "110366",
+      "sourceFloorRepeat": true,
+      "bodyRepeat": {
+        "clear": true,
+        "tiles": [
+          "3_3",
+          "3_3"
+        ],
+        "rays": 9,
+        "bodyVolumeChecked": true
+      }
+    }
+  ],
+  "sourceFacadeSha256": "4e85a3ad8bd681558a22189e753db1d0eb2af90e8f068a1e7c1808566ebe8a56",
+  "sourceSurfacesSha256": "1186e4bbd5d0be0dfec6d18f9fb032290524208b7420b0118626e372750e10df",
+  "oracle": {
+    "loadedTiles": 4,
+    "queries": 4,
+    "rays": 45,
+    "volumeTests": 7,
+    "peakCachedTiles": 4
+  }
+}

@@ -1,0 +1,3968 @@
+{
+  "status": "staged-source-indoor-address-audit",
+  "sourceSceneModified": false,
+  "canonicalWorldTouched": false,
+  "summary": {
+    "locations": 778,
+    "addedSourceResidentialAddresses": [
+      "LC:06x_mh1.model.001:housing",
+      "LC:15_nitewins_mh5.model.001:housing",
+      "LC:16_02_dtl2_mh5.model.001:housing",
+      "LC:22_build02_mh5.model.001:housing",
+      "LC:24_nitewins01_mh5.model.001:housing",
+      "LC:26_05_dtl1_mh5.model.001:housing",
+      "LC:27_bld4_dtl2_lmap.model.001:housing",
+      "LC:2k_mh1.model.001:housing",
+      "LC:3a_mh1.model.001:housing",
+      "LC:3x_mh1.model.001:housing",
+      "LC:bc_03_crner.model.001:housing",
+      "LC:bigld_14_mh8.model.001:housing",
+      "LC:bkn_bdsty_blokb7b.model.001:housing",
+      "LC:blk08_c_mh10.model.001:housing",
+      "LC:bxe_bc_brstone02.model.001:housing",
+      "LC:ci3a_ksun_01.model.001:housing",
+      "LC:e_bs_emmi_bkn.model.001:housing",
+      "LC:em05_mh3.model.001:housing",
+      "LC:em15a_mh3.model.001:housing",
+      "LC:lod_e_upumbo02.model.001:housing",
+      "LC:lty01_ngt_mh2.model.001:housing",
+      "LC:mh3_13_store.model.001:housing",
+      "LC:nj01_39_gutter.model.001:housing",
+      "LC:nj01_brownstorey02.model.001:housing",
+      "LC:nj01alleyblock02.model.001:housing",
+      "LC:nj01retail_6x14.model.002:housing",
+      "LC:nj03_blk3_graf2.model.001:housing",
+      "LC:old_hpp1_ware.model.001:housing",
+      "LC:qm_fh7_e_2.model.001:housing",
+      "LC:qm_tenementdback02.model.001:housing",
+      "LC:qm_tenementdback03.model.001:housing",
+      "LC:qm_tmentb_ix.model.001:housing",
+      "LC:qw2_cjblk1_b2.model.001:housing",
+      "LC:resi_backs_a_mh12.model.001:housing",
+      "LC:rh6_emm_ksun.model.001:housing",
+      "LC:rtblk_ksun_05det.model.001:housing",
+      "LC:sb4_tencorn.model.001:housing",
+      "LC:sb6_shops1_bxw.model.001:housing",
+      "LC:shp_corner1d_12_mh05.model.001:housing",
+      "LC:stn_glass_2_mh5.model.001:housing",
+      "LC:sw07blocknewaly.model.001:housing",
+      "LC:sw09blokglu.model.001:housing",
+      "LC:sw16_alley.model.001:housing",
+      "LC:swn04_blokalley.model.001:housing",
+      "LC:tg_sh5_gutters.model.001:housing",
+      "LC:timewarnert_mh4.model.001:housing",
+      "LC:white_com_mh4-old.model.001:housing"
+    ],
+    "verifiedIndoor": 280,
+    "eligibleIndoor": 267,
+    "outdoor": 1,
+    "awaitingIndoorProof": 497,
+    "indoorByPurpose": {
+      "housing": 130,
+      "service": 0,
+      "government": 7,
+      "food": 29,
+      "leisure": 21,
+      "work": 32,
+      "industrial": 2,
+      "shopping": 37,
+      "hotel": 3,
+      "education": 2,
+      "health": 2,
+      "transport": 2,
+      "park": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "LC:04_03_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "04_03_mh5.model.001"
+    },
+    {
+      "id": "LC:04_nitewins1_mh5.model.001:service",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:04_nitewins1_mh5.model.001:government",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:05_backs_01_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "05_backs_01_mh5.model.001"
+    },
+    {
+      "id": "LC:05_nitewins1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:06_nitewins1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:06x_mh1.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "06x_mh1.model.001"
+    },
+    {
+      "id": "LC:08_bld01dtl_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:08_build04_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:10_01_dtl1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:10_03_dtl1_mh5.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:10_nitewins2_mh5.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:10_nitewins2_mh5.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:10a_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:10c_mh1.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:10d_cp_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:1102_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "1100_mh1.model.001"
+    },
+    {
+      "id": "LC:12_crnrbuild01xmh12.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "12_crnrbuild01xmh12.model.001"
+    },
+    {
+      "id": "LC:12_d_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:12_nitewins1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:12_warehs01dtl_mh5.model.001:industrial",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:13_gutter03_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:13_nitewins1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:13_nitewins1_mh5.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:14_01_dtl1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:14_backdtls01_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:14_nitewins1_mh5.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:14_nitewins1_mh5.model.001:hotel",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:14d_mh1.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "14c_mh1.model.001"
+    },
+    {
+      "id": "LC:14e_mh1.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "14e_mh1.model.001"
+    },
+    {
+      "id": "LC:14f_mh1.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:14g_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "14g_mh1.model.001"
+    },
+    {
+      "id": "LC:15_blds1dtl1_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "15_backs01_mh5.model.001"
+    },
+    {
+      "id": "LC:15_blds1dtl3_mh5.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:15_blds4dtl1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:15_blds4dtl2_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "15_backs03_mh5.model.001"
+    },
+    {
+      "id": "LC:15_blds5dtl_mh5.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:15_glass01_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:15_nitewins_mh5.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "15_backs03_mh5.model.001"
+    },
+    {
+      "id": "LC:15a_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "15a_mh1.model.001"
+    },
+    {
+      "id": "LC:16_01_dtl1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:16_01_dtl2_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:16_01_dtl3_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:16_02_dtl2_mh5.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "16_02_mh5.model.001"
+    },
+    {
+      "id": "LC:16_03_dtl2_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:16_nitewins1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:16a_mh1.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:16b_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:16c_mh1.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:16d_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "ambiguous-source-bodies"
+    },
+    {
+      "id": "LC:16e_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "ambiguous-source-bodies"
+    },
+    {
+      "id": "LC:17a_mh1.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:17b_mh1.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:17d_det_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "17d_mh1.model.001"
+    },
+    {
+      "id": "LC:19_01_dtl1_mh5.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:19_05_dtl1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:19_nitewins1_mh5.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:19_nitewins1_mh5.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:20_01_dtl1_mh5.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "20_bldbacks_18_mh5.model.001"
+    },
+    {
+      "id": "LC:20_nitewins1_mh5.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:21_alleyway_mh1.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:22_back_01_mh12.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:22_build01_mh5.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:22_build02_mh5.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "22_build02_mh5.model.001"
+    },
+    {
+      "id": "LC:22_build03_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:22_build05_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "22_build05_mh5.model.001"
+    },
+    {
+      "id": "LC:23_nitewins01_mh12.model.001:government",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:24_bld01dtl1_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:24_nitewins_lmap.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:24_nitewins01_mh5.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "24officebuild01_mh5.model.001"
+    },
+    {
+      "id": "LC:25_gutter01_lmap.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:250bwayngt_mh2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:26_05_dtl1_mh5.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "20_bldbacks_15_mh5.model.001"
+    },
+    {
+      "id": "LC:26_bld3_dtl1_lmap.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:26_nitewins_lmap.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:27_bld4_dtl2_lmap.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "27_build_04_lmap.model.001"
+    },
+    {
+      "id": "LC:27_build_02_lmap.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "27_build_02_lmap.model.001"
+    },
+    {
+      "id": "LC:27_nitewins_lmap.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "27_build_01_lmap.model.001"
+    },
+    {
+      "id": "LC:28_nitewins01_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "28_officemain_1_mh5.model.001"
+    },
+    {
+      "id": "LC:28_plaza_1_mh5.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:2a_01_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:2b_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "2b_mh1.model.001"
+    },
+    {
+      "id": "LC:2c_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "2c_mh1.model.001"
+    },
+    {
+      "id": "LC:2k_mh1.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "2d_mh1.model.001"
+    },
+    {
+      "id": "LC:2k_mh1.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "2d_mh1.model.001"
+    },
+    {
+      "id": "LC:3a_mh1.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "3a_mh1.model.001"
+    },
+    {
+      "id": "LC:3d_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:3e_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "3e_mh1.model.001"
+    },
+    {
+      "id": "LC:3f_mh1.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:3x_mh1.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "3x_mh1.model.001"
+    },
+    {
+      "id": "LC:4_mh1.model.001:government",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:49_base_mh1.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:49b_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:4high_bkn_d2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:4high_bkn_d2.model.001:education",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:5thavten01_dc9.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "5thavten01_dc9.model.001"
+    },
+    {
+      "id": "LC:am_fh4_greycnrb.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:am_fh4_greycnrsho_e.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:am_fh4_plfrml_e.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_fh4_plfrmr_e.model.001:work",
+      "status": "awaiting-source-function-review",
+      "bodyId": "am_fh4_plfrmr.model.001"
+    },
+    {
+      "id": "LC:am_fh4_pltfrmm_sn.model.001:food",
+      "status": "awaiting-source-function-review",
+      "bodyId": "am_fh4_pltfrmm.model.001"
+    },
+    {
+      "id": "LC:am_fh4_pltfrmm_sn.model.001:leisure",
+      "status": "awaiting-source-function-review",
+      "bodyId": "am_fh4_pltfrmm.model.001"
+    },
+    {
+      "id": "LC:am_fh4_stanbltp2_e.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:am_fh4_statntwr.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:am_fh6cornertudora.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:am_fh6cornertudora.model.001:education",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:am_fh6cornertudorb.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "am_fh6cornertudorb.model.001"
+    },
+    {
+      "id": "LC:am_h02_banking.model.001:service",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_ho10_lawofficebk.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_ho4_furncormer.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_ho4_furnshops.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_ho4_lawbk.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_qm_big_hole01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_qm_big_hole01.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_qm_drips_gl.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_qm_drips_gl.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_qm_drips_gl.model.001:health",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:am_qm_leaf_ho3.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:angpiller_mh06.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:apart_grd_mh12.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "apart_grd_mh12.model.001"
+    },
+    {
+      "id": "LC:aprt_7_32d_mx8.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:aprt_blds10_42_mh4.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "aprt_blds10_42_mh4.model.001"
+    },
+    {
+      "id": "LC:aprt07_upper_mh4.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "aprt07_upper_mh4.model.001"
+    },
+    {
+      "id": "LC:aprtmnt_x1_mh12.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:aprtmntx6_1_mh12.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:aprtmntx6_dtl1_mh12.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:aprts_01_mh4_old.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "base_resid8_3_mh4.model.001"
+    },
+    {
+      "id": "LC:aprts_02_mh4.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "resi_build7_mh4.model.001"
+    },
+    {
+      "id": "LC:aprts_02d2__lmap.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:aprts_02d2_mh4.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "aprts_02_mh4.model.001"
+    },
+    {
+      "id": "LC:aprts_03_mh4_lmap.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "aprts_03_mh4_lmap.model.001"
+    },
+    {
+      "id": "LC:aprts_03_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:apt_corn_12_3_mh4.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "apt_corn_12_3_mh4.model.001"
+    },
+    {
+      "id": "LC:apt_corn_12_4_mh4.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "apt_corn_12_4_mh4.model.001"
+    },
+    {
+      "id": "LC:apt_corn_12_gmh4.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "apt_corn_12_gmh4.model.001"
+    },
+    {
+      "id": "LC:arches_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:b05_guttring01_mh5.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:b12_crnrdetl02_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "b12_backs_04_mh5.model.001"
+    },
+    {
+      "id": "LC:b12_linlnge01_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:base_resid8_3_mh4.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "base_resid8_3_mh4.model.001"
+    },
+    {
+      "id": "LC:base_resid8_3a_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bb_cornerred.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bb_cornerred.model.001"
+    },
+    {
+      "id": "LC:bbrd03_mh8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bbrijcablit1_ks_01.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bbrijcablit1_ks_02.model.001:transport",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bbrijcablit1_ks_03.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bbrijcablit1_ks_04.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bc_03_crner.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bc_03_crner.model.001"
+    },
+    {
+      "id": "LC:bc2_build_fukd_.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bc2ghostad.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bc02_block.model.001"
+    },
+    {
+      "id": "LC:bc2ghostad.model.001:education",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bc02_block.model.001"
+    },
+    {
+      "id": "LC:bedsttemp_bkn07.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bedsttempnightl.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bedsttemp_bkn07.model.001"
+    },
+    {
+      "id": "LC:bedsttunn_bkn01.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_bs5_backs.model.001"
+    },
+    {
+      "id": "LC:belland3a.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:benblk_ksun_02c.model.001:government",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bigfish_mh10.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bigld_14_mh8.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "dinerbit_mh8.model.001"
+    },
+    {
+      "id": "LC:billposters1_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "04_02_mh5.model.001"
+    },
+    {
+      "id": "LC:bkfm_gunshp.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkfm_gunshp.model.001"
+    },
+    {
+      "id": "LC:bkn_bdsty_blokb7b.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_bdsty_bs7nu2.model.001"
+    },
+    {
+      "id": "LC:bkn_bdsty_bs7nu2.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_bdsty_bs7nu2.model.001"
+    },
+    {
+      "id": "LC:bkn_bh3_decoblok.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_bh3_decoblok.model.001"
+    },
+    {
+      "id": "LC:bkn_bkh_bh1corn.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_bs1_bit2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_bs1_bldgs2.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_bs1_bldgs2.model.001"
+    },
+    {
+      "id": "LC:bkn_bs1_ware1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_bs6_fact5new.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_bs6_odhus2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bkn_bs6_shopsigs.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_bs7_blocknu.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_bs8a.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bkn_bsh_blok1.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_bw7_bldgs.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_dt1_base.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_dt1_base1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_firestablok.model.001:government",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_firestablok.model.001"
+    },
+    {
+      "id": "LC:bkn_firestablok.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_firestablok.model.001"
+    },
+    {
+      "id": "LC:bkn_mhb_astructx.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bkn_prom1.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn_prom2.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_bh_bs2_t2.model.001"
+    },
+    {
+      "id": "LC:bkn_wi3_mingvas.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_wi3_stuff.model.001"
+    },
+    {
+      "id": "LC:bkn_wi3_stuff.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn2_bs8_block2.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn2_bs8_block2.model.001"
+    },
+    {
+      "id": "LC:bkn2_bs8_ltint.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn2_bshblok1b_graf.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bkn2_bshit.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn2_bshnu3.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bkn2_bw2_gutter.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn2_bw2_gutter.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn2_bw2_gutter.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn2_drugden_graf.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_bs5_drugden.model.001"
+    },
+    {
+      "id": "LC:bkn2_gg_cab.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bkn2_gg_cab2.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bkn2_gg_cab3.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bkn2_jima.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn2_jima.model.001"
+    },
+    {
+      "id": "LC:blk02_b_mh10.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk02_b_mh10.model.001"
+    },
+    {
+      "id": "LC:blk02_c_mh10.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:blk03_b_mh10.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk03_b_mh10.model.001"
+    },
+    {
+      "id": "LC:blk03_curbs_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:blk04_a_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk04_a_mh8.model.001"
+    },
+    {
+      "id": "LC:blk07_b_mh10.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:blk07_c_mh10.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:blk07_d_mh10.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk07_d_mh10.model.001"
+    },
+    {
+      "id": "LC:blk08_a_mh10.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk08_a_mh10.model.001"
+    },
+    {
+      "id": "LC:blk08_b_mh10.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk08_b_mh10.model.001"
+    },
+    {
+      "id": "LC:blk08_c_mh10.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk08_c_mh10.model.001"
+    },
+    {
+      "id": "LC:blk09_a_mh10.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:blk09_d_mh10.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk09_d_mh10.model.001"
+    },
+    {
+      "id": "LC:blk10_01det_mh10.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk10_b_mh10.model.001"
+    },
+    {
+      "id": "LC:blk10_a_mh10.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:blk10_c_mh10.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:blk13_nighta_mh8.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:blk23_unique1_mh4.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk23_unique2_mh4.model.001"
+    },
+    {
+      "id": "LC:blk30_unique1_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:blk30_unique2d_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:boardwalk03_mh2.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bpc_night01_mh2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bpc_night03_mh2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bpc_redcream_mh2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bpc_rgreenngt_mh2.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:brown_accom_mh4.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "brown_accom_mh4.model.001"
+    },
+    {
+      "id": "LC:brown_shop_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bs_bkn_corners.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bs_bkn_corners.model.001"
+    },
+    {
+      "id": "LC:bs_hosp_gd_bkn.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_hospbase.model.001"
+    },
+    {
+      "id": "LC:bs_lrgtenment_bkn01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bs_orangrd_bkn.model.001:housing",
+      "status": "awaiting-source-function-review",
+      "bodyId": "bs_funeral_bkn.model.001"
+    },
+    {
+      "id": "LC:bs_rndhus02_bkn.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bsmh_whd1_bkn.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:build42_ksun_01.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "build42_ksun_01.model.001"
+    },
+    {
+      "id": "LC:build88_ksun_01.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "build88_ksun_01.model.001"
+    },
+    {
+      "id": "LC:build92_ksun_01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:builds_25_5_lmap.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "builds_25_5_lmap.model.001"
+    },
+    {
+      "id": "LC:busstation.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bw4_guttering01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bw4_guttering07.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_bush_projab.model.001"
+    },
+    {
+      "id": "LC:bx2_altypeware2.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bx2_ngdns_nite.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bxe_bc_brstone01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bxe_bc_brstone02.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bxe_bc_brstone02.model.001"
+    },
+    {
+      "id": "LC:bxe_fkd_tenns.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bxe_ind6_xr_twr1_.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bxe2_2genbrs_bc.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:bxe2_ten2_bc3.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:bxe2back_bc05_2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:carparkritz_mh8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:cc_01firedept.model.001:government",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:cc_shopsnt_01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:cc_shopsnt_02.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "cc_shopsnt_02.model.001"
+    },
+    {
+      "id": "LC:cc2_3_crprk_cst.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:cc3_petrl_stshun.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:celticahtl01b_dc9.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:ch_ammunation_mh01.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ch_ammunation_mh01.model.001"
+    },
+    {
+      "id": "LC:ch_genstore_mh3.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:chunkd1_mh8.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:chunkd2_mh8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:church_ngt_mh2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ci_bowls01.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ci_tempastro_03.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ci3a_ksun_01.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ci3a_ksun_01.model.001"
+    },
+    {
+      "id": "LC:ci3b_ksun_01.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ci4bemm_ksun_01.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:ciblka_ksun_03op.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:collapsedstuff_gv6.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "roosevelt_239_gv6.model.001"
+    },
+    {
+      "id": "LC:coomerce_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "coomerce_mh8.model.001"
+    },
+    {
+      "id": "LC:coop_projektwall3.model.001:health",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:cop_ngt_mh2.model.001:government",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "police_ten01_mh2.model.001"
+    },
+    {
+      "id": "LC:coppersd_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "coppers_mh8.model.001"
+    },
+    {
+      "id": "LC:ct8b_shop_mh1.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ct8c_shop_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:curvy19-mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:deco_mh12.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "apart_grd_mh12.model.001"
+    },
+    {
+      "id": "LC:deco2_mh8.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:deco3_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "deco3_mh8.model.001"
+    },
+    {
+      "id": "LC:demolish2d_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "05_backs_08_mh5.model.001"
+    },
+    {
+      "id": "LC:dh_theatcanpixr_dc9.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:dh_theatcanpixr_dc9.model.002:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:dh_theatcanpixr_dc9.model.003:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:dh_theatcanpixr_dc9.model.004:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:dh_theatcanpixr_dc9.model.005:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:dh_theatcanpixr_dc9.model.006:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:dm_un_drip01_mh7.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "dm_un_03_mh7.model.001"
+    },
+    {
+      "id": "LC:dm_un_terr05_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:dumbwal01_bkn.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:duncbildd2_12_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "duncbild_12_mh8.model.001"
+    },
+    {
+      "id": "LC:e_bkbh_bs2_t6.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:e_bkfm_smarke.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:e_bkfm_smarke.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:e_bkn_dt4oloffice.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_office_tri.model.001"
+    },
+    {
+      "id": "LC:e_bknbs2_office2.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:e_bs_denalbl_bkn.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:e_bs_emmi_bkn.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bs_roundclap_bkn.model.001"
+    },
+    {
+      "id": "LC:e_bs_funeral_bkn.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bs_funeral_bkn.model.001"
+    },
+    {
+      "id": "LC:e_bs_libryem_bkn.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:e_bspionty_bkn.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:e_dmbwaref_bkn.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:e_tennaer_bkn.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:easttower4_mh8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:easttowerd_mh8.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "easttower_mh8.model.001"
+    },
+    {
+      "id": "LC:em_bx1proj02.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:em03_mh3.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hk_crntenbrn1_mh3.model.001"
+    },
+    {
+      "id": "LC:em04_mh3.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:em04_mh4.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "resi_yfront_mh4.model.001"
+    },
+    {
+      "id": "LC:em05_mh3.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hk_brnten2x4_mh3.model.001"
+    },
+    {
+      "id": "LC:em05_mh3.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hk_brnten2x4_mh3.model.001"
+    },
+    {
+      "id": "LC:em05a_mh4.model.001:education",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:em05b_mh4.model.001:education",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:em05c_mh4.model.001:education",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:em05e_mh4.model.001:education",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:em08_mh3.model.001:government",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:em08_mh3.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:em08_mh3.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:em09b_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:em11_mh3.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:em13_mh3.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:em14_mh3.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:em15a_mh3.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_11_warehouse.model.001"
+    },
+    {
+      "id": "LC:em16_mh3.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:em17_mh3.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_16_tower.model.001"
+    },
+    {
+      "id": "LC:em18_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:embankment2_mh8.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:embankment5_mh8.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:eobject14.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:essex_highrise_mh04.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "essex_highrise_mh04.model.001"
+    },
+    {
+      "id": "LC:et_ferryblocked.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:et_ferryterm00.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:et_garage01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:facetedtowerd_tf8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:fet_build_mh1.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:firestn_det_x1_mh5.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:flash_bulbs_01_dc9.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ts_sweethotel01_dc9.model.001"
+    },
+    {
+      "id": "LC:flash_bulbs_01_dc9.model.001:hotel",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ts_sweethotel01_dc9.model.001"
+    },
+    {
+      "id": "LC:flash_bulbs_03_dc9.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:frenchd_mh8.model.001:housing",
+      "status": "shared-source-residential-body-alternate-frontage",
+      "bodyId": "percyblk11_mh8.model.001"
+    },
+    {
+      "id": "LC:ft_overlay1_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ft_sandhole_mh1.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ft_scaff2_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:gazebo_mh2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:gctral_ent02_mh7.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "gctral_ent02_mh7.model.001"
+    },
+    {
+      "id": "LC:gg_h02_freeresrv01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ggbkn_bs7a01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:ggbkn_bs8a.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ggbkn_bs8a.model.001"
+    },
+    {
+      "id": "LC:grant_mh04.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hi_linepst1_mh3.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hi_linepst2_mh3.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hilinebend3_mh3.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hiway_fram02_mh2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hiway_fram04_mh2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hiway_fram05_mh2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hiway_fram06_mh2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hiway_frame01_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hk_bagelshop_mh3.model.001:service",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hk_blkten4x4_mh3.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:hk_block02_mh3.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hk_block02_mh3.model.001"
+    },
+    {
+      "id": "LC:hk_brncrntn2_mh3.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hk_brncrntn2_mh3.model.001"
+    },
+    {
+      "id": "LC:hk_cnrten01_mh3.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hk_crntenbrn1_mh3.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hk_crntenbrn1_mh3.model.001"
+    },
+    {
+      "id": "LC:hk_parksgn_alp01_mh3.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hk_pharmfnt01_mh3.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:hk_rdcrntn01_mh3.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:hl_warehsedet_02_mh3.model.001:industrial",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hl_warehse_01_mh3.model.001"
+    },
+    {
+      "id": "LC:hospital_g_bkn.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:hotel1_mh2.model.001:hotel",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hotel1d_block11_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "percyblk11_mh8.model.001"
+    },
+    {
+      "id": "LC:hotel2_block11_mh4.model.001:hotel",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hotel2_block11_mh4.model.001"
+    },
+    {
+      "id": "LC:hotsblk11_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hotsblk11_mh8.model.001"
+    },
+    {
+      "id": "LC:huskd_mh8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hway01_mh12.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:hway03_mh12.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ind_5grnd3.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ind5_dirt_olay1.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:ind5_dirt_olay1.model.001:industrial",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:ind6_ind_buildnu.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:ind6_ind_buildnu.model.001:health",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:ind6_tower01.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:info_mh11.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:intbild2_mh12.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:jumpbuild_mh12.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:kdeli_d_bkn.model.001:housing",
+      "status": "awaiting-source-function-review",
+      "bodyId": "bs_funeral_bkn.model.001"
+    },
+    {
+      "id": "LC:ld02_24.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ld03_11.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ld04_15.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ld04_15.model.001:education",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ld12_01.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ld12_08.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ld17_05.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ld19_03.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:lghtsrc2_mh08.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:ligt_rvt78_mgv6.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:lihts_blk0301_mh10.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk03_d_mh10.model.001"
+    },
+    {
+      "id": "LC:liquorstored_mh8.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ronb_mh8.model.001"
+    },
+    {
+      "id": "LC:litaly_ten23det_mh2.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "lty_druss_mh2.model.001"
+    },
+    {
+      "id": "LC:lite_tower_mh8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:lod_e_upumbo02.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_wi3_stuff.model.001"
+    },
+    {
+      "id": "LC:lodbxe2_hiwaysin02.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:lodbxe2_hiwaysin02.model.001:education",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:lodbxe2_hiwaysin02.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:lodbxe2_hiwaysin07.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:lodsupport09_mh5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:lty01_ngt_mh2.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "lty1_ten01_mh2.model.001"
+    },
+    {
+      "id": "LC:lty2_ngt_mh2.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:lty2_ngt_mh2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:lty2_ten04_mh2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:mar_ngt01_mh2.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:mar_ngt02_mh2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:mar_ngt03_mh2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:meta_gv6.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:metb_gv6.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:metc_gv6.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "metc_gv6.model.001"
+    },
+    {
+      "id": "LC:mh3_07_apartdet.model.001:government",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_07_apart.model.001"
+    },
+    {
+      "id": "LC:mh3_07_barbers_det.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:mh3_07_barbers_det.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:mh3_07_barbers_det.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:mh3_07_warehouse2.model.001:government",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_07_warehouse2.model.001"
+    },
+    {
+      "id": "LC:mh3_10_office_det.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_10_office.model.001"
+    },
+    {
+      "id": "LC:mh3_11_prefab.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_11_prefab.model.001"
+    },
+    {
+      "id": "LC:mh3_12_modoffice.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:mh3_12_office1_det.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_12_office1.model.001"
+    },
+    {
+      "id": "LC:mh3_13_store.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_13_store.model.001"
+    },
+    {
+      "id": "LC:mh3_16_old.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:mh3_16_store.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_16_store.model.001"
+    },
+    {
+      "id": "LC:mh6subwgv6.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh6subgv6.model.001"
+    },
+    {
+      "id": "LC:mudpatch3_mh12.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "landbank_mh12.model.001"
+    },
+    {
+      "id": "LC:mun_ngt_mh2.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:n15b_mh1.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "n15b_mh1.model.001"
+    },
+    {
+      "id": "LC:natural_museum_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:neilbild_12_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "neilbild_12_mh8.model.001"
+    },
+    {
+      "id": "LC:nge_det_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nge_mh1.model.001"
+    },
+    {
+      "id": "LC:night1_16_mh8.model.001:hotel",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "plaza1_tf8.model.001"
+    },
+    {
+      "id": "LC:niteshops03.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:niteshops03.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj_pulsky26.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj03ac2400.model.001"
+    },
+    {
+      "id": "LC:nj01_19_gutter1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_19_gutter2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_20_gutter1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_20_gutter2.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01_25_gutter1.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_25_gutter2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_27_gutter.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "njcarparkext.model.001"
+    },
+    {
+      "id": "LC:nj01_32_gutter.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_39_gutter.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01rundown01.model.001"
+    },
+    {
+      "id": "LC:nj01_40_gutter.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_appart02y.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01_appart03y.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "ambiguous-source-bodies"
+    },
+    {
+      "id": "LC:nj01_appart03y.model.003:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01_brownstorey01.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_brownstorey01.model.001"
+    },
+    {
+      "id": "LC:nj01_cliff02.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_im01_ground01.model.001"
+    },
+    {
+      "id": "LC:nj01_cliff02.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_im01_ground01.model.001"
+    },
+    {
+      "id": "LC:nj01_greenhousec.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_greenhousec01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_mansiona.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_mansiona.model.001"
+    },
+    {
+      "id": "LC:nj01_redcorner.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_redcorner.model.001"
+    },
+    {
+      "id": "LC:nj01_sw04_apha.model.001:service",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_townhouseb.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_townhouseb.model.001"
+    },
+    {
+      "id": "LC:nj01_townhoused.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01_townhoused01.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_townhoused01.model.001"
+    },
+    {
+      "id": "LC:nj01_townhousee01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01_woodhouseb01.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_woodhouseb02.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01_woodhouseb04.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01acblue.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01acblue.model.001"
+    },
+    {
+      "id": "LC:nj01acwhite.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01alleyblock01a.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01retail10x14bb02.model.001"
+    },
+    {
+      "id": "LC:nj01alleyblock02.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_cornershopy.model.001"
+    },
+    {
+      "id": "LC:nj01block04build.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01block39shops1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01block40shops1.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01block40shops1.model.001"
+    },
+    {
+      "id": "LC:nj01block41.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01bordedoff.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01block40shops1.model.001"
+    },
+    {
+      "id": "LC:nj01bordedoff.model.002:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01creamhouse01.model.002:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01creamhouse01.model.003:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01creamhouse01.model.003"
+    },
+    {
+      "id": "LC:nj01creamhouse01.model.004:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01creamhouse01.model.004"
+    },
+    {
+      "id": "LC:nj01creamhouse02.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01creamhouse02.model.002:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01creamhouse02.model.003:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01mansbgrge.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_13_ground3.model.001"
+    },
+    {
+      "id": "LC:nj01oldstore1c.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01oldstore1c.model.001"
+    },
+    {
+      "id": "LC:nj01redbrickapp.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01redbrickapp.model.001"
+    },
+    {
+      "id": "LC:nj01retail_6x14.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01retail_6x14.model.002:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_shopupwhite.model.001"
+    },
+    {
+      "id": "LC:nj01retail_6x14b02.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01retail_6x14b02.model.002:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01retail_6x14b02.model.003:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01retail_6x14c.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01retail_6x14c.model.002:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01retail_6x14c.model.003:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01retail10x14tc.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01retail10x14tc.model.002:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01retail10x14tdx.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01retail10x14tdx.model.002:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01rundown.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01block40shops1.model.001"
+    },
+    {
+      "id": "LC:nj01rundown.model.002:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01shopbldg_01.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01shopbldg_01.model.001"
+    },
+    {
+      "id": "LC:nj01shopblock02.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01shopfront14.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj01tenblk224.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01whitehousea.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01whitehousea.model.001"
+    },
+    {
+      "id": "LC:nj01whitehousea.model.002:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj01whitehousea.model.003:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01whitehousea.model.003"
+    },
+    {
+      "id": "LC:nj01whtres03.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01whtres03.model.001"
+    },
+    {
+      "id": "LC:nj01whtres03.model.001:education",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01whtres03.model.001"
+    },
+    {
+      "id": "LC:nj03_blk3_build09.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03_blk3_graf2.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj03nobj102.model.001"
+    },
+    {
+      "id": "LC:nj03_build311.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj03_build311.model.001"
+    },
+    {
+      "id": "LC:nj03_globebol01.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03_skybuild30.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03_skybuisgn3.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03ac0109.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03ac02bldgraf.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj03ac04g.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03ac1346.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj03ac1338.model.001"
+    },
+    {
+      "id": "LC:nj03ac1346.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj03ac1338.model.001"
+    },
+    {
+      "id": "LC:nj03ac1346.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj03ac1338.model.001"
+    },
+    {
+      "id": "LC:nj03ac2002.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03ac2005.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03ac2013.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03ac2905sgn.model.001:health",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj03ac3208.model.001:government",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj03ac3200.model.001"
+    },
+    {
+      "id": "LC:nj03ac3439.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj03ac3440.model.001"
+    },
+    {
+      "id": "LC:nj03ac3442grs.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03hiway02.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj03hiway07.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj03hiway08.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj04e_dwntwn08.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj04e_dwntwn08.model.001"
+    },
+    {
+      "id": "LC:nj04e_dwntwn12.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nj04enewrdbit13.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj2_cd27_00glu.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj2_sw05_01alley.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nj2_sw05_01alley.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nl_150e42_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_abc_mh7.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "abcbuild_mh7.model.001"
+    },
+    {
+      "id": "LC:nl_africat_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_b11_02shop_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_b2_apt1u2_mh7.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_bx12_01_mh7.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_ccapt01_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nl_chrshop_mh7.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_gc_mh7.model.001:transport",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "b4_gc_mh7.model.001"
+    },
+    {
+      "id": "LC:nl_gsky_mh7.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "b4_gskraper_mh7.model.001"
+    },
+    {
+      "id": "LC:nl_helmsley_mh7.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_hotel_g_mh7.model.001:hotel",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nl_hp_01_mh7.model.001:health",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_mh7_1_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_newsky_mh7.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_pbu01_mh7.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "dm_prjbuildu_mh7.model.003"
+    },
+    {
+      "id": "LC:nl_pbux00_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:nl_pbux01_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_pbux02_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_tudor01_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_tudorx_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "ambiguous-source-bodies"
+    },
+    {
+      "id": "LC:nl_un_01_mh7.model.001:government",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "dm_un_01_mh7.model.001"
+    },
+    {
+      "id": "LC:nl_un_02_mh7.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_un_06_mh7.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:nl_xapt_mh7.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:northtowerd_mh8.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:offid2_mh8.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "deco_mh8.model.001"
+    },
+    {
+      "id": "LC:og_bs3blk03.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:og_bs3blk04c.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:og_bs3blk05.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:og_bs3blk06-nbild.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "og_bs3blk06-nbild.model.001"
+    },
+    {
+      "id": "LC:og_bs3blk06buildout.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:og_bs3blk06wallglo03.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:og_bs3blk06wallglo04.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:og_bs3blk07station03.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:og_bs3blk08.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:og_bs3blk08shoe.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "og_bs3blk08shoe.model.001"
+    },
+    {
+      "id": "LC:og_bs3park_leaves.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:og_bs3park_leaves.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:og_bs3park_leaves.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:og_bs3park_leaves.model.001:park",
+      "status": "outdoor-source-place"
+    },
+    {
+      "id": "LC:og_bs3parkobjects02.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:one_nyp_2_mh1.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "one_nyp_gd_mh1.model.001"
+    },
+    {
+      "id": "LC:orn8_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "orn8_mh8.model.001"
+    },
+    {
+      "id": "LC:orn8a_mh8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:orn8b_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "orn8b_mh8.model.001"
+    },
+    {
+      "id": "LC:overpass_bab_mh12.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:overpass_g_mh12.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:overpass_i_mh12.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:p17_pole09_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:park_ob_mh06.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:parklaned_tf8.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:percyblk11a_mh8.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "percyblk11a_mh8.model.001"
+    },
+    {
+      "id": "LC:percyblk11b_mh8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:plaintowerd_tf8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "fecatedtower_mh8.model.001"
+    },
+    {
+      "id": "LC:pol_01d02_mh2.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "police_ten01_mh2.model.001"
+    },
+    {
+      "id": "LC:police_carpark_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:postofficed1_mh8.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:postofficed2_mh8.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:postofficed3_mh8.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:postofficed4_mh8.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:prjects01_aprt1_imx5.model.003:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:prjects01_aprt1_imx5.model.004:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:prjects01_aprt1_imx5.model.025:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:prjects01_aprt1_imx5.model.026:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:prjects01_aprt1_imx5.model.027:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:prjects01_aprt1_imx5.model.045:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:prjects01_aprt1_imx5.model.046:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:prjects01_aprt2_imx5.model.014:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:projects02_aprt_imx5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:projects02_aprt_imx5.model.008:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:projects02_aprt_imx5.model.015:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:qm_dblgrge_ix.model.003:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:qm_dblgrge_ix.model.004:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:qm_dblgrge_ix.model.005:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:qm_dvillaa_i_ix.model.002:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:qm_fh3_e.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "am_fh3_towera.model.001"
+    },
+    {
+      "id": "LC:qm_fh5_e.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:qm_fh6_e.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:qm_smvilla_b_ix.model.003:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:qm_smvilla_b_ix.model.004:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:qm_tmentb_ix.model.003:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:qm_tmentc_ix.model.002:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:qm_tmentc_ix.model.003:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:qw_dirtqw2blnd.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:qw_lic9_stains.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:qw_qs1glu.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:qw_sliprod06.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:qw2_cj4nwem1.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:qw2_cj5.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:qw2_cjblk1_b2.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "qw2_cjblk1_3.model.001"
+    },
+    {
+      "id": "LC:qw2_lic8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:qw2_parkx1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:qw2_parkx1.model.001:health",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rac_hotel_mh4.model.001:hotel",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rc_small_shps_dc9.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:resi_12-2_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:resi_backs_a_mh12.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "resi_backs_a_mh12.model.001"
+    },
+    {
+      "id": "LC:resi_builds9_mh4.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "resi_builds9_mh4.model.001"
+    },
+    {
+      "id": "LC:resid_12-2_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:resid_12-5_mh4.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:rez_bild8_33d_ix06.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "base_rez8-2_3_mh4.model.001"
+    },
+    {
+      "id": "LC:rh4_ksunover.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rh4i_ksun.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rh5c_ksun.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rh6_emm_ksun.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "rh5b_ksun.model.001"
+    },
+    {
+      "id": "LC:ritz2_tf8.model.001:hotel",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ritzshops_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ritzshops_mh8.model.001"
+    },
+    {
+      "id": "LC:ron_mh8.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "rona_mh8.model.001"
+    },
+    {
+      "id": "LC:ronc_mh8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:roos2_79a_gv6.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:roosevelt_207_gv6.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:roosevelt_208_gv6.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:roosevelt_239_gv6.model.001:transport",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "roosevelt_239_gv6.model.001"
+    },
+    {
+      "id": "LC:roosevelt_242_gv6.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:roosevelt_501_gv6b.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "roosevelt_501_gv6b.model.001"
+    },
+    {
+      "id": "LC:roosevelt_79_gv6.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:roosevelt_79a_gv6.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "roosevelt_78_mgv6.model.001"
+    },
+    {
+      "id": "LC:roosland_04_mh10.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:roosland_05_mh10.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:roosland_06_mh10.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rstarcorner_mh8.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:rstr2_uneeqbx2r_01.model.001:government",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:rt1b_emm_ksun.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rt1b_emm_ksun.model.001:health",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rt3_emm_ksun_1.model.001:housing",
+      "status": "shared-source-residential-body-alternate-frontage",
+      "bodyId": "rt3_ksun_3.model.001"
+    },
+    {
+      "id": "LC:rt3_ksun_3.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "rt3_ksun_3.model.001"
+    },
+    {
+      "id": "LC:rt5bank_ksun.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rt5bank_ksun.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rt5bank_ksun.model.001:service",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rt5bank_ksun.model.001:health",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rt5bank_ksun.model.001:education",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:rtblk_ksun_05det.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "rt3_ksun_2.model.001"
+    },
+    {
+      "id": "LC:scrollbar_dum02_dc9.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:scrollbar_dum03_dc9.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:sesc_parent_mh5.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:shad_bs_ten03.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:shp_corner1d_12_mh05.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "red_apartment_mh4.model.001"
+    },
+    {
+      "id": "LC:soh0_05_ngt_mh2.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:soho_04d01_mh2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:soho_06d03_mh2.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:soho_09d01_mh2.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "soho_ten07_mh2.model.001"
+    },
+    {
+      "id": "LC:soho_13d01_mh2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:soho_bank01det_mh2.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:soho_ten21det_mh2.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "soho_ten09_mh2.model.001"
+    },
+    {
+      "id": "LC:soho01_ngt_mh2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:soho02_ngt_mh2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:sp_slope_mh1.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:sp_tudor_04_mh7.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "sp_tudor_04_mh7.model.001"
+    },
+    {
+      "id": "LC:stn_glass_1_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "08_build04_mh5.model.001"
+    },
+    {
+      "id": "LC:stn_glass_2_mh5.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "10_backs01_mh5.model.001"
+    },
+    {
+      "id": "LC:sw07blockaly.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:sw07blockaly.model.001:health",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:sw07blocknewaly.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "sw07blocknew.model.001"
+    },
+    {
+      "id": "LC:sw07blocknewaly.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "sw07blocknew.model.001"
+    },
+    {
+      "id": "LC:sw09blokglu.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "sw09blokbuild.model.001"
+    },
+    {
+      "id": "LC:sw13elec_11.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:sw16_alley.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "sw16blockb.model.001"
+    },
+    {
+      "id": "LC:sw16blockbaly.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:sw24temp_12.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:sw24temp_12.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:sw27_01alley.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:sw27showroom1aly.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:tainotwrs_flr01_imx5.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:tainotwrs_flr01_imx5.model.009:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "taino_plaza_01_mh5.model.001"
+    },
+    {
+      "id": "LC:tainotwrs_flr01_imx5.model.017:housing",
+      "status": "shared-source-residential-body-alternate-frontage",
+      "bodyId": "taino_plaza_01_mh5.model.001"
+    },
+    {
+      "id": "LC:terroil_mh8.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:tg_ciproj_balconyg08.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:tg_ciproj_balconyg09.model.001:shopping",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:tg_f_boardwalk.model.001:industrial",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:tg_gap_column.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:timewarnert_mh4.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "timewarnerb_mh4.model.001"
+    },
+    {
+      "id": "LC:tmp_xr_ind6_2.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:tower_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "tower_mh1.model.001"
+    },
+    {
+      "id": "LC:trumptowert_mh4.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ts_branding5_dc9.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ts_branding6_dc9.model.001:leisure",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ts_wigwam_01_dc9.model.001"
+    },
+    {
+      "id": "LC:ts_genoffice01_dc9.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:ts_mbway01b_dc9.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ts_offbank01_dc9.model.001:work",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ts_offbank01_dc9.model.001"
+    },
+    {
+      "id": "LC:ts_rtheat1_det_dc9.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:ts_wigwamdet_01_dc9.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:waf_mh4.model.001:food",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:warehsea1_mh12.model.001:industrial",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "warehsea1_mh12.model.001"
+    },
+    {
+      "id": "LC:warehsea4_mh12.model.001:industrial",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:weeshops_bc_03.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "linked-source-body"
+    },
+    {
+      "id": "LC:wheel_ksun_01em.model.001:leisure",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:white_com_mh4-old.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "white_com_mh4-old.model.001"
+    },
+    {
+      "id": "LC:whouseweed2_mh10.model.001:housing",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:wworth_ngt_mh2.model.001:work",
+      "status": "awaiting-source-body-and-certified-frontage",
+      "reason": "no-confirmed-source-facade"
+    },
+    {
+      "id": "LC:neproj_e2_mh12.model.001:housing",
+      "status": "verified-body-awaiting-connected-journey",
+      "bodyId": "coastproj_x1_mh12.model.001"
+    },
+    {
+      "id": "LC:litaly_ten23det_mh2.model.001:food",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "lty_druss_mh2.model.001"
+    },
+    {
+      "id": "LC:coppersd_mh8.model.001:government",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "coppers_mh8.model.001"
+    },
+    {
+      "id": "LC:liquorstored_mh8.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ronb_mh8.model.001"
+    },
+    {
+      "id": "LC:qw_lic10.model.001:leisure",
+      "status": "verified-body-awaiting-connected-journey",
+      "bodyId": "qw_lic10moma.model.001"
+    },
+    {
+      "id": "LC:nl_gsky_mh7.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "b4_gskraper_mh7.model.001"
+    },
+    {
+      "id": "LC:bkn2_bs8_block2.model.001:shopping",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn2_bs8_block2.model.001"
+    },
+    {
+      "id": "LC:bedsttempnightl.model.001:health",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bedsttemp_bkn07.model.001"
+    },
+    {
+      "id": "LC:bs_hosp_gd_bkn.model.001:health",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_hospbase.model.001"
+    },
+    {
+      "id": "LC:ap_lcpdstn_em.model.001:government",
+      "status": "verified-body-awaiting-connected-journey",
+      "bodyId": "mo_lcpdstation.model.001"
+    },
+    {
+      "id": "LC:nj03ac3208.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj03ac3200.model.001"
+    },
+    {
+      "id": "LC:06x_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "06x_mh1.model.001"
+    },
+    {
+      "id": "LC:15_nitewins_mh5.model.001:housing",
+      "status": "shared-source-residential-body-alternate-frontage",
+      "bodyId": "15_backs03_mh5.model.001"
+    },
+    {
+      "id": "LC:16_02_dtl2_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "16_02_mh5.model.001"
+    },
+    {
+      "id": "LC:22_build02_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "22_build02_mh5.model.001"
+    },
+    {
+      "id": "LC:24_nitewins01_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "24officebuild01_mh5.model.001"
+    },
+    {
+      "id": "LC:26_05_dtl1_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "20_bldbacks_15_mh5.model.001"
+    },
+    {
+      "id": "LC:27_bld4_dtl2_lmap.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "27_build_04_lmap.model.001"
+    },
+    {
+      "id": "LC:2k_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "2d_mh1.model.001"
+    },
+    {
+      "id": "LC:3a_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "3a_mh1.model.001"
+    },
+    {
+      "id": "LC:3x_mh1.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "3x_mh1.model.001"
+    },
+    {
+      "id": "LC:bc_03_crner.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bc_03_crner.model.001"
+    },
+    {
+      "id": "LC:bigld_14_mh8.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "dinerbit_mh8.model.001"
+    },
+    {
+      "id": "LC:bkn_bdsty_blokb7b.model.001:housing",
+      "status": "shared-source-residential-body-alternate-frontage",
+      "bodyId": "bkn_bdsty_bs7nu2.model.001"
+    },
+    {
+      "id": "LC:blk08_c_mh10.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "blk08_c_mh10.model.001"
+    },
+    {
+      "id": "LC:bxe_bc_brstone02.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bxe_bc_brstone02.model.001"
+    },
+    {
+      "id": "LC:ci3a_ksun_01.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "ci3a_ksun_01.model.001"
+    },
+    {
+      "id": "LC:e_bs_emmi_bkn.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bs_roundclap_bkn.model.001"
+    },
+    {
+      "id": "LC:em05_mh3.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hk_brnten2x4_mh3.model.001"
+    },
+    {
+      "id": "LC:em15a_mh3.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_11_warehouse.model.001"
+    },
+    {
+      "id": "LC:lod_e_upumbo02.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "bkn_wi3_stuff.model.001"
+    },
+    {
+      "id": "LC:lty01_ngt_mh2.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "lty1_ten01_mh2.model.001"
+    },
+    {
+      "id": "LC:mh3_13_store.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "mh3_13_store.model.001"
+    },
+    {
+      "id": "LC:nj01_39_gutter.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01rundown01.model.001"
+    },
+    {
+      "id": "LC:nj01_brownstorey02.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_brownstorey02.model.001"
+    },
+    {
+      "id": "LC:nj01alleyblock02.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_cornershopy.model.001"
+    },
+    {
+      "id": "LC:nj01retail_6x14.model.002:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj01_shopupwhite.model.001"
+    },
+    {
+      "id": "LC:nj03_blk3_graf2.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "nj03nobj102.model.001"
+    },
+    {
+      "id": "LC:old_hpp1_ware.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "hp1_tenn3.model.001"
+    },
+    {
+      "id": "LC:qm_fh7_e_2.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "qm_cornerbrown.model.001"
+    },
+    {
+      "id": "LC:qm_tenementdback02.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "qm_tenementdback02.model.001"
+    },
+    {
+      "id": "LC:qm_tenementdback03.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "qm_tenementdback03.model.001"
+    },
+    {
+      "id": "LC:qm_tmentb_ix.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "qm_tmentb_ix.model.001"
+    },
+    {
+      "id": "LC:qw2_cjblk1_b2.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "qw2_cjblk1_3.model.001"
+    },
+    {
+      "id": "LC:resi_backs_a_mh12.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "resi_backs_a_mh12.model.001"
+    },
+    {
+      "id": "LC:rh6_emm_ksun.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "rh5b_ksun.model.001"
+    },
+    {
+      "id": "LC:rtblk_ksun_05det.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "rt3_ksun_2.model.001"
+    },
+    {
+      "id": "LC:sb4_tencorn.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "sb4_tencorn.model.001"
+    },
+    {
+      "id": "LC:sb6_shops1_bxw.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "sb6_shops1_bxw.model.001"
+    },
+    {
+      "id": "LC:shp_corner1d_12_mh05.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "red_apartment_mh4.model.001"
+    },
+    {
+      "id": "LC:stn_glass_2_mh5.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "10_backs01_mh5.model.001"
+    },
+    {
+      "id": "LC:sw07blocknewaly.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "sw07blocknew.model.001"
+    },
+    {
+      "id": "LC:sw09blokglu.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "sw09blokbuild.model.001"
+    },
+    {
+      "id": "LC:sw16_alley.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "sw16blockb.model.001"
+    },
+    {
+      "id": "LC:swn04_blokalley.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "swn04_blok.model.001"
+    },
+    {
+      "id": "LC:tg_sh5_gutters.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "tg_sh5_ne.model.001"
+    },
+    {
+      "id": "LC:timewarnert_mh4.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "timewarnerb_mh4.model.001"
+    },
+    {
+      "id": "LC:white_com_mh4-old.model.001:housing",
+      "status": "verified-source-body-and-walk",
+      "bodyId": "white_com_mh4-old.model.001"
+    }
+  ],
+  "inputCatalogueSha256": "e3e38fdef6ebb725d8329b9102d1ecff6f0fc41c3a267372e8358756b219f57f"
+}

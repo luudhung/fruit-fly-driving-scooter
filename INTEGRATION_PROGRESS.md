@@ -842,3 +842,11 @@ branch's old frontend wholesale or claim the new exterior player entry proves
 full native resident terminal routing. Carry native validated engine/service
 work onto current main, preserving the new frontend, visitor behaviour, exact
 metro layout/access signature and existing canonical identities/saves.
+
+## 31 Dec: verified indoor bodies, real campus doors and whole-population daily life (staged)
+
+Native branch now includes the public `ae1a3c8` car pass-through rule; do not restore inter-car collision queues. Public stays original 3D plus code roads. See `validation/liberty-integration/indoor-addresses/README.md` for current authoritative evidence and limitations; older global day counts used invalid leaf/funeral homes and are superseded.
+
+Every currently eligible indoor source address now has body/frontage evidence. Seven further reference addresses and four campus bodies were connected using the two public references and exact original geometry; upper-storey apartment allocation is explicitly simulated. The current registry has 292 sites including metro, all five boroughs have real canonical daily walks, and 889 employed residents all have physical workplace assignments. A complete 1,050-resident global day and a separate local workerd process restart preserve identities, whole brains, finances and itinerary progress. 53 focused tests, TypeScript and build pass. Exact proof is committed in the indoor-addresses directory.
+
+Not activated on production: host/runtime capability and source asset loading, quiescent committed-journey migration, native car/curb/flight paths, cold planning (~4.9s initial step), actual iPad memory/FPS, and unresolved source-site completeness remain open. No private live world has been read, reset or migrated. Goal is active; this is concrete source/lifecycle progress rather than a completed production rollout.

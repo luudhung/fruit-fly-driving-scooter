@@ -1,0 +1,45 @@
+{
+  "scope": "Explicit public reference/body associations only; no source/graph/world edits",
+  "targets": [
+    {
+      "id": "LC:POI:vespucci-university-north-nw:education",
+      "name": "Vespucci University North (NW)",
+      "physicalBuildingId": "redarcha01_uni_mh4.model.001",
+      "x": 742.0361425781249,
+      "y": 7.071033477783203,
+      "z": 710.2774853515625,
+      "purpose": "education",
+      "source": "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-north-nw"
+    },
+    {
+      "id": "LC:POI:vespucci-university-north-ne:education",
+      "name": "Vespucci University North (NE)",
+      "physicalBuildingId": "redarchb02_uni_mh4.model.001",
+      "x": 838.976142578125,
+      "y": 7.42802619934082,
+      "z": 710.5974853515627,
+      "purpose": "education",
+      "source": "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-north-ne"
+    },
+    {
+      "id": "LC:POI:vespucci-university-south-nw:education",
+      "name": "Vespucci University South (NW)",
+      "physicalBuildingId": "redarchb01_uni_mh4.model.001",
+      "x": 748.9161425781249,
+      "y": 7.265161514282227,
+      "z": 780.9574853515626,
+      "purpose": "education",
+      "source": "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-south-nw"
+    },
+    {
+      "id": "LC:POI:vespucci-university-south-ne:education",
+      "name": "Vespucci University South (NE)",
+      "physicalBuildingId": "redarchb03_uni_mh4.model.001",
+      "x": 832.726142578125,
+      "y": 7.427814483642578,
+      "z": 780.6474853515625,
+      "purpose": "education",
+      "source": "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-south-ne"
+    }
+  ]
+}

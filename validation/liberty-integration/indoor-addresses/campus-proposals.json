@@ -1,0 +1,246 @@
+{
+  "status": "proposed-new-named-source-doors",
+  "release": "2fa50faabf75a3d0",
+  "navigationSha256": "011b83d8c5ec560f3db11e520300dcf8da30c3bb2e7755db2ddae88dbd7f3e96",
+  "sourceSurfacesSha256": "1186e4bbd5d0be0dfec6d18f9fb032290524208b7420b0118626e372750e10df",
+  "crossingFloorsSha256": "1f972a369c7ae555cc7a82815bf99e44827ddc8286511acc1571f7ee9c039865",
+  "crossingAccessSha256": "340d61f3e56157ee86c7e1bd7c818e012665dbb4994362f9d7ad287f9bf17891",
+  "sourceSceneModified": false,
+  "existingEntrancesChanged": false,
+  "productionTouched": false,
+  "rows": [
+    {
+      "id": "LC:POI:vespucci-university-north-nw:education",
+      "bodyId": "redarcha01_uni_mh4.model.001",
+      "previousPoint": {
+        "x": 742.0361425781249,
+        "y": 7.071033477783203,
+        "z": 710.2774853515625
+      },
+      "candidates": 674,
+      "checked": 1,
+      "chosen": {
+        "point": {
+          "x": 733.1550487078772,
+          "y": 8.943247452885245,
+          "z": 707.963015036897
+        },
+        "node": {
+          "x": 732.585,
+          "y": 8.942,
+          "z": 707.954,
+          "id": "100219",
+          "modes": [
+            "walk"
+          ]
+        },
+        "wall": {
+          "distance": 0.5000294199363226,
+          "point": {
+            "x": 733.655015611236,
+            "y": 8.943247452885245,
+            "z": 707.9709217648991
+          },
+          "normal": {
+            "x": -0.9998749742013936,
+            "z": -0.015812525597212038
+          },
+          "outside": 0.5000294199363226
+        },
+        "distance": 0.5701213523289397,
+        "score": 9.291747363347765,
+        "body": {
+          "clear": true,
+          "tiles": [
+            "2_2",
+            "2_2"
+          ],
+          "rays": 9,
+          "bodyVolumeChecked": true
+        },
+        "fullActorWidth": 0.48,
+        "floorInterval": 0.25,
+        "sourceFloorAndBodyChecked": true,
+        "sourceGeometrySha256": "e4b99f614aad2e331321fcb7fa1a101f9e7a4b42eb2155613842622fb3b1bf19",
+        "sourceFacadeSha256": "4e85a3ad8bd681558a22189e753db1d0eb2af90e8f068a1e7c1808566ebe8a56"
+      }
+    },
+    {
+      "id": "LC:POI:vespucci-university-north-ne:education",
+      "bodyId": "redarchb02_uni_mh4.model.001",
+      "previousPoint": {
+        "x": 838.976142578125,
+        "y": 7.42802619934082,
+        "z": 710.5974853515627
+      },
+      "candidates": 986,
+      "checked": 1,
+      "chosen": {
+        "point": {
+          "x": 847.4801933304265,
+          "y": 8.961999893188477,
+          "z": 706.0676619475342
+        },
+        "node": {
+          "x": 849.888,
+          "y": 8.962,
+          "z": 706.03,
+          "id": "110978",
+          "modes": [
+            "walk"
+          ]
+        },
+        "wall": {
+          "distance": 0.4999999974949196,
+          "point": {
+            "x": 846.9802544866186,
+            "y": 8.961999893188477,
+            "z": 706.0754817906903
+          },
+          "normal": {
+            "x": 0.999877692625259,
+            "z": -0.015639686390342574
+          },
+          "outside": 0.4999999974949197
+        },
+        "distance": 2.4081011981092226,
+        "score": 10.116877333721806,
+        "body": {
+          "clear": true,
+          "tiles": [
+            "3_2",
+            "3_2"
+          ],
+          "rays": 9,
+          "bodyVolumeChecked": true
+        },
+        "fullActorWidth": 0.48,
+        "floorInterval": 0.25,
+        "sourceFloorAndBodyChecked": true,
+        "sourceGeometrySha256": "446c801cd41f8b3a0f58e24951d38eb9c0e70be2cb6aa7ee8191e783cccbfc90",
+        "sourceFacadeSha256": "4e85a3ad8bd681558a22189e753db1d0eb2af90e8f068a1e7c1808566ebe8a56"
+      }
+    },
+    {
+      "id": "LC:POI:vespucci-university-south-nw:education",
+      "bodyId": "redarchb01_uni_mh4.model.001",
+      "previousPoint": {
+        "x": 748.9161425781249,
+        "y": 7.265161514282227,
+        "z": 780.9574853515626
+      },
+      "candidates": 1170,
+      "checked": 1,
+      "chosen": {
+        "point": {
+          "x": 751.728164109095,
+          "y": 8.690999984741211,
+          "z": 769.8612118338973
+        },
+        "node": {
+          "x": 751.591,
+          "y": 8.691,
+          "z": 768.152,
+          "id": "110374",
+          "modes": [
+            "walk"
+          ]
+        },
+        "wall": {
+          "distance": 0.4999999997539454,
+          "point": {
+            "x": 751.7681604853224,
+            "y": 8.690999984741211,
+            "z": 770.3596095562463
+          },
+          "normal": {
+            "x": -0.07999275249436877,
+            "z": -0.9967954451884173
+          },
+          "outside": 0.4999999997539455
+        },
+        "distance": 1.714706705520875,
+        "score": 11.789982490216877,
+        "body": {
+          "clear": true,
+          "tiles": [
+            "2_2",
+            "2_3",
+            "2_2",
+            "2_3"
+          ],
+          "rays": 18,
+          "bodyVolumeChecked": true
+        },
+        "fullActorWidth": 0.48,
+        "floorInterval": 0.25,
+        "sourceFloorAndBodyChecked": true,
+        "sourceGeometrySha256": "1d75b4cbdc7f7a69881ed6ff9c07a82f89273ef82bd1b05e12138d28c077c527",
+        "sourceFacadeSha256": "4e85a3ad8bd681558a22189e753db1d0eb2af90e8f068a1e7c1808566ebe8a56"
+      }
+    },
+    {
+      "id": "LC:POI:vespucci-university-south-ne:education",
+      "bodyId": "redarchb03_uni_mh4.model.001",
+      "previousPoint": {
+        "x": 832.726142578125,
+        "y": 7.427814483642578,
+        "z": 780.6474853515625
+      },
+      "candidates": 1127,
+      "checked": 1,
+      "chosen": {
+        "point": {
+          "x": 827.2689775326601,
+          "y": 8.690999984741211,
+          "z": 769.9130929342875
+        },
+        "node": {
+          "x": 827.261,
+          "y": 8.694,
+          "z": 768.439,
+          "id": "110366",
+          "modes": [
+            "walk"
+          ]
+        },
+        "wall": {
+          "distance": 0.49992888577353845,
+          "point": {
+            "x": 827.2716830205703,
+            "y": 8.690999984741211,
+            "z": 770.4130144993014
+          },
+          "normal": {
+            "x": -0.005411745524753002,
+            "z": -0.9999853563979701
+          },
+          "outside": 0.4999288857735385
+        },
+        "distance": 1.4741175733419065,
+        "score": 12.33674324955677,
+        "body": {
+          "clear": true,
+          "tiles": [
+            "3_3",
+            "3_3"
+          ],
+          "rays": 9,
+          "bodyVolumeChecked": true
+        },
+        "fullActorWidth": 0.48,
+        "floorInterval": 0.25,
+        "sourceFloorAndBodyChecked": true,
+        "sourceGeometrySha256": "43c8037734621fb3d65a192874d56db98420d6da4bf86a70b8eceec4814df3ed",
+        "sourceFacadeSha256": "4e85a3ad8bd681558a22189e753db1d0eb2af90e8f068a1e7c1808566ebe8a56"
+      }
+    }
+  ],
+  "oracle": {
+    "loadedTiles": 4,
+    "queries": 4,
+    "rays": 45,
+    "volumeTests": 7,
+    "peakCachedTiles": 4
+  }
+}

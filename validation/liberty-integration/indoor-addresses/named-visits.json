@@ -1,0 +1,823 @@
+{
+  "scope": "Actual engine startJourney/moveFly from synthetic migrated residents to every named source address; real source corner/grade route references. No rendering/live-state/all-path swept-body claim.",
+  "visits": [
+    {
+      "residentId": "FLY-00056",
+      "brainId": "BRAIN-000056",
+      "targetId": "LC:27_nitewins_lmap.model.001:housing",
+      "physicalBuildingId": "27_build_01_lmap.model.001",
+      "entranceId": "27_nitewins_lmap.model.001",
+      "names": [
+        "Chan Jaoming's Penthouse"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-chan-jaoming-s-penthouse"
+      ],
+      "from": {
+        "x": 821.5913999999999,
+        "y": 11.5253,
+        "z": 392.1673
+      },
+      "arrival": {
+        "x": 821.5913999999999,
+        "y": 11.5253,
+        "z": 392.1673
+      },
+      "waypoints": 1,
+      "routeSha256": "ffb3cc999a5aee093b861e8198bc49f11dd72807bb46fca790134e69ccc6da5c"
+    },
+    {
+      "residentId": "FLY-00131",
+      "brainId": "BRAIN-000131",
+      "targetId": "LC:2k_mh1.model.001:food",
+      "physicalBuildingId": "2d_mh1.model.001",
+      "entranceId": "2k_mh1.model.001",
+      "names": [
+        "Peter Wong Chinese Pancake House"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-peter-wong-chinese-pancake-house"
+      ],
+      "from": {
+        "x": 935.2455,
+        "y": 10.5299,
+        "z": 1483.3861
+      },
+      "arrival": {
+        "x": 935.2455,
+        "y": 10.5299,
+        "z": 1483.3861
+      },
+      "waypoints": 1,
+      "routeSha256": "9c1896411c8ecf0ef0ef03b1da3cdc73a7030f15cd91dd50732c6d676661ce35"
+    },
+    {
+      "residentId": "FLY-00449",
+      "brainId": "BRAIN-000449",
+      "targetId": "LC:bigld_14_mh8.model.001:food",
+      "physicalBuildingId": "dinerbit_mh8.model.001",
+      "entranceId": "bigld_14_mh8.model.001",
+      "names": [
+        "60 Diner"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-60-diner"
+      ],
+      "from": {
+        "x": 998.6871999999998,
+        "y": 10.4977,
+        "z": 795.9805
+      },
+      "arrival": {
+        "x": 998.6871999999998,
+        "y": 10.4977,
+        "z": 795.9805
+      },
+      "waypoints": 1,
+      "routeSha256": "d60f3645d62429fb54bdda272063520b0e80e948a43780234046a537f81a88cc"
+    },
+    {
+      "residentId": "FLY-00057",
+      "brainId": "BRAIN-000057",
+      "targetId": "LC:coomerce_mh8.model.001:housing",
+      "physicalBuildingId": "coomerce_mh8.model.001",
+      "entranceId": "coomerce_mh8.model.001",
+      "names": [
+        "Ruby Street Building"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-ruby-street-building"
+      ],
+      "from": {
+        "x": 909.4672999999999,
+        "y": 10.5033,
+        "z": 542.5328999999999
+      },
+      "arrival": {
+        "x": 909.4672999999999,
+        "y": 10.5033,
+        "z": 542.5328999999999
+      },
+      "waypoints": 1,
+      "routeSha256": "d782663bd31ff062d5f999fc5d099c96bacaf4a7c39615665353558d09754718"
+    },
+    {
+      "residentId": "FLY-00066",
+      "brainId": "BRAIN-000066",
+      "targetId": "LC:e_bs_emmi_bkn.model.001:shopping",
+      "physicalBuildingId": "bs_roundclap_bkn.model.001",
+      "entranceId": "e_bs_emmi_bkn.model.001",
+      "names": [
+        "Roadway Deli"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-roadway-deli"
+      ],
+      "from": {
+        "x": 1778.3639999999998,
+        "y": 22.9423,
+        "z": 1133.4862
+      },
+      "arrival": {
+        "x": 1778.3639999999998,
+        "y": 22.9423,
+        "z": 1133.4862
+      },
+      "waypoints": 1,
+      "routeSha256": "cde130172cb117166fcdcd8f58a51af5b45e2b1341adfb7f83a35621a28b23bf"
+    },
+    {
+      "residentId": "FLY-00063",
+      "brainId": "BRAIN-000063",
+      "targetId": "LC:flash_bulbs_01_dc9.model.001:hotel",
+      "physicalBuildingId": "ts_sweethotel01_dc9.model.001",
+      "entranceId": "flash_bulbs_01_dc9.model.001",
+      "names": [
+        "The Star Plaza Hotel"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-the-star-plaza-hotel"
+      ],
+      "from": {
+        "x": 646.7083,
+        "y": 10.4977,
+        "z": 850.2171999999999
+      },
+      "arrival": {
+        "x": 716.3050999999999,
+        "y": 10.586599999999999,
+        "z": 866.1687999999999
+      },
+      "waypoints": 37,
+      "routeSha256": "7c3d45a2d311f81be0ad34f257e80f3491aa1b9b3dec3987160397acda4024ca"
+    },
+    {
+      "residentId": "FLY-00167",
+      "brainId": "BRAIN-000167",
+      "targetId": "LC:hotel1d_block11_mh8.model.001:housing",
+      "physicalBuildingId": "percyblk11_mh8.model.001",
+      "entranceId": "hotel1d_block11_mh8.model.001",
+      "names": [
+        "Yusuf Amir's Apartment"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-yusuf-amir-s-apartment"
+      ],
+      "from": {
+        "x": 922.3221,
+        "y": 10.458499999999999,
+        "z": 671.5527
+      },
+      "arrival": {
+        "x": 922.3221,
+        "y": 10.458499999999999,
+        "z": 671.5527
+      },
+      "waypoints": 1,
+      "routeSha256": "4352e460da7ff74282a1368d4c2329824c65fb837cc7dd61f9e644985592bb03"
+    },
+    {
+      "residentId": "FLY-00030",
+      "brainId": "BRAIN-000030",
+      "targetId": "LC:mh3_12_office1_det.model.001:work",
+      "physicalBuildingId": "mh3_12_office1.model.001",
+      "entranceId": "mh3_12_office1_det.model.001",
+      "names": [
+        "Frankfort Avenue Office"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-frankfort-avenue-office"
+      ],
+      "from": {
+        "x": 608.8992,
+        "y": 7.1006,
+        "z": 1156.0465
+      },
+      "arrival": {
+        "x": 652.1011,
+        "y": 10.5663,
+        "z": 1160.376
+      },
+      "waypoints": 67,
+      "routeSha256": "566bd095cc5d5b81faadfb83c52d1bc645e75710a53432d37b90855c0e4cb271"
+    },
+    {
+      "residentId": "FLY-00174",
+      "brainId": "BRAIN-000174",
+      "targetId": "LC:n15b_mh1.model.001:food",
+      "physicalBuildingId": "n15b_mh1.model.001",
+      "entranceId": "n15b_mh1.model.001",
+      "names": [
+        "Al Dente's"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-al-dente-s"
+      ],
+      "from": {
+        "x": 835.1406,
+        "y": 10.5243,
+        "z": 1664.0945999999997
+      },
+      "arrival": {
+        "x": 834.7387999999999,
+        "y": 10.528500000000001,
+        "z": 1679.1082
+      },
+      "waypoints": 13,
+      "routeSha256": "5abb0d0cbeb803944e92094e031eb839cf686cfa09325927b2d569a0b0e1a970"
+    },
+    {
+      "residentId": "FLY-00007",
+      "brainId": "BRAIN-000007",
+      "targetId": "LC:night1_16_mh8.model.001:hotel",
+      "physicalBuildingId": "plaza1_tf8.model.001",
+      "entranceId": "night1_16_mh8.model.001",
+      "names": [
+        "The Emissary"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-the-emissary"
+      ],
+      "from": {
+        "x": 895.5043999999999,
+        "y": 10.4452,
+        "z": 723.9729
+      },
+      "arrival": {
+        "x": 871.8051999999999,
+        "y": 10.4599,
+        "z": 811.5128
+      },
+      "waypoints": 1263,
+      "routeSha256": "90ed6338ae7318582c08b622a69fd0b31fbbc39497d7d69b78e849db54efa7ac"
+    },
+    {
+      "residentId": "FLY-00064",
+      "brainId": "BRAIN-000064",
+      "targetId": "LC:nj01alleyblock02.model.001:shopping",
+      "physicalBuildingId": "nj01_cornershopy.model.001",
+      "entranceId": "nj01alleyblock02.model.001",
+      "names": [
+        "Acessórios De Fabio",
+        "Pedro's Mini Market"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-acess-rios-de-fabio",
+        "https://gtadb.io/gta-4/landmarks#landmarks-pedro-s-mini-market"
+      ],
+      "from": {
+        "x": 131.0883,
+        "y": 17.333199999999998,
+        "z": 317.56059999999997
+      },
+      "arrival": {
+        "x": 131.0883,
+        "y": 17.333199999999998,
+        "z": 317.56059999999997
+      },
+      "waypoints": 1,
+      "routeSha256": "57848ce3caf03376310982388f3f1f40a46fc0f2157cc39b045ac565dfb77f87"
+    },
+    {
+      "residentId": "FLY-00004",
+      "brainId": "BRAIN-000004",
+      "targetId": "LC:nj03_blk3_graf2.model.001:food",
+      "physicalBuildingId": "nj03nobj102.model.001",
+      "entranceId": "nj03_blk3_graf2.model.001",
+      "names": [
+        "Cluckin' Bell"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-cluckin-bell-4"
+      ],
+      "from": {
+        "x": -135.9967,
+        "y": 13.8955,
+        "z": 854.4088
+      },
+      "arrival": {
+        "x": -135.9967,
+        "y": 13.8955,
+        "z": 854.4088
+      },
+      "waypoints": 1,
+      "routeSha256": "f1b8bcca0cb26e02e9f384a7871031f4b324b4cb9c7e3fe42bee2c2a94583120"
+    },
+    {
+      "residentId": "FLY-00210",
+      "brainId": "BRAIN-000210",
+      "targetId": "LC:nj03ac3439.model.001:housing",
+      "physicalBuildingId": "nj03ac3440.model.001",
+      "entranceId": "nj03ac3439.model.001",
+      "names": [
+        "268 Hardtack Ave",
+        "303 Hardtack Ave"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-268-hardtack-ave",
+        "https://gtadb.io/gta-4/landmarks#landmarks-303-hardtack-ave"
+      ],
+      "from": {
+        "x": -154.35209999999998,
+        "y": 8.5839,
+        "z": 1068.8433
+      },
+      "arrival": {
+        "x": -154.35209999999998,
+        "y": 8.5839,
+        "z": 1068.8433
+      },
+      "waypoints": 1,
+      "routeSha256": "8c708913330aaf9e415cf71a364773a76e26c14a4595adeae9ec6476ada71130"
+    },
+    {
+      "residentId": "FLY-00041",
+      "brainId": "BRAIN-000041",
+      "targetId": "LC:nl_gc_mh7.model.001:transport",
+      "physicalBuildingId": "b4_gc_mh7.model.001",
+      "entranceId": "nl_gc_mh7.model.001",
+      "names": [
+        "Grand Easton Terminal"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-grand-easton-terminal"
+      ],
+      "from": {
+        "x": 954.5717999999999,
+        "y": 10.3612,
+        "z": 1360.0111
+      },
+      "arrival": {
+        "x": 904.4791,
+        "y": 10.568399999999999,
+        "z": 1265.9254999999998
+      },
+      "waypoints": 191,
+      "routeSha256": "a7497cd41f390776ddeae8d7a18d979f8b83c43ff10e2f1ad6782559d6f6c05b"
+    },
+    {
+      "residentId": "FLY-00034",
+      "brainId": "BRAIN-000034",
+      "targetId": "LC:nl_pbu01_mh7.model.001:housing",
+      "physicalBuildingId": "dm_prjbuildu_mh7.model.003",
+      "entranceId": "nl_pbu01_mh7.model.001",
+      "names": [
+        "Governor Greg R. Smith Houses (SE)"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-governor-greg-r-smith-houses-se"
+      ],
+      "from": {
+        "x": 1100.0717,
+        "y": 10.543899999999999,
+        "z": 1287.4449
+      },
+      "arrival": {
+        "x": 1100.0717,
+        "y": 10.543899999999999,
+        "z": 1287.4449
+      },
+      "waypoints": 1,
+      "routeSha256": "22d29c3cf6c909bf44510e3901115d758b8ecf0bd888857e60557f43473d6621"
+    },
+    {
+      "residentId": "FLY-00731",
+      "brainId": "BRAIN-000731",
+      "targetId": "LC:nl_un_01_mh7.model.001:government",
+      "physicalBuildingId": "dm_un_01_mh7.model.001",
+      "entranceId": "nl_un_01_mh7.model.001",
+      "names": [
+        "Civilization Committee Complex Tower"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-civilization-committee-complex-tower"
+      ],
+      "from": {
+        "x": 1053.0478,
+        "y": 10.8204,
+        "z": 987.3233999999999
+      },
+      "arrival": {
+        "x": 1053.0478,
+        "y": 10.8204,
+        "z": 987.3233999999999
+      },
+      "waypoints": 1,
+      "routeSha256": "9b5dd9924f9faf696660d135f7334dc30d2e4b79174e4cc21270f56e086eaaad"
+    },
+    {
+      "residentId": "FLY-00113",
+      "brainId": "BRAIN-000113",
+      "targetId": "LC:plaintowerd_tf8.model.001:housing",
+      "physicalBuildingId": "fecatedtower_mh8.model.001",
+      "entranceId": "plaintowerd_tf8.model.001",
+      "names": [
+        "Faceted Tower",
+        "Silicon Street Building South"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-faceted-tower",
+        "https://gtadb.io/gta-4/landmarks#landmarks-silicon-street-building-south"
+      ],
+      "from": {
+        "x": 896.8462999999999,
+        "y": 10.4984,
+        "z": 484.28029999999995
+      },
+      "arrival": {
+        "x": 896.8462999999999,
+        "y": 10.4984,
+        "z": 484.28029999999995
+      },
+      "waypoints": 1,
+      "routeSha256": "91c215c698d0fc5a60579904ee22007055e3dcaed2d27eb9b917192989d15457"
+    },
+    {
+      "residentId": "FLY-00089",
+      "brainId": "BRAIN-000089",
+      "targetId": "LC:rh6_emm_ksun.model.001:shopping",
+      "physicalBuildingId": "rh5b_ksun.model.001",
+      "entranceId": "rh6_emm_ksun.model.001",
+      "names": [
+        "150 Iroquois Ave"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-150-iroquois-ave"
+      ],
+      "from": {
+        "x": 1487.7435999999998,
+        "y": 5.6222,
+        "z": 1483.8145
+      },
+      "arrival": {
+        "x": 1487.7435999999998,
+        "y": 5.6222,
+        "z": 1483.8145
+      },
+      "waypoints": 1,
+      "routeSha256": "d2870d2b2395af804af1e8284262c49f9b34e10cf892890d92c774a2b66cab36"
+    },
+    {
+      "residentId": "FLY-00733",
+      "brainId": "BRAIN-000733",
+      "targetId": "LC:soho_ten21det_mh2.model.001:leisure",
+      "physicalBuildingId": "soho_ten09_mh2.model.001",
+      "entranceId": "soho_ten21det_mh2.model.001",
+      "names": [
+        "Three Five Gallery/Radge"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-three-five-gallery-radge"
+      ],
+      "from": {
+        "x": 649.9639999999999,
+        "y": 3.6853,
+        "z": 1458.5087999999998
+      },
+      "arrival": {
+        "x": 717.9564,
+        "y": 10.2583,
+        "z": 1394.5897
+      },
+      "waypoints": 143,
+      "routeSha256": "853dc8f764cf473e10faf6bd3561f7d27f1994f6fecdcb9e86249f0dc1a145a9"
+    },
+    {
+      "residentId": "FLY-00030",
+      "brainId": "BRAIN-000030",
+      "targetId": "LC:ts_branding6_dc9.model.001:leisure",
+      "physicalBuildingId": "ts_wigwam_01_dc9.model.001",
+      "entranceId": "ts_branding6_dc9.model.001",
+      "names": [
+        "Amdram Theater"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-amdram-theater"
+      ],
+      "from": {
+        "x": 652.1011,
+        "y": 10.5663,
+        "z": 1160.376
+      },
+      "arrival": {
+        "x": 732.13,
+        "y": 10.5334,
+        "z": 1246.4325999999999
+      },
+      "waypoints": 98,
+      "routeSha256": "cfc8b9e80ac16569d0cbd239cc6ecd7371c003eada56c3f7fe511b6c2894718a"
+    },
+    {
+      "residentId": "FLY-00055",
+      "brainId": "BRAIN-000055",
+      "targetId": "LC:litaly_ten23det_mh2.model.001:food",
+      "physicalBuildingId": "lty_druss_mh2.model.001",
+      "entranceId": "litaly_ten23det_mh2.model.001",
+      "names": [
+        "Drusilla's"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-drusilla-s"
+      ],
+      "from": {
+        "x": 846.9012999999999,
+        "y": 9.4883,
+        "z": 1410.8941
+      },
+      "arrival": {
+        "x": 846.9012999999999,
+        "y": 9.4883,
+        "z": 1410.8941
+      },
+      "waypoints": 1,
+      "routeSha256": "718436ade7678dae121fb442a10273daaf23db2816262df52cd0a7c2ab729bac"
+    },
+    {
+      "residentId": "FLY-00102",
+      "brainId": "BRAIN-000102",
+      "targetId": "LC:coppersd_mh8.model.001:government",
+      "physicalBuildingId": "coppers_mh8.model.001",
+      "entranceId": "coppersd_mh8.model.001",
+      "names": [
+        "Middle Park East Police Station"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-middle-park-east-police-station"
+      ],
+      "from": {
+        "x": 972.2642999999999,
+        "y": 10.4634,
+        "z": 768.7504999999999
+      },
+      "arrival": {
+        "x": 972.2642999999999,
+        "y": 10.4634,
+        "z": 768.7504999999999
+      },
+      "waypoints": 1,
+      "routeSha256": "7a713384fbf4c2569f90a1be4cb73f73219370c001886cdcdecde110d7e08c4d"
+    },
+    {
+      "residentId": "FLY-00408",
+      "brainId": "BRAIN-000408",
+      "targetId": "LC:liquorstored_mh8.model.001:shopping",
+      "physicalBuildingId": "ronb_mh8.model.001",
+      "entranceId": "liquorstored_mh8.model.001",
+      "names": [
+        "Desratar"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-desratar"
+      ],
+      "from": {
+        "x": 938.8938999999999,
+        "y": 10.440299999999999,
+        "z": 519.337
+      },
+      "arrival": {
+        "x": 998.9875,
+        "y": 10.4984,
+        "z": 489.2552
+      },
+      "waypoints": 739,
+      "routeSha256": "e4e61248e47a245ea9b56cdc3cfd52afdd1a685049249e41b4b007df3d033d36"
+    },
+    {
+      "residentId": "FLY-00129",
+      "brainId": "BRAIN-000129",
+      "targetId": "LC:nl_gsky_mh7.model.001:shopping",
+      "physicalBuildingId": "b4_gskraper_mh7.model.001",
+      "entranceId": "nl_gsky_mh7.model.001",
+      "names": [
+        "Stews Coffee Shop"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-stews-coffee-shop"
+      ],
+      "from": {
+        "x": 1033.6816000000001,
+        "y": 10.5488,
+        "z": 1218.9205
+      },
+      "arrival": {
+        "x": 997.0058,
+        "y": 10.5334,
+        "z": 1265.9836
+      },
+      "waypoints": 101,
+      "routeSha256": "db5cccb6e5a4edfebdf697b000718d9b51138a12a3ec7d45e3a6d37a690a0a26"
+    },
+    {
+      "residentId": "FLY-00002",
+      "brainId": "BRAIN-000002",
+      "targetId": "LC:bkn2_bs8_block2.model.001:shopping",
+      "physicalBuildingId": "bkn2_bs8_block2.model.001",
+      "entranceId": "bkn2_bs8_block2.model.001",
+      "names": [
+        "Laundromat"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-laundromat"
+      ],
+      "from": {
+        "x": 1905.9411,
+        "y": 18.378999999999998,
+        "z": 1207.7225999999998
+      },
+      "arrival": {
+        "x": 1859.2993999999997,
+        "y": 18.697499999999998,
+        "z": 1253.6902
+      },
+      "waypoints": 70,
+      "routeSha256": "a22fb57352275e763b11a2168abf8762e1ceacc00d9a78ff80ab2a65fde671a7"
+    },
+    {
+      "residentId": "FLY-00065",
+      "brainId": "BRAIN-000065",
+      "targetId": "LC:bedsttempnightl.model.001:health",
+      "physicalBuildingId": "bedsttemp_bkn07.model.001",
+      "entranceId": "bedsttempnightl.model.001",
+      "names": [
+        "Drugs/Medical and Dental Center"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-drugs-medical-and-dental-center"
+      ],
+      "from": {
+        "x": 1905.9334,
+        "y": 18.345399999999998,
+        "z": 1206.674
+      },
+      "arrival": {
+        "x": 1889.8480999999997,
+        "y": 20.671499999999998,
+        "z": 1142.8949
+      },
+      "waypoints": 111,
+      "routeSha256": "a1fce59ea0ff5a26cb8fbaaeb29307649c72916f0b8b40a2d4bc4d3b239c7334"
+    },
+    {
+      "residentId": "FLY-00066",
+      "brainId": "BRAIN-000066",
+      "targetId": "LC:bs_hosp_gd_bkn.model.001:health",
+      "physicalBuildingId": "bkn_hospbase.model.001",
+      "entranceId": "bs_hosp_gd_bkn.model.001",
+      "names": [
+        "Schottler Medical Center"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-schottler-medical-center"
+      ],
+      "from": {
+        "x": 1778.3639999999998,
+        "y": 22.9423,
+        "z": 1133.4862
+      },
+      "arrival": {
+        "x": 1796.7571999999998,
+        "y": 22.983599999999996,
+        "z": 1117.984
+      },
+      "waypoints": 539,
+      "routeSha256": "3138485ad9414d4ce021e56400de34ac63823aae589753106192b08ab3f6a352"
+    },
+    {
+      "residentId": "FLY-00180",
+      "brainId": "BRAIN-000180",
+      "targetId": "LC:nj03ac3208.model.001:housing",
+      "physicalBuildingId": "nj03ac3200.model.001",
+      "entranceId": "nj03ac3208.model.001",
+      "names": [
+        "Lost MC Clubhouse"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-lost-mc-clubhouse"
+      ],
+      "from": {
+        "x": -273.90579999999994,
+        "y": 16.4575,
+        "z": 1028.3854
+      },
+      "arrival": {
+        "x": -273.90579999999994,
+        "y": 16.4575,
+        "z": 1028.3854
+      },
+      "waypoints": 1,
+      "routeSha256": "72c013a12e8cc188cd4f7b8ba211a52523de0e9abee0c6d23b30c5adb989b6c5"
+    },
+    {
+      "residentId": "FLY-00291",
+      "brainId": "BRAIN-000291",
+      "targetId": "LC:SOURCE-DOOR:redarcha01_uni_mh4.model.001:education",
+      "physicalBuildingId": "redarcha01_uni_mh4.model.001",
+      "entranceId": "LC:SOURCE-DOOR:redarcha01_uni_mh4.model.001",
+      "names": [
+        "Vespucci University North (NW)",
+        "Vespucci University North (SW)"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-north-nw",
+        "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-north-sw"
+      ],
+      "from": {
+        "x": 531.7746,
+        "y": 7.1685,
+        "z": 469.3955
+      },
+      "arrival": {
+        "x": 513.208534095514,
+        "y": 7.160273217019672,
+        "z": 495.57411052582785
+      },
+      "waypoints": 284,
+      "routeSha256": "2eeb8803c08bd5e9a18a1b02bd1b15e4d4c19d661e8932ce703b3e9bc7720c4b"
+    },
+    {
+      "residentId": "FLY-00013",
+      "brainId": "BRAIN-000013",
+      "targetId": "LC:SOURCE-DOOR:redarchb02_uni_mh4.model.001:education",
+      "physicalBuildingId": "redarchb02_uni_mh4.model.001",
+      "entranceId": "LC:SOURCE-DOOR:redarchb02_uni_mh4.model.001",
+      "names": [
+        "Vespucci University North (NE)",
+        "Vespucci University North (SW)"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-north-ne",
+        "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-north-sw-2"
+      ],
+      "from": {
+        "x": 609.2058,
+        "y": 7.1748,
+        "z": 507.92069999999995
+      },
+      "arrival": {
+        "x": 593.2361353312984,
+        "y": 7.173399925231934,
+        "z": 494.24736336327396
+      },
+      "waypoints": 60,
+      "routeSha256": "3551965e8e6b998c5ad7debd878ee0f5fd57b768fa646c953c080fa0860342d4"
+    },
+    {
+      "residentId": "FLY-00291",
+      "brainId": "BRAIN-000291",
+      "targetId": "LC:SOURCE-DOOR:redarchb01_uni_mh4.model.001:education",
+      "physicalBuildingId": "redarchb01_uni_mh4.model.001",
+      "entranceId": "LC:SOURCE-DOOR:redarchb01_uni_mh4.model.001",
+      "names": [
+        "Vespucci University South (NW)",
+        "Vespucci University South (SW)",
+        "Vespucci University South"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-south-nw",
+        "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-south-sw",
+        "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-south"
+      ],
+      "from": {
+        "x": 513.208534095514,
+        "y": 7.160273217019672,
+        "z": 495.57411052582785
+      },
+      "arrival": {
+        "x": 526.2097148763664,
+        "y": 6.983699989318848,
+        "z": 538.9028482837281
+      },
+      "waypoints": 123,
+      "routeSha256": "ff436ff38489a70e4196fed45c64dd88d6e60d57690e09b082fc772c225128a8"
+    },
+    {
+      "residentId": "FLY-00017",
+      "brainId": "BRAIN-000017",
+      "targetId": "LC:SOURCE-DOOR:redarchb03_uni_mh4.model.001:education",
+      "physicalBuildingId": "redarchb03_uni_mh4.model.001",
+      "entranceId": "LC:SOURCE-DOOR:redarchb03_uni_mh4.model.001",
+      "names": [
+        "Vespucci University South (NE)",
+        "Vespucci University South (SE)"
+      ],
+      "sources": [
+        "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-south-ne",
+        "https://gtadb.io/gta-4/landmarks#landmarks-vespucci-university-south-se"
+      ],
+      "from": {
+        "x": 609.2058,
+        "y": 7.1748,
+        "z": 507.92069999999995
+      },
+      "arrival": {
+        "x": 579.088284272862,
+        "y": 6.983699989318848,
+        "z": 538.9391650540013
+      },
+      "waypoints": 122,
+      "routeSha256": "2db5de77717c523e32df92f98cf11638fed44c1b6b6b26b75e0a3a181aaddb67"
+    }
+  ],
+  "unreachable": [],
+  "privateWorldTouched": false
+}

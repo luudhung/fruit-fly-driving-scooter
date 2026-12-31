@@ -1,6 +1,7 @@
 /** LOCAL-ONLY synthetic DO. Tests actual opted-in source lifecycle and engine restore; never a production target. */
 import{DurableObject}from'cloudflare:workers';
 import{readLibertyRoutingSource}from'../src/liberty-routing-source.ts';import{LibertyRoadRepairs}from'../src/liberty-road-repairs.ts';
+import{mergeLibertyCatalogAccess}from'../worker/liberty-catalog-access.mjs';
 import{createLibertyAnchorAccess}from'../worker/liberty-anchor-access.mjs';import{createLibertyTableNavigation,routingTableIndex,routingTableNode}from'../worker/liberty-routing-tables.mjs';
 import{mergeLibertyMetroAccess,libertyMetroStationApproved}from'../worker/liberty-metro-access.mjs';import{applyLibertyMetroLayout}from'../worker/liberty-metro-layout.mjs';import{createLibertySourcePaths}from'../worker/liberty-source-paths.mjs';import{createLibertyMetroItineraryPlanner}from'../worker/liberty-metro-itinerary.mjs';import{createLibertyResidentGeography}from'../worker/liberty-resident-geography.mjs';
 import{freshState,getRawState,tickFly,gameClock,setCityProfile,setNeuralSyncEnabled,setResidentGeography,migrateResidentGeography,activateNativeLifecycle,restoreState,tick}from'../worker/civilization-engine.mjs';
@@ -13,9 +14,9 @@ export class SourceNativeQAWorld extends DurableObject{
  }
  async geography(){
   if(this.env.QA_LOCAL_ONLY!=='1')throw Error('Only local synthetic QA is allowed');const read=name=>this.env.NATIVE_ASSETS.fetch(new Request('https://assets.local/'+name)),json=async name=>(await read(name)).json();
-  const metadata=await json('metadata.json'),repairs=new LibertyRoadRepairs(await json('repairs.json')),accessData=mergeLibertyMetroAccess(await json('access.json')),loaded=await readLibertyRoutingSource(await read('navigation.lcpc'),{extraEdges:get=>repairs.edgesFor(get)},{expectedFingerprint:accessData.fingerprints.navigation});
+  const catalog=await json('locations.json'),metadata=await json('metadata.json'),repairs=new LibertyRoadRepairs(await json('repairs.json')),accessData=mergeLibertyCatalogAccess(mergeLibertyMetroAccess(await json('access.json')),catalog),loaded=await readLibertyRoutingSource(await read('navigation.lcpc'),{extraEdges:get=>repairs.edgesFor(get)},{expectedFingerprint:accessData.fingerprints.navigation});
   const t=loaded.tables,access=createLibertyAnchorAccess(accessData,{nodeById:id=>{const i=routingTableIndex(t,id);return i<0?null:routingTableNode(t,i);}}),navigation=createLibertyTableNavigation(t,{anchorAllowed:access.allowed,maxExpansions:250000,maxCachedRoutes:256,referenceRevision:metadata.release+':'+loaded.fingerprint}),scale=.7,services=applyLibertyMetroLayout(await json('services.json'));
-  const sourcePaths=createLibertySourcePaths(navigation,scale),metro=createLibertyMetroItineraryPlanner({services,worldScale:scale,revision:metadata.release,sourcePaths,stationAllowed:libertyMetroStationApproved,routeWalk:(a,b)=>{const r=sourcePaths.route(a,b);return r?r.points.map((_,i)=>sourcePaths.point(r,i)):[];}}),uses=await json('uses.json'),runtime=createLibertyResidentGeography({catalog:await json('locations.json'),buildingGroups:await json('building-groups.json'),navigation,revision:metadata.release,logicalPurposes:uses.logicalPurposes,metro});
+  const sourcePaths=createLibertySourcePaths(navigation,scale),metro=createLibertyMetroItineraryPlanner({services,worldScale:scale,revision:metadata.release,sourcePaths,stationAllowed:libertyMetroStationApproved,routeWalk:(a,b)=>{const r=sourcePaths.route(a,b);return r?r.points.map((_,i)=>sourcePaths.point(r,i)):[];}}),uses=await json('uses.json'),runtime=createLibertyResidentGeography({catalog,buildingGroups:await json('building-groups.json'),navigation,revision:metadata.release,logicalPurposes:uses.logicalPurposes,metro});
   return{metadata,navigation,metro,runtime};
  }
  async perform(){

@@ -6,8 +6,9 @@ const categories={
  'internet-cafe':['shopping'],clothing:['shopping'],'car-wash':['service'],bowling:['leisure'],pool:['leisure'],darts:['leisure'],golf:['leisure'],
 };
 const tags={residential:'housing',retail:'shopping',shop:'shopping',restaurant:'food',office:'work',government:'government',industrial:'industrial',hotel:'hotel',leisure:'leisure',transportation:'transport',transport:'transport',nature:'park',religious:'civic'};
-export function libertyPublicPlacePurpose(place){
- const values=place.tags||[],purposes=[...new Set([...(categories[place.category]||[]),...values.map(t=>tags[t]).filter(Boolean)])];
+const todayCategories={food:'food',store:'shopping',clothes:'shopping',gun:'shopping',hospital:'health',police:'government',fire:'government',safehouse:'housing',garage:'service',transport:'transport'};
+export function libertyPublicPlacePurpose(place,{corroboratingCategories=[]}={}){
+ const values=place.tags||[],explicitMedical=/\b(?:medical|hospital)\b/i.test(place.name||'')&&!/^old hospital$/i.test(place.name||''),purposes=[...new Set([...(categories[place.category]||[]),...values.map(t=>tags[t]).filter(Boolean),...corroboratingCategories.map(c=>todayCategories[c]).filter(Boolean),...(explicitMedical?['health']:[])])];
  return{purposes,evidence:purposes.length?'public-category':'unclassified',active:!values.some(t=>['closed','renovated','reused'].includes(t)),review:values.includes('closed')?'closed-source-venue':values.some(t=>['renovated','reused'].includes(t))?'historical-use-needs-review':!purposes.length?'no-published-function':null};
 }
 export function matchLibertyPlaceBody(place,bodies,registration,{maxDistance=12,ambiguityMargin=2,sourceAnchor=null}={}){

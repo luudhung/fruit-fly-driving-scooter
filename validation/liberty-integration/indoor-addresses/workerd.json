@@ -1,0 +1,40 @@
+{
+  "status": "passed-local-workerd-native-routines-and-journal",
+  "productionTouched": false,
+  "scope": "Fresh synthetic source-native residents; actual global engine lifecycle, facilities/economy and durable base/delta replay, followed by exact full engine restore. Empty historical archive fixture. No production host activation or private-world memory guarantee.",
+  "globalLifecycle": true,
+  "engineRestore": true,
+  "release": "2fa50faabf75a3d0",
+  "checkpointPreflight": {
+    "residents": 1050,
+    "deferred": 0,
+    "walks": 681,
+    "metroItineraries": 224,
+    "idle": 145
+  },
+  "journalBase": {
+    "worldId": "WORLD-A",
+    "mapVersion": 50,
+    "simulationAgeSeconds": 28800,
+    "flies": [],
+    "locations": []
+  },
+  "timeScale": 15,
+  "residents": 1050,
+  "migrated": 1050,
+  "firstStepMs": 4888,
+  "warm": {
+    "steps": 60,
+    "p50Ms": 9,
+    "p95Ms": 29,
+    "maxMs": 49
+  },
+  "deltaBytes": 8254456,
+  "decodedBudget": 12582912,
+  "signatures": {
+    "positions": "936920474886eaadfdb28b6fbf0ec8bd8b74a48297316170d1c3fa39faf01688",
+    "finances": "8266022d9b1ec3e2eb6f1a9d2f6a8f1118868e0d2bb9a9ade16cac54a8c347e5",
+    "brains": "1bdd9d182fab89aa47a627caae7f483679a993e27a60790e5e395950d5347c37"
+  },
+  "milliseconds": 9511
+}

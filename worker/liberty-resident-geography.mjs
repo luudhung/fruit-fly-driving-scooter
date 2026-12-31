@@ -1,6 +1,6 @@
 import{libertySiteOpen}from'./liberty-site-hours.mjs';
 import{createLibertyCheckpointValidator}from'./liberty-resident-checkpoint.mjs';
-import{libertySourceBuildings,validateLibertyNamedAddress}from'./liberty-place-evidence.mjs';
+import{libertySourceBuildings,validateLibertyNamedAddress,validateLibertyIndoorAddress}from'./liberty-place-evidence.mjs';
 const purposes=new Set(['housing','food','shopping','work','leisure','industrial','hotel','service','health','government','transport','education','park','civic']);
 import{LIBERTY_GAME_SECONDS_PER_REAL_SECOND}from'./liberty-clock.mjs';
 import{LIBERTY_CONTRACT_SITE_PURPOSES}from'./liberty-contract-sites.mjs';
@@ -23,11 +23,16 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
  if(!Number.isFinite(timeScale)||timeScale<=0||!/^[a-f0-9]{16,64}$/.test(revision)||!navigation?.anchors||!navigation?.route||!(worldScale>0&&worldScale<=1)||!(groundOffset>=0&&groundOffset<3)||catalog?.version!==1||catalog.coordinateSpace!=='native-y-up'||catalog.worldScaleApplied!==1||!Array.isArray(catalog.locations)||catalog.locations.length>20000)throw Error('Invalid native resident geography');
  logicalPurposes={...LIBERTY_CONTRACT_SITE_PURPOSES,...logicalPurposes};
  const sourceGroups=libertySourceBuildings(catalog,buildingGroups),sourceBodies=new Map(sourceGroups.map(b=>[b.id,b]));
+ if(catalog.sourceIndoorAddresses&&(catalog.sourceIndoorAddresses.version!==1||!/^([a-f0-9]{64})$/.test(catalog.sourceIndoorAddresses.sourceFacadeSha256)))throw Error('Invalid source indoor address policy');
  const locations=new Map(),pools=new Map(),rejected=[],seen=new Set();
  for(const source of catalog.locations){
   if(!source.id||seen.has(source.id)||!finite(source)||!purposes.has(source.purpose)||!source.entranceId||!Number.isInteger(source.capacity)||source.capacity<1||source.capacity>100000)throw Error('Invalid native source location');seen.add(source.id);
   validateLibertyNamedAddress(source,sourceBodies);
   if(source.residentVisitEligible===false){rejected.push(source.id);continue;}
+  if(catalog.sourceIndoorAddresses&&indoors(source)){
+   validateLibertyIndoorAddress(source,sourceBodies);
+   if(source.sourceBodyEvidence.facadeSha256!==catalog.sourceIndoorAddresses.sourceFacadeSha256)throw Error('Source indoor frontage revision mismatch');
+  }
   const anchors=navigation.anchors(source,'walk',{verifiedOnly:true});
   if(!anchors.length){rejected.push(source.id);continue;}
   const generic=source.name?.startsWith('Liberty '),name=generic?`${source.district||'Liberty City'} · ${source.purpose}`:source.name;
@@ -42,9 +47,9 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
   const lo=b.bounds?.min,hi=b.bounds?.max;if(!b.id||!Array.isArray(lo)||!Array.isArray(hi)||lo.length!==3||hi.length!==3||![...lo,...hi].every(Number.isFinite)||lo.some((v,i)=>v>hi[i]))throw Error('Invalid source building bounds');
   return Object.freeze({id:b.id,name:names.get(b.id)||'Liberty City building',kind:b.kind,x:(lo[0]+hi[0])*.5*worldScale,y:lo[1]*worldScale,z:(lo[2]+hi[2])*.5*worldScale,w:(hi[0]-lo[0])*worldScale,d:(hi[2]-lo[2])*worldScale,h:(hi[1]-lo[1])*worldScale});
  });
- const homes=(pools.get('housing')||[]).filter(h=>['food','shopping'].every(p=>(pools.get(p)||[]).some(l=>sameComponent(h,l))));
  const scaled=p=>({x:p.x*worldScale,y:p.y*worldScale,z:p.z*worldScale});
  const metroComponents=metro?.stationComponents(navigation)||new Set(),viaMetro=(a,b)=>a.components.some(c=>metroComponents.has(c))&&b.components.some(c=>metroComponents.has(c));
+ const homes=(pools.get('housing')||[]).filter(h=>['food','shopping'].every(p=>(pools.get(p)||[]).some(l=>sameComponent(h,l)||metro&&viaMetro(h,l))));
  const facilities=createLibertyFacilityRegistry({revision,locations,homeFor:f=>locations.get(marker(f).homeId),canReach:(a,b)=>Boolean(a&&b&&(sameComponent(a,b)||metro&&viaMetro(a,b))),worldScale});
  const validatedPlans=new WeakSet();
  const validatedRoutes=new WeakSet();

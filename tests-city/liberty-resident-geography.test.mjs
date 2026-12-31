@@ -58,3 +58,9 @@ test('wrong homes, route positions, grades, targets, employers and identities re
  ]){const decoded=structuredClone(world);corrupt(decoded);const before=structuredClone(decoded);assert.throws(()=>runtime.validateCheckpoint(decoded));assert.deepEqual(decoded,before);}
  assert.equal(runtime.validateCheckpoint(world).walks,1);
 });
+
+test('a certified home served by metro remains available when its daily food and retail are on another walking component',()=>{
+ const rows=[location('H','housing',0),location('F','food',100),location('S','shopping',103)],tables=buildLibertyRoutingTables({nodes:rows.map(l=>({...l,modes:['walk']})),edges:[{from:'F',to:'S'}]}),navigation=createLibertyTableNavigation(tables,{anchorDistance:.1,anchorAllowed:(p,n)=>p.x===n.x}),catalog={version:1,coordinateSpace:'native-y-up',worldScaleApplied:1,locations:rows},metro={revision,timeScale:15,stations:[],stationComponents:()=>new Set(rows.flatMap(p=>navigation.anchors(p,'walk',{verifiedOnly:true}).map(a=>a.component)))};
+ const walkOnly=createLibertyResidentGeography({catalog,navigation,revision}),a=resident('walking-only');assert.deepEqual(walkOnly.migrate({flies:[a]}).unmapped,[a.id]);
+ const withMetro=createLibertyResidentGeography({catalog,navigation,revision,metro}),b=resident('metro-served'),before=identity(b);assert.deepEqual(withMetro.migrate({flies:[b]}).migrated,[b.id]);assert.equal(b.nativeGeography.homeId,'H');assert.equal(identity(b),before);
+});
