@@ -1,4 +1,3 @@
-import{libertyCarsOverlap}from'../src/liberty-traffic-clearance.ts';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {LibertyLifeProjection,type LibertyEntrance,type LibertyPosition} from '../src/liberty-life-projection.ts';
 const entrances:LibertyEntrance[]=[{id:'A',x:0,y:2,z:0,kind:'apartment',countryId:'hansdrex'},{id:'B',x:10,y:3,z:10,kind:'shop',countryId:'hansdrex'},{id:'C',x:25,y:3,z:10,kind:'apartment',countryId:'north-city'}];
@@ -56,43 +55,20 @@ test('a driver starts and ends at the street curb instead of driving up building
  const p=new LibertyLifeProjection({entrances:[a,b],bindings:{HOME:'A',SHOP:'B'},navigation:{route:(from,to,mode)=>{actual=[from,to,mode];return[from,to];}}});
  const result=p.project({...person,traveling:true,transitMode:'car',vehicle:'compact car'},1000);assert.deepEqual(actual,[a.carAccess,b.carAccess,'car']);assert.equal(result.y,1);
 });
-test('two actual resident drivers keep headway and never make up progress while waiting in a queue',()=>{
- const projection=new LibertyLifeProjection({entrances:[{id:'A',x:0,y:0,z:0},{id:'B',x:0,y:0,z:200}],navigation:{route:(a,b)=>[a,b]},bindings:{HOME:'A',WORK:'B'}}),a={...person,id:'A',currentLocationId:'HOME',targetLocationId:'WORK',traveling:true,transitMode:'car',vehicle:'compact car',motion:{speed:8}},b={...a,id:'B'};
- let lead=projection.project(a,0),follow=projection.project(b,0);for(let t=120;t<=3600;t+=120){lead=projection.project(a,t);follow=projection.project(b,t);if(lead.status==='travelling'&&follow.mode==='car')assert.ok(lead.z-follow.z>=3||lead.z===0);assert.equal(lead.id,'A');assert.equal(follow.id,'B');if(lead.status==='travelling')assert.equal(lead.trip?.targetId,'B');else assert.equal(lead.z,200);}
-});
 test('an owned car does not turn an ordinary pedestrian into a driver',()=>{const projection=fixture(),p=projection.project({...person,traveling:true,vehicle:'compact car',transitMode:'walk'},100);assert.equal(p.mode,'walk');});
 test('a real taxi passenger walks into the car, remains present aboard, and walks out without a replacement identity',()=>{const p=fixture(),resident={...person,playerTaxi:{rideId:'R',driverId:'D',status:'reserved' as const,pickup:{x:3,y:2,z:0},waiting:{x:0,y:2,z:0},destination:{x:10,y:3,z:10},targetLocationId:'SHOP',fare:4,expiresAt:100000}},count=JSON.stringify(resident);p.project(resident,0);p.taxiTransfer(resident.id,{x:3,y:2,z:0},2.4,{x:0,y:2,z:0},true);const middle=p.project(resident,144);assert.ok(middle.x>1&&middle.x<2);assert.equal(middle.id,resident.id);const waiting=p.project(resident,400);assert.equal(waiting.x,3);p.setTaxiPose('D',{x:8,y:2,z:4});const aboard=p.project({...resident,playerTaxi:{...resident.playerTaxi,status:'aboard'}},500);assert.equal(aboard.visible,true);assert.ok(Math.abs(aboard.x-(8-.41*.65))<1e-10);assert.ok(Math.abs(aboard.z-(4-.30*.65))<1e-10);assert.equal(aboard.seated,true);p.taxiTransfer(resident.id,{x:10,y:3,z:10},3,{x:8,y:2,z:4});const out=p.project({...resident,playerTaxi:null},680);assert.ok(out.z>4&&out.z<10);assert.equal(JSON.stringify(resident),count);});
 
 
-test('a lower-ID follower cannot hold its leader at a shared shop departure curb',()=>{
- const p=new LibertyLifeProjection({timeScale:1,entrances:[{id:'A',x:0,y:0,z:0},{id:'B',x:0,y:0,z:2},{id:'C',x:0,y:0,z:70}],navigation:{route:(a,b)=>[a,b]}});
- const car=(id:string,origin:string)=>({id,alive:true,currentLocationId:origin,targetLocationId:'C',traveling:true,transitMode:'car',vehicle:'car',motion:{speed:1}});
- const leader=car('Z-leader','B'),follower=car('A-follower','A');let a=p.project(leader,0),b=p.project(follower,0);
- assert.equal(b.mode,'walk','the follower waits on the pavement for a vacant road entry');
- for(let t=.1;t<15;t+=.1){a=p.project(leader,t);b=p.project(follower,t);if(b.mode==='car')assert.ok(a.z-b.z>=3.09);}
- assert.ok(a.z>15&&b.z>10,'the whole queue must drain regardless of ID ordering');
+test('all drivers pass through one another without queue admission, yield or lost progress',()=>{
+ const route=[{x:0,y:0,z:0},{x:0,y:0,z:100}],p=new LibertyLifeProjection({timeScale:1,entrances:route.map((r,i)=>({...r,id:String(i)})),navigation:{route:()=>route}});
+ const actors=Array.from({length:40},(_,i)=>({id:'CAR:'+i,currentLocationId:'0',targetLocationId:'1',traveling:true,transitMode:'car',motion:{speed:10}}));
+ let poses=actors.map(a=>p.project(a,0));assert.ok(poses.every(p=>p.mode==='car'),'all cars can depart the same curb');
+ for(let t=.1;t<=12;t+=.1){poses=actors.map(a=>p.project(a,t));assert.ok(poses.every(p=>Math.abs(p.z-poses[0].z)<1e-8),'no driver waits on another');}
+ assert.ok(poses.every(p=>p.status==='at-building'&&p.z===100));
 });
-
-test('crossing cars keep separate bodies through a junction and both clear it',()=>{
- const p=new LibertyLifeProjection({timeScale:1,entrances:[{id:'W',x:-15,y:0,z:0},{id:'E',x:15,y:0,z:0},{id:'N',x:0,y:0,z:-15},{id:'S',x:0,y:0,z:15}],navigation:{route:(a,b)=>[a,b]}});
- const a={id:'A',currentLocationId:'W',targetLocationId:'E',traveling:true,transitMode:'car',vehicle:'car',motion:{speed:4}},b={...a,id:'B',currentLocationId:'N',targetLocationId:'S'};
- let pa=p.project(a,0),pb=p.project(b,0);
- for(let t=.1;t<25;t+=.1){pa=p.project(a,t);pb=p.project(b,t);if(pa.mode==='car'&&pb.mode==='car'&&pa.status==='travelling'&&pb.status==='travelling')assert.equal(libertyCarsOverlap(pa,pb),false);}
- assert.equal(pa.x,15);assert.equal(pb.z,15);assert.equal(pa.status,'at-building');assert.equal(pb.status,'at-building');
-});
-
-test('a crossing driver cannot wait on the tail of the very queue yielding to it',()=>{
- const p=new LibertyLifeProjection({timeScale:1,entrances:[{id:'W',x:-8,y:0,z:0},{id:'TAIL',x:-12,y:0,z:0},{id:'E',x:30,y:0,z:0},{id:'N',x:0,y:0,z:-8},{id:'S',x:0,y:0,z:30}],navigation:{route:(a,b)=>[a,b]}});
- const car=(id:string,from:string,to:string)=>({id,currentLocationId:from,targetLocationId:to,traveling:true,transitMode:'car',vehicle:'car',motion:{speed:4}}),actors=[car('Z-leader','W','E'),car('A-tail','TAIL','E'),car('M-crossing','N','S')];
- let poses=actors.map(a=>p.project(a,0));
- for(let t=.1;t<45;t+=.1){poses=actors.map(a=>p.project(a,t));for(let a=0;a<poses.length;a++)for(let b=a+1;b<poses.length;b++)if(poses[a].mode==='car'&&poses[b].mode==='car'&&poses[a].status==='travelling'&&poses[b].status==='travelling')assert.equal(libertyCarsOverlap(poses[a],poses[b]),false);}
- assert.ok(poses.every(p=>p.status==='at-building'),'all three identities must arrive, not remain at the junction stop line');
-});
-
-for(const dt of[.1,.4])test(`four full queues drain without a circular yield or overlapping cars (${dt}s frames)`,()=>{
- const origins=[[-1.8,-10],[10,-1.8],[1.8,10],[-10,1.8]],ends=[[-1.8,65],[-65,-1.8],[1.8,-65],[65,1.8]],entrances:LibertyEntrance[]=[],actors:Array<{id:string;currentLocationId:string;targetLocationId:string;traveling:boolean;transitMode:string;motion:{speed:number}}>=[];
- for(let lane=0;lane<4;lane++){entrances.push({id:'end'+lane,x:ends[lane][0],z:ends[lane][1],y:0});for(let n=0;n<10;n++){const [x,z]=origins[lane],d=Math.hypot(x-ends[lane][0],z-ends[lane][1]),id=`${lane}-${n}`;entrances.push({id,x:x+n*4.5*(x-ends[lane][0])/d,z:z+n*4.5*(z-ends[lane][1])/d,y:0});actors.push({id,currentLocationId:id,targetLocationId:'end'+lane,traveling:true,transitMode:'car',motion:{speed:5}});}}
- const p=new LibertyLifeProjection({timeScale:1,entrances,navigation:{route:(a,b)=>[a,b]}});let poses=actors.map(a=>p.project(a,0));
- for(let t=dt;t<180;t+=dt){poses=actors.map(a=>p.project(a,t));for(let a=0;a<poses.length;a++)for(let b=a+1;b<poses.length;b++)if(poses[a].mode==='car'&&poses[b].mode==='car'&&poses[a].status==='travelling'&&poses[b].status==='travelling')assert.equal(libertyCarsOverlap(poses[a],poses[b]),false);}
- assert.equal(poses.filter(p=>p.status==='at-building').length,40,'every real trip must finish across all four approaches');
+test('opposing and crossing vehicles keep moving through the same intersection',()=>{
+ const entrances=[{id:'W',x:-15,y:0,z:0},{id:'E',x:15,y:0,z:0},{id:'N',x:0,y:0,z:-15},{id:'S',x:0,y:0,z:15}],p=new LibertyLifeProjection({timeScale:1,entrances,navigation:{route:(a,b)=>[a,b]}});
+ const actors=[['W','E'],['E','W'],['N','S'],['S','N']].map(([from,to],i)=>({id:String(i),currentLocationId:from,targetLocationId:to,traveling:true,transitMode:'car',motion:{speed:5}}));
+ let poses=actors.map(a=>p.project(a,0));for(let n=1;n<=30;n++)poses=actors.map(a=>p.project(a,n/10));assert.ok(poses.every(p=>Math.hypot(p.x,p.z)<1e-8),'all four cars can cross the centre at once');
+ for(let n=31;n<=80;n++)poses=actors.map(a=>p.project(a,n/10));assert.ok(poses.every(p=>p.status==='at-building'));
 });

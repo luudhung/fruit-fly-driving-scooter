@@ -29,7 +29,7 @@ export function createLibertyCarWorld(map:LibertyCarSurfaces,bounds:Bounds,seaLe
   return y!==null&&Number.isFinite(y)&&dry(x,z,y)&&(options.gravity||y>=previous-.75)?y:null;
  };
  return{
-  noclip:options.noclip??false,gravity:options.gravity?9.81:undefined,fallLimit:Math.min(Number.isFinite(seaLevel)?seaLevel-18:bounds.min[1]-20,Number.isFinite(map.minimumDryGroundHeight)?map.minimumDryGroundHeight!-8:Infinity),recoveryGround:(x,z,y)=>{if(!map.roadHeight)return false;return[[0,0],[.72,0],[-.72,0],[0,.72],[0,-.72]].every(([dx,dz])=>{const h=map.roadHeight!(x+dx,z+dz,y+.3);return h!==null&&Math.abs(h-y)<.7;});},ground,speedMultiplier:()=>1,passThroughTraffic:Boolean(map.pavementHeight),
+  noclip:options.noclip??false,gravity:options.gravity?9.81:undefined,fallLimit:Math.min(Number.isFinite(seaLevel)?seaLevel-18:bounds.min[1]-20,Number.isFinite(map.minimumDryGroundHeight)?map.minimumDryGroundHeight!-8:Infinity),recoveryGround:(x,z,y)=>{if(!map.roadHeight)return false;return[[0,0],[.72,0],[-.72,0],[0,.72],[0,-.72]].every(([dx,dz])=>{const h=map.roadHeight!(x+dx,z+dz,y+.3);return h!==null&&Math.abs(h-y)<.7;});},ground,speedMultiplier:()=>1,passThroughTraffic:true,
   clear(x,z,heading,y){
    const sin=Math.sin(heading),cos=Math.cos(heading),point=(side:number,along:number)=>({x:x+side*cos+along*sin,z:z-side*sin+along*cos});
    const corners=[point(-CAR_HALF_WIDTH,-CAR_HALF_LENGTH),point(CAR_HALF_WIDTH,-CAR_HALF_LENGTH),point(CAR_HALF_WIDTH,CAR_HALF_LENGTH),point(-CAR_HALF_WIDTH,CAR_HALF_LENGTH)];

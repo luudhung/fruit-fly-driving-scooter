@@ -1,6 +1,0 @@
-import test from'node:test';import assert from'node:assert/strict';import{LibertyJunctionQueue}from'../src/liberty-junction-queue.ts';
-const point={x:0,y:0,z:0};
-test('queued approaches receive a turn and a completed owner cannot keep reserving the crossing',()=>{const q=new LibertyJunctionQueue();assert.equal(q.request('A',point,10,0,5),true);assert.equal(q.request('B',point,10,0,5),false);q.advance('A',11,1);assert.equal(q.request('B',point,10,1,5),true);});
-test('a tail removed from the junction queue cannot hold its front driver',()=>{const q=new LibertyJunctionQueue();q.request('A',point,10,0,5);q.request('B',point,10,0,5);q.release('B');q.request('C',point,10,1,5);q.release('A');assert.equal(q.request('C',point,10,2,5),true);});
-test('a vanished owner expires while a slowly clearing owner keeps its reservation',()=>{const q=new LibertyJunctionQueue();q.request('A',point,10,0,5);q.request('B',point,10,0,5);q.advance('A',1,4);assert.equal(q.request('B',point,10,6,5),false);assert.equal(q.request('B',point,10,10,5),true);});
-test('an overpass has an independent junction and removed residents release their slots',()=>{const q=new LibertyJunctionQueue();q.request('A',point,10,0,5);assert.equal(q.request('B',{...point,y:8},10,0,5),true);q.retain(new Set(['C']),1,5);assert.equal(q.request('C',point,10,1,5),true);});
