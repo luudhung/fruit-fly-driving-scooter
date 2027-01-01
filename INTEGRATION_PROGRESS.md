@@ -856,3 +856,24 @@ Not activated on production: host/runtime capability and source asset loading, q
 Added small immutable native source assets and a portable source loader used by the actual LocalCityHost and durable restore/checkpoint methods. Native state now pins its source bundle; old clients are fenced before native claims; deltas cannot introduce/remove geography or switch source IDs; physical source checkpoint preflight runs before journal append. The real full game in WebKit loaded a synthetic 1,050-resident native save and acknowledged six deltas with original 3D/code roads. See `validation/liberty-integration/native-host-loader/README.md` and checks for exact coverage and broad-suite failures.
 
 Only static metadata is promoted to public via the rollout branch. The integration code remains staged; no production source world has been activated and no private save accessed. Next: explicit committed-journey handover and native transport adapters, then server/browser deployment and real existing-world continuity. Do not claim that publishing source metadata switches the currently running residents.
+
+## 1 Jan: resumable bounded handover and authoritative pass-through traffic
+
+Implemented a persisted drain in the actual global engine, exact pinned drain
+restore, detached all-resident preflight/adoption, bounded deferral, and real
+local-host/durable checkpoint support. A paid taxi reserve/board/save/reload/
+finish/replay test precedes an atomic 1,050-resident adoption with complete brain
+documents, wallets, legal households and jobs preserved. A failed source address
+or durable append leaves the previous city intact. The server accounts for
+both clock rates at the same checkpoint. Mac WebKit full-game proof starts as
+legacy/draining and saves a native world, retaining original 3D/code roads.
+See `validation/liberty-integration/native-handover/README.md` for scope,
+reproduction and outstanding work.
+
+No production native activation: separate saved airport visitors still require
+their own native lifecycle adapter, and source cars/curbs/flights remain open.
+The controller refuses those visitors before holding the population. No new
+request is issued on page load. The goal remains active. The independent
+authoritative traffic patch is being promoted on the public rollout branch:
+all Liberty fleet indexes permit vehicles to pass through one another, and
+vehicle-to-vehicle damage callbacks are disabled in Liberty mode.

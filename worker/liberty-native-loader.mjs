@@ -3,7 +3,7 @@ import{createLibertyTableNavigation,routingTableIndex,routingTableNode}from'./li
 const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
 const validId=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id);
 export function nativeResidentState(world){return Boolean(world?.libertyGeography||world?.libertyLifecycle||world?.flies?.some(f=>f.nativeGeography));}
-export function nativeManifestURL(baseURL,world){const base=new URL(baseURL);if(!['http:','https:'].includes(base.protocol))throw Error('Unsupported native source origin');const id=world?.libertyLifecycle?.sourceId;if(nativeResidentState(world)&&!validId(id))throw Error('Native save lacks a pinned source asset revision');return new URL(id?id+'/manifest.json':'manifest.json',base).href;}
+export function nativeManifestURL(baseURL,world){const base=new URL(baseURL);if(!['http:','https:'].includes(base.protocol))throw Error('Unsupported native source origin');const pending=world?.libertyHandover?.status==='draining',id=world?.libertyLifecycle?.sourceId||(pending?world.libertyHandover.sourceId:undefined);if((nativeResidentState(world)||pending)&&!validId(id))throw Error('Native save lacks a pinned source asset revision');return new URL(id?id+'/manifest.json':'manifest.json',base).href;}
 /** Lazy worker-only loading. Legacy worlds never fetch these assets. Each saved
  * native world pins its immutable source bundle so a scenery update cannot
  * silently change an address, route reference or paid timetable. */

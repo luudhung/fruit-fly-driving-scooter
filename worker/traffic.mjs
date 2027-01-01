@@ -1,6 +1,7 @@
 import {ROADS,PARK,contains,isGradeSeparated,urbanGeometryRevision} from './city-map.mjs';
 import {motorwaySegmentAt} from './motorway.mjs';
 import {countryAt,COUNTRY_IDS} from './country-map.mjs';
+import {unifiedCityMode} from './liberty-unified-city.mjs';
 
 // One authoritative signal cycle for road physics and the observer, in real-equivalent seconds.
 export function signalState(seconds,axis){
@@ -84,6 +85,7 @@ function bodyContact(f,other,ux,uz,length){
 }
 /** Nearby spatial snapshot, rebuilt once per simulation sample. */
 export function createVehicleIndex(drivers,onCollision){
+ if(unifiedCityMode())return(f,end)=>Math.hypot(end.x-f.x,end.z-f.z);
  const bins=new Map(),cell=20;
  const insert=sample=>{const key=`${Math.floor(sample.x/cell)},${Math.floor(sample.z/cell)}`;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(sample);};
  for(const f of drivers){

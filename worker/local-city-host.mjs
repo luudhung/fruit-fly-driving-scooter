@@ -171,12 +171,12 @@ async function start(resume=null){
   recovery=null;
   // Capture the agreed server base before restoration adds local runtime data.
   send('startup-progress',{stage:'restore'});
-  if(result.state.libertyGeography||result.state.libertyLifecycle||result.state.flies?.some(f=>f.nativeGeography)){
+  if(result.state.libertyGeography||result.state.libertyLifecycle||result.state.libertyHandover?.status==='draining'||result.state.flies?.some(f=>f.nativeGeography)){
    send('startup-progress',{stage:'resident-geography'});
-   const sourceId=result.state.libertyLifecycle?.sourceId;
+   const sourceId=result.state.libertyLifecycle?.sourceId||result.state.libertyHandover?.sourceId;
    if(!nativeSource||nativeSource.runtime.sourceId!==sourceId)nativeSource=await loadLibertyNativeRuntime(nativeManifestURL(new URL('/liberty-residents/',self.location.href),result.state),{expectedId:sourceId,onProgress:stage=>send('startup-progress',{stage:'resident-geography',detail:stage})});
    setResidentGeography(nativeSource.runtime);
-  }
+  }else setResidentGeography(null);
   baseline=structuredClone(projectLocalDocument(result.state));
   restoreState(result.state);
   // The server grants the durable lease before doing expensive city work. Its

@@ -1,4 +1,5 @@
 import{LIBERTY_NATIVE_LIFECYCLE_VERSION,validateLibertyNativeWorld}from'./liberty-native-lifecycle.mjs';
+import{beginLibertyResidentHandover,updateLibertyResidentHandover,deferLibertyResidentHandover,libertyHandoverHolding,validateLibertyResidentHandover}from'./liberty-resident-handover.mjs';
 import{libertySiteOpen}from'./liberty-site-hours.mjs';
 import {applyLibertyWellnessPulse} from './liberty-wellness.mjs';
 import {libertyPhysiologySteps,libertyElapsedProbability} from './liberty-clock.mjs';
@@ -10,6 +11,25 @@ export function setCityProfile(profile){setUnifiedCityMode(profile==='liberty');
 let residentGeography=null;
 let activeNativeResident=null;
 export function setResidentGeography(runtime){residentGeography=runtime;}
+export function requestNativeResidentHandover(options){if(!unifiedCity())throw Error('Native handover requires Liberty mode');return beginLibertyResidentHandover(state,residentGeography,options);}
+function processNativeResidentHandover(){
+ if(state?.libertyHandover?.status!=='draining')return;
+ validateLibertyResidentHandover(state,residentGeography);
+ const h=updateLibertyResidentHandover(state);if(h.status!=='draining'||h.waiting.length)return;
+ // Preflight on a detached candidate. A missing address or employer cannot
+ // leave the running world half migrated or reset a paid journey/brain.
+ try{
+  const candidate=structuredClone(state),report=residentGeography.migrate(candidate,{employment:collectNativeEmployment(true,candidate)});
+  if(report.deferred.length||report.unmapped.length||report.workAccessUnresolved.length)throw Error('unmapped-resident-address');
+  const employment=residentGeography.assignWorkplaces(candidate,collectNativeEmployment(false,candidate));
+  if(employment.unavailable.length||employment.deferred.length)throw Error('unmapped-resident-workplace');
+  candidate.timeScale=residentGeography.timeScale;
+  candidate.libertyLifecycle={version:LIBERTY_NATIVE_LIFECYCLE_VERSION,sourceId:residentGeography.sourceId,revision:residentGeography.revision,timeScale:residentGeography.timeScale,activatedAt:candidate.simulationAgeSeconds,lastHouseholdHour:null,lastEmploymentHour:null,steps:0};
+  Object.assign(candidate.libertyHandover,{status:'activated',finishedAt:candidate.simulationAgeSeconds,held:{},waiting:[],migrated:report.migrated.length,assignedWorkplaces:employment.assigned.length});
+  validateLibertyNativeWorld(candidate,residentGeography);
+  state=candidate;GAME_SECONDS_PER_REAL_SECOND=residentGeography.timeScale;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;
+ }catch(error){deferLibertyResidentHandover(state,'source-preflight-failed');state.libertyHandover.failure=String(error.message).slice(0,200);}
+}
 export function migrateResidentGeography(){if(!residentGeography||!unifiedCity())throw Error('Native geography must be explicitly installed in Liberty mode');const result=residentGeography.migrate(state,{employment:collectNativeEmployment(true)});result.employment=refreshNativeWorkplaces();GAME_SECONDS_PER_REAL_SECOND=residentGeography.timeScale;state.timeScale=GAME_SECONDS_PER_REAL_SECOND;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;return result;}
 /** Explicit capability handover; no regular host invokes this until it has
  * loaded and verified source geography. It never replaces a resident brain. */
@@ -26,10 +46,10 @@ function restoreNativeWorld(candidate){
  // must never move a source resident, replan a journey or rebuild a brain.
  state=candidate;GAME_SECONDS_PER_REAL_SECOND=residentGeography.timeScale;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;return state;
 }
-function collectNativeEmployment(includeUnmigrated=false){
+function collectNativeEmployment(includeUnmigrated=false,world=state){
  if(!residentGeography)throw Error('Source facilities require native resident geography');
  const sectors={manufacturing:'industrial',logistics:'industrial',food:'food',retail:'shopping',health:'health',education:'education',hotel:'hotel',nightlife:'leisure',leisure:'leisure',technology:'work',finance:'work',services:'service'};
- const records=[];for(const f of state.flies){if(!f.alive||!includeUnmigrated&&!f.nativeGeography)continue;const business=state.enterprises?.[f.businessId||f.businessEmployeeOf],job=JOBS.find(j=>j.id===f.jobId),id=f.facilityEmployment?.buildingId||f.internationalWork?.locationId||business?.locationId||job?.locationId||(f.publicServiceRole==='police'?'police':null);if(!id)continue;const purpose=residentGeography.purposeFor(id)||sectors[business?.sector]||'work';records.push({residentId:f.id,contractId:id,purpose:purpose==='housing'?'work':purpose,role:f.jobTitle||job?.title||f.publicServiceRole||'employee',...(business||f.facilityEmployment?{sharedKey:'site:'+id}:{}),priority:f.businessId?1:0});}
+ const records=[];for(const f of world.flies){if(!f.alive||!includeUnmigrated&&!f.nativeGeography)continue;const business=world.enterprises?.[f.businessId||f.businessEmployeeOf],job=JOBS.find(j=>j.id===f.jobId),id=f.facilityEmployment?.buildingId||f.internationalWork?.locationId||business?.locationId||job?.locationId||(f.publicServiceRole==='police'?'police':null);if(!id)continue;const purpose=residentGeography.purposeFor(id)||sectors[business?.sector]||'work';records.push({residentId:f.id,contractId:id,purpose:purpose==='housing'?'work':purpose,role:f.jobTitle||job?.title||f.publicServiceRole||'employee',...(business||f.facilityEmployment?{sharedKey:'site:'+id}:{}),priority:f.businessId?1:0});}
  return records;
 }
 export function refreshNativeWorkplaces(){
@@ -1295,6 +1315,13 @@ function updateWeather(clock) {
 
 function restoreState(persistedState) {
   if(persistedState?.libertyGeography||Array.isArray(persistedState?.flies)&&persistedState.flies.some(f=>f.nativeGeography))return restoreNativeWorld(persistedState);
+  if(persistedState?.libertyHandover?.status==='draining'){
+   validateLibertyResidentHandover(persistedState,residentGeography);
+   if(!unifiedCity()||!snapshotLooksUsable(persistedState)||persistedState.mapVersion!==MAP_VERSION||!Number.isFinite(persistedState.timeScale)||persistedState.timeScale<=0)throw Error('Incomplete legacy handover checkpoint');
+   // Resume its exact obligations. Legacy migrations can clear plane/train
+   // flags or normalize routes; none may run halfway through this handover.
+   state=persistedState;GAME_SECONDS_PER_REAL_SECOND=state.timeScale;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;return state;
+  }
   if (!snapshotLooksUsable(persistedState)) return freshState();
   // The host capability and geography loader are not rolled out yet. Refuse
   // this staged format before any old city migration can mutate a native save.
@@ -2140,6 +2167,7 @@ function workCommitment(fly,clock){
   return {job,onShift,essential,commuter,start,soon:(essential||commuter)&&until<=commuteHours,hoursAfterEnd:(nowHour-start-hours+24)%24,shiftEndIn:((start+hours-nowHour+24)%24)*3600};
 }
 function isWorkCommitted(f){
+  if(libertyHandoverHolding(state,f))return true;
   if(f.f1Duty?.role==='driver'&&Number(f.f1Duty.until||0)>state.simulationAgeSeconds)return true;
   if(f.industrialFreightDuty||f.facilityEmployment||f.countryAirTrip||f.countryFlightPlan||f.internationalFreightDuty||f.nationalSupplyTask||f.nationalTrainingFlightId||f.warResponse?.active)return true;
   if(countries.isWorkCommitted(f))return true;
@@ -3169,6 +3197,7 @@ function tickNativeResident(fly,clock){
 function chooseDestination(fly, clock) {
   if(fly.nativeGeography)return chooseNativeDestination(fly,clock);
   if(!fly.alive)return;
+  if(libertyHandoverHolding(state,fly))return;
   if(fly.onTrain||fly.onPlane||fly.onPrivateHelicopter||fly.heliPassenger||fly.onFireEngine||fly.onAmbulance)return;
   const work=workCommitment(fly,clock),healthy=fly.energy>=25&&fly.health>=45&&!fly.illness&&!fly.recoveringEnergy&&!fly.sleeping&&fly.hunger<75&&fly.thirst<80;
   if(work&&healthy&&!urbanWorld.isUnavailable(work.job.locationId,fly)){
@@ -3262,6 +3291,7 @@ function residentGroundTravelPlan(fly,dest,mode){
   return {...plan,allowed:true};
 }
 function startJourney(fly,chosen) {
+  if(libertyHandoverHolding(state,fly))return false;
   if(fly.nativeGeography){const result=nativeGeographyFor(fly).start(fly,chosen,state.simulationAgeSeconds,{walkingSpeed:nativeWalkingSpeed(fly)});return result.started;}
   if(unifiedCity()&&/north-f1|grand-prix|paddock/i.test(chosen?.id||''))return false;
   if(fly.onTrain||fly.onPlane||fly.onPrivateHelicopter||fly.heliPassenger||fly.onFireEngine||fly.onAmbulance)return false;
@@ -4445,6 +4475,7 @@ function parkRoamTarget(fly,park=PARK){
 }
 
 function maybeRoamInsidePark(fly){
+ if(libertyHandoverHolding(state,fly))return false;
   if(!fly.alive||fly.traveling||fly.socialTask||!['park','airport-park'].includes(fly.currentLocationId)||fly.wheelRideUntil>state.simulationAgeSeconds)return false;
   if(state.simulationAgeSeconds-Number(fly.lastParkRoamAt||0)<480)return false;
   const locationId=fly.currentLocationId,park=locationId==='airport-park'?AIRPORT_PARK:PARK;
@@ -4696,6 +4727,11 @@ function tickFly(fly, clock) {
   if (!fly.alive) return;
   if(fly.health<=0){fly.alive=false;fly.causeOfDeath="fatal injuries or illness";state.deaths++;emit("death",`${fly.id} died after health reached zero.`,{flyId:fly.id});return;}
   fly.ageYears = ageOf(fly);
+  if(libertyHandoverHolding(state,fly)){
+   // Continue finite needs, on-site production/pay and mortality while this
+   // resident waits briefly for the remaining paid services to finish.
+   needsAndActivities(fly,clock);applyPowerEffects(fly,clock);productionAndRetail(fly,clock);payAndFinance(fly,clock);updateSocialClass(fly);completePregnancy(fly);mentalHealthAndMortality(fly);if(fly.alive)regulateEmotions(fly,clock);return;
+  }
   if(fly.playerTaxi){
    if(fly.playerTaxi.expiresAt<=state.simulationAgeSeconds)fly.playerTaxi=null;
    else{fly.action=fly.playerTaxi.status==='aboard'?'passenger in player taxi':'waiting for player taxi';needsAndActivities(fly,clock);payAndFinance(fly,clock);mentalHealthAndMortality(fly);return;}
@@ -5150,6 +5186,7 @@ async function tickNativeWorld(options={}){
  }finally{activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;tickBusy=false;}
 }
 async function tick(options = {}) {
+  if(!tickBusy||options.serialized)processNativeResidentHandover();
   if(state?.libertyGeography||state?.flies.some(f=>f.nativeGeography))return tickNativeWorld(options);
   // Durable Object callers already serialize access through their object queue.
   if ((tickBusy && !options.serialized) || !state) return;
@@ -5170,7 +5207,7 @@ async function tick(options = {}) {
       roadLife.normalizeParking();
       for(const [name,service]of [['countries',countries],['nationalServices',nationalServices],['urban',urbanWorld],['sports',sportsLuxury],['northF1',northF1],['worldCup',worldCup],['visitors',cityVisitors],['civic',civicConflict],['relationships',residentRelationships],['publicServices',publicServices],['industry',industrialEconomy],['spaceProgram',spaceProgram]]){try{service.tick(gameSeconds,clock);}catch(error){recordSimulationFault(name,error);}}
       try{updateResidentPerception(clock,options.perceptionBudget);}catch(error){recordSimulationFault('perception',error);}
-      vehicleHeadway=createVehicleIndex(trafficActors(state),(f,other,impact)=>roadLife.recordCollision(f,other,impact));
+      vehicleHeadway=unifiedCity()?null:createVehicleIndex(trafficActors(state),(f,other,impact)=>roadLife.recordCollision(f,other,impact));
       for(const fly of state.flies){try{tickFly(fly,clock);}catch(error){recordSimulationFault('resident',error,fly.id);}}
       vehicleHeadway=null;
       roadLife.tick();
@@ -5192,6 +5229,7 @@ async function tick(options = {}) {
       if(state.foodReserve<2000)restockEssentials();
       // Archived deaths must never disable the emergency population floor.
       maintainPopulation();cleanupPastWorld(state);
+      if(state.libertyHandover?.status==='draining')updateLibertyResidentHandover(state);
     }
   } catch (error) {
     console.error("[civilization] tick failed", error);

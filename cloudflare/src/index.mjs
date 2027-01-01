@@ -1,5 +1,6 @@
 import {loadLibertyNativeRuntime,nativeManifestURL} from '../../worker/liberty-native-loader.mjs';
 import {validateLibertyNativeWorld} from '../../worker/liberty-native-lifecycle.mjs';
+import {validateLibertyHandoverCheckpoint,libertyHandoverLeaseClock} from '../../worker/liberty-handover-checkpoint.mjs';
 import {libertyObserverSnapshot} from '../../worker/liberty-observer.mjs';
 import {nextFreeQuotaResetAt,isFreeDurationQuotaError} from './free-quota.mjs';
 import {validateCheckpointObserver,checkpointObserverForStream} from '../../worker/local-observer.mjs';
@@ -59,6 +60,7 @@ function streamedJson(body) {
 }
 
 function nativeWorldData(state){return Boolean(state?.libertyGeography||state?.libertyLifecycle||state?.flies?.some(f=>f.nativeGeography));}
+function nativeRuntimeRequired(state){return nativeWorldData(state)||state?.libertyHandover?.status==='draining';}
 
 export class CivilizationWorld extends DurableObject {
   constructor(ctx, env) {
@@ -123,7 +125,7 @@ export class CivilizationWorld extends DurableObject {
         bootStage('expired archive compacted',{compressedBytes:this.storageStats.compressedBytes});
       }
       this.localEpoch=Math.max(Number(this.localHost?.epoch||0),Number(journal?.meta?.epoch||0));
-      const compatibleOwner=(!nativeWorldData(journal?.document?.world||base)||this.localHost?.nativeResidentVersion===1)&&this.localHost?.protocol===3&&this.localHost.clientMapVersion===MAP_VERSION&&Number(journal?.meta?.mapVersion??base.mapVersion)===MAP_VERSION;
+      const compatibleOwner=(!nativeRuntimeRequired(journal?.document?.world||base)||this.localHost?.nativeResidentVersion===1)&&this.localHost?.protocol===3&&this.localHost.clientMapVersion===MAP_VERSION&&Number(journal?.meta?.mapVersion??base.mapVersion)===MAP_VERSION;
       if(journal&&!journal.stale){
         this.localJournalMeta=journal.meta;this.lastWallClockMs=journal.lastWallClockMs;
         if(Number(journal.meta.mapVersion)===MAP_VERSION){
@@ -181,7 +183,7 @@ export class CivilizationWorld extends DurableObject {
   }
 
   async ensureNativeRuntime(state){
-    const id=state.libertyLifecycle?.sourceId;
+    const id=state.libertyLifecycle?.sourceId||state.libertyHandover?.sourceId;
     if(!this.nativeSource||this.nativeSource.runtime.sourceId!==id){
       const base=this.env.CIV_NATIVE_SOURCE_ROOT||'https://fruit-fly-driving-scooter.vercel.app/liberty-residents/';
       this.nativeSource=await loadLibertyNativeRuntime(nativeManifestURL(base,state),{expectedId:id});
@@ -190,7 +192,7 @@ export class CivilizationWorld extends DurableObject {
   }
 
   async restoreEngine(state){
-    const previous=this.engineSourceRuntime||null,next=nativeWorldData(state)?await this.ensureNativeRuntime(state):null;
+    const previous=this.engineSourceRuntime||null,next=nativeRuntimeRequired(state)?await this.ensureNativeRuntime(state):null;
     if(next||previous)setResidentGeography(next);
     try{restoreState(state);this.engineSourceRuntime=next;this.engineHydrated=true;}
     catch(error){if(next||previous)setResidentGeography(previous);throw error;}
@@ -451,7 +453,7 @@ export class CivilizationWorld extends DurableObject {
       const now=Date.now(),claim=path.endsWith('/claim'),lease=this.localHost;
       if(claim){
         if(body.clientProtocol!==3||body.clientMapVersion!==MAP_VERSION)return json({granted:false,updateRequired:true,mapVersion:MAP_VERSION});
-        if(nativeWorldData(this.currentState())&&body.nativeResidentVersion!==1)return json({granted:false,updateRequired:true,mapVersion:MAP_VERSION,nativeResidentVersion:1});
+        if(nativeRuntimeRequired(this.currentState())&&body.nativeResidentVersion!==1)return json({granted:false,updateRequired:true,mapVersion:MAP_VERSION,nativeResidentVersion:1});
         const resuming=Boolean(lease&&body.resume?.token===lease.token&&body.resume?.epoch===lease.epoch);
         if(lease&&lease.expiresAt>now&&!resuming)return json({granted:false,expiresAt:lease.expiresAt,sequence:lease.sequence});
         // The same tab proves ownership with its private resume credential,
@@ -489,7 +491,7 @@ export class CivilizationWorld extends DurableObject {
         }
         this.archiveDormant=true;
         const catchupSeconds=Math.min(MAX_RECOVERY_SECONDS,Math.max(0,(now-this.lastWallClockMs)/1000));
-        const next={protocol:3,...(nativeWorldData(raw)?{nativeResidentVersion:1}:{}),mapVersion:raw.mapVersion,clientMapVersion:body.clientMapVersion,token:crypto.randomUUID(),epoch:++this.localEpoch,sequence:0,startedAt:now-catchupSeconds*1000,catchupGameSeconds:catchupSeconds*Math.max(1,Number(raw.timeScale||120)),baseAge:Number(raw.simulationAgeSeconds),expiresAt:now+LOCAL_HOST_TTL_MS,commands:[]};
+        const next={protocol:3,...(nativeRuntimeRequired(raw)?{nativeResidentVersion:1}:{}),mapVersion:raw.mapVersion,clientMapVersion:body.clientMapVersion,token:crypto.randomUUID(),epoch:++this.localEpoch,sequence:0,startedAt:now-catchupSeconds*1000,catchupGameSeconds:catchupSeconds*Math.max(1,Number(raw.timeScale||120)),baseAge:Number(raw.simulationAgeSeconds),expiresAt:now+LOCAL_HOST_TTL_MS,commands:[]};
         const previousLocal=reuse?{document:this.localDocument,observer:this.localObserver,host:lease}:null;
         const journalDocument=this.journalDocument(document);
         this.localDocument=document;this.localObserver=initialObserver;
@@ -541,15 +543,20 @@ export class CivilizationWorld extends DurableObject {
         try{
           const nextDocument=viewLocalDelta(this.localDocument,body.patch);
           const previousNative=nativeWorldData(this.localDocument.world),nextNative=nativeWorldData(nextDocument.world);
-          if(previousNative!==nextNative)throw Error('native_activation_requires_server_handover');
+          const draining=this.localDocument.world.libertyHandover?.status==='draining';
+          if(previousNative!==nextNative&&!draining)throw Error('native_activation_requires_server_handover');
+          const runtime=nativeRuntimeRequired(this.localDocument.world)?await this.ensureNativeRuntime(this.localDocument.world):null;
+          const previousState=localDocumentState(this.localDocument),nextState=localDocumentState(nextDocument);
+          validateLibertyHandoverCheckpoint(previousState,nextState,{nativeResidentVersion:lease.nativeResidentVersion,runtime});
           if(nextNative){
-            if(lease.nativeResidentVersion!==1||nextDocument.world.libertyLifecycle?.sourceId!==this.localDocument.world.libertyLifecycle?.sourceId)throw Error('native_checkpoint_capability_mismatch');
-            const runtime=await this.ensureNativeRuntime(nextDocument.world);validateLibertyNativeWorld(localDocumentState(nextDocument),runtime);
+            if(lease.nativeResidentVersion!==1||nextDocument.world.libertyLifecycle?.sourceId!==(this.localDocument.world.libertyLifecycle?.sourceId||this.localDocument.world.libertyHandover?.sourceId))throw Error('native_checkpoint_capability_mismatch');
+            validateLibertyNativeWorld(nextState,runtime);
           }
           // Validation reads canonical documents without mutating their agreed base.
-          mergeLocalHostCheckpoint(localDocumentState(this.localDocument),localDocumentState(nextDocument),lease,now);
+          mergeLocalHostCheckpoint(previousState,nextState,lease,now);
           const acknowledged=new Set(Array.isArray(body.acknowledgedCommands)?body.acknowledgedCommands:[]);
-          const updated={...lease,sequence:body.sequence,commands:(lease.commands||[]).filter(c=>!acknowledged.has(c.requestId)),expiresAt:lease.leaving?lease.expiresAt:now+LOCAL_HOST_TTL_MS};
+          const clockLease=libertyHandoverLeaseClock(previousState,nextState,lease);
+          const updated={...clockLease,sequence:body.sequence,commands:(lease.commands||[]).filter(c=>!acknowledged.has(c.requestId)),expiresAt:lease.leaving?lease.expiresAt:now+LOCAL_HOST_TTL_MS};
           const observer=body.observer||this.localObserver;
           const document=this.journalDocument(nextDocument);
           // This small atomic journal write is the acknowledgement boundary.
@@ -557,7 +564,7 @@ export class CivilizationWorld extends DurableObject {
           // The receipt time is later than the captured simulation step. Anchor
           // catch-up to the server-issued lease clock, never to the upload's
           // completion time or the client's wall clock.
-          const stateAtMs=Math.min(now,lease.startedAt+Math.max(0,Number(nextDocument.world.simulationAgeSeconds)-lease.baseAge)/Math.max(1,Number(this.localDocument.world.timeScale||120))*1000);
+          const stateAtMs=Math.min(now,clockLease.startedAt+Math.max(0,Number(nextDocument.world.simulationAgeSeconds)-clockLease.baseAge)/Math.max(1,Number(nextDocument.world.timeScale||120))*1000);
           const journalBody={...body,stateAtMs,...(body.release?{releaseCommands:updated.commands}:{})};
           const meta=await appendLocalHostDelta(this.ctx.storage,document,journalBody,body.release?null:updated,observer);
           this.localDocument=commitLocalDelta(this.localDocument,body.patch);this.localObserver=observer;this.localJournalMeta=meta;

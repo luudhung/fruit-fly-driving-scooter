@@ -5,10 +5,11 @@ const purposes=new Set(['housing','food','shopping','work','leisure','industrial
 import{LIBERTY_GAME_SECONDS_PER_REAL_SECOND}from'./liberty-clock.mjs';
 import{LIBERTY_CONTRACT_SITE_PURPOSES}from'./liberty-contract-sites.mjs';
 import{createLibertyFacilityRegistry}from'./liberty-facility-registry.mjs';
+import{libertyResidentCommitments}from'./liberty-resident-handover.mjs';
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const finite=p=>p&&[p.x,p.y,p.z].every(Number.isFinite);
-const committed=f=>f.traveling||f.onTrain||f.onPlane||f.onPrivateHelicopter||f.heliPassenger||f.onFireEngine||f.onAmbulance||f.playerTaxi||f.privateFlight||f.cityService||f.urbanTask||f.roadDuty||f.taxiPassenger;
+const committed=(f,now=0)=>libertyResidentCommitments(f,now).length>0;
 const household=f=>f.householdId||'resident:'+f.id;
 const sameComponent=(a,b)=>a.components.some(c=>b.components.includes(c));
 const ground=p=>({x:p.x,y:p.y,z:p.z});
@@ -91,7 +92,7 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
    report.assignedHouseholds++;
    for(const f of members){
     if(f.nativeGeography){marker(f);if(f.nativeGeography.homeId!==unit.locationId||f.nativeGeography.homeUnitId!==unit.unitId)throw Error('Saved source residence changed');continue;}
-    if(committed(f)){report.deferred.push(f.id);continue;}
+    if(committed(f,Number(world.simulationAgeSeconds||0))){report.deferred.push(f.id);continue;}
     const home=locations.get(unit.locationId),g={version:1,revision,worldScale,groundOffset,homeId:home.id,homeEntranceId:home.entranceId,homeUnitId:unit.unitId,currentId:home.id,currentEntranceId:home.entranceId,targetId:null,targetEntranceId:null,heading:0};
     // A one-time map handover places idle actors at the mapped equivalent of
     // their existing location. It never cancels a committed paid journey.
@@ -127,7 +128,7 @@ export function createLibertyResidentGeography({catalog,navigation,revision,logi
   commuteEstimates.set(key,result);if(commuteEstimates.size>4096)commuteEstimates.delete(commuteEstimates.keys().next().value);return result;
  }
  function start(f,chosen,now,{walkingSpeed=2.5}={}){
-  const g=marker(f);if(committed({...f,traveling:false})||f.traveling)return{started:false,reason:'committed-journey'};
+  const g=marker(f);if(committed({...f,traveling:false},now)||f.traveling)return{started:false,reason:'committed-journey'};
   if(chosen.mode&&!['walk','metro'].includes(chosen.mode))return{started:false,reason:'native-mode-not-ready'};
   const target=resolve(chosen.id,f);if(!target)return{started:false,reason:'unmapped-destination'};
   const{from,path,toWorld,sourceRoute,plan}=optionsFor(f,target,now,walkingSpeed,chosen.mode);

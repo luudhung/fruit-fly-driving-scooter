@@ -39,6 +39,7 @@ export function createRoadLife({world,random,remember,emit,neuralDrive,startJour
   }
  }
  function recordCollision(driver,other,impact){
+  if(world().cityProfile==='liberty')return false;
   driver=driver?.collisionOwner||driver;other=other?.collisionOwner||other;
   const s=world(),now=s.simulationAgeSeconds;
   if(!driver||!other||driver.alive===false||other.alive===false||Number(impact?.closingSpeed||0)<3||now<Number(driver.vehicleCollisionUntil||0)||now<Number(other.vehicleCollisionUntil||0))return false;
