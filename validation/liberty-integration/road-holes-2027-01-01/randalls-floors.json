@@ -1,0 +1,23 @@
+{
+  "status": "passed-randalls-source-floors-and-car-centres",
+  "release": "e031e2e7d35ecba1",
+  "privateWorldTouched": false,
+  "sourceBinarySha256": "81e6dd748b78c4d77aaa76a6a9fb9ac123a7b4b0762516803fc4b4745bcd0224",
+  "sourceRoadSha256": "e3816449e4c04bbc33d4776301ac7ab3586462fdd7a632f052279ff0cf338d93",
+  "region": {
+    "minX": 1680,
+    "maxX": 2050,
+    "minZ": 450,
+    "maxZ": 1200
+  },
+  "sourceMaterialGroups": 115,
+  "sourceSamples": 27593,
+  "sourceMissing": 0,
+  "boundedResurfacingSamples": 15,
+  "sourceFailures": [],
+  "carEdges": 1754,
+  "carCentreSamples": 52349,
+  "carCentreMissing": 0,
+  "carCentreFailures": [],
+  "scope": "Real source-face samples, with explicit bounded resurfacing where authored; real car-network centres at <=0.5m spacing across the recorded region. Not a full-width, steering, graph-connectivity, whole-city or physical-iPad performance certificate."
+}
