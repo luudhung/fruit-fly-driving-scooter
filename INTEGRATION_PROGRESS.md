@@ -874,6 +874,18 @@ No production native activation: separate saved airport visitors still require
 their own native lifecycle adapter, and source cars/curbs/flights remain open.
 The controller refuses those visitors before holding the population. No new
 request is issued on page load. The goal remains active. The independent
-authoritative traffic patch is being promoted on the public rollout branch:
+authoritative traffic patch is committed on public main at `da570ab` and deployed
+to the Cloudflare worker (`dd3d493f-6e7c-4f6d-83d8-c4aba2ba35b5`):
 all Liberty fleet indexes permit vehicles to pass through one another, and
 vehicle-to-vehicle damage callbacks are disabled in Liberty mode.
+
+## 1 Jan: vehicle pass-through applies to every authoritative Liberty fleet
+
+The public projection/player pass-through policy now also applies to the shared
+canonical traffic index used by residents, airport taxis, freight and emergency
+fleets. Liberty skips collision-bin allocation and inter-vehicle damage callbacks;
+normal lane routes, ground and signals stay intact. The actual global tick is
+tested with overlapping cars, and shared-fleet tests cover parked/oncoming cars.
+34 traffic/road-life tests and the production build pass. No scenery/map assets or
+resident source lifecycle are switched by this patch. Source-native daily life
+remains staged on the integration branch.
