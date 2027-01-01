@@ -1,0 +1,34 @@
+{
+  "status": "passed-public-road-release",
+  "release": "e031e2e7d35ecba1",
+  "commit": "3ecc5da9f8034bd5147d51867408c9a4cfc8cad1",
+  "origin": "https://fruit-fly-driving-scooter.vercel.app",
+  "privateWorldTouched": false,
+  "manifestMatchesLocal": true,
+  "assets": [
+    {
+      "path": "/assets/fulllife-1tuOPM6Y.js",
+      "bytes": 169129,
+      "sha256": "ed9ae042f5acd3ddda67df645822cbeddda2bf5344a017e3ebcc7d7401b7b762",
+      "matchesBuiltOutput": true
+    },
+    {
+      "path": "/liberty-build.json",
+      "bytes": 144,
+      "sha256": "dc365673df53fe48975e5cac2da00db40860e7dc6e25bb6346e1fde339318e4b",
+      "matchesBuiltOutput": true
+    },
+    {
+      "path": "/maps/liberty-city/e031e2e7d35ecba1/recipes/source-pavement.json",
+      "bytes": 1023273,
+      "sha256": "ffe95411cc6f270a581a580c539ab9d83bb2e7bbb4fdb39d79ad36e73f52a1a3",
+      "matchesBuiltOutput": true
+    }
+  ],
+  "pinnedNavigation": {
+    "path": "/maps/liberty-city/2fa50faabf75a3d0/navigation-street-certified.json.lcpc",
+    "byteIdenticalCurrentNavigation": true,
+    "bytes": 4508154,
+    "sha256": "a415777bfeeb9980be8e4237689dd14491ee21f7b7f6321852e0bf28f702db40"
+  }
+}
