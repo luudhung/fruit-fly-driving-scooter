@@ -99,3 +99,17 @@ runtime revision, rather than incorrectly requiring a visual-only road release
 to change every resident identity pin. Fifty-six focused tests and the build
 pass after merging. This still does not activate source-native lifecycle in
 production or certify physical iPad performance.
+
+### Unresolved source car topology
+
+The physical road repair does not repair the source car routing graph. An
+offline endpoint review at Randalls (`randalls-route-review.json`) finds the
+west bridge anchor in car component `109971`, the island main deck in `169760`,
+and the east bridge in `186077`. Several source ramp endpoints are also in
+separate components or lack a close car anchor. Thus a zero-missing-floor centre
+sweep must not be interpreted as connected native car journeys. Before enabling
+native car/taxi service, repair these links using verified same-level asphalt
+access and complete finite-width paths; do not add unverified straight edges or
+change logical source pins merely to mask the mismatch. The current source
+native lifecycle remains staged and uses its separately tested walking/metro
+services.
