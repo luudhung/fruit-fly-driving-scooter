@@ -1,0 +1,50 @@
+{
+  "status": "passed-staged-source-visitors",
+  "productionActivated": false,
+  "privateWorldTouched": false,
+  "implementationCommit": "7a4cbfbd6e9131fc4e5575028660ccd8d49e40b5",
+  "sourceFilesMatchDayProof": true,
+  "canonicalDay": {
+    "hours": 24,
+    "steps": 5760,
+    "residents": 1050,
+    "visitors": 20,
+    "checkedIn": 20,
+    "guestsWhoAte": 20,
+    "meals": 39,
+    "guestsWhoShopped": 10,
+    "goods": 10,
+    "assignedWorkplaces": 889,
+    "residentsPaid": 874,
+    "metroBoardings": 1627,
+    "moneyError": -8.38917912915349e-09,
+    "faults": null,
+    "coldRestore": true
+  },
+  "webkit": {
+    "status": "passed-full-game-offline-with-checkpoint",
+    "visitors": 5,
+    "realWorkerCheckpoints": 5,
+    "errors": [],
+    "device": "Mac WebKit with tablet viewport/touch emulation; not physical iPad hardware",
+    "scenery": "original-3d",
+    "roads": "procedural",
+    "mapRelease": "2fa50faabf75a3d0"
+  },
+  "checks": {
+    "focusedTests": 117,
+    "focusedTestsFailed": 0,
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "cloudflareDryRun": "passed",
+    "fullSuite": "not rerun; prior reference-island/retired-F1 failures remain documented"
+  },
+  "mapFilesChangedSincePreviousIntegrationCommit": [],
+  "remaining": [
+    "source flight admission/boarding/return/archive adapters",
+    "source car/curb/player taxi adapters",
+    "production resident lifecycle activation and continuity",
+    "unsurveyed source addresses",
+    "physical iPad performance"
+  ]
+}

@@ -896,3 +896,29 @@ request before installing the source adapter. 64 focused session/handover/
 observer tests pass, including failed storage/retry. Public Vercel deployment
 of `da570ab` succeeded; served HTML/worker/map/build files matched its build.
 No production handover was requested.
+
+## 1 Jan: canonical hotel visitors, natural meals and source shopping (staged)
+
+`7a4cbfb` adds a separate source hotel geography over the shared navigation,
+real visitor ticks in the global engine, daily dining/shopping intentions,
+physical on-site purchases, explicit Francis access and matching hotel/airport
+worksites. Existing guest IDs, complete brains, prepaid room/ticket contracts
+and money remain. Old tabs cannot claim guest-enabled saves; durable checkpoints
+reject lost/replaced guests, changed paid bookings, invalid route positions
+and impossible movement within the saved clock. The first natural daily probe
+revealed zero meals/shopping; the corrected final 24-hour run has 1,050 residents
+and 20 canonical guests, all 20 checking in/eating, 39 meals and 10 purchases.
+All 889 employed residents have a physical workplace, 874 receive payroll,
+1,627 metro boardings complete and money reconciles to ~−8.39e−9 H$. A halfway
+actual engine restore preserves the entire world JSON. 117 focused tests,
+TypeScript, build and Cloudflare dry-run pass. Full-game Mac WebKit loads/saves
+five canonical guests alongside 1,050 residents, with original 3D and code roads
+and no JS errors. See `validation/liberty-integration/native-visitors/`.
+
+Not activated on production. Source flight admission, terminal boarding,
+return-flight migration/archival and car/curb/player-taxi adapters still need
+implementation. The coordinated handover continues to reject separate visitors
+until their flight obligations are supported; do not bypass it. Native guests
+currently return to Francis public entry and wait for a confirmed source
+departure rather than disappearing. Physical iPad performance and unsurveyed
+source-site coverage remain unproven. The city-life goal remains active.

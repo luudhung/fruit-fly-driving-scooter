@@ -74,3 +74,15 @@ The coordinated production handover therefore still refuses worlds with separate
 visitors before holding residents. Its enable flag remains absent from production.
 Do not remove that guard until the actual source flight/terminal lifecycle is
 implemented and verified. The overall city-life goal remains active.
+
+Final 24-hour result at implementation commit `7a4cbfb`: all 20 guests checked
+in and ate, consuming 39 real meals; 10 guests purchased 10 goods. All 889
+employed residents had source workplaces; 874 received actual payroll during
+the day. There were 1,627 metro boardings, no simulation faults and an
+~−8.39e−9 H$ reconciled money error after recorded issuance. Whole-world JSON
+was identical through the halfway engine restore. `checks.json` summarizes
+the proof without equating assignment with attendance or claiming all visitors
+must shop. The full-game WebKit test acknowledged five worker checkpoints for
+1,050 residents and five canonical guests with no JS errors, original 3D scenery
+and procedural roads. These results do not certify aircraft handover or physical
+iPad performance.
