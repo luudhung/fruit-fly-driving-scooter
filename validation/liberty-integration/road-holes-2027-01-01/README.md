@@ -53,6 +53,15 @@ Island correspondence described by [Grand Theft Wiki](https://www.grandtheftwiki
   grade, including the old raised damage/edge geometry. Network-centre floor
   coverage does not prove graph connectivity, full lane width, body clearance
   or actual steering through every ramp. See `randalls-floors.json`.
+- Six additional real `PlayerCar` drives cover the interiors of source ramps
+  `bxw_wardbrgroad8`, `bxw_wardbrgroad9` and `bxw_wrdbrgrod10` in both directions,
+  approximately 172 m, 178 m and 106 m per ramp. Ordinary steering/throttle follow
+  shared source-mesh portal midpoints; car pose is assigned only at departure.
+  All finish within the recorded one-world-metre end tolerance, have zero
+  free-fall speed and stay within 2.3 cm of the path's expected vertical grade.
+  Original observer noclip remains enabled, as in the game. These runs do not
+  certify every ramp entry merge, lateral lane width, NPC lane choice or body
+  clearance. See `randalls-ramp-drives.json`.
 - The built full game in Mac WebKit with tablet/touch viewport crosses the
   reported block using the real driver controls. Driver-eye y stays ≥10.60 m,
   four synthetic worker checkpoints are acknowledged and there are no JS errors.
@@ -84,6 +93,7 @@ node tools/prepare-liberty-missing-street-floors.mjs SOURCE_EXPORT CANDIDATE RAN
 git show da570ab:public/maps/liberty-city/manifest.json > work/road-manifest-before.json
 node tools/check-liberty-missing-street-floors.mjs CANDIDATE SOURCE_EXPORT work/road-proof work/road-manifest-before.json
 node tools/check-liberty-randalls-floors.mjs SOURCE_STREETS_EXPORT work/randalls-proof.json
+node tools/check-liberty-randalls-ramp-drives.mjs SOURCE_STREETS_EXPORT work/randalls-ramp-proof.json
 node --test tests-unit/liberty-source-pavement.test.ts tests-unit/liberty-street-classification.test.mjs tests-unit/liberty-ground-geometry.test.ts tests-unit/liberty-ground-builder.test.ts tests-unit/liberty-road-repairs.test.ts tests-city/liberty-build-public.test.mjs
 npm run build
 # Serve dist on 18801; all civilization API calls are intercepted:
@@ -92,10 +102,10 @@ node tools/check-liberty-game-offline.mjs http://127.0.0.1:18801 work/road-game 
 node tools/check-liberty-road-holes-browser.mjs http://127.0.0.1:18800 work/road-views after
 ```
 
-The verified repairs, source-face/centre sweeps and straight-deck drives are
+The verified repairs, source-face/centre sweeps and straight/curved drives are
 concrete coverage, not an all-road completion certificate. `randalls-after.png`
 shows the actual retained source city and repaired southern deck. Detailed
-curved-ramp steering and lane-width coverage still require follow-up if those
+entry-merge and full lane-width coverage still require follow-up if those
 are the reported locations. The larger source-native resident daily-life and
 inbound-airport work remains staged on its integration branch and is not silently
 activated by this road-only public rollout.
