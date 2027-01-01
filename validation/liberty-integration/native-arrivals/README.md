@@ -78,3 +78,24 @@ handover, bounded durable guest archival, source car/curb/player-taxi adapters,
 remaining source address/path surveys, current public road-fix integration,
 existing-world rollout/continuity and physical iPad verification. The live
 handover flag stays off; page visits never silently migrate the saved city.
+
+## Road-release integration follow-up
+
+The public road repair release `e031e2e7d35ecba1` is merged into the staged
+native branch. Source runtime identity, source map revision `2fa50faabf75a3d0`,
+brain identities, finite accounts, and airport-route signatures are preserved.
+The Vercel rewrite serves the unchanged navigation bytes at the old pinned URL;
+the public endpoint was independently checked against the current asset.
+
+A new built-game WebKit tablet run with the repaired source scenery and
+1,050 residents plus 12 canonical arrivals passes with three acknowledged
+synthetic checkpoints and zero JS errors. Both real runway manifests are used,
+all 12 arrivals walk their airport access plans and retain source-hotel units.
+The harness applies only the literal checked-in Vercel asset rewrite while
+serving Vite preview; all civilization API calls remain intercepted.
+`road-release-webkit.json` records the actual built worker claim, scene and
+checkpoints. The logical source revision assertion now checks the immutable
+runtime revision, rather than incorrectly requiring a visual-only road release
+to change every resident identity pin. Fifty-six focused tests and the build
+pass after merging. This still does not activate source-native lifecycle in
+production or certify physical iPad performance.

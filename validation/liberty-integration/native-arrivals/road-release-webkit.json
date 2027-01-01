@@ -1,0 +1,612 @@
+{
+  "status": "passed-full-game-offline-with-checkpoint",
+  "scope": "Full GTA game and real local host on a fresh synthetic world; all API requests intercepted locally, no production read or write",
+  "privateWorldTouched": false,
+  "mapRequests": [
+    "/maps/liberty-city/manifest.json",
+    "/maps/liberty-city/e031e2e7d35ecba1/recipes/source-pavement.json",
+    "/maps/liberty-city/e031e2e7d35ecba1/recipes/code-junctions.lcjc.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/skyline-bridge-cables.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/recipes/repairs.json",
+    "/maps/liberty-city/e031e2e7d35ecba1/roads.bin.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/roads-collision.bin.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/driving-mask.bin.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/dry-floor-mask.bin.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/greenery.bin.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/greenery-collision.bin.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/recipes/repairs.json",
+    "/maps/liberty-city/e031e2e7d35ecba1/anchor-access-frontages.json.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/navigation-street-certified.json.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/code-paint.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/curb-parking.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/recipes/booth.json",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/city-services.json.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/entrances.json",
+    "/maps/liberty-city/e031e2e7d35ecba1/recipes/buildings.json",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/14_5.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/14_5.glb",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/minimap.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-14_5-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/14_6.glb",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/14_6.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-14_6-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/13_5.glb",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/15_5.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/15_5.glb",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-15_5-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/14_4.glb",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/13_5.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/13_6.glb",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-13_5-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/15_4.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/navigation-street-certified.json.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/15_6.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-15_6-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/15_6.glb",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/14_4.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-14_4-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/15_4.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-15_4-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/16_5.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-16_5-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/13_6.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/14_7.glb",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-13_6-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/12_6.glb",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/14_7.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/far-tiles/13_7.glb",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-14_7-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/tiles/13_7.glb.lcpc",
+    "/maps/liberty-city/e031e2e7d35ecba1/a0825d63f73ae196/textures/atlas-13_7-0.webp"
+  ],
+  "workers": [
+    "/assets/liberty-navigation-worker-CmH0ivKn.js",
+    "/assets/liberty-ground-worker-BPRSpJs-.js",
+    "/assets/liberty-ground-worker-BPRSpJs-.js",
+    "/assets/liberty-bvh-worker-ClF1mM11.js",
+    "/assets/local-city-host-qbhkR3I7.js"
+  ],
+  "errors": [],
+  "warnings": [
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release",
+    "[Liberty visitors] Error: Visitor addresses belong to another map release"
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/civilization/state",
+      "synthetic": true,
+      "at": 1798805172913
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "synthetic": true,
+      "at": 1798805176954
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/claim",
+      "synthetic": true,
+      "at": 1798805177461,
+      "nativeAirportVersion": 2
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true,
+      "at": 1798805182420
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "at": 1798805182776,
+      "sequence": 1,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true,
+      "at": 1798805187429
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "at": 1798805187744,
+      "sequence": 2,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "at": 1798805192479,
+      "sequence": 3,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true,
+      "at": 1798805192480
+    }
+  ],
+  "screenshots": [
+    "day-loaded.png",
+    "car-recovered.png",
+    "large-map.png",
+    "taxi-wait.png"
+  ],
+  "deviceProfile": "Mac WebKit with tablet viewport/touch emulation; not physical iPad hardware",
+  "nativeAirportFixture": {
+    "direction": "inbound",
+    "signature": "99a568268381a08b2cce1de66f8afb8d3714e51dc04875b3cbae40912343aed3",
+    "walking": 12,
+    "flights": [
+      {
+        "id": "SOURCE-FLIGHT-1",
+        "standId": "FRANCIS-0",
+        "runwayId": "NE-SW",
+        "passengers": 0,
+        "arrivals": 10
+      },
+      {
+        "id": "SOURCE-FLIGHT-2",
+        "standId": "FRANCIS-13",
+        "runwayId": "NW-SE",
+        "passengers": 0,
+        "arrivals": 2
+      }
+    ],
+    "positions": [
+      {
+        "id": "VIS-000001",
+        "x": 2673.3320868349447,
+        "y": 4.2898183757809525,
+        "z": 1004.2600310887597
+      },
+      {
+        "id": "VIS-000002",
+        "x": 2676.798281349801,
+        "y": 4.29532473068257,
+        "z": 1003.2876807068304
+      },
+      {
+        "id": "VIS-000003",
+        "x": 2680.264475864657,
+        "y": 4.300831085584188,
+        "z": 1002.3153303249011
+      },
+      {
+        "id": "VIS-000004",
+        "x": 2683.730670379513,
+        "y": 4.306337440485807,
+        "z": 1001.3429799429719
+      },
+      {
+        "id": "VIS-000005",
+        "x": 2687.196864894369,
+        "y": 4.311843795387425,
+        "z": 1000.3706295610426
+      },
+      {
+        "id": "VIS-000006",
+        "x": 2690.663059409225,
+        "y": 4.317350150289044,
+        "z": 999.3982791791133
+      },
+      {
+        "id": "VIS-000007",
+        "x": 2694.129253924081,
+        "y": 4.322856505190662,
+        "z": 998.425928797184
+      },
+      {
+        "id": "VIS-000008",
+        "x": 2697.5954484389367,
+        "y": 4.328362860092279,
+        "z": 997.4535784152548
+      },
+      {
+        "id": "VIS-000009",
+        "x": 2697.0046726103697,
+        "y": 5.534645551476207,
+        "z": 998.6873860612181
+      },
+      {
+        "id": "VIS-000010",
+        "x": 2694.6973139441643,
+        "y": 7.2490000000000006,
+        "z": 1000.8546619574331
+      },
+      {
+        "id": "VIS-000011",
+        "x": 2657.1112670369444,
+        "y": 4.298881796264213,
+        "z": 852.7312155741737
+      },
+      {
+        "id": "VIS-000012",
+        "x": 2653.8798870948494,
+        "y": 4.303146130446824,
+        "z": 851.1443427105577
+      }
+    ]
+  },
+  "nativeFixture": {
+    "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+    "residents": 1050,
+    "canonicalVisitors": 12
+  },
+  "syntheticResidents": 1050,
+  "fixtureBytes": 12892646,
+  "origin": "http://127.0.0.1:18787",
+  "mapLoad": {
+    "engine": "three.js r184",
+    "depthMode": "logarithmic-highp",
+    "sceneSamples": "0",
+    "sceneColor": "rgba",
+    "postProcessing": "off",
+    "defaultAntialias": "false",
+    "initializationMs": "91.0",
+    "firstFrameCpuMs": "70.00",
+    "firstFrameDrawCalls": "41",
+    "cityLoadingStage": "navigation",
+    "cityLoadStages": "{\"manifest\":2,\"source-access\":36,\"skyline-download\":175,\"skyline-decode\":274,\"skyline-prepare\":305,\"overview\":329,\"ground\":337,\"roads-download\":337,\"roads-build\":658,\"road-collision\":1323,\"greenery\":1704,\"paint\":1906,\"services\":2950,\"details\":3304,\"navigation\":3330}",
+    "cityPreviewMs": "329",
+    "cityReadyMs": "3798",
+    "mapRelease": "e031e2e7d35ecba1",
+    "cityMap": "liberty",
+    "mapWorldScale": "0.7",
+    "mapLighting": "lambert",
+    "mapScenery": "original-3d",
+    "mapRoads": "procedural",
+    "playerMode": "WALKING",
+    "playerPosition": "2597.00,34.04,1008.58"
+  },
+  "nativePinnedAssetRewrite": {
+    "source": "/maps/liberty-city/2fa50faabf75a3d0/navigation-street-certified.json.lcpc",
+    "destination": "/maps/liberty-city/e031e2e7d35ecba1/navigation-street-certified.json.lcpc",
+    "fromVercelConfig": true
+  },
+  "nativeVisitorCheckpoint": {
+    "airportWalks": 12,
+    "aircraftPassengers": 0,
+    "flights": [
+      {
+        "id": "SOURCE-FLIGHT-1",
+        "standId": "FRANCIS-0",
+        "runwayId": "NE-SW"
+      },
+      {
+        "id": "SOURCE-FLIGHT-2",
+        "standId": "FRANCIS-13",
+        "runwayId": "NW-SE"
+      }
+    ],
+    "visitors": 12,
+    "walks": 12,
+    "metroPassengers": 0,
+    "sourceHotelBeds": [
+      "LC:flash_bulbs_01_dc9.model.001:hotel/unit/visitor%3AVIS-000001",
+      "LC:hotel2_block11_mh4.model.001:hotel/unit/visitor%3AVIS-000002",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000003",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000004",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000005",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000006",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000007",
+      "LC:flash_bulbs_01_dc9.model.001:hotel/unit/visitor%3AVIS-000008",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000009",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000010",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000011",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000012"
+    ],
+    "positions": [
+      {
+        "id": "VIS-000001",
+        "x": 2660,
+        "y": 28.46267602898981,
+        "z": 1007.9999999999999
+      },
+      {
+        "id": "VIS-000002",
+        "x": 2660,
+        "y": 17.262676028989812,
+        "z": 1007.9999999999999
+      },
+      {
+        "id": "VIS-000003",
+        "x": 2660,
+        "y": 6.062676028989811,
+        "z": 1007.9999999999999
+      },
+      {
+        "id": "VIS-000004",
+        "x": 2662.910973026029,
+        "y": 4.273263519769234,
+        "z": 1007.1834025120304
+      },
+      {
+        "id": "VIS-000005",
+        "x": 2666.377167540885,
+        "y": 4.278769874670853,
+        "z": 1006.2110521301012
+      },
+      {
+        "id": "VIS-000006",
+        "x": 2669.8433620557407,
+        "y": 4.284276229572471,
+        "z": 1005.2387017481719
+      },
+      {
+        "id": "VIS-000007",
+        "x": 2673.3095565705967,
+        "y": 4.289782584474089,
+        "z": 1004.2663513662427
+      },
+      {
+        "id": "VIS-000008",
+        "x": 2676.7757510854526,
+        "y": 4.295288939375707,
+        "z": 1003.2940009843134
+      },
+      {
+        "id": "VIS-000009",
+        "x": 2680.2419456003086,
+        "y": 4.300795294277325,
+        "z": 1002.3216506023841
+      },
+      {
+        "id": "VIS-000010",
+        "x": 2683.7081401151645,
+        "y": 4.306301649178944,
+        "z": 1001.3493002204549
+      },
+      {
+        "id": "VIS-000011",
+        "x": 2676.5205506591387,
+        "y": 4.273268072996361,
+        "z": 862.2627674294839
+      },
+      {
+        "id": "VIS-000012",
+        "x": 2673.289170717044,
+        "y": 4.277532407178971,
+        "z": 860.6758945658679
+      }
+    ]
+  },
+  "nativeCheckpoint": {
+    "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+    "residents": 1050,
+    "age": 49275.195000000014
+  },
+  "privateRecovery": {
+    "claimCount": 1,
+    "appliedRealDeltas": true,
+    "lifetimeBrainMarkerRetained": true,
+    "postReloadSaveApplied": false,
+    "lastSavedAge": 49275.195000000014,
+    "lastReleasedAge": null
+  },
+  "initial": {
+    "engine": "three.js r184",
+    "depthMode": "logarithmic-highp",
+    "sceneSamples": "0",
+    "sceneColor": "rgba",
+    "postProcessing": "off",
+    "defaultAntialias": "false",
+    "initializationMs": "91.0",
+    "firstFrameCpuMs": "70.00",
+    "firstFrameDrawCalls": "41",
+    "cityLoadingStage": "navigation",
+    "cityLoadStages": "{\"manifest\":2,\"source-access\":36,\"skyline-download\":175,\"skyline-decode\":274,\"skyline-prepare\":305,\"overview\":329,\"ground\":337,\"roads-download\":337,\"roads-build\":658,\"road-collision\":1323,\"greenery\":1704,\"paint\":1906,\"services\":2950,\"details\":3304,\"navigation\":3330}",
+    "cityPreviewMs": "329",
+    "cityReadyMs": "3798",
+    "mapRelease": "e031e2e7d35ecba1",
+    "cityMap": "liberty",
+    "mapWorldScale": "0.7",
+    "mapLighting": "lambert",
+    "mapScenery": "original-3d",
+    "mapRoads": "procedural",
+    "playerMode": "WALKING",
+    "playerPosition": "2597.00,34.04,1008.58",
+    "streetSigns": "{\"junctions\":509,\"boards\":1043,\"accessBoards\":25,\"unplacedAccess\":8,\"unplaced\":2,\"oneWayBoards\":0,\"atlasBytes\":2796202.6666666665,\"triangles\":79012,\"ready\":true}",
+    "fps": "60.0",
+    "frameP95": "17.0",
+    "drawCalls": "75",
+    "residentVisuals": "10",
+    "carVisuals": "0",
+    "activeFacadeInstances": "0",
+    "metroVisibleInstances": "0",
+    "metroVisibleTrains": "15",
+    "graphicsMode": "fixed",
+    "scenicTraffic": "0",
+    "trafficSource": "residents",
+    "drivingResidents": "[]",
+    "activeRoadTrips": "[]",
+    "residentCars": "0",
+    "mapTiles": "8",
+    "metroPassengers": "43",
+    "mapResidents": "1062",
+    "mapTravelling": "698",
+    "mapUnreachable": "0",
+    "metroLines": "5",
+    "metroStations": "20",
+    "metroInterchanges": "7",
+    "metroTrains": "50",
+    "metroServices": "[{\"id\":\"L1\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":33.959268509897804},{\"id\":\"L2\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":54.35771456551705},{\"id\":\"L3\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":50.62200730055983},{\"id\":\"L4\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":23.197905603135712},{\"id\":\"L5\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":41.3408953237839}]",
+    "railwayTrains": "3",
+    "airportPlanes": "2",
+    "sourceAirportFlights": "[{\"id\":\"SOURCE-FLIGHT-1\",\"standId\":\"FRANCIS-0\",\"runwayId\":\"NE-SW\",\"phase\":\"parked\"},{\"id\":\"SOURCE-FLIGHT-2\",\"standId\":\"FRANCIS-13\",\"runwayId\":\"NW-SE\",\"phase\":\"parked\"}]",
+    "mapGpuMiB": "253.4",
+    "mapFarTiles": "8",
+    "mapCodeFacadeTriangles": "0",
+    "frameCpuMs": "2.93",
+    "frameGpuMs": "unavailable",
+    "triangles": "197702"
+  },
+  "largeMapOpen": true,
+  "after": {
+    "engine": "three.js r184",
+    "depthMode": "logarithmic-highp",
+    "sceneSamples": "0",
+    "sceneColor": "rgba",
+    "postProcessing": "off",
+    "defaultAntialias": "false",
+    "initializationMs": "91.0",
+    "firstFrameCpuMs": "70.00",
+    "firstFrameDrawCalls": "41",
+    "cityLoadingStage": "navigation",
+    "cityLoadStages": "{\"manifest\":2,\"source-access\":36,\"skyline-download\":175,\"skyline-decode\":274,\"skyline-prepare\":305,\"overview\":329,\"ground\":337,\"roads-download\":337,\"roads-build\":658,\"road-collision\":1323,\"greenery\":1704,\"paint\":1906,\"services\":2950,\"details\":3304,\"navigation\":3330}",
+    "cityPreviewMs": "329",
+    "cityReadyMs": "3798",
+    "mapRelease": "e031e2e7d35ecba1",
+    "cityMap": "liberty",
+    "mapWorldScale": "0.7",
+    "mapLighting": "lambert",
+    "mapScenery": "original-3d",
+    "mapRoads": "procedural",
+    "playerMode": "DRIVING",
+    "playerPosition": "2623.33,4.50,1015.37",
+    "streetSigns": "{\"junctions\":509,\"boards\":1043,\"accessBoards\":25,\"unplacedAccess\":8,\"unplaced\":2,\"oneWayBoards\":0,\"atlasBytes\":2796202.6666666665,\"triangles\":79012,\"ready\":true}",
+    "fps": "58.4",
+    "frameP95": "18.0",
+    "drawCalls": "182",
+    "residentVisuals": "3",
+    "carVisuals": "0",
+    "activeFacadeInstances": "0",
+    "metroVisibleInstances": "0",
+    "metroVisibleTrains": "14",
+    "graphicsMode": "fixed",
+    "scenicTraffic": "0",
+    "trafficSource": "residents",
+    "drivingResidents": "[]",
+    "activeRoadTrips": "[]",
+    "residentCars": "0",
+    "mapTiles": "8",
+    "metroPassengers": "45",
+    "mapResidents": "1062",
+    "mapTravelling": "695",
+    "mapUnreachable": "0",
+    "metroLines": "5",
+    "metroStations": "20",
+    "metroInterchanges": "7",
+    "metroTrains": "50",
+    "metroServices": "[{\"id\":\"L1\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":33.959268509897804},{\"id\":\"L2\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":54.35771456551705},{\"id\":\"L3\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":50.62200730055983},{\"id\":\"L4\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":23.197905603135712},{\"id\":\"L5\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":41.3408953237839}]",
+    "railwayTrains": "3",
+    "airportPlanes": "2",
+    "sourceAirportFlights": "[{\"id\":\"SOURCE-FLIGHT-1\",\"standId\":\"FRANCIS-0\",\"runwayId\":\"NE-SW\",\"phase\":\"parked\"},{\"id\":\"SOURCE-FLIGHT-2\",\"standId\":\"FRANCIS-13\",\"runwayId\":\"NW-SE\",\"phase\":\"parked\"}]",
+    "mapGpuMiB": "255.1",
+    "mapFarTiles": "11",
+    "mapCodeFacadeTriangles": "0",
+    "frameCpuMs": "2.95",
+    "frameGpuMs": "unavailable",
+    "triangles": "257024"
+  },
+  "original3D": {
+    "roadPreparationWorker": true,
+    "sourceTexturesLoaded": true,
+    "codeFacadeTriangles": 0,
+    "facadeRecipeRequests": 0,
+    "roadDownloads": 1
+  },
+  "metroServices": [
+    {
+      "id": "L1",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 33.959268509897804
+    },
+    {
+      "id": "L2",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 54.35771456551705
+    },
+    {
+      "id": "L3",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 50.62200730055983
+    },
+    {
+      "id": "L4",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 23.197905603135712
+    },
+    {
+      "id": "L5",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 41.3408953237839
+    }
+  ],
+  "taxiText": "Đang chờ khách có đường đi phù hợp · 0 chuyến · 0.00 H$\n",
+  "checkpoints": 3,
+  "nativeAirportMovement": {
+    "moved": 12,
+    "planesDrawn": 2,
+    "sameFlightReservations": true,
+    "drawn": [
+      {
+        "id": "SOURCE-FLIGHT-1",
+        "standId": "FRANCIS-0",
+        "runwayId": "NE-SW",
+        "phase": "parked"
+      },
+      {
+        "id": "SOURCE-FLIGHT-2",
+        "standId": "FRANCIS-13",
+        "runwayId": "NW-SE",
+        "phase": "parked"
+      }
+    ]
+  }
+}

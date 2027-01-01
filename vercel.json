@@ -93,5 +93,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/maps/liberty-city/2fa50faabf75a3d0/navigation-street-certified.json.lcpc",
+      "destination": "/maps/liberty-city/e031e2e7d35ecba1/navigation-street-certified.json.lcpc"
+    }
   ]
 }

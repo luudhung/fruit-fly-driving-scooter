@@ -1,0 +1,15 @@
+{
+  "sourceRelease": "2fa50faabf75a3d0",
+  "release": "e031e2e7d35ecba1",
+  "files": 689,
+  "bytesAdded": 153545,
+  "changedDependencies": [
+    "recipes/source-pavement.json"
+  ],
+  "unchangedSourceSceneRoadsBVHNavigationMasksTexturesAndBuildings": true,
+  "wholeMapCodeConversion": false,
+  "newSourceFloorFaces": 964,
+  "newResurfacingFaces": 2,
+  "pinnedNativeNavigation": "byte-identical current asset rewrite; no duplicate old scene deployed",
+  "privateWorldTouched": false
+}
