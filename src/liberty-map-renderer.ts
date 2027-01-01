@@ -438,12 +438,14 @@ export class LibertyMapRenderer{
   // Tile transforms are immutable and updated once when installed. Rewalking
   // the imported object hierarchy for every physics ray dominates frame time.
   this.raycaster.set(this.rayOrigin.set(x,maxY+.02,z),this.rayDirection.set(0,-1,0));this.raycaster.near=0;this.raycaster.far=Infinity;
-  let height=-Infinity;
+  const scale=this.options.worldScale??1,replacement=this.sourcePavement?.replacementAt(x/scale,z/scale);
+  let height=replacement&&!dryOnly&&maxY+.025>=replacement.y*scale?replacement.y*scale:-Infinity;
   for(const asset of permanentOnly?this.staticAssets:this.collisionAssets()){
    if(dryOnly&&!asset.root.userData.libertyTunnelGround&&!asset.collision.some(mesh=>mesh.userData.libertyDryMask))continue;
    if(x<asset.box.min.x||x>asset.box.max.x||z<asset.box.min.z||z>asset.box.max.z)continue;
    this.hits.length=0;this.raycaster.intersectObjects(pavementOnly?asset.collision.filter(mesh=>mesh.userData.libertyPavement):asset.collision,false,this.hits);
    for(const hit of this.hits){
+    if(replacement&&hit.point.y>replacement.y*scale+.025&&hit.point.y<=(replacement.y+replacement.above)*scale||replacement&&hit.point.y<replacement.y*scale-.025&&hit.point.y>=(replacement.y-replacement.below)*scale)continue;
     if(dryOnly&&!asset.root.userData.libertyTunnelGround){const flags=hit.object.userData.libertyDryMask as Uint8Array|undefined,index=hit.faceIndex;if(!flags||index==null||!(flags[index>>>3]&(1<<(index&7))))continue;}
     if(hit.point.y>maxY+.025||hit.point.y<=height||!hit.face||roadOnly&&(hit.object.userData.libertyDrivingMask?!((hit.object.userData.libertyDrivingMask as Uint8Array)[(hit.faceIndex??0)>>>3]&(1<<((hit.faceIndex??0)&7))):(hit.faceIndex??Infinity)*3>=Number(hit.object.userData.libertyRoadIndexCount||0)))continue;
     this.normalMatrix.getNormalMatrix(hit.object.matrixWorld);this.scratch.copy(hit.face.normal).applyNormalMatrix(this.normalMatrix);

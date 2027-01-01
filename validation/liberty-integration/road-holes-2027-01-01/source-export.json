@@ -1,0 +1,99 @@
+{
+  "objects": 20,
+  "faces": 897,
+  "materials": {
+    "DC_JuncRough01": 70,
+    "dc_re_surface_base_01": 218,
+    "DC_JuncsRough02": 415,
+    "dc_juncsrough02": 16,
+    "dc_juncrough01": 178
+  },
+  "bytes": 144491,
+  "sourceVerticesMoved": 0,
+  "materialSelection": "^(?:dc_re_surface_base_01|(?:dc_)?juncs?rough[0-9]+)$",
+  "sourceSelection": "Placed upward faces matching the recorded material selection from every reviewed object. No road routes or spanning floors are invented.",
+  "sourceFileBytes": 10886550044,
+  "sourceMeshes": [
+    {
+      "id": "road_37_mh2.model.001",
+      "meshGeometrySha256": "805f8ecd51179d0d13dc17ce05ed3961a7d0b79ed9d000336980533e6c7247b8"
+    },
+    {
+      "id": "road_39_mh2.model.001",
+      "meshGeometrySha256": "d3b45151604e4085e2bffea765e811d5bdc878772c053ccfe9027d8145e68688"
+    },
+    {
+      "id": "ts_roads03x_dc9.model.001",
+      "meshGeometrySha256": "649ba894105642cc47383fb5e1cf9331b23adcec1c356378d9b7e7885c07ac0f"
+    },
+    {
+      "id": "newroads_14_mh3.model.001",
+      "meshGeometrySha256": "b106b71637d5349ec3a16d528249bff97cddb761e0b1385f8122872d1613177c"
+    },
+    {
+      "id": "newroads_15_mh3.model.001",
+      "meshGeometrySha256": "32aabdf39bfbd104987e196112cd3a2540fe80978d67f7268f609ec8a44ce9d3"
+    },
+    {
+      "id": "newroads_21_mh3.model.001",
+      "meshGeometrySha256": "a192ea7969044049d064addd014534a88f1eeee38b70fc9d18ea435ff3909ad5"
+    },
+    {
+      "id": "newroads_26_mh3.model.001",
+      "meshGeometrySha256": "cb98db187b567c92420ca4b64aeb1dd19b63dcf64d8d95d2443bc8308f62b784"
+    },
+    {
+      "id": "lockblock2_mh12.model.001",
+      "meshGeometrySha256": "d3bdba48519c9c970191fb39ea8d66432415f07a398001ff7f91c426b8dba1f2"
+    },
+    {
+      "id": "road_23_mh5.model.001",
+      "meshGeometrySha256": "89bc0a4acbc8cff4652f2f655b2b4c41d95dc128e59fbe49e9970e8ca211a5a1"
+    },
+    {
+      "id": "road_29_mh2.model.001",
+      "meshGeometrySha256": "09d4bd187aa588dae83920b86422fc606dd406441d816875d1b180c43bb7e794"
+    },
+    {
+      "id": "10_road3_mh1.model.001",
+      "meshGeometrySha256": "216233f6a7c9da0e5dfe5ca286a1ed2449c0ed52ec7a473f8331847dbb7108e1"
+    },
+    {
+      "id": "bxe_road_olay01.model.001",
+      "meshGeometrySha256": "cc63db676da6e81d37e9e05ca1115dce5c6335c6eb2dda60f4391d75ed65b7af"
+    },
+    {
+      "id": "road_54_mh5.model.001",
+      "meshGeometrySha256": "7270e3c02b303bcb0c3da9eec5fae17f2874aca81f2eae9dc0908cec82c0b204"
+    },
+    {
+      "id": "newj4e_road56.model.001",
+      "meshGeometrySha256": "f3a3d6a492c973c70a93dbb350e9435f85dbb113334a35f8231afd86aa23ce68"
+    },
+    {
+      "id": "newj4e_road27.model.001",
+      "meshGeometrySha256": "da0021c1f0bd88d09247244f942691bd611ad09d98f81c1be82b2b45956d7cf0"
+    },
+    {
+      "id": "et_ramp01.model.001",
+      "meshGeometrySha256": "aeb7e594983dec9d22f867013604b290a0307533ae30bd31bf93b0ac3f18c7c7"
+    },
+    {
+      "id": "et_roadpatch09.model.001",
+      "meshGeometrySha256": "eeeafb30ce30e919e01cd95102602f186fe3a35d11dcb14b3a9ae3de6d83a658"
+    },
+    {
+      "id": "et_roadpatch11.model.001",
+      "meshGeometrySha256": "d4ad4f6bb2ff2375beb82cb5db4277165c40228c15a981ae5e3a97de20dee122"
+    },
+    {
+      "id": "et_gluegate04.model.001",
+      "meshGeometrySha256": "0755ed7136a53ac064666cd9944dde37cdf62515008c2413c35e8873f9ca8ce0"
+    },
+    {
+      "id": "et_roadpatch12.model.001",
+      "meshGeometrySha256": "586e41b49acd5a393b19c82a3b6df671a50cc37de2c4303be9514f5f9262d89a"
+    }
+  ],
+  "floorDataSha256": "ee0d4b48d4f7d469b56a2e3d48a1146bab257e122e069a4ccff5bffd6d773b15"
+}

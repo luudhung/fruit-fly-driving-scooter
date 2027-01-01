@@ -1,0 +1,212 @@
+{
+  "status": "passed-source-floors-and-eighteen-real-car-drives",
+  "privateWorldTouched": false,
+  "sourceRelease": "2fa50faabf75a3d0",
+  "reviewedOriginalObjects": 22,
+  "reviewedOriginalFaces": 897,
+  "sourceSamples": 3588,
+  "floorProbePolicy": "The resurfaced source-bounded top can replace the old pothole depression within its explicit 1.5m height band. Missing means no floor at or just above the source sample, or floor >8cm below it. Existing overlapping source top faces within the bounded ray ceiling remain valid support; they are not deleted to force height equality.",
+  "beforeMissing": 2525,
+  "afterMissing": 0,
+  "missingBeforeByObject": {
+    "source-unclassified:road_37_mh2.model.001": 64,
+    "source-unclassified:road_39_mh2.model.001": 16,
+    "source-unclassified:ts_roads03x_dc9.model.001": 559,
+    "source-unclassified:newroads_14_mh3.model.001": 128,
+    "source-unclassified:newroads_15_mh3.model.001": 128,
+    "source-unclassified:newroads_21_mh3.model.001": 128,
+    "source-unclassified:newroads_26_mh3.model.001": 192,
+    "source-unclassified:lockblock2_mh12.model.001": 64,
+    "source-unclassified:road_23_mh5.model.001": 104,
+    "source-unclassified:road_29_mh2.model.001": 40,
+    "source-unclassified:10_road3_mh1.model.001": 16,
+    "source-unclassified:road_54_mh5.model.001": 128,
+    "source-unclassified:newj4e_road56.model.001": 402,
+    "source-unclassified:newj4e_road27.model.001": 396,
+    "source-unclassified:et_gluegate04.model.001": 40,
+    "source-unclassified:et_roadpatch12.model.001": 120
+  },
+  "afterFailures": [],
+  "carDrives": [
+    {
+      "nativeX": 940.5,
+      "direction": 1,
+      "steps": 504,
+      "minY": 9.62556543839198,
+      "maxVerticalSpeed": 0,
+      "maxFloorClearance": 1.7763568394002505e-15,
+      "unsupportedFrames": 0,
+      "tyreSupportedSeams": 0,
+      "unsupportedPoints": [],
+      "finalNativeZ": 1818.0850231481481
+    },
+    {
+      "nativeX": 940.5,
+      "direction": -1,
+      "steps": 504,
+      "minY": 9.62556543839198,
+      "maxVerticalSpeed": 0,
+      "maxFloorClearance": 1.7763568394002505e-15,
+      "unsupportedFrames": 0,
+      "tyreSupportedSeams": 0,
+      "unsupportedPoints": [],
+      "finalNativeZ": 1745.9149768518519
+    },
+    {
+      "nativeX": 944.5,
+      "direction": 1,
+      "steps": 504,
+      "minY": 9.659845924377441,
+      "maxVerticalSpeed": 0,
+      "maxFloorClearance": 0,
+      "unsupportedFrames": 0,
+      "tyreSupportedSeams": 0,
+      "unsupportedPoints": [],
+      "finalNativeZ": 1818.0850231481481
+    },
+    {
+      "nativeX": 944.5,
+      "direction": -1,
+      "steps": 504,
+      "minY": 9.659845924377441,
+      "maxVerticalSpeed": 0,
+      "maxFloorClearance": 1.7763568394002505e-15,
+      "unsupportedFrames": 0,
+      "tyreSupportedSeams": 0,
+      "unsupportedPoints": [],
+      "finalNativeZ": 1745.9149768518519
+    },
+    {
+      "nativeX": 949,
+      "direction": 1,
+      "steps": 504,
+      "minY": 9.659845924377441,
+      "maxVerticalSpeed": 0,
+      "maxFloorClearance": 1.7763568394002505e-15,
+      "unsupportedFrames": 0,
+      "tyreSupportedSeams": 0,
+      "unsupportedPoints": [],
+      "finalNativeZ": 1818.0850231481481
+    },
+    {
+      "nativeX": 949,
+      "direction": -1,
+      "steps": 504,
+      "minY": 9.659845924377441,
+      "maxVerticalSpeed": 0,
+      "maxFloorClearance": 0,
+      "unsupportedFrames": 0,
+      "tyreSupportedSeams": 0,
+      "unsupportedPoints": [],
+      "finalNativeZ": 1745.9149768518519
+    },
+    {
+      "nativeX": 953.5,
+      "direction": 1,
+      "steps": 504,
+      "minY": 9.659845924377441,
+      "maxVerticalSpeed": 0,
+      "maxFloorClearance": 0.006857299804687855,
+      "unsupportedFrames": 0,
+      "tyreSupportedSeams": 0,
+      "unsupportedPoints": [],
+      "finalNativeZ": 1818.0850231481481
+    },
+    {
+      "nativeX": 953.5,
+      "direction": -1,
+      "steps": 504,
+      "minY": 9.659845924377441,
+      "maxVerticalSpeed": 0,
+      "maxFloorClearance": 0.006857299804687855,
+      "unsupportedFrames": 0,
+      "tyreSupportedSeams": 0,
+      "unsupportedPoints": [],
+      "finalNativeZ": 1745.9149768518519
+    },
+    {
+      "nativeX": 957.5,
+      "direction": 1,
+      "steps": 504,
+      "minY": 9.626378497462117,
+      "maxVerticalSpeed": 0,
+      "maxFloorClearance": 0,
+      "unsupportedFrames": 0,
+      "tyreSupportedSeams": 0,
+      "unsupportedPoints": [],
+      "finalNativeZ": 1818.0850231481481
+    },
+    {
+      "nativeX": 957.5,
+      "direction": -1,
+      "steps": 504,
+      "minY": 9.626378497462117,
+      "maxVerticalSpeed": 0,
+      "maxFloorClearance": 1.7763568394002505e-15,
+      "unsupportedFrames": 0,
+      "tyreSupportedSeams": 0,
+      "unsupportedPoints": [],
+      "finalNativeZ": 1745.9149768518519
+    }
+  ],
+  "sourceRoadBytesUnchanged": true,
+  "randallsDeckDrives": [
+    {
+      "nativeX": 1855,
+      "direction": 1,
+      "minY": 13.884031439927071,
+      "steps": 1887,
+      "finalNativeZ": 1082.2337367726072
+    },
+    {
+      "nativeX": 1855,
+      "direction": -1,
+      "minY": 13.881803583722204,
+      "steps": 1887,
+      "finalNativeZ": 486.7662632274463
+    },
+    {
+      "nativeX": 1858,
+      "direction": 1,
+      "minY": 13.894012401521042,
+      "steps": 1887,
+      "finalNativeZ": 1082.2337367726072
+    },
+    {
+      "nativeX": 1858,
+      "direction": -1,
+      "minY": 13.892005230869822,
+      "steps": 1887,
+      "finalNativeZ": 486.7662632274463
+    },
+    {
+      "nativeX": 1868,
+      "direction": 1,
+      "minY": 13.894151107116802,
+      "steps": 1887,
+      "finalNativeZ": 1082.2337367726072
+    },
+    {
+      "nativeX": 1868,
+      "direction": -1,
+      "minY": 13.894070401792582,
+      "steps": 1887,
+      "finalNativeZ": 486.7662632274463
+    },
+    {
+      "nativeX": 1871,
+      "direction": 1,
+      "minY": 13.884337065362477,
+      "steps": 1887,
+      "finalNativeZ": 1082.2337367726072
+    },
+    {
+      "nativeX": 1871,
+      "direction": -1,
+      "minY": 13.88201782928489,
+      "steps": 1887,
+      "finalNativeZ": 486.7662632274463
+    }
+  ],
+  "sourceRoadSha256": "e3816449e4c04bbc33d4776301ac7ab3586462fdd7a632f052279ff0cf338d93"
+}

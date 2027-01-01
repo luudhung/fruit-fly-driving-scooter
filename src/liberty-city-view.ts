@@ -117,6 +117,7 @@ export class LibertyCityView {
    onProgress?.(greenery?'greenery':'roads-build');
    const prepared=await prepareLibertyGroundDrawing(buffer);buffer=prepared.buffer;
    const ground=createLibertyRoads(buffer,greenery?{road:0x397d38,walk:0x397d38,greenery:true}:{},prepared.drawing);
+   if(!greenery)sourcePavement?.retireRoadDrawing(ground);
    let collisionBuffer:ArrayBuffer|undefined;
    onProgress?.(greenery?'greenery':'road-collision');
    if(asset.bvh){collisionBuffer=await read(asset.bvh);buffers.delete(asset.bvh.url);await installLibertyGroundBVH(ground.groundGeometry,buffer,collisionBuffer);}

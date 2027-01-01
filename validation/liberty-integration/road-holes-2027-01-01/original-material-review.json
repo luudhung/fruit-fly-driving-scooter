@@ -1,0 +1,442 @@
+[
+  {
+    "id": "newj4e_road56.model.001|6",
+    "sourceObject": "newj4e_road56.model.001",
+    "sourceTile": "-1_7",
+    "sourceMaterial": "DC_JuncsRough02",
+    "faces": 107,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        -121.64501953125,
+        5.02105188369751,
+        1858.6318359375
+      ],
+      "max": [
+        -97.61669921875,
+        5.52788782119751,
+        1880.380859375
+      ]
+    },
+    "sourceGeometrySha256": "f3a3d6a492c973c70a93dbb350e9435f85dbb113334a35f8231afd86aa23ce68"
+  },
+  {
+    "id": "newj4e_road27.model.001|9",
+    "sourceObject": "newj4e_road27.model.001",
+    "sourceTile": "-2_7",
+    "sourceMaterial": "DC_JuncsRough02",
+    "faces": 106,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        -494.77392578125,
+        6.134522914886475,
+        1799.617431640625
+      ],
+      "max": [
+        -463.27197265625,
+        6.592530727386475,
+        1828.932373046875
+      ]
+    },
+    "sourceGeometrySha256": "da0021c1f0bd88d09247244f942691bd611ad09d98f81c1be82b2b45956d7cf0"
+  },
+  {
+    "id": "et_gluegate04.model.001|5",
+    "sourceObject": "et_gluegate04.model.001",
+    "sourceTile": "0_4",
+    "sourceMaterial": "DC_JuncRough01",
+    "faces": 10,
+    "oldRole": null,
+    "role": null,
+    "bounds": {
+      "min": [
+        140.740966796875,
+        3.395930290222168,
+        1154.966796875
+      ],
+      "max": [
+        146.094482421875,
+        3.395930290222168,
+        1157.46630859375
+      ]
+    },
+    "sourceGeometrySha256": "0755ed7136a53ac064666cd9944dde37cdf62515008c2413c35e8873f9ca8ce0"
+  },
+  {
+    "id": "et_ramp01.model.001|4",
+    "sourceObject": "et_ramp01.model.001",
+    "sourceTile": "0_5",
+    "sourceMaterial": "DC_JuncRough01",
+    "faces": 10,
+    "oldRole": null,
+    "role": null,
+    "bounds": {
+      "min": [
+        175.756103515625,
+        3.5102248191833496,
+        1275.587890625
+      ],
+      "max": [
+        177.840087890625,
+        3.5102248191833496,
+        1276.966796875
+      ]
+    },
+    "sourceGeometrySha256": "aeb7e594983dec9d22f867013604b290a0307533ae30bd31bf93b0ac3f18c7c7"
+  },
+  {
+    "id": "et_roadpatch09.model.001|0",
+    "sourceObject": "et_roadpatch09.model.001",
+    "sourceTile": "0_5",
+    "sourceMaterial": "DC_JuncRough01",
+    "faces": 20,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        112.260009765625,
+        3.510258913040161,
+        1288.8154296875
+      ],
+      "max": [
+        115.163330078125,
+        3.510258913040161,
+        1303.875
+      ]
+    },
+    "sourceGeometrySha256": "eeeafb30ce30e919e01cd95102602f186fe3a35d11dcb14b3a9ae3de6d83a658"
+  },
+  {
+    "id": "et_roadpatch11.model.001|2",
+    "sourceObject": "et_roadpatch11.model.001",
+    "sourceTile": "0_5",
+    "sourceMaterial": "dc_juncrough01",
+    "faces": 30,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        156.91357421875,
+        3.510101318359375,
+        1400.614013671875
+      ],
+      "max": [
+        183.06689453125,
+        3.510101318359375,
+        1415.092041015625
+      ]
+    },
+    "sourceGeometrySha256": "d4ad4f6bb2ff2375beb82cb5db4277165c40228c15a981ae5e3a97de20dee122"
+  },
+  {
+    "id": "et_roadpatch12.model.001|0",
+    "sourceObject": "et_roadpatch12.model.001",
+    "sourceTile": "0_6",
+    "sourceMaterial": "dc_juncrough01",
+    "faces": 40,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        167.775390625,
+        3.221837282180786,
+        1732.812255859375
+      ],
+      "max": [
+        201.28759765625,
+        3.221837282180786,
+        1757.683837890625
+      ]
+    },
+    "sourceGeometrySha256": "586e41b49acd5a393b19c82a3b6df671a50cc37de2c4303be9514f5f9262d89a"
+  },
+  {
+    "id": "road_54_mh5.model.001|12",
+    "sourceObject": "road_54_mh5.model.001",
+    "sourceTile": "2_1",
+    "sourceMaterial": "DC_JuncsRough02",
+    "faces": 32,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        757.4462890625,
+        16.3208065032959,
+        422.859130859375
+      ],
+      "max": [
+        768.64599609375,
+        16.5210018157959,
+        434.059326171875
+      ]
+    },
+    "sourceGeometrySha256": "7270e3c02b303bcb0c3da9eec5fae17f2874aca81f2eae9dc0908cec82c0b204"
+  },
+  {
+    "id": "newroads_14_mh3.model.001|26",
+    "sourceObject": "newroads_14_mh3.model.001",
+    "sourceTile": "3_5",
+    "sourceMaterial": "DC_JuncsRough02",
+    "faces": 32,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        853.43408203125,
+        8.686294555664062,
+        1295.59033203125
+      ],
+      "max": [
+        864.6337890625,
+        8.886001586914062,
+        1306.79052734375
+      ]
+    },
+    "sourceGeometrySha256": "b106b71637d5349ec3a16d528249bff97cddb761e0b1385f8122872d1613177c"
+  },
+  {
+    "id": "newroads_15_mh3.model.001|25",
+    "sourceObject": "newroads_15_mh3.model.001",
+    "sourceTile": "3_5",
+    "sourceMaterial": "DC_JuncsRough02",
+    "faces": 32,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        791.4072265625,
+        5.509010314941406,
+        1295.592041015625
+      ],
+      "max": [
+        802.607421875,
+        5.708717346191406,
+        1306.792236328125
+      ]
+    },
+    "sourceGeometrySha256": "32aabdf39bfbd104987e196112cd3a2540fe80978d67f7268f609ec8a44ce9d3"
+  },
+  {
+    "id": "newroads_21_mh3.model.001|20",
+    "sourceObject": "newroads_21_mh3.model.001",
+    "sourceTile": "3_5",
+    "sourceMaterial": "DC_JuncsRough02",
+    "faces": 32,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        853.4296875,
+        8.701314926147461,
+        1379.5869140625
+      ],
+      "max": [
+        864.6298828125,
+        8.901510238647461,
+        1390.787109375
+      ]
+    },
+    "sourceGeometrySha256": "a192ea7969044049d064addd014534a88f1eeee38b70fc9d18ea435ff3909ad5"
+  },
+  {
+    "id": "newroads_26_mh3.model.001|23",
+    "sourceObject": "newroads_26_mh3.model.001",
+    "sourceTile": "3_5",
+    "sourceMaterial": "DC_JuncsRough02",
+    "faces": 48,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        851.41455078125,
+        8.701587677001953,
+        1496.866943359375
+      ],
+      "max": [
+        862.61474609375,
+        8.901294708251953,
+        1520.067138671875
+      ]
+    },
+    "sourceGeometrySha256": "cb98db187b567c92420ca4b64aeb1dd19b63dcf64d8d95d2443bc8308f62b784"
+  },
+  {
+    "id": "road_37_mh2.model.001|8",
+    "sourceObject": "road_37_mh2.model.001",
+    "sourceTile": "3_7",
+    "sourceMaterial": "DC_JuncRough01",
+    "faces": 16,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        878.4453125,
+        9.175515174865723,
+        1939.4072265625
+      ],
+      "max": [
+        896.3037109375,
+        10.609108924865723,
+        1945.81689453125
+      ]
+    },
+    "sourceGeometrySha256": "805f8ecd51179d0d13dc17ce05ed3961a7d0b79ed9d000336980533e6c7247b8"
+  },
+  {
+    "id": "road_39_mh2.model.001|7",
+    "sourceObject": "road_39_mh2.model.001",
+    "sourceTile": "3_7",
+    "sourceMaterial": "DC_JuncRough01",
+    "faces": 4,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        884.8251953125,
+        7.630275726318359,
+        1991.883056640625
+      ],
+      "max": [
+        889.9501953125,
+        8.14541244506836,
+        1998.288330078125
+      ]
+    },
+    "sourceGeometrySha256": "d3b45151604e4085e2bffea765e811d5bdc878772c053ccfe9027d8145e68688"
+  },
+  {
+    "id": "ts_roads03x_dc9.model.001|13",
+    "sourceObject": "ts_roads03x_dc9.model.001",
+    "sourceTile": "3_7",
+    "sourceMaterial": "dc_re_surface_base_01",
+    "faces": 218,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        937.20166015625,
+        13.363744735717773,
+        1756.33251953125
+      ],
+      "max": [
+        960.6396484375,
+        13.811986923217773,
+        1807.2548828125
+      ]
+    },
+    "sourceGeometrySha256": "649ba894105642cc47383fb5e1cf9331b23adcec1c356378d9b7e7885c07ac0f"
+  },
+  {
+    "id": "road_29_mh2.model.001|5",
+    "sourceObject": "road_29_mh2.model.001",
+    "sourceTile": "3_8",
+    "sourceMaterial": "DC_JuncRough01",
+    "faces": 10,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        907.31640625,
+        5.094126224517822,
+        2055.391357421875
+      ],
+      "max": [
+        922.5048828125,
+        5.302622318267822,
+        2060.843505859375
+      ]
+    },
+    "sourceGeometrySha256": "09d4bd187aa588dae83920b86422fc606dd406441d816875d1b180c43bb7e794"
+  },
+  {
+    "id": "lockblock2_mh12.model.001|20",
+    "sourceObject": "lockblock2_mh12.model.001",
+    "sourceTile": "4_0",
+    "sourceMaterial": "dc_juncsrough02",
+    "faces": 16,
+    "oldRole": null,
+    "role": null,
+    "bounds": {
+      "min": [
+        1133.580078125,
+        19.41458511352539,
+        128.9456787109375
+      ],
+      "max": [
+        1147.70068359375,
+        19.41458511352539,
+        146.5399169921875
+      ]
+    },
+    "sourceGeometrySha256": "d3bdba48519c9c970191fb39ea8d66432415f07a398001ff7f91c426b8dba1f2"
+  },
+  {
+    "id": "road_23_mh5.model.001|8",
+    "sourceObject": "road_23_mh5.model.001",
+    "sourceTile": "4_0",
+    "sourceMaterial": "DC_JuncsRough02",
+    "faces": 26,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        1115.66943359375,
+        17.29368782043457,
+        268.706298828125
+      ],
+      "max": [
+        1130.744140625,
+        17.49339485168457,
+        284.102783203125
+      ]
+    },
+    "sourceGeometrySha256": "89bc0a4acbc8cff4652f2f655b2b4c41d95dc128e59fbe49e9970e8ca211a5a1"
+  },
+  {
+    "id": "10_road3_mh1.model.001|8",
+    "sourceObject": "10_road3_mh1.model.001",
+    "sourceTile": "4_9",
+    "sourceMaterial": "dc_juncrough01",
+    "faces": 4,
+    "oldRole": "road",
+    "role": null,
+    "bounds": {
+      "min": [
+        1143.064453125,
+        3.934600591659546,
+        2356.8662109375
+      ],
+      "max": [
+        1143.49072265625,
+        3.934600591659546,
+        2364.91064453125
+      ]
+    },
+    "sourceGeometrySha256": "216233f6a7c9da0e5dfe5ca286a1ed2449c0ed52ec7a473f8331847dbb7108e1"
+  },
+  {
+    "id": "bxe_road_olay01.model.001|0",
+    "sourceObject": "bxe_road_olay01.model.001",
+    "sourceTile": "9_-1",
+    "sourceMaterial": "dc_juncrough01",
+    "faces": 104,
+    "oldRole": null,
+    "role": null,
+    "bounds": {
+      "min": [
+        2389.6396484375,
+        11.583256721496582,
+        -53.279541015625
+      ],
+      "max": [
+        2412.2080078125,
+        11.958745002746582,
+        -31.126220703125
+      ]
+    },
+    "sourceGeometrySha256": "cc63db676da6e81d37e9e05ca1115dce5c6335c6eb2dda60f4391d75ed65b7af"
+  }
+]

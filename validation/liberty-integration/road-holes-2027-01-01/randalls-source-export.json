@@ -1,0 +1,19 @@
+{
+  "objects": 1,
+  "faces": 67,
+  "materials": {
+    "wii_smashrd": 67
+  },
+  "bytes": 10779,
+  "sourceVerticesMoved": 0,
+  "materialSelection": "^wii_smashrd$",
+  "sourceSelection": "Placed upward faces matching the recorded material selection from every reviewed object. No road routes or spanning floors are invented.",
+  "sourceFileBytes": 10886550044,
+  "sourceMeshes": [
+    {
+      "id": "ww_roadsmsh2.model.001",
+      "meshGeometrySha256": "922342f5b26110f52cabda9e6ff339eae4e0f9e33019ae71f29e0d850bbdd02c"
+    }
+  ],
+  "floorDataSha256": "5c7a63870ca69b3368721ad026486da1de9e7b2b987a036588dd23b765868b15"
+}

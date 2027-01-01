@@ -12,7 +12,12 @@ BRIDGE=re.compile(r'bridge|brdg|brdge|brg_|overpass|underpass|flyover|tunnel|tun
 def street_role(name,material):
  if STRUCTURE.search(material):return None
  if re.search(r'roof|ceiling|railtrack|ltrain|sign|billboard|support|piles',name,re.I):return None
+ # Source resurfacing bases and rough junctions have real street triangles.
+ # Their material names do not contain the usual road/tarmac keywords; dropping
+ # them leaves the visible rectangular cuts in ts_roads03x and other streets.
+ if INFRASTRUCTURE.search(name) and re.fullmatch(r'dc_re_surface_base_01|(?:dc_)?juncs?rough\d+',material,re.I):return 'road'
  if re.fullmatch(r'brg(?:centsecixr|secixr|stne(?:estend|wstend[a-c]))_+mh12\.model\.\d+',name,re.I) and re.fullmatch(r'tf_HarlemBridge1|dc_juncconcrete02',material,re.I):return 'road'
+ if re.fullmatch(r'ww_roadsmsh2\.model\.\d+',name,re.I) and material.lower()=='wii_smashrd':return 'road'
  if re.search(r'blendedentrance|cellar_access',material,re.I):return 'walk'
  if WALK.search(material) or re.search(r'(?:^|_)\w*path(?:\d|_|$)',material,re.I):return 'walk'
  if ROAD.search(material):return 'road'
