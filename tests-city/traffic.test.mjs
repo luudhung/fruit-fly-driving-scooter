@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {signalState,signalBarrier,INTERSECTIONS,createVehicleIndex} from '../worker/traffic.mjs';
-import {freshState,moveFly,getState,tick} from '../worker/civilization-engine.mjs';
+import {freshState,moveFly,getState,tick,setCityProfile,roadLife} from '../worker/civilization-engine.mjs';
 
 test('signals share non-overlapping green windows and real map junctions',()=>{
  for(let t=-60;t<120;t+=.5)assert.ok(!(signalState(t,'ns')==='green'&&signalState(t,'ew')==='green'));
@@ -25,6 +25,20 @@ test('headway stops followers while leaving the opposite direction independent',
  assert.equal(createVehicleIndex([a,b])(a,{x:20,z:0}),3);
  assert.equal(createVehicleIndex([a,{...b,z:-3,targetX:-30}])(a,{x:20,z:0}),20);
  assert.ok(createVehicleIndex([a,{...b,targetX:-30}])(a,{x:20,z:0})<4,'oncoming car in the actual same lane cannot be driven through');
+});
+test('Liberty resident cars pass through an overlapping driver in the actual global tick without queuing or creating collision damage',async()=>{
+ setCityProfile('liberty');try{
+  const world=freshState();world.simulationAgeSeconds=0;world.weather={condition:'clear',precipitation:0,wind:0,danger:0};
+  const[a,b]=world.flies;for(const[f,x]of[[a,0],[b,1]])Object.assign(f,{alive:true,x,y:1.1,z:0,targetX:40,targetZ:0,finalTargetX:40,finalTargetZ:0,targetLocationId:'market',routeWaypoints:[{x:40,y:1.1,z:0,mode:'car'}],routeIndex:0,traveling:true,indoors:false,sleeping:false,transitMode:'car',vehicle:'compact car',vehicleCondition:100,roadDuty:true,jobId:null,publicServiceRole:null,businessId:null,businessEmployeeOf:null,facilityEmployment:null,energy:95,health:95,hunger:20,thirst:20});
+  await tick({gameSeconds:120,syncBrain:false,serialized:true});assert.ok(a.x>1,`overlapping car stopped the resident at ${a.x}`);assert.notEqual(a.trafficStatus,'queuing behind traffic');assert.equal(a.vehicleRecovery,undefined);const before=JSON.stringify([a,b]);assert.equal(roadLife.recordCollision(a,b,{closingSpeed:30}),false);assert.equal(JSON.stringify([a,b]),before);
+ }finally{setCityProfile('reference');freshState();}
+});
+test('the shared Liberty vehicle index lets taxis, freight and emergency fleets cross parked and oncoming cars without callbacks',()=>{
+ setCityProfile('liberty');try{
+  const car={id:'car',alive:true,traveling:true,transitMode:'car',x:0,z:0,targetX:20,targetZ:0},obstacles=[{...car,id:'oncoming',x:5,targetX:-20},{id:'parked',alive:true,vehicle:'compact car',x:8,z:0,parkedCar:{x:8,z:0,heading:Math.PI/2}}],hits=[],index=createVehicleIndex(obstacles,(...hit)=>hits.push(hit));
+  for(const actor of[car,{...car,id:'taxi',taxiPassenger:false},{...car,id:'freight',vehicleLength:12},{...car,id:'ambulance',emergency:true}])assert.equal(index(actor,{x:30,z:0}),30);
+  assert.deepEqual(hits,[]);
+ }finally{setCityProfile('reference');}
 });
 test('observer projection keeps census, positions and selected brain while omitting other heavy details',()=>{
  const s=freshState(),selected=s.flies[0].id,full=getState(),observer=getState({observer:true,selectedId:selected});

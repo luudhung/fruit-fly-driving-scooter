@@ -689,3 +689,14 @@ preserving actual brains/contracts/journals. Original SSD is still absent, so
 future raw scene work requires reconnecting it. The isolated Git metadata branch
 holds this deploy and a receipt; the disconnected original worktree Git/index
 were not modified. Review/fetch and reconcile it safely when the SSD returns.
+
+## 1 Jan: vehicle pass-through applies to every authoritative Liberty fleet
+
+The public projection/player pass-through policy now also applies to the shared
+canonical traffic index used by residents, airport taxis, freight and emergency
+fleets. Liberty skips collision-bin allocation and inter-vehicle damage callbacks;
+normal lane routes, ground and signals stay intact. The actual global tick is
+tested with overlapping cars, and shared-fleet tests cover parked/oncoming cars.
+34 traffic/road-life tests and the production build pass. No scenery/map assets or
+resident source lifecycle are switched by this patch. Source-native daily life
+remains staged on the integration branch.

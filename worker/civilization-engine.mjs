@@ -5087,7 +5087,7 @@ async function tick(options = {}) {
       roadLife.normalizeParking();
       for(const [name,service]of [['countries',countries],['nationalServices',nationalServices],['urban',urbanWorld],['sports',sportsLuxury],['northF1',northF1],['worldCup',worldCup],['visitors',cityVisitors],['civic',civicConflict],['relationships',residentRelationships],['publicServices',publicServices],['industry',industrialEconomy],['spaceProgram',spaceProgram]]){try{service.tick(gameSeconds,clock);}catch(error){recordSimulationFault(name,error);}}
       try{updateResidentPerception(clock,options.perceptionBudget);}catch(error){recordSimulationFault('perception',error);}
-      vehicleHeadway=createVehicleIndex(trafficActors(state),(f,other,impact)=>roadLife.recordCollision(f,other,impact));
+      vehicleHeadway=unifiedCity()?null:createVehicleIndex(trafficActors(state),(f,other,impact)=>roadLife.recordCollision(f,other,impact));
       for(const fly of state.flies){try{tickFly(fly,clock);}catch(error){recordSimulationFault('resident',error,fly.id);}}
       vehicleHeadway=null;
       roadLife.tick();
