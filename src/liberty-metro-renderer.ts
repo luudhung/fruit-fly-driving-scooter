@@ -6,6 +6,7 @@ import {createMetroSchedule,sampleMetroPolyline,type MetroPath} from '../worker/
 import{LibertyMetroFleet}from'./liberty-metro-fleet.ts';
 import type {LibertyCityServices,MetroPoint} from './liberty-city-services.ts';
 import type {LibertyMapRenderer} from './liberty-map-renderer.ts';
+import{libertyAirportAccess}from'../worker/liberty-airport-access-data.mjs';
 
 function ribbon(path:MetroPath,offset:number,width:number,height:number){
  const vertices:number[]=[],indices:number[]=[];
@@ -104,6 +105,14 @@ export class LibertyMetroRenderer{
     if(typeof document!=='undefined')this.sign(staticRoot,'TERMINAL  ·  AIRTRAIN',{x:entry.x+3,y:entry.y+2.8,z:entry.z},0x009b5a,4.2);
    }
    if(stationId==='airport'&&typeof document!=='undefined')this.sign(staticRoot,'AIRTRAIN  ·  METRO',{x:station.x-3.5,y:station.y+2.8,z:station.z},0x009b5a,4.2);
+   if(stationId==='airport'&&station.terminalEntry&&Math.hypot(station.x-libertyAirportAccess.terminal.x,station.z-libertyAirportAccess.terminal.z)<.01){
+    const access=libertyAirportAccess,a={...station.terminalEntry,y:access.concourseTop},b={...access.airsideLift,y:access.concourseTop},dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz);
+    makeLift('airport-airside','Francis Airport · Gates',access.airsideLift,[access.airsideLift.y,access.concourseTop],1.24);
+    box(1.5,.15,length,{x:(a.x+b.x)/2,y:access.concourseTop-.075,z:(a.z+b.z)/2},platform,yaw,true);
+    for(const side of[-1,1]){box(.06,.06,length,{x:(a.x+b.x)/2+dz/length*.71*side,y:access.concourseTop+1.05,z:(a.z+b.z)/2-dx/length*.71*side},canopy,yaw);for(let d=0;d<length;d+=8)box(.06,1.05,.06,{x:a.x+dx*d/length+dz/length*.71*side,y:access.concourseTop+.525,z:a.z+dz*d/length-dx/length*.71*side},canopy);}
+    for(const path of access.paths){const p=path.stairs[0],q=path.stairs[1],horizontal=Math.hypot(q.x-p.x,q.z-p.z),rise=q.y-p.y,span=Math.hypot(horizontal,rise),heading=Math.atan2(q.x-p.x,q.z-p.z),ramp=box(1.05,.13,span,{x:(p.x+q.x)/2,y:(p.y+q.y)/2-.065,z:(p.z+q.z)/2},platform,heading);ramp.rotation.x=-Math.atan2(rise,horizontal);ramp.updateMatrix();collision.push(ramp.geometry.clone().applyMatrix4(ramp.matrix));for(const side of[-1,1]){const rail=box(.05,.05,span,{x:(p.x+q.x)/2+(q.z-p.z)/horizontal*.48*side,y:(p.y+q.y)/2+1,z:(p.z+q.z)/2-(q.x-p.x)/horizontal*.48*side},canopy,heading);rail.rotation.x=-Math.atan2(rise,horizontal);}}
+    if(typeof document!=='undefined')this.sign(staticRoot,'DEPARTURE GATES',{...b,y:b.y+2.5},0x009b5a,7);
+   }
    for(const q of landings){
     makeLift(stationId,q.lineId+' · '+station.name,q,[q.y,top]);
     const dx=q.x-streetLift.x,dz=q.z-streetLift.z,length=Math.hypot(dx,dz),trim=.8;

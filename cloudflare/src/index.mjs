@@ -64,6 +64,7 @@ function streamedJson(body) {
 function nativeWorldData(state){return Boolean(state?.libertyGeography||state?.libertyLifecycle||state?.cityVisitors?.nativeLifecycle||state?.flies?.some(f=>f.nativeGeography)||state?.cityVisitors?.visitors?.some(f=>f.nativeGeography));}
 function nativeRuntimeRequired(state){return nativeWorldData(state)||state?.libertyHandover?.status==='draining';}
 function nativeVisitorRuntimeRequired(state){return Boolean(state?.cityVisitors?.nativeLifecycle||state?.libertyLifecycle?.visitorVersion);}
+function nativeAirportRuntimeRequired(state){return Boolean(state?.cityVisitors?.nativeAirport||state?.libertyLifecycle?.airportVersion);}
 
 export class CivilizationWorld extends DurableObject {
   constructor(ctx, env) {
@@ -128,7 +129,7 @@ export class CivilizationWorld extends DurableObject {
         bootStage('expired archive compacted',{compressedBytes:this.storageStats.compressedBytes});
       }
       this.localEpoch=Math.max(Number(this.localHost?.epoch||0),Number(journal?.meta?.epoch||0));
-      const ownerWorld=journal?.document?.world||base,compatibleOwner=(!nativeRuntimeRequired(ownerWorld)||this.localHost?.nativeResidentVersion===1)&&(!nativeVisitorRuntimeRequired(ownerWorld)||this.localHost?.nativeVisitorVersion===1)&&this.localHost?.protocol===3&&this.localHost.clientMapVersion===MAP_VERSION&&Number(journal?.meta?.mapVersion??base.mapVersion)===MAP_VERSION;
+      const ownerWorld=journal?.document?.world||base,compatibleOwner=(!nativeRuntimeRequired(ownerWorld)||this.localHost?.nativeResidentVersion===1)&&(!nativeVisitorRuntimeRequired(ownerWorld)||this.localHost?.nativeVisitorVersion===1)&&(!nativeAirportRuntimeRequired(ownerWorld)||this.localHost?.nativeAirportVersion===1)&&this.localHost?.protocol===3&&this.localHost.clientMapVersion===MAP_VERSION&&Number(journal?.meta?.mapVersion??base.mapVersion)===MAP_VERSION;
       if(journal&&!journal.stale){
         this.localJournalMeta=journal.meta;this.lastWallClockMs=journal.lastWallClockMs;
         if(Number(journal.meta.mapVersion)===MAP_VERSION){
@@ -458,6 +459,7 @@ export class CivilizationWorld extends DurableObject {
         if(body.clientProtocol!==3||body.clientMapVersion!==MAP_VERSION)return json({granted:false,updateRequired:true,mapVersion:MAP_VERSION});
         if(nativeRuntimeRequired(this.currentState())&&body.nativeResidentVersion!==1)return json({granted:false,updateRequired:true,mapVersion:MAP_VERSION,nativeResidentVersion:1});
         if(nativeVisitorRuntimeRequired(this.currentState())&&body.nativeVisitorVersion!==1)return json({granted:false,updateRequired:true,mapVersion:MAP_VERSION,nativeVisitorVersion:1});
+        if(nativeAirportRuntimeRequired(this.currentState())&&body.nativeAirportVersion!==1)return json({granted:false,updateRequired:true,mapVersion:MAP_VERSION,nativeAirportVersion:1});
         const resuming=Boolean(lease&&body.resume?.token===lease.token&&body.resume?.epoch===lease.epoch);
         if(lease&&lease.expiresAt>now&&!resuming)return json({granted:false,expiresAt:lease.expiresAt,sequence:lease.sequence});
         // The same tab proves ownership with its private resume credential,
@@ -495,7 +497,7 @@ export class CivilizationWorld extends DurableObject {
         }
         this.archiveDormant=true;
         const catchupSeconds=Math.min(MAX_RECOVERY_SECONDS,Math.max(0,(now-this.lastWallClockMs)/1000));
-        const next={protocol:3,...(nativeRuntimeRequired(raw)?{nativeResidentVersion:1}:{}),...(nativeVisitorRuntimeRequired(raw)?{nativeVisitorVersion:1}:{}),mapVersion:raw.mapVersion,clientMapVersion:body.clientMapVersion,token:crypto.randomUUID(),epoch:++this.localEpoch,sequence:0,startedAt:now-catchupSeconds*1000,catchupGameSeconds:catchupSeconds*Math.max(1,Number(raw.timeScale||120)),baseAge:Number(raw.simulationAgeSeconds),expiresAt:now+LOCAL_HOST_TTL_MS,commands:[]};
+        const next={protocol:3,...(nativeRuntimeRequired(raw)?{nativeResidentVersion:1}:{}),...(nativeVisitorRuntimeRequired(raw)?{nativeVisitorVersion:1}:{}),...(nativeAirportRuntimeRequired(raw)?{nativeAirportVersion:1}:{}),mapVersion:raw.mapVersion,clientMapVersion:body.clientMapVersion,token:crypto.randomUUID(),epoch:++this.localEpoch,sequence:0,startedAt:now-catchupSeconds*1000,catchupGameSeconds:catchupSeconds*Math.max(1,Number(raw.timeScale||120)),baseAge:Number(raw.simulationAgeSeconds),expiresAt:now+LOCAL_HOST_TTL_MS,commands:[]};
         const previousLocal=reuse?{document:this.localDocument,observer:this.localObserver,host:lease}:null;
         const journalDocument=this.journalDocument(document);
         this.localDocument=document;this.localObserver=initialObserver;
@@ -549,6 +551,8 @@ export class CivilizationWorld extends DurableObject {
           const previousNative=nativeWorldData(this.localDocument.world),nextNative=nativeWorldData(nextDocument.world);
           if(nativeVisitorRuntimeRequired(this.localDocument.world)!==nativeVisitorRuntimeRequired(nextDocument.world))throw Error('native_visitor_activation_requires_server_handover');
           if(nativeVisitorRuntimeRequired(nextDocument.world)&&lease.nativeVisitorVersion!==1)throw Error('native_visitor_checkpoint_capability_mismatch');
+          if(nativeAirportRuntimeRequired(this.localDocument.world)!==nativeAirportRuntimeRequired(nextDocument.world))throw Error('native_airport_activation_requires_server_handover');
+          if(nativeAirportRuntimeRequired(nextDocument.world)&&lease.nativeAirportVersion!==1)throw Error('native_airport_checkpoint_capability_mismatch');
           const draining=this.localDocument.world.libertyHandover?.status==='draining';
           if(previousNative!==nextNative&&!draining)throw Error('native_activation_requires_server_handover');
           const runtime=nativeRuntimeRequired(this.localDocument.world)?await this.ensureNativeRuntime(this.localDocument.world):null;

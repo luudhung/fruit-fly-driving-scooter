@@ -1,4 +1,5 @@
 import{libertySourceUnitKey}from'./liberty-source-residency.mjs';
+import{validateLibertyNativeAirportTransition}from'./liberty-native-airport.mjs';
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export const LIBERTY_NATIVE_VISITOR_VERSION=1;
 export const activeLibertyVisitors=world=>(world.cityVisitors?.visitors||[]).filter(v=>v.alive&&!v.departed);
@@ -44,16 +45,19 @@ export function validateLibertyNativeVisitorTransition(previous,next,runtime){
  const before=previous.cityVisitors?.nativeLifecycle,after=next.cityVisitors?.nativeLifecycle;
  if(!before&&!after)return;
  if(!before||!after||before.version!==after.version||before.sourceId!==after.sourceId||before.revision!==after.revision||before.migratedAt!==after.migratedAt||before.airportAdapter!==after.airportAdapter)throw Error('Native visitor lifecycle cannot change within a device lease');
+ validateLibertyNativeAirportTransition(previous,next,runtime);
  const elapsed=(next.simulationAgeSeconds-previous.simulationAgeSeconds)/runtime?.timeScale,maxSpeed=runtime?.visitors?.maximumMovementSpeed;
  if(!Number.isFinite(elapsed)||elapsed<0||!Number.isFinite(maxSpeed)||maxSpeed<=0)throw Error('Invalid source visitor checkpoint clock');
  const oldGuests=previous.cityVisitors.visitors,newGuests=next.cityVisitors.visitors,records=new Map();
  if(!Array.isArray(oldGuests)||!Array.isArray(newGuests))throw Error('Missing source visitor records');
  for(const v of newGuests){if(!v||typeof v.id!=='string'||records.has(v.id))throw Error('Duplicate source visitor identity');records.set(v.id,v);}
  if(oldGuests.length!==newGuests.length)throw Error('Source visitor arrival/archive adapter is not enabled');
- for(const v of oldGuests){const current=records.get(v.id);if(!current||current.brain?.id!==v.brain?.id||current.hotelId!==v.hotelId||current.hotelPaid!==v.hotelPaid||current.nativeGeography?.homeUnitId!==v.nativeGeography?.homeUnitId||!v.alive&&current.alive||JSON.stringify(current.hansdrexAirlineReceipts)!==JSON.stringify(v.hansdrexAirlineReceipts))throw Error('Source visitor identity or prepaid room changed');
+ for(const v of oldGuests){const current=records.get(v.id);const oldTicket=v.hansdrexAirlineReceipts?.outbound,newTicket=current?.hansdrexAirlineReceipts?.outbound,boardingFlight=next.cityVisitors.nativeAirport?.flights?.find(f=>f.id===newTicket?.reference&&f.passengerIds.includes(v.id)),newFare=!oldTicket&&newTicket&&boardingFlight?.fares?.[v.id]?.at===newTicket.at&&boardingFlight.fares[v.id].amount===newTicket.amount;
+  if(!current||current.brain?.id!==v.brain?.id||current.hotelId!==v.hotelId||current.hotelPaid!==v.hotelPaid||current.nativeGeography?.homeUnitId!==v.nativeGeography?.homeUnitId||!v.alive&&current.alive||JSON.stringify(current.hansdrexAirlineReceipts?.inbound)!==JSON.stringify(v.hansdrexAirlineReceipts?.inbound)||JSON.stringify(oldTicket)!==JSON.stringify(newTicket)&&!newFare)throw Error('Source visitor identity or prepaid room changed');
   // Schedules measure real seconds. The margin covers the short platform/door
   // offsets at rail corners; it cannot authorize a long same-segment teleport.
-  if(Math.hypot(current.x-v.x,current.y-v.y,current.z-v.z)>maxSpeed*elapsed*1.25+16)throw Error('Source visitor moved beyond its checkpoint time budget');
+  const flightMotion=Boolean(v.nativeGeography?.airportFlight||current.nativeGeography?.airportFlight);
+  if(!flightMotion&&Math.hypot(current.x-v.x,current.y-v.y,current.z-v.z)>maxSpeed*elapsed*1.25+16)throw Error('Source visitor moved beyond its checkpoint time budget');
   if(current.alive&&!current.departed){const oldRoom=previous.cityVisitors.hotels?.[v.hotelId]?.rooms?.[v.id],newRoom=next.cityVisitors.hotels?.[v.hotelId]?.rooms?.[v.id];if(!oldRoom||!newRoom||['visitorId','paid','bookedAt','checkoutAt','nights'].some(key=>oldRoom[key]!==newRoom[key]))throw Error('Source visitor prepaid booking changed');}
  }
 }

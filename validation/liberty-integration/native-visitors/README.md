@@ -65,7 +65,12 @@ node tools/check-liberty-game-offline.mjs http://127.0.0.1:18794 work/native-vis
 build and Cloudflare dry-run pass. This is not an all-suite pass claim; previously
 documented reference-island/retired-F1 failures were not removed or relabeled.
 
-Still incomplete: source aircraft admission, terminal-to-stand boarding,
+Follow-up: [source departure boarding](../native-airport/README.md) now implements
+the terminal-to-stand/return-flight leg on this same staged branch, with its own
+canonical engine, durable checkpoint and WebKit evidence. The results below
+describe this earlier hotel-life milestone; they do not activate production.
+
+Still incomplete: source aircraft admission,
 arrival/return-flight handover and archival, source car/curb/player-taxi adapters,
 production lifecycle rollout/existing-world continuity, unsurveyed source
 addresses and physical iPad performance. Guests reaching Francis wait for a

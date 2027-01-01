@@ -106,6 +106,7 @@ export function viewLocalDelta(document,patch){
   const child=key=>entries.findLast(e=>e[0]===key);
   return new Proxy(target,{
    get(_t,key,receiver){if(array&&key==='length')return p[1];if(typeof key!=='string')return Reflect.get(target,key,receiver);const index=array?/^(0|[1-9][0-9]*)$/.test(key)?Number(key):null:key;if(index===null)return Reflect.get(target,key,receiver);const entry=child(index);if(entry)return view(value[index],entry[1]);if(!array&&p[2].includes(key))return undefined;return array&&index>=p[1]?undefined:value[index];},
+   has(_t,key){if(typeof key!=='string')return Reflect.has(target,key);if(array){if(/^(0|[1-9][0-9]*)$/.test(key))return Number(key)<p[1];return Reflect.has(target,key);}return !p[2].includes(key)&&(Boolean(child(key))||key in value);},
    ownKeys(){if(array)return [...Array.from({length:p[1]},(_,i)=>String(i)),'length'];return [...new Set([...Object.keys(value).filter(k=>!p[2].includes(k)),...entries.map(e=>e[0])])];},
    getOwnPropertyDescriptor(_t,key){if(array&&key==='length')return Reflect.getOwnPropertyDescriptor(target,key);const present=array?/^(0|[1-9][0-9]*)$/.test(String(key))&&Number(key)<p[1]:Boolean(child(key))||own(value,key)&&!p[2].includes(key);return present?{configurable:true,enumerable:true}:undefined;},
    set(){throw Error('read-only delta view');},deleteProperty(){throw Error('read-only delta view');},

@@ -1,0 +1,56 @@
+{
+  "status": "passed-actual-global-source-departures",
+  "privateWorldTouched": false,
+  "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+  "mapRelease": "2fa50faabf75a3d0",
+  "signature": "99a568268381a08b2cce1de66f8afb8d3714e51dc04875b3cbae40912343aed3",
+  "sourceFiles": {
+    "worker/civilization-engine.mjs": "a745926cf662338ff109da108586015bbc02aa17e24d0f4b16676e2fa192f03f",
+    "worker/liberty-airport-passengers.mjs": "74e6ffc2b1f46d6bb94a5fa77132e610b50fe2c23a8b77d3345e645ef81106a4",
+    "worker/liberty-native-airport.mjs": "297b9b9dc27765d2b8ab727f9dda3fb56c7499a9c58c6bef6f96f568c2b2cde3",
+    "worker/liberty-native-loader.mjs": "436f664a29961a7aea657bb500187da7817fe1291977a52b322886958b0f9538",
+    "worker/liberty-native-visitors.mjs": "414d6128bb962e1f875a3968da132ad6439bba719049f05de5f59b6b34ce7a86",
+    "worker/liberty-airport-access-data.mjs": "72702e3bc4ec5f469ca2d485885744e965d5e81904e90f5d77c7159551c84777",
+    "worker/local-host-delta.mjs": "f2ca94ab44aebab07f3cde87621a790bc99d5decd0b460526e6032e5bade464b",
+    "cloudflare/src/index.mjs": "249f4c76330b1cce5ff1fc4904b0382e1dc78cf26be1cdb560b3726ffb02decc",
+    "src/liberty-aviation.ts": "02e94a60ec80bcac019be6d54539ccd4a345bd39ae8abe93fdae8fff692c531d",
+    "src/liberty-metro-renderer.ts": "6edf007339809645b220aa043db9523c34116e0ae226fd59eb83628331dffc7f"
+  },
+  "syntheticResidents": 8,
+  "existingPaidHotelGuests": 12,
+  "departed": 12,
+  "retainedWholeGuestBrains": 12,
+  "realReturnFares": 2400,
+  "finiteMoneyError": 2.6147972675971687e-12,
+  "flights": [
+    {
+      "id": "SOURCE-FLIGHT-1",
+      "standId": "FRANCIS-0",
+      "runwayId": "NE-SW",
+      "passengers": 10
+    },
+    {
+      "id": "SOURCE-FLIGHT-2",
+      "standId": "FRANCIS-13",
+      "runwayId": "NW-SE",
+      "passengers": 2
+    }
+  ],
+  "walked": true,
+  "boarded": true,
+  "flew": true,
+  "exactColdRestore": {
+    "walking": true,
+    "aboard": true
+  },
+  "repeatTickDidNotChargeOrDepartTwice": true,
+  "simulationFaults": null,
+  "sourcePreflight": {
+    "residents": 8,
+    "deferred": 0,
+    "walks": 0,
+    "metroItineraries": 3,
+    "idle": 5,
+    "visitors": 0
+  }
+}

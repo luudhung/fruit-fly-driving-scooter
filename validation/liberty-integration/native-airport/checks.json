@@ -1,0 +1,81 @@
+{
+  "status": "passed-staged-source-airport-departures",
+  "productionActivated": false,
+  "privateWorldTouched": false,
+  "mapRelease": "2fa50faabf75a3d0",
+  "sourceBundle": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+  "airportAccessSignature": "99a568268381a08b2cce1de66f8afb8d3714e51dc04875b3cbae40912343aed3",
+  "sourceFilesMatchDepartureProof": true,
+  "originalMapFilesChanged": [],
+  "actualGlobalEngine": {
+    "syntheticResidents": 8,
+    "existingGuests": 12,
+    "departed": 12,
+    "wholeGuestBrainsRetained": 12,
+    "returnFares": 2400,
+    "bothOriginalRunways": true,
+    "exactColdRestoreWalkingAndAboard": true,
+    "moneyError": 2.6147972675971687e-12,
+    "faults": null,
+    "prepaidModernAndLegacyReturnTickets": "passed without repeat charge"
+  },
+  "actualServerJournal": {
+    "walking": "accepted",
+    "aboard": "accepted",
+    "completedDeparture": "accepted",
+    "coldJournalRecovery": "retained exact guest and flight",
+    "invalidFlightRoutePositionOrCapability": "rejected before journal/base update",
+    "lazyArrayMethodsRegression": "passed"
+  },
+  "webkit": {
+    "status": "passed-full-game-offline-with-checkpoint",
+    "residents": 1050,
+    "canonicalGuests": 12,
+    "acknowledgedCheckpoints": 6,
+    "errors": [],
+    "device": "Mac WebKit with tablet viewport/touch emulation; not physical iPad hardware",
+    "original3D": {
+      "roadPreparationWorker": true,
+      "sourceTexturesLoaded": true,
+      "codeFacadeTriangles": 0,
+      "facadeRecipeRequests": 0,
+      "roadDownloads": 1
+    },
+    "movement": {
+      "moved": 12,
+      "planesDrawn": 5,
+      "sameFlightReservations": true,
+      "drawn": [
+        {
+          "id": "SOURCE-FLIGHT-1",
+          "standId": "FRANCIS-0",
+          "runwayId": "NE-SW",
+          "phase": "parked"
+        },
+        {
+          "id": "SOURCE-FLIGHT-2",
+          "standId": "FRANCIS-13",
+          "runwayId": "NW-SE",
+          "phase": "parked"
+        }
+      ]
+    }
+  },
+  "checks": {
+    "focusedTests": 143,
+    "failed": 0,
+    "productionBuild": "passed",
+    "typecheck": "passed within build",
+    "cloudflareDryRun": "passed",
+    "fullHistoricalSuite": "not claimed"
+  },
+  "remaining": [
+    "source inbound admission",
+    "coordinated legacy paid-flight handover",
+    "bounded durable visitor archive",
+    "source car/curb/player-taxi adapters",
+    "remaining source address and corrected-oracle path surveys",
+    "production rollout with existing-world continuity",
+    "physical iPad performance"
+  ]
+}

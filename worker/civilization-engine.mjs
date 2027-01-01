@@ -2,6 +2,7 @@ import{LIBERTY_NATIVE_LIFECYCLE_VERSION,validateLibertyNativeWorld}from'./libert
 import{beginLibertyResidentHandover,updateLibertyResidentHandover,deferLibertyResidentHandover,libertyHandoverHolding,validateLibertyResidentHandover}from'./liberty-resident-handover.mjs';
 import{activeLibertyVisitors,migrateLibertyNativeVisitors,LIBERTY_NATIVE_VISITOR_VERSION}from'./liberty-native-visitors.mjs';
 import{libertyVisitorRhythm}from'./liberty-visitor-rhythm.mjs';
+import{activateLibertyNativeAirport,tickLibertyNativeAirport}from'./liberty-native-airport.mjs';
 import{libertySiteOpen}from'./liberty-site-hours.mjs';
 import {applyLibertyWellnessPulse} from './liberty-wellness.mjs';
 import {libertyPhysiologySteps,libertyElapsedProbability} from './liberty-clock.mjs';
@@ -14,6 +15,7 @@ let residentGeography=null;
 let activeNativeResident=null;
 export function setResidentGeography(runtime){residentGeography=runtime;}
 export function migrateNativeVisitors(){if(!unifiedCity()||!residentGeography)throw Error('Source visitors require installed Liberty geography');return migrateLibertyNativeVisitors(state,residentGeography);}
+export function activateNativeAirport(){if(!unifiedCity()||!residentGeography)throw Error('Source airport requires installed Liberty geography');return activateLibertyNativeAirport(state,residentGeography);}
 export function requestNativeResidentHandover(options){if(!unifiedCity())throw Error('Native handover requires Liberty mode');return beginLibertyResidentHandover(state,residentGeography,options);}
 function processNativeResidentHandover(){
  if(state?.libertyHandover?.status!=='draining')return;
@@ -3207,6 +3209,7 @@ function tickNativeVisitor(fly,clock){
   ensureCognitiveProfile(fly);fly.ageYears=ageOf(fly);
   if(fly.health<=0){fly.alive=false;fly.causeOfDeath||='fatal injuries or illness';return;}
   const before={happiness:fly.happiness,stress:fly.stress,hunger:fly.hunger,health:fly.health},now=state.simulationAgeSeconds;
+  if(fly.nativeGeography.airportJourney||fly.nativeGeography.airportFlight){needsAndActivities(fly,clock,activeGameStepSeconds);mentalHealthAndMortality(fly);if(fly.alive)regulateEmotions(fly,clock);brainLearnFromOutcome(fly,before);return;}
   // Return tickets stay reserved. Airport boarding/flight handover is still
   // gated separately; reaching this source entry never removes the person.
   const returnDue=now>=fly.departAt||fly.money+fly.savings<Number(fly.returnFareReserve||0)+25;
@@ -5054,6 +5057,7 @@ function observerFly(f,selectedId,compactObserver=false){
 }
 function visitorSnapshot(options){
  const data=cityVisitors.snapshot();
+ if(state.cityVisitors.nativeAirport)data.airportTraffic={...(data.airportTraffic||{}),flights:state.cityVisitors.nativeAirport.flights,landed:state.cityVisitors.nativeAirport.flights.filter(f=>f.parkedAt<=state.simulationAgeSeconds).length,departed:state.cityVisitors.nativeAirport.flights.filter(f=>f.exitAt<=state.simulationAgeSeconds).length,waiting:state.cityVisitors.visitors.filter(v=>v.alive&&v.visitorPhase==='airport-wait').length};
  data.visitors=cityVisitors.visitors().map(f=>({...observerFly(f,options.selectedId,options.compactObserver),kind:'visitor',taxiPassenger:Boolean(f.taxiPassenger),departAt:f.departAt,hotelId:f.hotelId}));
  return data;
 }
@@ -5225,6 +5229,7 @@ async function tickNativeWorld(options={}){
    if(state.libertyLifecycle.lastEmploymentHour!==hourKey){ensureAcademyTeacher();ensurePowerPlantStaff();refreshNativeWorkplaces();state.libertyLifecycle.lastEmploymentHour=hourKey;}
    for(const f of [...state.flies])tickFly(f,clock);
    for(const visitor of activeLibertyVisitors(state))tickNativeVisitor(visitor,clock);
+   tickLibertyNativeAirport(state,residentGeography,{remember:brainRemember,emit});
    const population=nativeFacilityPopulation();residentGeography.sampleFacilities(population,seconds,state.simulationAgeSeconds);state.libertyFacilities=population.libertyFacilities;
    simulateEnterprises(clock);simulatePowerGrid(clock);updateMonetaryPolicy(clock);simulatePoliticalLife(clock);
    if(state.libertyLifecycle.lastHouseholdHour!==hourKey){maintainHouseholds();state.libertyLifecycle.lastHouseholdHour=hourKey;}

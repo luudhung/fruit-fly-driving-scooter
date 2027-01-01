@@ -1,0 +1,2 @@
+import type{AirportPoint}from'../src/liberty-airport-layout.ts';
+export const libertyAirportAccess:{version:1;sourceRelease:string;signature:string;metroSignature:string;airportSha256:string;sourceServiceSha256:string;roadSha256:string;terminal:AirportPoint;terminalFacade:AirportPoint;airsideLift:AirportPoint;concourseTop:number;access:AirportPoint[];paths:Array<{standId:string;runwayId:string;walk:AirportPoint[];stairs:[AirportPoint,AirportPoint];length:number}>};

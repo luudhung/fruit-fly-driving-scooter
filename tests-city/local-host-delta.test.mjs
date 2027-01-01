@@ -77,6 +77,12 @@ test('a lazy private delta serializes exactly while the agreed document changes 
  const patch=diffLocalDocument(a,b),view=viewLocalDelta(a,patch);assert.deepEqual(JSON.parse(JSON.stringify(view)),b);assert.deepEqual(a,before);assert.equal(Object.hasOwn(view.actors,'missing'),false);assert.equal(Object.hasOwn(view.actors.A,'money'),false);assert.throws(()=>{view.world.simulationAgeSeconds=3;},/read-only/);
  const weights=a.actors.A.brain.weights;assert.equal(commitLocalDelta(a,patch),a);assert.deepEqual(a,b);assert.equal(a.actors.A.brain.weights,weights);
 });
+test('lazy nested flight arrays preserve map, some, every and filter semantics before a journal commit',()=>{
+ const a=projectLocalDocument(state());a.world.airport={flights:[{id:'A',passengers:['guest-1'],boarded:false},{id:'B',passengers:['guest-2'],boarded:false}]};const before=structuredClone(a),b=structuredClone(a);b.world.airport.flights[0].boarded=true;b.world.airport.flights.push({id:'C',passengers:['guest-3'],boarded:false});
+ const view=viewLocalDelta(a,diffLocalDocument(a,b)),flights=view.world.airport.flights;
+ assert.deepEqual(flights.map(f=>[f.id,f.boarded]),[['A',true],['B',false],['C',false]]);assert.equal(new Map(flights.map(f=>[f.id,f])).size,3);assert.equal(flights.some(f=>f.boarded),true);assert.equal(flights.every(f=>!f.boarded),false);assert.deepEqual(flights.filter(f=>!f.boarded).map(f=>f.id),['B','C']);assert.equal(2 in flights,true);assert.equal(3 in flights,false);assert.deepEqual(a,before);
+});
+
 test('lazy validation rejects an invalid late node or overlapping edits before touching any earlier private field',()=>{
  const a=projectLocalDocument(state()),before=structuredClone(a);
  for(const patch of [[1,[['world',[1,[['simulationAgeSeconds',[0,200]]],[]]],['actors',[1,[['__proto__',[0,{}]]],[]]]],[]],[1,[['world',[1,[['simulationAgeSeconds',[0,200]]],['simulationAgeSeconds']]]],[]]])assert.throws(()=>viewLocalDelta(a,patch));assert.deepEqual(a,before);

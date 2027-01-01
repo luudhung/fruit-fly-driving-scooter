@@ -1,0 +1,626 @@
+{
+  "status": "passed-full-game-offline-with-checkpoint",
+  "scope": "Full GTA game and real local host on a fresh synthetic world; all API requests intercepted locally, no production read or write",
+  "privateWorldTouched": false,
+  "mapRequests": [
+    "/maps/liberty-city/manifest.json",
+    "/maps/liberty-city/2fa50faabf75a3d0/recipes/source-pavement.json",
+    "/maps/liberty-city/2fa50faabf75a3d0/recipes/code-junctions.lcjc.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/skyline-bridge-cables.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/recipes/repairs.json",
+    "/maps/liberty-city/2fa50faabf75a3d0/roads.bin.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/roads-collision.bin.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/driving-mask.bin.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/dry-floor-mask.bin.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/greenery.bin.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/greenery-collision.bin.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/recipes/repairs.json",
+    "/maps/liberty-city/2fa50faabf75a3d0/anchor-access-frontages.json.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/navigation-street-certified.json.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/code-paint.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/curb-parking.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/recipes/booth.json",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/city-services.json.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/entrances.json",
+    "/maps/liberty-city/2fa50faabf75a3d0/recipes/buildings.json",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/14_5.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/14_5.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/minimap.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-14_5-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/14_6.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/14_6.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-14_6-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/13_5.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/15_5.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/15_5.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-15_5-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/14_4.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/13_5.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/13_6.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/navigation-street-certified.json.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-13_5-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/15_4.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/15_6.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-15_6-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/15_6.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/14_4.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-14_4-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/15_4.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-15_4-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/16_5.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-16_5-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/13_6.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/14_7.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-13_6-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/12_6.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/14_7.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/far-tiles/13_7.glb",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-14_7-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/scenic-complete-0.webp",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/tiles/13_7.glb.lcpc",
+    "/maps/liberty-city/2fa50faabf75a3d0/a0825d63f73ae196/textures/atlas-13_7-0.webp"
+  ],
+  "workers": [
+    "/assets/liberty-navigation-worker-CmH0ivKn.js",
+    "/assets/liberty-ground-worker-BPRSpJs-.js",
+    "/assets/liberty-ground-worker-BPRSpJs-.js",
+    "/assets/liberty-bvh-worker-ClF1mM11.js",
+    "/assets/local-city-host-BJMTfL5k.js"
+  ],
+  "errors": [],
+  "warnings": [],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/civilization/state",
+      "synthetic": true,
+      "at": 1798793078879
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "synthetic": true,
+      "at": 1798793082538
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/claim",
+      "synthetic": true,
+      "at": 1798793083046
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true,
+      "at": 1798793087978
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "at": 1798793088326,
+      "sequence": 1,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true,
+      "at": 1798793092985
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "at": 1798793093300,
+      "sequence": 2,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "at": 1798793097939,
+      "sequence": 3,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true,
+      "at": 1798793098057
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true,
+      "at": 1798793102991
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "at": 1798793103299,
+      "sequence": 4,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true,
+      "at": 1798793107995
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "at": 1798793108317,
+      "sequence": 5,
+      "release": false,
+      "claim": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/heartbeat",
+      "synthetic": true,
+      "at": 1798793113003
+    },
+    {
+      "method": "POST",
+      "path": "/api/civilization/local/checkpoint",
+      "synthetic": true,
+      "at": 1798793113368,
+      "sequence": 6,
+      "release": false,
+      "claim": 1
+    }
+  ],
+  "screenshots": [
+    "day-loaded.png",
+    "car-recovered.png",
+    "large-map.png",
+    "taxi-wait.png"
+  ],
+  "deviceProfile": "Mac WebKit with tablet viewport/touch emulation; not physical iPad hardware",
+  "nativeAirportFixture": {
+    "signature": "99a568268381a08b2cce1de66f8afb8d3714e51dc04875b3cbae40912343aed3",
+    "walking": 12,
+    "flights": [
+      {
+        "id": "SOURCE-FLIGHT-1",
+        "standId": "FRANCIS-0",
+        "runwayId": "NE-SW",
+        "passengers": 10
+      },
+      {
+        "id": "SOURCE-FLIGHT-2",
+        "standId": "FRANCIS-13",
+        "runwayId": "NW-SE",
+        "passengers": 2
+      }
+    ],
+    "positions": [
+      {
+        "id": "VIS-000001",
+        "x": 2560.8578250238943,
+        "y": 33.24,
+        "z": 1008.0095280061206
+      },
+      {
+        "id": "VIS-000002",
+        "x": 2557.332058264276,
+        "y": 33.24,
+        "z": 1007.2822256228108
+      },
+      {
+        "id": "VIS-000003",
+        "x": 2553.806291504657,
+        "y": 33.24,
+        "z": 1006.554923239501
+      },
+      {
+        "id": "VIS-000004",
+        "x": 2550.2805247450383,
+        "y": 33.24,
+        "z": 1005.8276208561912
+      },
+      {
+        "id": "VIS-000005",
+        "x": 2546.75475798542,
+        "y": 33.24,
+        "z": 1005.1003184728813
+      },
+      {
+        "id": "VIS-000006",
+        "x": 2543.228991225801,
+        "y": 33.24,
+        "z": 1004.3730160895716
+      },
+      {
+        "id": "VIS-000007",
+        "x": 2540.8957,
+        "y": 29.451965541304876,
+        "z": 1003.8917
+      },
+      {
+        "id": "VIS-000008",
+        "x": 2540.8957,
+        "y": 18.251965541304877,
+        "z": 1003.8917
+      },
+      {
+        "id": "VIS-000009",
+        "x": 2540.8957,
+        "y": 7.051965541304876,
+        "z": 1003.8917
+      },
+      {
+        "id": "VIS-000010",
+        "x": 2540.8957,
+        "y": 4.408399999999999,
+        "z": 1001.0917
+      },
+      {
+        "id": "VIS-000011",
+        "x": 2560.8578250238943,
+        "y": 33.24,
+        "z": 1008.0095280061206
+      },
+      {
+        "id": "VIS-000012",
+        "x": 2557.332058264276,
+        "y": 33.24,
+        "z": 1007.2822256228108
+      }
+    ]
+  },
+  "nativeFixture": {
+    "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+    "residents": 1050,
+    "canonicalVisitors": 12
+  },
+  "syntheticResidents": 1050,
+  "fixtureBytes": 12893035,
+  "origin": "http://127.0.0.1:18787",
+  "mapLoad": {
+    "engine": "three.js r184",
+    "depthMode": "logarithmic-highp",
+    "sceneSamples": "0",
+    "sceneColor": "rgba",
+    "postProcessing": "off",
+    "defaultAntialias": "false",
+    "initializationMs": "68.0",
+    "firstFrameCpuMs": "43.00",
+    "firstFrameDrawCalls": "41",
+    "cityLoadingStage": "navigation",
+    "cityLoadStages": "{\"manifest\":1,\"source-access\":24,\"skyline-download\":151,\"skyline-decode\":249,\"skyline-prepare\":283,\"overview\":308,\"ground\":317,\"roads-download\":317,\"roads-build\":643,\"road-collision\":1293,\"greenery\":1745,\"paint\":1936,\"services\":3005,\"details\":3335,\"navigation\":3354}",
+    "cityPreviewMs": "308",
+    "cityReadyMs": "3391",
+    "mapRelease": "2fa50faabf75a3d0",
+    "cityMap": "liberty",
+    "mapWorldScale": "0.7",
+    "mapLighting": "lambert",
+    "mapScenery": "original-3d",
+    "mapRoads": "procedural",
+    "playerMode": "WALKING",
+    "playerPosition": "2597.00,34.04,1008.58"
+  },
+  "nativeVisitorCheckpoint": {
+    "airportWalks": 12,
+    "aircraftPassengers": 0,
+    "flights": [
+      {
+        "id": "SOURCE-FLIGHT-1",
+        "standId": "FRANCIS-0",
+        "runwayId": "NE-SW"
+      },
+      {
+        "id": "SOURCE-FLIGHT-2",
+        "standId": "FRANCIS-13",
+        "runwayId": "NW-SE"
+      }
+    ],
+    "visitors": 12,
+    "walks": 12,
+    "metroPassengers": 0,
+    "sourceHotelBeds": [
+      "LC:flash_bulbs_01_dc9.model.001:hotel/unit/visitor%3AVIS-000001",
+      "LC:hotel2_block11_mh4.model.001:hotel/unit/visitor%3AVIS-000002",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000003",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000004",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000005",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000006",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000007",
+      "LC:flash_bulbs_01_dc9.model.001:hotel/unit/visitor%3AVIS-000008",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000009",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000010",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000011",
+      "LC:night1_16_mh8.model.001:hotel/unit/visitor%3AVIS-000012"
+    ],
+    "positions": [
+      {
+        "id": "VIS-000001",
+        "x": 2610.5434725894147,
+        "y": 33.24,
+        "z": 1008.4531452669044
+      },
+      {
+        "id": "VIS-000002",
+        "x": 2606.9436236923216,
+        "y": 33.24,
+        "z": 1008.4861288703779
+      },
+      {
+        "id": "VIS-000003",
+        "x": 2603.343774795229,
+        "y": 33.24,
+        "z": 1008.5191124738515
+      },
+      {
+        "id": "VIS-000004",
+        "x": 2599.743925898136,
+        "y": 33.24,
+        "z": 1008.5520960773249
+      },
+      {
+        "id": "VIS-000005",
+        "x": 2596.1440770010427,
+        "y": 33.24,
+        "z": 1008.5850796807985
+      },
+      {
+        "id": "VIS-000006",
+        "x": 2592.5442281039495,
+        "y": 33.24,
+        "z": 1008.618063284272
+      },
+      {
+        "id": "VIS-000007",
+        "x": 2588.944379206857,
+        "y": 33.24,
+        "z": 1008.6510468877456
+      },
+      {
+        "id": "VIS-000008",
+        "x": 2585.3445303097637,
+        "y": 33.24,
+        "z": 1008.6840304912191
+      },
+      {
+        "id": "VIS-000009",
+        "x": 2581.7446814126706,
+        "y": 33.24,
+        "z": 1008.7170140946927
+      },
+      {
+        "id": "VIS-000010",
+        "x": 2578.1448325155775,
+        "y": 33.24,
+        "z": 1008.7499976981662
+      },
+      {
+        "id": "VIS-000011",
+        "x": 2610.5434725894147,
+        "y": 33.24,
+        "z": 1008.4531452669044
+      },
+      {
+        "id": "VIS-000012",
+        "x": 2606.9436236923216,
+        "y": 33.24,
+        "z": 1008.4861288703779
+      }
+    ]
+  },
+  "nativeCheckpoint": {
+    "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+    "residents": 1050,
+    "age": 49524.79500000004
+  },
+  "privateRecovery": {
+    "claimCount": 1,
+    "appliedRealDeltas": true,
+    "lifetimeBrainMarkerRetained": true,
+    "postReloadSaveApplied": false,
+    "lastSavedAge": 49524.79500000004,
+    "lastReleasedAge": null
+  },
+  "initial": {
+    "engine": "three.js r184",
+    "depthMode": "logarithmic-highp",
+    "sceneSamples": "0",
+    "sceneColor": "rgba",
+    "postProcessing": "off",
+    "defaultAntialias": "false",
+    "initializationMs": "68.0",
+    "firstFrameCpuMs": "43.00",
+    "firstFrameDrawCalls": "41",
+    "cityLoadingStage": "navigation",
+    "cityLoadStages": "{\"manifest\":1,\"source-access\":24,\"skyline-download\":151,\"skyline-decode\":249,\"skyline-prepare\":283,\"overview\":308,\"ground\":317,\"roads-download\":317,\"roads-build\":643,\"road-collision\":1293,\"greenery\":1745,\"paint\":1936,\"services\":3005,\"details\":3335,\"navigation\":3354}",
+    "cityPreviewMs": "308",
+    "cityReadyMs": "3391",
+    "mapRelease": "2fa50faabf75a3d0",
+    "cityMap": "liberty",
+    "mapWorldScale": "0.7",
+    "mapLighting": "lambert",
+    "mapScenery": "original-3d",
+    "mapRoads": "procedural",
+    "playerMode": "WALKING",
+    "playerPosition": "2597.00,34.04,1008.58",
+    "streetSigns": "{\"junctions\":509,\"boards\":1043,\"accessBoards\":25,\"unplacedAccess\":8,\"unplaced\":2,\"oneWayBoards\":0,\"atlasBytes\":2796202.6666666665,\"triangles\":79012,\"ready\":true}",
+    "fps": "60.0",
+    "frameP95": "18.0",
+    "drawCalls": "75",
+    "residentVisuals": "30",
+    "carVisuals": "0",
+    "activeFacadeInstances": "0",
+    "metroVisibleInstances": "0",
+    "metroVisibleTrains": "15",
+    "graphicsMode": "fixed",
+    "scenicTraffic": "0",
+    "trafficSource": "residents",
+    "drivingResidents": "[]",
+    "activeRoadTrips": "[]",
+    "residentCars": "0",
+    "mapTiles": "8",
+    "metroPassengers": "43",
+    "mapResidents": "2904",
+    "mapTravelling": "697",
+    "mapUnreachable": "0",
+    "sessionVisitors": "{\"scope\":\"device-session\",\"online\":true,\"targetSessionVisitors\":1938,\"availableSeats\":0,\"presentPeople\":2904,\"reservedPeople\":3000,\"sessionId\":\"675e2131-1dde-4ab7-86ed-77191c1083df\",\"visitors\":1842,\"incomingSeats\":96,\"arrivedByFlight\":0,\"departedByFlight\":0,\"brainProfiles\":1842,\"fullConnectomeSimulation\":false,\"byHotspot\":{\"times-square\":684,\"midtown\":402,\"downtown\":252,\"airport\":180,\"neighborhood\":324},\"bookedBeds\":295,\"bedCapacity\":1536,\"physicalVisits\":0,\"travelling\":6,\"waitingDeparture\":0,\"externalInflow\":2512888,\"externalOutflow\":0,\"guestCash\":2512888,\"venueReceipts\":0,\"taxiCash\":0,\"taxiTrips\":0,\"sourceAddresses\":691,\"namedAddresses\":22,\"phase\":\"active\"}",
+    "sessionVisitorMotion": "{\"projected\":1842,\"travelling\":0,\"unreachable\":0,\"rendered\":30,\"samples\":[]}",
+    "metroLines": "5",
+    "metroStations": "20",
+    "metroInterchanges": "7",
+    "metroTrains": "50",
+    "metroServices": "[{\"id\":\"L1\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":33.959268509897804},{\"id\":\"L2\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":54.35771456551705},{\"id\":\"L3\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":50.62200730055983},{\"id\":\"L4\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":23.197905603135712},{\"id\":\"L5\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":41.3408953237839}]",
+    "railwayTrains": "3",
+    "airportPlanes": "4",
+    "sourceAirportFlights": "[{\"id\":\"SOURCE-FLIGHT-1\",\"standId\":\"FRANCIS-0\",\"runwayId\":\"NE-SW\",\"phase\":\"parked\"},{\"id\":\"SOURCE-FLIGHT-2\",\"standId\":\"FRANCIS-13\",\"runwayId\":\"NW-SE\",\"phase\":\"parked\"}]",
+    "mapGpuMiB": "253.3",
+    "mapFarTiles": "8",
+    "mapCodeFacadeTriangles": "0",
+    "frameCpuMs": "3.20",
+    "frameGpuMs": "unavailable",
+    "triangles": "202094"
+  },
+  "largeMapOpen": true,
+  "after": {
+    "engine": "three.js r184",
+    "depthMode": "logarithmic-highp",
+    "sceneSamples": "0",
+    "sceneColor": "rgba",
+    "postProcessing": "off",
+    "defaultAntialias": "false",
+    "initializationMs": "68.0",
+    "firstFrameCpuMs": "43.00",
+    "firstFrameDrawCalls": "41",
+    "cityLoadingStage": "navigation",
+    "cityLoadStages": "{\"manifest\":1,\"source-access\":24,\"skyline-download\":151,\"skyline-decode\":249,\"skyline-prepare\":283,\"overview\":308,\"ground\":317,\"roads-download\":317,\"roads-build\":643,\"road-collision\":1293,\"greenery\":1745,\"paint\":1936,\"services\":3005,\"details\":3335,\"navigation\":3354}",
+    "cityPreviewMs": "308",
+    "cityReadyMs": "3391",
+    "mapRelease": "2fa50faabf75a3d0",
+    "cityMap": "liberty",
+    "mapWorldScale": "0.7",
+    "mapLighting": "lambert",
+    "mapScenery": "original-3d",
+    "mapRoads": "procedural",
+    "playerMode": "DRIVING",
+    "playerPosition": "2623.33,4.50,1015.37",
+    "streetSigns": "{\"junctions\":509,\"boards\":1043,\"accessBoards\":25,\"unplacedAccess\":8,\"unplaced\":2,\"oneWayBoards\":0,\"atlasBytes\":2796202.6666666665,\"triangles\":79012,\"ready\":true}",
+    "fps": "60.0",
+    "frameP95": "18.0",
+    "drawCalls": "183",
+    "residentVisuals": "61",
+    "carVisuals": "0",
+    "activeFacadeInstances": "0",
+    "metroVisibleInstances": "0",
+    "metroVisibleTrains": "15",
+    "graphicsMode": "fixed",
+    "scenicTraffic": "0",
+    "trafficSource": "residents",
+    "drivingResidents": "[]",
+    "activeRoadTrips": "[{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:31\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:31\",\"target\":\"LC:soh0_05_ngt_mh2.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:139728\",\"targetId\":\"soh0_05_ngt_mh2.model.001\",\"purpose\":\"going to Store for Rent\"},\"x\":780.3382510871611,\"y\":9.703155655945794,\"z\":1069.2435608142976},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:126\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:126\",\"target\":\"LC:em05_mh3.model.001:leisure\",\"trip\":{\"fromId\":\"PUBLIC:139171\",\"targetId\":\"em05_mh3.model.001\",\"purpose\":\"going to Nightclub Purgatory\"},\"x\":711.4397358887278,\"y\":9.685169199145305,\"z\":1062.0799863322384},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:197\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:197\",\"target\":\"LC:14d_mh1.model.001:leisure\",\"trip\":{\"fromId\":\"eobject14.model.001\",\"targetId\":\"14d_mh1.model.001\",\"purpose\":\"going to Liberty leisure · 14d_mh1.model.001\"},\"x\":1599.7563763358671,\"y\":16.0827446848429,\"z\":1246.808367585127},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:208\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:208\",\"target\":\"LC:hk_crntenbrn1_mh3.model.001:leisure\",\"trip\":{\"fromId\":\"PUBLIC:139709\",\"targetId\":\"hk_crntenbrn1_mh3.model.001\",\"purpose\":\"going to Liberty leisure · hk_crntenbrn1_mh3.model.001\"},\"x\":774.451547053233,\"y\":9.6749701972526,\"z\":991.5323909131153},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:218\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:218\",\"target\":\"LC:em11_mh3.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:139713\",\"targetId\":\"em11_mh3.model.001\",\"purpose\":\"going to Liberty shopping · em11_mh3.model.001\"},\"x\":773.3539316377132,\"y\":9.708661460876463,\"z\":1053.931148076307},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:229\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:229\",\"target\":\"LC:em05_mh3.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:139873\",\"targetId\":\"em05_mh3.model.001\",\"purpose\":\"going to Superb Deli\"},\"x\":756.7596327613385,\"y\":9.674773487078046,\"z\":990.566937426388},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:307\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:307\",\"target\":\"LC:hk_crntenbrn1_mh3.model.001:leisure\",\"trip\":{\"fromId\":\"PUBLIC:138905\",\"targetId\":\"hk_crntenbrn1_mh3.model.001\",\"purpose\":\"going to Liberty leisure · hk_crntenbrn1_mh3.model.001\"},\"x\":832.5001048478291,\"y\":9.672889854375288,\"z\":1061.6992533521905},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:413\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:413\",\"target\":\"LC:mh3_07_barbers_det.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:140965\",\"targetId\":\"mh3_07_barbers_det.model.001\",\"purpose\":\"going to Leroy's Barber Shop/Hercules\"},\"x\":771.2481822222588,\"y\":9.735410988870528,\"z\":1076.1469478791976},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:416\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:416\",\"target\":\"LC:overpass_bab_mh12.model.001:leisure\",\"trip\":{\"fromId\":\"PUBLIC:141167\",\"targetId\":\"overpass_bab_mh12.model.001\",\"purpose\":\"going to Liberty leisure · overpass_bab_mh12.model.001\"},\"x\":771.2269731256422,\"y\":9.696313824658086,\"z\":1096.0657501694093},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:462\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:462\",\"target\":\"LC:49_base_mh1.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:159579\",\"targetId\":\"49_base_mh1.model.001\",\"purpose\":\"going to Liberty shopping · 49_base_mh1.model.001\"},\"x\":972.4964446440438,\"y\":9.630582742947622,\"z\":1415.1073124086413},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:530\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:530\",\"target\":\"LC:3a_mh1.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:139731\",\"targetId\":\"3a_mh1.model.001\",\"purpose\":\"going to Gun Shop Chinatown\"},\"x\":766.2749353404498,\"y\":9.696719555003824,\"z\":1007.580918866469},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:550\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:550\",\"target\":\"LC:ron_mh8.model.001:leisure\",\"trip\":{\"fromId\":\"PUBLIC:134615\",\"targetId\":\"ron_mh8.model.001\",\"purpose\":\"going to Liberty leisure · ron_mh8.model.001\"},\"x\":836.3319123383626,\"y\":9.653606586805353,\"z\":801.7637961937899},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:555\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:555\",\"target\":\"LC:hk_brncrntn2_mh3.model.001:leisure\",\"trip\":{\"fromId\":\"PUBLIC:134615\",\"targetId\":\"hk_brncrntn2_mh3.model.001\",\"purpose\":\"going to Liberty leisure · hk_brncrntn2_mh3.model.001\"},\"x\":841.163691536962,\"y\":9.661431281381327,\"z\":805.8725010864168},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:618\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:618\",\"target\":\"LC:blk08_c_mh10.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:139154\",\"targetId\":\"blk08_c_mh10.model.001\",\"purpose\":\"going to Liberty shopping · blk08_c_mh10.model.001\"},\"x\":724.0133400394958,\"y\":9.599460352627368,\"z\":1045.8842589950043},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:712\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:712\",\"target\":\"LC:percyblk11a_mh8.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:138664\",\"targetId\":\"percyblk11a_mh8.model.001\",\"purpose\":\"going to Clothing Store Middle Park East\"},\"x\":809.3239513477034,\"y\":9.680805236310128,\"z\":1050.4033526968742},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:790\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:790\",\"target\":\"LC:offid2_mh8.model.001:leisure\",\"trip\":{\"fromId\":\"am_fh4_plfrml_e.model.001\",\"targetId\":\"offid2_mh8.model.001\",\"purpose\":\"going to Bar Hatton Gardens\"},\"x\":2105.460228376811,\"y\":19.359875264822715,\"z\":940.7137643060262},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:800\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:800\",\"target\":\"LC:17b_mh1.model.001:shopping\",\"trip\":{\"fromId\":\"og_bs3park_leaves.model.001\",\"targetId\":\"17b_mh1.model.001\",\"purpose\":\"going to Liberty shopping · 17b_mh1.model.001\"},\"x\":1689.4303154162194,\"y\":13.895987812513264,\"z\":1430.7579329255984},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:802\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:802\",\"target\":\"LC:mh3_07_barbers_det.model.001:leisure\",\"trip\":{\"fromId\":\"PUBLIC:141186\",\"targetId\":\"mh3_07_barbers_det.model.001\",\"purpose\":\"going to Nightclub Westminster 2\"},\"x\":786.9511093634492,\"y\":9.661908370269373,\"z\":1114.7239796080137},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1512\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1512\",\"target\":\"LC:white_com_mh4-old.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:139873\",\"targetId\":\"white_com_mh4-old.model.001\",\"purpose\":\"going to Liberty shopping · white_com_mh4-old.model.001\"},\"x\":772.9867328417542,\"y\":9.703405666351317,\"z\":939.2446893231793},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1527\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1527\",\"target\":\"LC:mh3_07_barbers_det.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:140951\",\"targetId\":\"mh3_07_barbers_det.model.001\",\"purpose\":\"going to Leroy's Barber Shop/Hercules\"},\"x\":759.2801808295378,\"y\":9.722672065242111,\"z\":997.6081798653347},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1596\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1596\",\"target\":\"LC:49_base_mh1.model.001:shopping\",\"trip\":{\"fromId\":\"bkn2_bw2_gutter.model.001\",\"targetId\":\"49_base_mh1.model.001\",\"purpose\":\"going to Liberty shopping · 49_base_mh1.model.001\"},\"x\":1915.00280772086,\"y\":15.898773113418256,\"z\":1266.157216757936},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1634\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1634\",\"target\":\"LC:hk_brncrntn2_mh3.model.001:leisure\",\"trip\":{\"fromId\":\"PUBLIC:139709\",\"targetId\":\"hk_brncrntn2_mh3.model.001\",\"purpose\":\"going to Liberty leisure · hk_brncrntn2_mh3.model.001\"},\"x\":755.1715043543014,\"y\":9.703405666351317,\"z\":962.9297413926583},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1684\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1684\",\"target\":\"LC:17b_mh1.model.001:shopping\",\"trip\":{\"fromId\":\"bkn_bs6_shopsigs.model.001\",\"targetId\":\"17b_mh1.model.001\",\"purpose\":\"going to Liberty shopping · 17b_mh1.model.001\"},\"x\":1875.0886448130982,\"y\":21.036442793742026,\"z\":1150.1093358985916},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1723\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1723\",\"target\":\"LC:offid2_mh8.model.001:leisure\",\"trip\":{\"fromId\":\"PUBLIC:139156\",\"targetId\":\"offid2_mh8.model.001\",\"purpose\":\"going to Bar Hatton Gardens\"},\"x\":723.2620517539767,\"y\":9.637602787757825,\"z\":1023.263760472822},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1760\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1760\",\"target\":\"LC:hiway_fram06_mh2.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:161619\",\"targetId\":\"hiway_fram06_mh2.model.001\",\"purpose\":\"going to Liberty shopping · hiway_fram06_mh2.model.001\"},\"x\":966.8632324255079,\"y\":9.625202858826912,\"z\":1458.3298272614677},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1783\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1783\",\"target\":\"LC:16a_mh1.model.001:shopping\",\"trip\":{\"fromId\":\"e_bkfm_smarke.model.001\",\"targetId\":\"16a_mh1.model.001\",\"purpose\":\"going to Liberty shopping · 16a_mh1.model.001\"},\"x\":1640.5279249294565,\"y\":19.648356111268455,\"z\":1245.856426415122},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1806\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1806\",\"target\":\"LC:chunkd1_mh8.model.001:leisure\",\"trip\":{\"fromId\":\"PUBLIC:139709\",\"targetId\":\"chunkd1_mh8.model.001\",\"purpose\":\"going to Liberty leisure · chunkd1_mh8.model.001\"},\"x\":777.0018713691069,\"y\":9.703405666351317,\"z\":964.9081008059951},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1821\",\"brainId\":\"BRAIN:SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1821\",\"target\":\"LC:angpiller_mh06.model.001:shopping\",\"trip\":{\"fromId\":\"PUBLIC:138665\",\"targetId\":\"angpiller_mh06.model.001\",\"purpose\":\"going to Liberty shopping · angpiller_mh06.model.001\"},\"x\":772.458366949447,\"y\":9.686518601387228,\"z\":1031.9445170915117}]",
+    "residentCars": "0",
+    "mapTiles": "8",
+    "metroPassengers": "58",
+    "mapResidents": "2928",
+    "mapTravelling": "901",
+    "mapUnreachable": "3",
+    "sessionVisitors": "{\"scope\":\"device-session\",\"online\":true,\"targetSessionVisitors\":1938,\"availableSeats\":0,\"presentPeople\":2928,\"reservedPeople\":3000,\"sessionId\":\"675e2131-1dde-4ab7-86ed-77191c1083df\",\"visitors\":1866,\"incomingSeats\":72,\"arrivedByFlight\":24,\"departedByFlight\":0,\"brainProfiles\":1866,\"fullConnectomeSimulation\":false,\"byHotspot\":{\"times-square\":684,\"midtown\":402,\"downtown\":252,\"airport\":204,\"neighborhood\":324},\"bookedBeds\":314,\"bedCapacity\":1536,\"physicalVisits\":12,\"travelling\":415,\"waitingDeparture\":0,\"externalInflow\":2546017,\"externalOutflow\":0,\"guestCash\":2545992,\"venueReceipts\":25,\"taxiCash\":0,\"taxiTrips\":0,\"sourceAddresses\":691,\"namedAddresses\":22,\"phase\":\"active\"}",
+    "sessionVisitorMotion": "{\"projected\":1866,\"travelling\":216,\"unreachable\":3,\"rendered\":61,\"samples\":[{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:1\",\"x\":797.251369295677,\"y\":9.629199999999999,\"z\":1090.1886901724044,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:4\",\"x\":827.5524228774366,\"y\":9.668399999999998,\"z\":1070.204433513458,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:13\",\"x\":750.4792232402291,\"y\":9.67445313487776,\"z\":1023.1559226303428,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:16\",\"x\":743.3965129609697,\"y\":9.669474790017848,\"z\":1015.7907298114033,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:19\",\"x\":827.2504471357006,\"y\":9.668399999999998,\"z\":1070.2774828833637,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:21\",\"x\":720.0841439319203,\"y\":9.671868892429897,\"z\":1032.7244016895393,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:25\",\"x\":748.670889148089,\"y\":9.668399999999998,\"z\":1041.805735582028,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:33\",\"x\":745.3807193435542,\"y\":9.680579212738282,\"z\":1020.3654999999999,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:34\",\"x\":766.4534225994463,\"y\":9.66184380362057,\"z\":1067.641628446224,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:37\",\"x\":848.8720219134303,\"y\":8.44691634896155,\"z\":770.4595890088401,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:41\",\"x\":835.6907778274515,\"y\":8.429971053748991,\"z\":763.7965622203001,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:43\",\"x\":828.8613863508475,\"y\":9.615438257072128,\"z\":796.3018,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:47\",\"x\":848.9517321012311,\"y\":8.449553618105659,\"z\":770.3958728717727,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:50\",\"x\":845.0260763266559,\"y\":8.4483,\"z\":778.9372001458169,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:58\",\"x\":829.4052558443918,\"y\":8.288290746916255,\"z\":762.4034532435118,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:64\",\"x\":955.2138500561566,\"y\":9.6334,\"z\":1410.8818781491161,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:69\",\"x\":969.0986860075851,\"y\":9.727393646129153,\"z\":1444.129662385083,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:72\",\"x\":928.3811365572041,\"y\":9.66510323108347,\"z\":1425.146519470445,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:78\",\"x\":2627.5438,\"y\":3.5322,\"z\":1007.3574,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:97\",\"x\":1840.0583632278872,\"y\":18.607190045211834,\"z\":889.9975,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:102\",\"x\":786.9133167493158,\"y\":9.63540401925073,\"z\":1072.0522674541537,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:113\",\"x\":785.6704700326217,\"y\":9.788711818955887,\"z\":1121.4551532646994,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:119\",\"x\":786.6934529456279,\"y\":9.656461066810918,\"z\":1000.7389251890738,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:134\",\"x\":790.69621346472,\"y\":9.619127824530278,\"z\":1076.4775199391017,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:138\",\"x\":846.2571406472694,\"y\":8.451521872844895,\"z\":778.0250480394756,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:144\",\"x\":844.8765369471666,\"y\":8.4483,\"z\":778.6149369869174,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:146\",\"x\":838.4686314818019,\"y\":8.442699999999999,\"z\":766.9531804183645,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:148\",\"x\":848.6938077105228,\"y\":8.487106108812968,\"z\":743.3611266745113,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:150\",\"x\":832.0610286539871,\"y\":8.423211657058701,\"z\":765.9076170719967,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:152\",\"x\":829.9450425515404,\"y\":8.275073906667844,\"z\":760.7296351229191,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:156\",\"x\":837.9506923430428,\"y\":8.442800981470432,\"z\":766.641122996982,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:158\",\"x\":845.2510316903256,\"y\":8.448362181901585,\"z\":779.4197388562965,\"status\":\"travelling\",\"mode\":\"walk\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:31\",\"x\":780.3382510871611,\"y\":9.703155655945794,\"z\":1069.2435608142976,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:126\",\"x\":711.4397358887278,\"y\":9.685169199145305,\"z\":1062.0799863322384,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:197\",\"x\":1599.7563763358671,\"y\":16.0827446848429,\"z\":1246.808367585127,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:208\",\"x\":774.451547053233,\"y\":9.6749701972526,\"z\":991.5323909131153,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:218\",\"x\":773.3539316377132,\"y\":9.708661460876463,\"z\":1053.931148076307,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:229\",\"x\":756.7596327613385,\"y\":9.674773487078046,\"z\":990.566937426388,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:307\",\"x\":832.5001048478291,\"y\":9.672889854375288,\"z\":1061.6992533521905,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:413\",\"x\":771.2481822222588,\"y\":9.735410988870528,\"z\":1076.1469478791976,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:416\",\"x\":771.2269731256422,\"y\":9.696313824658086,\"z\":1096.0657501694093,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:462\",\"x\":972.4964446440438,\"y\":9.630582742947622,\"z\":1415.1073124086413,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:530\",\"x\":766.2749353404498,\"y\":9.696719555003824,\"z\":1007.580918866469,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:550\",\"x\":836.3319123383626,\"y\":9.653606586805353,\"z\":801.7637961937899,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:555\",\"x\":841.163691536962,\"y\":9.661431281381327,\"z\":805.8725010864168,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:618\",\"x\":724.0133400394958,\"y\":9.599460352627368,\"z\":1045.8842589950043,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:712\",\"x\":809.3239513477034,\"y\":9.680805236310128,\"z\":1050.4033526968742,\"status\":\"travelling\",\"mode\":\"car\"},{\"id\":\"SVIS:675e2131-1dde-4ab7-86ed-77191c1083df:790\",\"x\":2105.460228376811,\"y\":19.359875264822715,\"z\":940.7137643060262,\"status\":\"travelling\",\"mode\":\"car\"}]}",
+    "metroLines": "5",
+    "metroStations": "20",
+    "metroInterchanges": "7",
+    "metroTrains": "50",
+    "metroServices": "[{\"id\":\"L1\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":33.959268509897804},{\"id\":\"L2\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":54.35771456551705},{\"id\":\"L3\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":50.62200730055983},{\"id\":\"L4\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":23.197905603135712},{\"id\":\"L5\",\"trains\":10,\"trainsPerDirection\":5,\"speed\":21,\"headway\":41.3408953237839}]",
+    "railwayTrains": "3",
+    "airportPlanes": "5",
+    "sourceAirportFlights": "[{\"id\":\"SOURCE-FLIGHT-1\",\"standId\":\"FRANCIS-0\",\"runwayId\":\"NE-SW\",\"phase\":\"parked\"},{\"id\":\"SOURCE-FLIGHT-2\",\"standId\":\"FRANCIS-13\",\"runwayId\":\"NW-SE\",\"phase\":\"parked\"}]",
+    "mapGpuMiB": "254.9",
+    "mapFarTiles": "11",
+    "mapCodeFacadeTriangles": "0",
+    "frameCpuMs": "3.17",
+    "frameGpuMs": "unavailable",
+    "triangles": "267532"
+  },
+  "original3D": {
+    "roadPreparationWorker": true,
+    "sourceTexturesLoaded": true,
+    "codeFacadeTriangles": 0,
+    "facadeRecipeRequests": 0,
+    "roadDownloads": 1
+  },
+  "metroServices": [
+    {
+      "id": "L1",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 33.959268509897804
+    },
+    {
+      "id": "L2",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 54.35771456551705
+    },
+    {
+      "id": "L3",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 50.62200730055983
+    },
+    {
+      "id": "L4",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 23.197905603135712
+    },
+    {
+      "id": "L5",
+      "trains": 10,
+      "trainsPerDirection": 5,
+      "speed": 21,
+      "headway": 41.3408953237839
+    }
+  ],
+  "taxiText": "Đón Du khách 78 · đến Twat Internet Cafe Outlook · 8.11 H$\nĐã tới điểm dừng\nĐón khách lên xe",
+  "checkpoints": 6,
+  "nativeAirportMovement": {
+    "moved": 12,
+    "planesDrawn": 5,
+    "sameFlightReservations": true,
+    "drawn": [
+      {
+        "id": "SOURCE-FLIGHT-1",
+        "standId": "FRANCIS-0",
+        "runwayId": "NE-SW",
+        "phase": "parked"
+      },
+      {
+        "id": "SOURCE-FLIGHT-2",
+        "standId": "FRANCIS-13",
+        "runwayId": "NW-SE",
+        "phase": "parked"
+      }
+    ]
+  }
+}

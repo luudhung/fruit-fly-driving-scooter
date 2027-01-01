@@ -8,7 +8,10 @@ export function libertyBodyCorridor(from,to,radius,bottom=.3,top=1.8){
  return{intersects(t){transform(t.a,triangle.a);transform(t.b,triangle.b);transform(t.c,triangle.c);return local.intersectsTriangle(triangle);}};
 }
 export async function createLibertySourceClearance(manifestFile,{maximumCachedTiles=4}={}){
- const root=path.dirname(path.resolve(manifestFile)),manifest=JSON.parse(await fs.readFile(manifestFile)),tiles=manifest.tiles.map(t=>({tile:t,box:new THREE.Box3(new THREE.Vector3(...(t.streamingBounds||t.bounds).min),new THREE.Vector3(...(t.streamingBounds||t.bounds).max))})),cache=new Map(),stats={loadedTiles:0,queries:0,rays:0,volumeTests:0,peakCachedTiles:0},ray=new THREE.Ray();
+ // Streaming cells decide when to draw a tile, not where all its triangles
+ // end. Source objects can extend into neighbouring cells (airport aprons do).
+ // Clearance must conservatively inspect both actual and streaming bounds.
+ const root=path.dirname(path.resolve(manifestFile)),manifest=JSON.parse(await fs.readFile(manifestFile)),tiles=manifest.tiles.map(t=>{const box=new THREE.Box3(new THREE.Vector3(...t.bounds.min),new THREE.Vector3(...t.bounds.max));if(t.streamingBounds)box.union(new THREE.Box3(new THREE.Vector3(...t.streamingBounds.min),new THREE.Vector3(...t.streamingBounds.max)));return{tile:t,box};}),cache=new Map(),stats={loadedTiles:0,queries:0,rays:0,volumeTests:0,peakCachedTiles:0},ray=new THREE.Ray();
  async function load(tile){let value=cache.get(tile.id);if(value){cache.delete(tile.id);cache.set(tile.id,value);return value;}const decoded=await decodeSourceSurfaces(await fs.readFile(path.join(root,tile.url))),geometries=[];
   for(const s of decoded.surfaces()){if(!s.indices.length)continue;const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(s.positions,3));geometry.setIndex(new THREE.BufferAttribute(s.indices,1));geometry.computeBoundingBox();geometries.push({geometry,box:geometry.boundingBox.clone(),tree:new MeshBVH(geometry,{indirect:true,targetLeafSize:12})});}
   value=geometries;cache.set(tile.id,value);stats.loadedTiles++;while(cache.size>maximumCachedTiles){const key=cache.keys().next().value;for(const g of cache.get(key))g.geometry.dispose();cache.delete(key);}stats.peakCachedTiles=Math.max(stats.peakCachedTiles,cache.size);return value;
@@ -34,5 +37,11 @@ export async function createLibertySourceClearance(manifestFile,{maximumCachedTi
    }});
   }return best;
  }
- return{bodyClear,nearestFacade,stats,dispose(){for(const gs of cache.values())for(const g of gs)g.geometry.dispose();cache.clear();}};
+ async function floorSurfaces(x,z,{nearY=4.9,range=1}={}){
+  if(![x,z,nearY,range].every(Number.isFinite)||range<=0||range>10)throw Error('Invalid source floor probe');
+  const probe=new THREE.Box3(new THREE.Vector3(x-.01,nearY-range,z-.01),new THREE.Vector3(x+.01,nearY+range,z+.01)),found=[];ray.set(new THREE.Vector3(x,nearY+range+.01,z),new THREE.Vector3(0,-1,0));
+  for(const{tile}of tiles.filter(t=>t.box.intersectsBox(probe)))for(const g of await load(tile)){if(!g.box.intersectsBox(probe))continue;for(const hit of g.tree.raycast(ray,THREE.DoubleSide)){if(Math.abs(hit.face.normal.y)<.68||Math.abs(hit.point.y-nearY)>range||found.some(p=>Math.abs(p.y-hit.point.y)<.05))continue;found.push({x,y:hit.point.y,z,sourceTile:tile.id,sourceTriangle:hit.faceIndex});}}
+  return found.sort((a,b)=>Math.abs(a.y-nearY)-Math.abs(b.y-nearY));
+ }
+ return{bodyClear,nearestFacade,floorSurfaces,stats,dispose(){for(const gs of cache.values())for(const g of gs)g.geometry.dispose();cache.clear();}};
 }

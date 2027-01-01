@@ -1,0 +1,1063 @@
+{
+  "status": "passed-source-airport-passenger-corridors",
+  "privateWorldTouched": false,
+  "sourceMeshesAndNavigationChanged": false,
+  "data": {
+    "version": 1,
+    "sourceRelease": "2fa50faabf75a3d0",
+    "metroSignature": "038a5b1ccd75752c",
+    "airportSha256": "1ac2190e9e1cdd45d2d6c0b3116b2e6e7a24ae13e7ae9b6661339fa467e9a78d",
+    "sourceServiceSha256": "495a954df1f96ffd9c4c972ffcecc389b9aac29048ec7ea19464360c2fad0312",
+    "roadSha256": "e3816449e4c04bbc33d4776301ac7ab3586462fdd7a632f052279ff0cf338d93",
+    "terminal": {
+      "x": 3629.851,
+      "y": 5.012,
+      "z": 1430.131
+    },
+    "terminalFacade": {
+      "x": 3664.328501857355,
+      "y": 5.200876700619797,
+      "z": 1441.243089647738
+    },
+    "airsideLift": {
+      "x": 3800,
+      "y": 4.812341690063477,
+      "z": 1440
+    },
+    "concourseTop": 46.2,
+    "access": [
+      {
+        "x": 3629.851,
+        "y": 5.012,
+        "z": 1430.131
+      },
+      {
+        "x": 3629.851,
+        "y": 6.112024879455566,
+        "z": 1432.131
+      },
+      {
+        "x": 3629.851,
+        "y": 6.112024879455566,
+        "z": 1434.131
+      },
+      {
+        "x": 3629.851,
+        "y": 46.2,
+        "z": 1434.131
+      },
+      {
+        "x": 3664.328501857355,
+        "y": 46.2,
+        "z": 1441.243089647738
+      },
+      {
+        "x": 3800,
+        "y": 46.2,
+        "z": 1440
+      },
+      {
+        "x": 3800,
+        "y": 4.812341690063477,
+        "z": 1440
+      }
+    ],
+    "paths": [
+      {
+        "standId": "FRANCIS-0",
+        "runwayId": "NE-SW",
+        "walk": [
+          {
+            "x": 3800,
+            "y": 4.812341690063477,
+            "z": 1440
+          },
+          {
+            "x": 3855.180016274329,
+            "y": 4.9,
+            "z": 1424.5206869755154
+          }
+        ],
+        "stairs": [
+          {
+            "x": 3855.180016274329,
+            "y": 4.9,
+            "z": 1424.5206869755154
+          },
+          {
+            "x": 3849.567591348806,
+            "y": 9.07,
+            "z": 1429.7923742249045
+          }
+        ],
+        "length": 57.31013009690761
+      },
+      {
+        "standId": "FRANCIS-1",
+        "runwayId": "NE-SW",
+        "walk": [
+          {
+            "x": 3800,
+            "y": 4.812341690063477,
+            "z": 1440
+          },
+          {
+            "x": 3852.28905245085,
+            "y": 4.9,
+            "z": 1426.504060345103
+          }
+        ],
+        "stairs": [
+          {
+            "x": 3852.28905245085,
+            "y": 4.9,
+            "z": 1426.504060345103
+          },
+          {
+            "x": 3844.9630848119605,
+            "y": 9.07,
+            "z": 1424.1333646341468
+          }
+        ],
+        "length": 54.00271361103666
+      },
+      {
+        "standId": "FRANCIS-2",
+        "runwayId": "NE-SW",
+        "walk": [
+          {
+            "x": 3800,
+            "y": 4.812341690063477,
+            "z": 1440
+          },
+          {
+            "x": 3800,
+            "y": 4.8554368019104,
+            "z": 1476
+          },
+          {
+            "x": 3796,
+            "y": 4.8554368019104,
+            "z": 1480
+          },
+          {
+            "x": 3796,
+            "y": 4.812341690063477,
+            "z": 1576
+          },
+          {
+            "x": 3800,
+            "y": 4.833889007568359,
+            "z": 1580
+          },
+          {
+            "x": 3788,
+            "y": 4.818334579467773,
+            "z": 1584
+          },
+          {
+            "x": 3767.021217903587,
+            "y": 4.9,
+            "z": 1586.2149231949609
+          }
+        ],
+        "stairs": [
+          {
+            "x": 3767.021217903587,
+            "y": 4.9,
+            "z": 1586.2149231949609
+          },
+          {
+            "x": 3762.849445866709,
+            "y": 9.07,
+            "z": 1579.7429591907096
+          }
+        ],
+        "length": 177.05844625907102
+      },
+      {
+        "standId": "FRANCIS-3",
+        "runwayId": "NE-SW",
+        "walk": [
+          {
+            "x": 3800,
+            "y": 4.812341690063477,
+            "z": 1440
+          },
+          {
+            "x": 3800,
+            "y": 4.8554368019104,
+            "z": 1476
+          },
+          {
+            "x": 3796,
+            "y": 4.8554368019104,
+            "z": 1480
+          },
+          {
+            "x": 3796,
+            "y": 4.812341690063477,
+            "z": 1576
+          },
+          {
+            "x": 3800,
+            "y": 4.833889007568359,
+            "z": 1580
+          },
+          {
+            "x": 3751.140843300318,
+            "y": 4.9,
+            "z": 1609.663417531119
+          }
+        ],
+        "stairs": [
+          {
+            "x": 3751.140843300318,
+            "y": 4.9,
+            "z": 1609.663417531119
+          },
+          {
+            "x": 3746.750202101257,
+            "y": 9.07,
+            "z": 1603.3378922674663
+          }
+        ],
+        "length": 200.47268548011354
+      },
+      {
+        "standId": "FRANCIS-4",
+        "runwayId": "NE-SW",
+        "walk": [
+          {
+            "x": 3800,
+            "y": 4.812341690063477,
+            "z": 1440
+          },
+          {
+            "x": 3800,
+            "y": 4.8554368019104,
+            "z": 1476
+          },
+          {
+            "x": 3796,
+            "y": 4.8554368019104,
+            "z": 1480
+          },
+          {
+            "x": 3796,
+            "y": 4.812341690063477,
+            "z": 1576
+          },
+          {
+            "x": 3800,
+            "y": 4.833889007568359,
+            "z": 1580
+          },
+          {
+            "x": 3740.901600590798,
+            "y": 4.9,
+            "z": 1628.0182035999019
+          }
+        ],
+        "stairs": [
+          {
+            "x": 3740.901600590798,
+            "y": 4.9,
+            "z": 1628.0182035999019
+          },
+          {
+            "x": 3737.0010512444937,
+            "y": 9.07,
+            "z": 1621.3792492547475
+          }
+        ],
+        "length": 219.4608339309396
+      },
+      {
+        "standId": "FRANCIS-5",
+        "runwayId": "NE-SW",
+        "walk": [
+          {
+            "x": 3800,
+            "y": 4.812341690063477,
+            "z": 1440
+          },
+          {
+            "x": 3800,
+            "y": 4.812341690063477,
+            "z": 1464
+          },
+          {
+            "x": 3796,
+            "y": 4.8554368019104,
+            "z": 1480
+          },
+          {
+            "x": 3796,
+            "y": 4.812341690063477,
+            "z": 1576
+          },
+          {
+            "x": 3800,
+            "y": 4.833889007568359,
+            "z": 1580
+          },
+          {
+            "x": 3712,
+            "y": 4.818334579467773,
+            "z": 1644
+          },
+          {
+            "x": 3713.5481953660797,
+            "y": 4.9,
+            "z": 1644.7659962558985
+          }
+        ],
+        "stairs": [
+          {
+            "x": 3713.5481953660797,
+            "y": 4.9,
+            "z": 1644.7659962558985
+          },
+          {
+            "x": 3720.17139640579,
+            "y": 9.07,
+            "z": 1648.6932354881808
+          }
+        ],
+        "length": 252.69040555032413
+      },
+      {
+        "standId": "FRANCIS-13",
+        "runwayId": "NW-SE",
+        "walk": [
+          {
+            "x": 3800,
+            "y": 4.812341690063477,
+            "z": 1440
+          },
+          {
+            "x": 3836,
+            "y": 4.8554368019104,
+            "z": 1488
+          },
+          {
+            "x": 3848,
+            "y": 4.812341690063477,
+            "z": 1512
+          },
+          {
+            "x": 3852,
+            "y": 4.833889007568359,
+            "z": 1512
+          },
+          {
+            "x": 3896,
+            "y": 4.812341690063477,
+            "z": 1460
+          },
+          {
+            "x": 3920,
+            "y": 4.807690143585205,
+            "z": 1408
+          },
+          {
+            "x": 3920,
+            "y": 4.807690143585205,
+            "z": 1328
+          },
+          {
+            "x": 3824,
+            "y": 4.818427562713623,
+            "z": 1232
+          },
+          {
+            "x": 3762.1869416449863,
+            "y": 4.9,
+            "z": 1201.6447131942361
+          }
+        ],
+        "stairs": [
+          {
+            "x": 3762.1869416449863,
+            "y": 4.9,
+            "z": 1201.6447131942361
+          },
+          {
+            "x": 3768.3163078719385,
+            "y": 9.07,
+            "z": 1206.3052785736613
+          }
+        ],
+        "length": 500.85065004126955
+      },
+      {
+        "standId": "FRANCIS-14",
+        "runwayId": "NW-SE",
+        "walk": [
+          {
+            "x": 3800,
+            "y": 4.812341690063477,
+            "z": 1440
+          },
+          {
+            "x": 3836,
+            "y": 4.8554368019104,
+            "z": 1488
+          },
+          {
+            "x": 3848,
+            "y": 4.812341690063477,
+            "z": 1512
+          },
+          {
+            "x": 3852,
+            "y": 4.833889007568359,
+            "z": 1512
+          },
+          {
+            "x": 3896,
+            "y": 4.812341690063477,
+            "z": 1460
+          },
+          {
+            "x": 3920,
+            "y": 4.807690143585205,
+            "z": 1408
+          },
+          {
+            "x": 3920,
+            "y": 4.807690143585205,
+            "z": 1328
+          },
+          {
+            "x": 3868,
+            "y": 4.818427562713623,
+            "z": 1288
+          },
+          {
+            "x": 3855.7313838852037,
+            "y": 4.9,
+            "z": 1285.5702311735536
+          }
+        ],
+        "stairs": [
+          {
+            "x": 3855.7313838852037,
+            "y": 4.9,
+            "z": 1285.5702311735536
+          },
+          {
+            "x": 3855.343500429287,
+            "y": 9.07,
+            "z": 1293.260455255115
+          }
+        ],
+        "length": 374.3338087298731
+      },
+      {
+        "standId": "FRANCIS-15",
+        "runwayId": "NW-SE",
+        "walk": [
+          {
+            "x": 3800,
+            "y": 4.812341690063477,
+            "z": 1440
+          },
+          {
+            "x": 3836,
+            "y": 4.8554368019104,
+            "z": 1488
+          },
+          {
+            "x": 3848,
+            "y": 4.812341690063477,
+            "z": 1512
+          },
+          {
+            "x": 3852,
+            "y": 4.833889007568359,
+            "z": 1512
+          },
+          {
+            "x": 3896,
+            "y": 4.812341690063477,
+            "z": 1460
+          },
+          {
+            "x": 3920,
+            "y": 4.807690143585205,
+            "z": 1408
+          },
+          {
+            "x": 3920,
+            "y": 4.807690143585205,
+            "z": 1328
+          },
+          {
+            "x": 3884,
+            "y": 4.818427562713623,
+            "z": 1324
+          },
+          {
+            "x": 3828.222180212168,
+            "y": 4.9,
+            "z": 1328.2641049261006
+          }
+        ],
+        "stairs": [
+          {
+            "x": 3828.222180212168,
+            "y": 4.9,
+            "z": 1328.2641049261006
+          },
+          {
+            "x": 3835.782892089463,
+            "y": 9.07,
+            "z": 1329.722060998324
+          }
+        ],
+        "length": 388.38393234862707
+      }
+    ],
+    "signature": "99a568268381a08b2cce1de66f8afb8d3714e51dc04875b3cbae40912343aed3"
+  },
+  "checks": [
+    {
+      "standId": "FRANCIS-0",
+      "proof": [
+        {
+          "from": 0,
+          "to": 1,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        }
+      ]
+    },
+    {
+      "standId": "FRANCIS-1",
+      "proof": [
+        {
+          "from": 0,
+          "to": 1,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        }
+      ]
+    },
+    {
+      "standId": "FRANCIS-2",
+      "proof": [
+        {
+          "from": 0,
+          "to": 1,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        }
+      ]
+    },
+    {
+      "standId": "FRANCIS-3",
+      "proof": [
+        {
+          "from": 0,
+          "to": 1,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        }
+      ]
+    },
+    {
+      "standId": "FRANCIS-4",
+      "proof": [
+        {
+          "from": 0,
+          "to": 1,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        }
+      ]
+    },
+    {
+      "standId": "FRANCIS-5",
+      "proof": [
+        {
+          "from": 0,
+          "to": 1,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        }
+      ]
+    },
+    {
+      "standId": "FRANCIS-13",
+      "proof": [
+        {
+          "from": 0,
+          "to": 1,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        }
+      ]
+    },
+    {
+      "standId": "FRANCIS-14",
+      "proof": [
+        {
+          "from": 0,
+          "to": 1,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        }
+      ]
+    },
+    {
+      "standId": "FRANCIS-15",
+      "proof": [
+        {
+          "from": 0,
+          "to": 1,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "bodyVolume": true,
+          "supportedFloor": true,
+          "runwayExcluded": true
+        }
+      ]
+    }
+  ],
+  "commonChecks": [
+    {
+      "from": 0,
+      "to": 1,
+      "vertical": false,
+      "check": {
+        "clear": true,
+        "tiles": [
+          "13_5",
+          "14_5",
+          "13_5",
+          "14_5"
+        ],
+        "rays": 18,
+        "bodyVolumeChecked": true
+      }
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "vertical": false,
+      "check": {
+        "clear": true,
+        "tiles": [
+          "13_5",
+          "14_5",
+          "13_5",
+          "14_5"
+        ],
+        "rays": 18,
+        "bodyVolumeChecked": true
+      }
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "vertical": true,
+      "check": {
+        "clear": true,
+        "tiles": [
+          "13_5",
+          "14_5",
+          "13_5",
+          "14_5"
+        ],
+        "rays": 12,
+        "bodyVolumeChecked": true
+      }
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "vertical": false,
+      "check": {
+        "clear": true,
+        "tiles": [
+          "13_5",
+          "14_5",
+          "13_5",
+          "14_5"
+        ],
+        "rays": 18,
+        "bodyVolumeChecked": true
+      }
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "vertical": false,
+      "check": {
+        "clear": true,
+        "tiles": [
+          "14_5",
+          "15_5",
+          "14_5",
+          "15_5"
+        ],
+        "rays": 18,
+        "bodyVolumeChecked": true
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "vertical": true,
+      "check": {
+        "clear": true,
+        "tiles": [
+          "14_5",
+          "15_5",
+          "14_5",
+          "15_5"
+        ],
+        "rays": 12,
+        "bodyVolumeChecked": true
+      }
+    }
+  ],
+  "liftChecks": [
+    {
+      "point": {
+        "x": 3800,
+        "y": 4.812341690063477,
+        "z": 1440,
+        "sourceTile": "14_5",
+        "sourceTriangle": 29522
+      },
+      "shaft": {
+        "clear": true,
+        "tiles": [
+          "14_5",
+          "15_5",
+          "14_5",
+          "15_5"
+        ],
+        "rays": 12,
+        "bodyVolumeChecked": true
+      },
+      "bridge": {
+        "clear": true,
+        "tiles": [
+          "14_5",
+          "15_5",
+          "14_5",
+          "15_5"
+        ],
+        "rays": 18,
+        "bodyVolumeChecked": true
+      }
+    }
+  ],
+  "existingUpper": {
+    "clear": true,
+    "tiles": [
+      "13_5",
+      "14_5",
+      "13_5",
+      "14_5"
+    ],
+    "rays": 18,
+    "bodyVolumeChecked": true
+  },
+  "stats": {
+    "columns": 3225,
+    "edges": 5121,
+    "expanded": 8580,
+    "sourceRejected": 526
+  },
+  "oracle": {
+    "loadedTiles": 7,
+    "queries": 4884,
+    "rays": 97947,
+    "volumeTests": 10161,
+    "peakCachedTiles": 7
+  }
+}

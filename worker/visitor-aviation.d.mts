@@ -1,4 +1,5 @@
 export type VisitorAircraft = {
+ nativeAirportSignature?:string;
  landingPriorityAt?:number;arrivalRecheckAt?:number;arrivalPathVersion?:number;arrivalExitVersions?:Record<number,number>;departureGroundTerminals?:Record<number,string>;preboarding?:boolean; preparedTerminalId?:string; boardingRerouteVersion?:number; boardingReroutes?:Record<number,VisitorArrivalPoint[]>; groundDeparturePriorityAt?:number; groundDeparturePriorityVersion?:number; gateTurnaroundVersion?:number; departureTaxiWaitSeconds?:number; departurePathVersion?:number; departureEntrances?:Record<number,{terminalId:string;x:number;y:number;z:number}>;
  terminalId?:string; motionVersion?:number; id:string; standId:string; sector:string; direction:number; inboundAt:number; parkedAt:number;airportId?:string;arrivalStand?:{id:string;x:number;z:number};
  outboundAt:number|null; exitAt:number|null; boardAt?:number|null; boardingStartedAt?:number; arrivingGuests?:number; passengerIds?:string[]; hold?:{x:number;y:number;z:number;at:number};

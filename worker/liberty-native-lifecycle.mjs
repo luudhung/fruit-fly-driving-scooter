@@ -1,4 +1,5 @@
 import{activeLibertyVisitors,validateLibertyNativeVisitors,LIBERTY_NATIVE_VISITOR_VERSION}from'./liberty-native-visitors.mjs';
+import{validateLibertyNativeAirport}from'./liberty-native-airport.mjs';
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 export const LIBERTY_NATIVE_LIFECYCLE_VERSION=1;
 
@@ -9,6 +10,7 @@ export function validateLibertyNativeWorld(world,runtime,{activation=false}={}){
  if(!activation){const cap=world.libertyLifecycle;if(!object(cap)||cap.version!==LIBERTY_NATIVE_LIFECYCLE_VERSION||cap.revision!==runtime.revision||runtime.sourceId&&cap.sourceId!==runtime.sourceId||cap.timeScale!==runtime.timeScale||!Number.isFinite(cap.activatedAt)||cap.activatedAt>world.simulationAgeSeconds)throw Error('Source-native world restore awaits host capability rollout');}
  const proof=runtime.validateCheckpoint(world);
  const guests=activeLibertyVisitors(world),guestProof=validateLibertyNativeVisitors(world,runtime);
+ validateLibertyNativeAirport(world,runtime);
  if(guestProof&&!activation&&world.libertyLifecycle?.visitorVersion!==LIBERTY_NATIVE_VISITOR_VERSION)throw Error('Source visitor restore awaits host capability rollout');
  if(proof.deferred||proof.residents!==world.flies.filter(f=>f.alive).length)throw Error('Source-native lifecycle awaits all committed resident handovers');
  if(typeof world.worldId!=='string'||!world.worldId||!Number.isInteger(world.mapVersion)||!object(world.housing?.households)||!object(world.businesses)||!object(world.enterprises)||!object(world.bank)||!object(world.treasury)||!object(world.economy)||!object(world.centralBank)||!object(world.weather)||!object(world.libertyFacilities)||!Array.isArray(world.events)||world.ancestors!==undefined&&!object(world.ancestors))throw Error('Incomplete source-native engine checkpoint');

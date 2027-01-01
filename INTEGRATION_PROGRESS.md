@@ -922,3 +922,32 @@ until their flight obligations are supported; do not bypass it. Native guests
 currently return to Francis public entry and wait for a confirmed source
 departure rather than disappearing. Physical iPad performance and unsurveyed
 source-site coverage remain unproven. The city-life goal remains active.
+
+
+## 1 Jan: real source-airport departure journeys (staged)
+
+Canonical hotel guests now reserve an actual marked stand/runway, wait for the
+positioning plane to park, walk the verified terminal/concourse/apron/stair route,
+settle their real return fare once and travel with that exact aircraft. Departure
+and hotel release happen only at its outside exit; whole guest brains remain
+saved pending archival. Both runways and nine audited stand routes are available.
+Previously paid modern/legacy return tickets are honored. No source map assets,
+road geometry, public population or existing production world were replaced.
+
+The actual 12-guest global-tick proof restores exact whole-world JSON while
+walking and aboard, reconciles finite money and retains all brains/tickets. Real
+server checkpoints accept walking, aircraft and completed-departure states;
+invalid flight/route/position changes leave the durable base intact. Old hosts
+without the airport capability cannot own the world. A lazy-delta array `has`
+trap correction makes pre-commit array methods inspect every actual element.
+143 focused tests, TypeScript/build and Cloudflare dry-run pass. See
+`validation/liberty-integration/native-airport/README.md` for reproducible source
+clearance, engine, checkpoint and full-game WebKit evidence and current limits.
+
+The source clearance oracle now includes actual bounds outside streaming cells;
+all airport common legs/shafts and stand corridors use that corrected selection.
+Older city-wide clearance proofs that used only streaming bounds need follow-up.
+Native inbound admission, coordinated legacy-flight handover, bounded visitor
+archival and source car/curb/player-taxi adapters remain incomplete. The live
+handover flag is still off and its visitor guard stays. The city-life goal is
+active; the independent public all-fleet pass-through deployment stays intact.

@@ -7,7 +7,7 @@ const onSegment=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,length=dx*dx+dy
 /** Read-only physical preflight before a decoded journal can be adopted.
  * This is not a global-engine/financial-schema capability. It never migrates,
  * replans, charges fares or freezes saved objects. Existing host guards remain. */
-export function createLibertyCheckpointValidator({revision,worldScale,groundOffset,timeScale,locations,navigation,metro,marker,resolve,residencePurpose='housing'}){
+export function createLibertyCheckpointValidator({revision,worldScale,groundOffset,timeScale,locations,navigation,metro,marker,resolve,residencePurpose='housing',airport=null}){
  const scaled=p=>({x:p.x*worldScale,y:p.y*worldScale,z:p.z*worldScale});
  return function validateCheckpoint(world){
   const registry=world?.libertyGeography;
@@ -25,6 +25,7 @@ export function createLibertyCheckpointValidator({revision,worldScale,groundOffs
    if(!finite(f)||!Number.isFinite(g.heading)||!home||home.purpose!==residencePurpose||residencePurpose==='hotel'&&f.kind!=='visitor'||g.homeEntranceId!==home.entranceId||unit?.locationId!==home.id||unit.unitId!==g.homeUnitId||!current||g.currentEntranceId!==current.entranceId||!Number.isFinite(f.homeX)||!Number.isFinite(f.homeZ)||Math.hypot(f.homeX-home.x*worldScale,f.homeZ-home.z*worldScale)>.01)throw Error('Saved resident address mismatch');
    if(!f.alive)continue;report.residents++;occupancy.set(home.id,(occupancy.get(home.id)||0)+1);
    if(g.workplaceId){const assignment=world.libertyFacilities?.employment?.[f.id],site=locations.get(g.workplaceId);if(!site||site.purpose==='housing'||assignment?.physicalId!==site.id||assignment.contractId!==g.workContractId||assignment.purpose!==site.purpose)throw Error('Saved source workplace mismatch');}
+   if(g.airportJourney||g.airportFlight){if(residencePurpose!=='hotel'||!airport)throw Error('Source airport passenger capability unavailable');airport.validateActor(f,world);if(g.airportJourney)report.walks++;continue;}
    if(f.onPlane||f.onPrivateHelicopter||f.heliPassenger||f.onFireEngine||f.onAmbulance||f.playerTaxi||f.taxiPassenger)throw Error('Saved source transport capability unavailable');
    if(!f.traveling){
     if(f.onTrain||g.targetId!==null||g.targetEntranceId!==null||g.walkRoute||g.metroItinerary||g.metroEvents||g.metroClock!==undefined||f.routeWaypoints?.length||distance(position,scaled(current))>3)throw Error('Invalid idle source resident position');report.idle++;continue;

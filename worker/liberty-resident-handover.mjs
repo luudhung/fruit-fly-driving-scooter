@@ -24,8 +24,9 @@ export function beginLibertyResidentHandover(world,runtime,{maxGameSeconds=3600}
   if(previous.sourceId!==runtime.sourceId)throw Error('A different source handover is already draining');
   return previous;
  }
- // Native visitor/airport service adapters are not installed yet. Never freeze
- // all residents only to strand these separate saved people after adoption.
+ // Source hotel life and outbound boarding exist, but inbound admission and
+ // coordinated legacy-flight handover are not installed. Never freeze all
+ // residents only to strand these separate saved people after adoption.
  if(externalVisitors(world).length)throw Error('Source handover requires the visitor lifecycle adapter');
  const at=world.simulationAgeSeconds;
  world.libertyHandover={version:1,sourceId:runtime.sourceId,revision:runtime.revision,status:'draining',requestedAt:at,deadline:at+maxGameSeconds,held:{},waiting:[],...(previous?{previous:{status:previous.status,requestedAt:previous.requestedAt,finishedAt:previous.finishedAt,reason:previous.reason}}:{})};
