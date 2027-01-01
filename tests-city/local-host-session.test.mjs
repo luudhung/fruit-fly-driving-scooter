@@ -8,25 +8,24 @@ import * as Delta from '../worker/local-host-delta.mjs';
 import * as Journal from '../cloudflare/src/local-host-journal.mjs';
 import {LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint} from '../worker/local-host-state.mjs';
 
-function fixture(){
+function fixture(options={}){
  let commands=[];
- let state={worldId:'WORLD-A',mapVersion:36,simulationAgeSeconds:10000,timeScale:120,flies:[
+ let state=options.state?structuredClone(options.state):{worldId:'WORLD-A',mapVersion:36,simulationAgeSeconds:10000,timeScale:120,flies:[
   {id:'A',alive:true,x:0,z:0,health:100,brain:{id:'B'}},
   {id:'D',alive:false,x:2,z:3,health:0,brain:{id:'ARCHIVED'}},
  ]},ticks=0,saves=0,loads=[],mappedSaves=0,mappedGate=null,failMapped=false,restores=0,normalizers=0,journalOptions=[];
- state.flies[1].brain.memory={episodes:[{at:9000,text:'Archived resident lifetime memory'}]};
- state.history=[{type:'death',residentId:'D',at:9000}];
+ if(!options.state){state.flies[1].brain.memory={episodes:[{at:9000,text:'Archived resident lifetime memory'}]};state.history=[{type:'death',residentId:'D',at:9000}];}
  let source=fs.readFileSync(new URL('../cloudflare/src/index.mjs',import.meta.url),'utf8');
  source=source.replace(/^export \{FlyWire[^\n]*\n/m,'').replace(/^import[\s\S]*?from\s+["'][^"']+["'];\n/gm,'');
  source=source.slice(0,source.indexOf('\nexport default')).replace('export class CivilizationWorld','class CivilizationWorld');
  let savedBase=structuredClone(state),baseSavedAt=Date.now();
- const deps={setCityProfile:()=>{},libertyObserverSnapshot,validateCheckpointObserver,checkpointObserverForStream,decodeCheckpointObserver,readJsonStream,jsonValueStream,...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:36,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
+ const deps={...options.nativeDeps,setCityProfile:()=>{},libertyObserverSnapshot,validateCheckpointObserver,checkpointObserverForStream,decodeCheckpointObserver,readJsonStream,jsonValueStream,...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:state.mapVersion,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
  loadSnapshotHeader:async()=>({state:structuredClone({...savedBase,flies:[]}),lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}}),
  loadSnapshot:async(_storage,{mapResident}={})=>{loads.push(mapResident);const snapshot=structuredClone(savedBase);if(mapResident)snapshot.flies=snapshot.flies.map(mapResident).filter(Boolean);return {state:snapshot,lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}};},
  saveSnapshot:async()=>{saves++;return{};},exportSnapshot:()=>Journal.localHostExportStream(savedBase,Delta.projectLocalDocument(savedBase),'WORLD-A'),
  saveSnapshotMapped:async(_storage,document)=>{mappedSaves++;if(mappedGate)await mappedGate;if(failMapped){failMapped=false;throw Error('mapped publication failed');}const merged=await new Response(Journal.localHostExportStream(savedBase,document,'WORLD-A')).json();savedBase=merged.state;baseSavedAt=Date.now();return{chunks:1};},
  exportSnapshotMapped:(_storage,worldId,document)=>Journal.localHostExportStream(savedBase,document,worldId),freshState:()=>state,
- restoreState:s=>{restores++;state=s;},getRawState:()=>state,getState:()=>{normalizers++;return{simulationAgeSeconds:state?.simulationAgeSeconds};},snapshotLooksUsable:()=>true,setNeuralSyncEnabled:()=>{},
+ restoreState:s=>{options.restore?.(s);restores++;state=s;},getRawState:()=>state,getState:()=>{normalizers++;return{simulationAgeSeconds:state?.simulationAgeSeconds};},snapshotLooksUsable:()=>true,setNeuralSyncEnabled:()=>{},
  countries:{requestConflict:command=>{if(!commands.some(c=>c.requestId===command.requestId))commands.push(command);return {accepted:true,requestId:command.requestId};}},getSimulationConfig:()=>({gameSecondsPerRealSecond:120}),neuralActors:()=>state.flies.filter(f=>f.alive),
  tick:async({gameSeconds})=>{ticks++;state.simulationAgeSeconds+=gameSeconds;},getNeuralAgents:()=>[],applyNeuralOutputs:()=>({}),markNeuralCycleFailed:()=>{},getNeuralStatus:()=>({})};
  const Class=new Function(...Object.keys(deps),source+'\nreturn CivilizationWorld;')(...Object.values(deps));
@@ -37,7 +36,7 @@ function fixture(){
  const world=new Class(ctx,{NEURAL_ENABLED:'0'});
  const post=(path,body)=>world.fetch(new Request('https://city/api/civilization/local/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}));
  const claim=async()=>{
-  const response=await post('claim',{clientId:'test',clientProtocol:3,clientMapVersion:36});
+  const response=await post('claim',{clientId:'test',clientProtocol:3,clientMapVersion:savedBase.mapVersion,...(options.nativeDeps?{nativeResidentVersion:1}:{})});
   const data=response.headers.get('content-encoding')==='gzip'?await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json():await response.json();
   if(data.granted){assert.equal(response.headers.get('x-city-host-token'),data.lease.token);assert.equal(Number(response.headers.get('x-city-host-epoch')),data.lease.epoch);}
   return data;
@@ -603,4 +602,28 @@ test('a journal-owned live export keeps its captured private step after a later 
  const t=fixture();await t.world.ready;const {lease,state}=await t.claim(),base=Delta.projectLocalDocument(state),next=structuredClone(base),age=state.simulationAgeSeconds;next.world.simulationAgeSeconds+=120;next.actors.A.health=88;
  const response=await t.world.fetch(new Request('https://city/api/civilization/export?view=live'));assert.equal(response.headers.get('content-encoding'),'gzip');assert.equal((await saveOn(t.world,lease,base,next,1)).status,200);
  const captured=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();assert.equal(captured.state.simulationAgeSeconds,age);assert.equal(captured.state.flies[0].health,100);assert.equal(t.world.localDocument.actors.A.health,88);
+});
+
+test('an older tab cannot claim a persisted native world and the capability check does not hydrate or alter its save',async()=>{
+ const t=fixture();await t.world.ready;t.world.localDocument=Delta.projectLocalDocument(structuredClone(t.state));t.world.localDocument.world.libertyGeography={version:1};t.world.localDocument.world.libertyLifecycle={version:1,sourceId:'a'.repeat(64)};const before=JSON.stringify(t.world.localDocument),restores=t.restores;
+ const receipt=await t.claim();assert.equal(receipt.granted,false);assert.equal(receipt.updateRequired,true);assert.equal(receipt.nativeResidentVersion,1);assert.equal(JSON.stringify(t.world.localDocument),before);assert.equal(t.restores,restores);assert.equal(t.world.localHost,null);
+});
+test('a capable tab can receive a pinned native journal without running old map normalization',async()=>{
+ const t=fixture();await t.world.ready;t.world.localDocument=Delta.projectLocalDocument(structuredClone(t.state));t.world.localDocument.world.libertyGeography={version:1};t.world.localDocument.world.libertyLifecycle={version:1,sourceId:'a'.repeat(64)};const restores=t.restores,normalizers=t.normalizers;
+ const response=await t.post('claim',{clientProtocol:3,clientMapVersion:36,nativeResidentVersion:1});const receipt=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();assert.equal(receipt.granted,true);assert.equal(receipt.lease.nativeResidentVersion,1);assert.equal(receipt.state.libertyLifecycle.sourceId,'a'.repeat(64));assert.equal(receipt.state.flies[0].brain.id,'B');assert.equal(t.restores,restores);assert.equal(t.normalizers,normalizers);
+});
+test('a client delta cannot introduce native migration into a legacy lease',async()=>{
+ const t=fixture();await t.world.ready;const first=await t.claim(),next=structuredClone(first.state);next.simulationAgeSeconds+=120;next.libertyGeography={version:1};next.libertyLifecycle={version:1,sourceId:'a'.repeat(64)};const base=JSON.stringify(t.world.localDocument),reply=await t.save({...first.lease,sequence:1,state:next});assert.equal(reply.status,422);assert.match((await reply.json()).error,/server_handover/);assert.equal(JSON.stringify(t.world.localDocument),base);
+});
+test('a client delta cannot remove native geography and fall back to old map initialization',async()=>{
+ const t=fixture();await t.world.ready;const first=await t.claim();t.world.localHost.nativeResidentVersion=1;t.world.localDocument.world.libertyGeography={version:1};t.world.localDocument.world.libertyLifecycle={version:1,sourceId:'a'.repeat(64)};const before=JSON.stringify(t.world.localDocument),next=structuredClone(t.world.localDocument);delete next.world.libertyGeography;delete next.world.libertyLifecycle;next.world.simulationAgeSeconds+=120;
+ const payload={...first.lease,sequence:1,baseSequence:0,patch:Delta.diffLocalDocument(t.world.localDocument,next)},packed=await new Response(new Blob([JSON.stringify(payload)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();const reply=await t.world.fetch(new Request('https://city/api/civilization/local/checkpoint',{method:'POST',headers:{'content-type':'application/x-city-delta+gzip'},body:packed}));assert.equal(reply.status,422);assert.match((await reply.json()).error,/server_handover/);assert.equal(JSON.stringify(t.world.localDocument),before);
+});
+
+test('the real server checkpoint path accepts a source-engine tick and rejects a corrupt physical journey without replacing saved brains',async()=>{
+ const Engine=await import('../worker/civilization-engine.mjs'),{loadLibertyNativeRuntime,nativeManifestURL}=await import('../worker/liberty-native-loader.mjs'),{validateLibertyNativeWorld}=await import('../worker/liberty-native-lifecycle.mjs'),{readFile}=await import('node:fs/promises');
+ const root=new URL('../public/',import.meta.url),loaded=await loadLibertyNativeRuntime('https://source.test/liberty-residents/manifest.json',{fetchAsset:async url=>new Response(await readFile(new URL('.'+new URL(url).pathname,root)))});Engine.setCityProfile('liberty');Engine.freshState();Engine.setResidentGeography(loaded.runtime);Engine.migrateResidentGeography();Engine.activateNativeLifecycle();
+ const initial=JSON.parse(JSON.stringify(Engine.getRawState())),t=fixture({state:initial,restore:Engine.restoreState,nativeDeps:{setResidentGeography:Engine.setResidentGeography,nativeManifestURL,loadLibertyNativeRuntime:async()=>loaded,validateLibertyNativeWorld}});await t.world.ready;const first=await t.claim();assert.equal(first.granted,true);assert.equal(first.lease.nativeResidentVersion,1);
+ Engine.restoreState(first.state);await Engine.tick({gameSeconds:15,syncBrain:false,serialized:true});const next=JSON.parse(JSON.stringify(Engine.getRawState())),receipt=await t.save({...first.lease,sequence:1,state:next});assert.equal(receipt.status,200);assert.equal(t.world.localDocument.world.libertyLifecycle.sourceId,loaded.runtime.sourceId);assert.equal(t.world.localDocument.actors[next.flies[0].id].brain.id,next.flies[0].brain.id);
+ const before=JSON.stringify(t.world.localDocument),bad=structuredClone(next);bad.simulationAgeSeconds+=15;bad.flies[0].x+=400;const rejected=await t.save({...first.lease,sequence:2,state:bad});assert.equal(rejected.status,422);assert.equal(JSON.stringify(t.world.localDocument),before);assert.equal(t.world.localHost.sequence,1);Engine.setResidentGeography(null);Engine.setCityProfile('reference');
 });

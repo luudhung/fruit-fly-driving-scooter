@@ -16,7 +16,7 @@ export function migrateResidentGeography(){if(!residentGeography||!unifiedCity()
 export function activateNativeLifecycle(){
  if(!residentGeography||!unifiedCity())throw Error('Source-native lifecycle requires Liberty source geography');
  const proof=validateLibertyNativeWorld(state,residentGeography,{activation:true});
- state.libertyLifecycle||={version:LIBERTY_NATIVE_LIFECYCLE_VERSION,revision:residentGeography.revision,timeScale:residentGeography.timeScale,activatedAt:state.simulationAgeSeconds,lastHouseholdHour:null,lastEmploymentHour:null,steps:0};
+ state.libertyLifecycle||={version:LIBERTY_NATIVE_LIFECYCLE_VERSION,...(residentGeography.sourceId?{sourceId:residentGeography.sourceId}:{}),revision:residentGeography.revision,timeScale:residentGeography.timeScale,activatedAt:state.simulationAgeSeconds,lastHouseholdHour:null,lastEmploymentHour:null,steps:0};
  validateLibertyNativeWorld(state,residentGeography);return proof;
 }
 function restoreNativeWorld(candidate){

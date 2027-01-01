@@ -1,5 +1,6 @@
+import {loadLibertyNativeRuntime,nativeManifestURL} from './liberty-native-loader.mjs';
 import {libertyObserverSnapshot} from './liberty-observer.mjs';
-import {restoreState,setCityProfile,getRawState,getState,tick,setNeuralSyncEnabled,countries,playerTaxiCommand} from './civilization-engine.mjs';
+import {restoreState,setResidentGeography,setCityProfile,getRawState,getState,tick,setNeuralSyncEnabled,countries,playerTaxiCommand} from './civilization-engine.mjs';
 import {LOCAL_HOST_TTL_MS,LOCAL_HOST_HEARTBEAT_MS,LOCAL_HOST_CHECKPOINT_MS} from './local-host-state.mjs';
 import {projectLocalDocument,diffLocalDocument} from './local-host-delta.mjs';
 import {MAP_VERSION} from './city-map.mjs';
@@ -7,6 +8,7 @@ import {saveLocalRecoveryDraft} from './local-host-recovery.mjs';
 import {compactCheckpointObserver,encodeCheckpointObserver} from './local-observer.mjs';
 import {readJsonStream,jsonValueStream} from './json-stream.mjs';
 setNeuralSyncEnabled(false);
+let nativeSource=null;
 let observerProfile='default',flatRouteRecords=false;
 let api='',session=null,running=false,busy=false,selectedId=null,checkpointBusy=false,controlBusy=false,lastSave=0,lastTick=0,stopping=false;
 let baseline=null,pendingCheckpoint=null,latestPublished=null;
@@ -159,7 +161,7 @@ async function start(resume=null){
  controlBusy=true;stopping=false;
  try{
   send('startup-progress',{stage:'connecting',bytes:0});
-  const result=await request('/api/civilization/local/claim',{clientId:crypto.randomUUID(),clientProtocol:3,clientMapVersion:MAP_VERSION,resume});
+  const result=await request('/api/civilization/local/claim',{clientId:crypto.randomUUID(),clientProtocol:3,nativeResidentVersion:1,clientMapVersion:MAP_VERSION,resume});
   if(!result.granted){
    if(result.updateRequired){send('update-required',{mapVersion:result.mapVersion,clientMapVersion:MAP_VERSION,recovery});return;}
    send('observer');return;
@@ -169,6 +171,12 @@ async function start(resume=null){
   recovery=null;
   // Capture the agreed server base before restoration adds local runtime data.
   send('startup-progress',{stage:'restore'});
+  if(result.state.libertyGeography||result.state.libertyLifecycle||result.state.flies?.some(f=>f.nativeGeography)){
+   send('startup-progress',{stage:'resident-geography'});
+   const sourceId=result.state.libertyLifecycle?.sourceId;
+   if(!nativeSource||nativeSource.runtime.sourceId!==sourceId)nativeSource=await loadLibertyNativeRuntime(nativeManifestURL(new URL('/liberty-residents/',self.location.href),result.state),{expectedId:sourceId,onProgress:stage=>send('startup-progress',{stage:'resident-geography',detail:stage})});
+   setResidentGeography(nativeSource.runtime);
+  }
   baseline=structuredClone(projectLocalDocument(result.state));
   restoreState(result.state);
   // The server grants the durable lease before doing expensive city work. Its

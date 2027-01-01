@@ -1,0 +1,43 @@
+{
+  "status": "passed-targeted-native-host-loader",
+  "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+  "nativeFullBrowser": {
+    "privateWorldTouched": false,
+    "residents": 1050,
+    "acknowledgedCheckpoints": 6,
+    "original3D": true,
+    "codeRoads": true,
+    "physicalIPad": false
+  },
+  "targetedInitial": {
+    "tests": 93,
+    "passed": 93
+  },
+  "realServerCheckpoint": {
+    "tests": 51,
+    "passed": 51,
+    "acceptsRealSourceTick": true,
+    "rejectsCorruptPosition": true
+  },
+  "nativeGateRetest": {
+    "tests": 7,
+    "passed": 7
+  },
+  "fullSuiteBeforeGateFix": {
+    "tests": 1146,
+    "passed": 1142,
+    "failed": 4,
+    "notes": [
+      "One native early-capability error ordering failure was fixed and its focused suite re-passed.",
+      "A reference island-airport test also fails unchanged on HEAD baseline.",
+      "Two reference North F1 failures are outside the current unified Liberty profile; not modified. The full suite is not green."
+    ]
+  },
+  "cloudflareDryRun": {
+    "passed": true,
+    "uploadKiB": 1220.65,
+    "gzipKiB": 400.29
+  },
+  "additionalResidentAssetBytes": 298756,
+  "automaticWorldActivation": false
+}

@@ -1,3 +1,5 @@
+import {loadLibertyNativeRuntime,nativeManifestURL} from '../../worker/liberty-native-loader.mjs';
+import {validateLibertyNativeWorld} from '../../worker/liberty-native-lifecycle.mjs';
 import {libertyObserverSnapshot} from '../../worker/liberty-observer.mjs';
 import {nextFreeQuotaResetAt,isFreeDurationQuotaError} from './free-quota.mjs';
 import {validateCheckpointObserver,checkpointObserverForStream} from '../../worker/local-observer.mjs';
@@ -12,7 +14,7 @@ import {loadSnapshotHeader, loadSnapshot, saveSnapshot, saveSnapshotMapped, expo
 import {handleConflictControl} from '../../worker/conflict-control.mjs';
 import {
   freshState,
-  restoreState,setCityProfile,
+  restoreState,setResidentGeography,setCityProfile,
   getRawState,
   getState,
   tick,
@@ -55,6 +57,8 @@ function json(body, status = 200, extraHeaders = {}) {
 function streamedJson(body) {
   return new Response(jsonValueStream(body), {headers:corsHeaders({'content-type':'application/json; charset=utf-8'})});
 }
+
+function nativeWorldData(state){return Boolean(state?.libertyGeography||state?.libertyLifecycle||state?.flies?.some(f=>f.nativeGeography));}
 
 export class CivilizationWorld extends DurableObject {
   constructor(ctx, env) {
@@ -119,7 +123,7 @@ export class CivilizationWorld extends DurableObject {
         bootStage('expired archive compacted',{compressedBytes:this.storageStats.compressedBytes});
       }
       this.localEpoch=Math.max(Number(this.localHost?.epoch||0),Number(journal?.meta?.epoch||0));
-      const compatibleOwner=this.localHost?.protocol===3&&this.localHost.clientMapVersion===MAP_VERSION&&Number(journal?.meta?.mapVersion??base.mapVersion)===MAP_VERSION;
+      const compatibleOwner=(!nativeWorldData(journal?.document?.world||base)||this.localHost?.nativeResidentVersion===1)&&this.localHost?.protocol===3&&this.localHost.clientMapVersion===MAP_VERSION&&Number(journal?.meta?.mapVersion??base.mapVersion)===MAP_VERSION;
       if(journal&&!journal.stale){
         this.localJournalMeta=journal.meta;this.lastWallClockMs=journal.lastWallClockMs;
         if(Number(journal.meta.mapVersion)===MAP_VERSION){
@@ -128,9 +132,9 @@ export class CivilizationWorld extends DurableObject {
           // beside the large decode in the same cold event. Expired owners are
           // hydrated by a later, separate alarm work unit.
           this.localDocument=journal.document;this.localObserver=journal.observer;
-        }else this.restoreEngine(journal.state);
+        }else await this.restoreEngine(journal.state);
       }else{
-        this.restoreEngine(base);
+        await this.restoreEngine(base);
         if(journal?.stale)await clearLocalHostJournal(this.ctx.storage);
       }
       if(this.localHost&&!compatibleOwner){
@@ -176,7 +180,16 @@ export class CivilizationWorld extends DurableObject {
     this.nextAlarmAtMs=current;return current;
   }
 
-  restoreEngine(state){restoreState(state);this.engineHydrated=true;}
+  async ensureNativeRuntime(state){
+    const id=state.libertyLifecycle?.sourceId;
+    if(!this.nativeSource||this.nativeSource.runtime.sourceId!==id){
+      const base=this.env.CIV_NATIVE_SOURCE_ROOT||'https://fruit-fly-driving-scooter.vercel.app/liberty-residents/';
+      this.nativeSource=await loadLibertyNativeRuntime(nativeManifestURL(base,state),{expectedId:id});
+    }
+    setResidentGeography(this.nativeSource.runtime);return this.nativeSource.runtime;
+  }
+
+  async restoreEngine(state){if(nativeWorldData(state))await this.ensureNativeRuntime(state);restoreState(state);this.engineHydrated=true;}
 
   currentState(){return this.localDocument?localDocumentState(this.localDocument):getRawState();}
 
@@ -209,7 +222,7 @@ export class CivilizationWorld extends DurableObject {
       // Historical brains are already durable in the framed base. Neither
       // owner expiry nor background cognition needs to load them back into RAM.
       this.localObserver=null;
-      this.restoreEngine({...localDocumentState(document),locations});
+      await this.restoreEngine({...localDocumentState(document),locations});
       this.localDocument=null;this.localObserver=null;
     }
     // Release acknowledges the journal first. Replay accepted commands only
@@ -307,7 +320,7 @@ export class CivilizationWorld extends DurableObject {
     for(const id of Object.keys(document.actors))this.baseKnownIds.add(id);
     const living=state.flies.filter(f=>f.alive);
     this.baseAliveIds=new Set(living.map(f=>f.id));
-    this.restoreEngine({...state,flies:living});this.lastPersistMs=Date.now();
+    await this.restoreEngine({...state,flies:living});this.lastPersistMs=Date.now();
     return true;
   }
 
@@ -433,6 +446,7 @@ export class CivilizationWorld extends DurableObject {
       const now=Date.now(),claim=path.endsWith('/claim'),lease=this.localHost;
       if(claim){
         if(body.clientProtocol!==3||body.clientMapVersion!==MAP_VERSION)return json({granted:false,updateRequired:true,mapVersion:MAP_VERSION});
+        if(nativeWorldData(this.currentState())&&body.nativeResidentVersion!==1)return json({granted:false,updateRequired:true,mapVersion:MAP_VERSION,nativeResidentVersion:1});
         const resuming=Boolean(lease&&body.resume?.token===lease.token&&body.resume?.epoch===lease.epoch);
         if(lease&&lease.expiresAt>now&&!resuming)return json({granted:false,expiresAt:lease.expiresAt,sequence:lease.sequence});
         // The same tab proves ownership with its private resume credential,
@@ -465,12 +479,12 @@ export class CivilizationWorld extends DurableObject {
           // The constructor already builds service indexes for the living world.
           // Rebuild only when historical actors were actually evicted, rather
           // than retaining two generations of working sets during every claim.
-          if(livingAndRecent.length!==raw.flies.length){raw.flies=livingAndRecent;this.restoreEngine(raw);raw=getRawState();}
+          if(livingAndRecent.length!==raw.flies.length){raw.flies=livingAndRecent;await this.restoreEngine(raw);raw=getRawState();}
           document=unaliasLocalDocument(projectLocalDocument(localHostSnapshot(raw)));
         }
         this.archiveDormant=true;
         const catchupSeconds=Math.min(MAX_RECOVERY_SECONDS,Math.max(0,(now-this.lastWallClockMs)/1000));
-        const next={protocol:3,mapVersion:raw.mapVersion,clientMapVersion:body.clientMapVersion,token:crypto.randomUUID(),epoch:++this.localEpoch,sequence:0,startedAt:now-catchupSeconds*1000,catchupGameSeconds:catchupSeconds*Math.max(1,Number(raw.timeScale||120)),baseAge:Number(raw.simulationAgeSeconds),expiresAt:now+LOCAL_HOST_TTL_MS,commands:[]};
+        const next={protocol:3,...(nativeWorldData(raw)?{nativeResidentVersion:1}:{}),mapVersion:raw.mapVersion,clientMapVersion:body.clientMapVersion,token:crypto.randomUUID(),epoch:++this.localEpoch,sequence:0,startedAt:now-catchupSeconds*1000,catchupGameSeconds:catchupSeconds*Math.max(1,Number(raw.timeScale||120)),baseAge:Number(raw.simulationAgeSeconds),expiresAt:now+LOCAL_HOST_TTL_MS,commands:[]};
         const previousLocal=reuse?{document:this.localDocument,observer:this.localObserver,host:lease}:null;
         const journalDocument=this.journalDocument(document);
         this.localDocument=document;this.localObserver=initialObserver;
@@ -521,6 +535,12 @@ export class CivilizationWorld extends DurableObject {
         if(body.baseSequence!==lease.sequence||body.sequence!==lease.sequence+1)return json({error:'local_save_base_changed'},409);
         try{
           const nextDocument=viewLocalDelta(this.localDocument,body.patch);
+          const previousNative=nativeWorldData(this.localDocument.world),nextNative=nativeWorldData(nextDocument.world);
+          if(previousNative!==nextNative)throw Error('native_activation_requires_server_handover');
+          if(nextNative){
+            if(lease.nativeResidentVersion!==1||nextDocument.world.libertyLifecycle?.sourceId!==this.localDocument.world.libertyLifecycle?.sourceId)throw Error('native_checkpoint_capability_mismatch');
+            const runtime=await this.ensureNativeRuntime(nextDocument.world);validateLibertyNativeWorld(localDocumentState(nextDocument),runtime);
+          }
           // Validation reads canonical documents without mutating their agreed base.
           mergeLocalHostCheckpoint(localDocumentState(this.localDocument),localDocumentState(nextDocument),lease,now);
           const acknowledged=new Set(Array.isArray(body.acknowledgedCommands)?body.acknowledgedCommands:[]);
@@ -665,7 +685,7 @@ export class CivilizationWorld extends DurableObject {
         if (!snapshotLooksUsable(body?.state)) {
           return json({ error: "invalid_snapshot" }, 400);
         }
-        this.restoreEngine(body.state);
+        await this.restoreEngine(body.state);
         this.lastWallClockMs = Date.now();
         await this.persistIfDue(true);
         return json({

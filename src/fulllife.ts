@@ -560,7 +560,7 @@ function refreshConnectionHealth(){
   return;
  }
  if(localCity.preparing){
-  const stage=localCity.startupStage==='download'?`ĐANG ĐỌC CƯ DÂN · ${(localCity.startupBytes/1048576).toFixed(1)} MB`:localCity.startupStage==='restore'?'ĐANG KHỞI TẠO CƯ DÂN':localCity.startupStage==='catchup'?'ĐANG ĐỒNG BỘ NHỊP SỐNG':'ĐANG KẾT NỐI THÀNH PHỐ';
+  const stage=localCity.startupStage==='download'?`ĐANG ĐỌC CƯ DÂN · ${(localCity.startupBytes/1048576).toFixed(1)} MB`:localCity.startupStage==='restore'?'ĐANG KHỞI TẠO CƯ DÂN':localCity.startupStage==='resident-geography'?'ĐANG NẠP LỊCH CƯ DÂN':localCity.startupStage==='catchup'?'ĐANG ĐỒNG BỘ NHỊP SỐNG':'ĐANG KẾT NỐI THÀNH PHỐ';
   setConnection('connecting',`${stage} · ${localCity.startupSeconds}s`);
   connection.title=localCity.lastError||'Đang tải bản lưu mới nhất. Nếu chậm, cảnh và cư dân công khai vẫn được cập nhật trong lúc chờ; tiến trình riêng được giữ nguyên.';
   return;
