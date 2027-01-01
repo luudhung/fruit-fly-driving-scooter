@@ -1,0 +1,30 @@
+{
+  "commit": "da570ab8df5bbfdf48dc71cc8ee5ef911d41c9a5",
+  "cloudflareVersion": "dd3d493f-6e7c-4f6d-83d8-c4aba2ba35b5",
+  "staticPublicFiles": [
+    {
+      "path": "/maps/liberty-city/manifest.json",
+      "bytes": 601032,
+      "matchesLocalBuild": true,
+      "sha256": "7a2ed852d3a946ad17ff9e7a342dc8b7b7b1b453f047e5cf8b882dd63b8cd7e3"
+    },
+    {
+      "path": "/liberty-build.json",
+      "bytes": 144,
+      "matchesLocalBuild": true,
+      "sha256": "82ab21ccb9f553e982af9e07adb9d043f42f4c671bf6e79bed451c2dbd310744"
+    },
+    {
+      "path": "/fulllife.html",
+      "bytes": 28972,
+      "matchesLocalBuild": true,
+      "sha256": "305028cd2067a84a600a332011684298bfefadc1398fe02ff5811d32cc2105cd"
+    },
+    {
+      "path": "/assets/local-city-host-CUfi6tEh.js",
+      "bytes": 968111,
+      "matchesLocalBuild": true,
+      "sha256": "86e19cd0f85dacb0d841219a4dd6692b97bd2236c7c586ad07ccf5677de7bf38"
+    }
+  ]
+}

@@ -18,6 +18,13 @@ world, then adopts it atomically. Missing addresses or employment keep the
 original world unconverted. A drain restore uses the pinned source bundle and
 does not run legacy normalizers that can clear saved plane/train flags.
 
+An authenticated `/api/civilization/native-handover` request can stage a pinned
+drain only with `CIV_NATIVE_HANDOVER_ENABLED=1`. This flag is absent from the
+production configuration. The request refuses an active browser owner, rejects
+unconverted airport visitors and writes its durable base before installing any
+adapter. Tests cover unauthorized/default-disabled requests, storage failure,
+retry and active-owner refusal.
+
 The actual local host loads the source adapter for a pending drain. The actual
 durable checkpoint handler accepts a completed handover only when its agreed
 server base already contains the same source revision and request/deadline.
@@ -51,7 +58,7 @@ node tools/check-liberty-game-offline.mjs http://127.0.0.1:18793 work/handover-w
 ```
 
 Still open: native visitor/airport lifecycle, native car/curb/flight adapters,
-an authenticated production request path, production host rollout and existing
+production host rollout and existing
 world continuity, actual iPad performance, and remaining unverified source
 addresses. There is deliberately no automatic request during page load.
 
@@ -60,3 +67,15 @@ the full requested travel distance for resident cars, taxis, freight and
 emergency fleets, without allocating collision bins or invoking damage callbacks.
 Lane routes, ground and signals remain. Reference-city collision behavior is
 still covered by its tests.
+
+Validation for this revision: 27 native loader/geography/lifecycle/handover
+tests; 64 session/handover/observer-concurrency tests; 34 public traffic/road-life
+tests. TypeScript/production build and Cloudflare dry-run pass. These targeted
+counts overlap; they are not an all-suite pass claim. The previously documented
+reference-island/retired-F1 broad-suite failures were not changed.
+
+The independent traffic fix is now public at `da570ab`. Vercel reported success
+and the served HTML, local-host worker, map manifest and scene build descriptor
+matched the production build byte-for-byte (`public-traffic-deploy.json`). The
+Cloudflare worker deployed version `dd3d493f-6e7c-4f6d-83d8-c4aba2ba35b5`. The
+source-native lifecycle remains staged on `codex/liberty-named-venues`.

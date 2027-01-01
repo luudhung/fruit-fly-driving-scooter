@@ -1,5 +1,6 @@
 import {libertyObserverSnapshot}from '../worker/liberty-observer.mjs';
 import {validateLibertyHandoverCheckpoint,libertyHandoverLeaseClock}from'../worker/liberty-handover-checkpoint.mjs';
+import {beginLibertyResidentHandover,validateLibertyResidentHandover}from'../worker/liberty-resident-handover.mjs';
 import {validateCheckpointObserver,checkpointObserverForStream,decodeCheckpointObserver,encodeCheckpointObserver} from '../worker/local-observer.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +21,7 @@ function fixture(options={}){
  source=source.replace(/^export \{FlyWire[^\n]*\n/m,'').replace(/^import[\s\S]*?from\s+["'][^"']+["'];\n/gm,'');
  source=source.slice(0,source.indexOf('\nexport default')).replace('export class CivilizationWorld','class CivilizationWorld');
  let savedBase=structuredClone(state),baseSavedAt=Date.now();
- const deps={...options.nativeDeps,setCityProfile:()=>{},libertyObserverSnapshot,validateLibertyHandoverCheckpoint,libertyHandoverLeaseClock,validateCheckpointObserver,checkpointObserverForStream,decodeCheckpointObserver,readJsonStream,jsonValueStream,...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:state.mapVersion,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
+ const deps={...options.nativeDeps,setCityProfile:()=>{},libertyObserverSnapshot,beginLibertyResidentHandover,validateLibertyResidentHandover,validateLibertyHandoverCheckpoint,libertyHandoverLeaseClock,validateCheckpointObserver,checkpointObserverForStream,decodeCheckpointObserver,readJsonStream,jsonValueStream,...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:state.mapVersion,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
  loadSnapshotHeader:async()=>({state:structuredClone({...savedBase,flies:[]}),lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}}),
  loadSnapshot:async(_storage,{mapResident}={})=>{loads.push(mapResident);const snapshot=structuredClone(savedBase);if(mapResident)snapshot.flies=snapshot.flies.map(mapResident).filter(Boolean);return {state:snapshot,lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}};},
  saveSnapshot:async()=>{saves++;return{};},exportSnapshot:()=>Journal.localHostExportStream(savedBase,Delta.projectLocalDocument(savedBase),'WORLD-A'),
@@ -34,7 +35,7 @@ function fixture(options={}){
  const baseStorage={get:async key=>structuredClone(metadata.get(key)),put:async(key,value)=>metadata.set(key,structuredClone(value)),delete:async key=>metadata.delete(key)};
  const storage={...baseStorage,transaction:async fn=>{const copy=new Map([...metadata].map(([k,v])=>[k,structuredClone(v)]));const tx={get:async k=>structuredClone(copy.get(k)),put:async(k,v)=>{if(failTransaction){failTransaction=false;throw Error('disk unavailable');}copy.set(k,structuredClone(v));},delete:async k=>copy.delete(k)};const result=await fn(tx);metadata.clear();for(const [k,v]of copy)metadata.set(k,v);return result;}};
  const ctx={storage:{...storage,getAlarm:async()=>Date.now()+5000,setAlarm:async()=>{}},blockConcurrencyWhile:fn=>fn(),waitUntil:()=>{}};
- const world=new Class(ctx,{NEURAL_ENABLED:'0'});
+ const world=new Class(ctx,{NEURAL_ENABLED:'0',...options.env});
  const post=(path,body)=>world.fetch(new Request('https://city/api/civilization/local/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}));
  const claim=async()=>{
   const response=await post('claim',{clientId:'test',clientProtocol:3,clientMapVersion:savedBase.mapVersion,...(options.nativeDeps?{nativeResidentVersion:1}:{})});
@@ -637,5 +638,17 @@ test('a server-issued drain survives a capable claim, atomically journals source
  const agreed=JSON.stringify(t.world.localDocument),leaseBefore=structuredClone(t.world.localHost);t.failNext();assert.equal((await t.save({...first.lease,sequence:1,state:next})).status,422);assert.equal(JSON.stringify(t.world.localDocument),agreed);assert.deepEqual(t.world.localHost,leaseBefore);
  assert.equal((await t.save({...first.lease,sequence:1,state:next})).status,200);assert.equal(t.world.localDocument.world.timeScale,15);assert.equal(t.world.localHost.baseAge,next.libertyLifecycle.activatedAt);
  await Engine.tick({gameSeconds:15,syncBrain:false,serialized:true});const later=structuredClone(Engine.getRawState());assert.equal((await t.save({...first.lease,sequence:2,state:later})).status,200);assert.equal(t.world.localJournalMeta.age,later.simulationAgeSeconds);assert.equal(t.world.localHost.sequence,2);assert.equal(t.world.localDocument.actors[later.flies[0].id].brain.id,initial.flies[0].brain.id);
+ Engine.setResidentGeography(null);Engine.setCityProfile('reference');
+});
+test('the authenticated handover request is off by default, does not evict an active owner and commits before installing any adapter',async()=>{
+ const Engine=await import('../worker/civilization-engine.mjs'),{loadLibertyNativeRuntime,nativeManifestURL}=await import('../worker/liberty-native-loader.mjs'),{validateLibertyNativeWorld}=await import('../worker/liberty-native-lifecycle.mjs'),{readFile}=await import('node:fs/promises');
+ const root=new URL('../public/',import.meta.url),loaded=await loadLibertyNativeRuntime('https://source.test/liberty-residents/manifest.json',{fetchAsset:async url=>new Response(await readFile(new URL('.'+new URL(url).pathname,root)))});Engine.setCityProfile('liberty');Engine.freshState();Engine.setResidentGeography(null);const initial=structuredClone(Engine.getRawState()),nativeDeps={setResidentGeography:Engine.setResidentGeography,nativeManifestURL,loadLibertyNativeRuntime:async()=>loaded,validateLibertyNativeWorld},adminToken='synthetic-admin-only';
+ const make=enabled=>fixture({state:initial,restore:Engine.restoreState,nativeDeps,env:{CIV_ADMIN_TOKEN:adminToken,...(enabled?{CIV_NATIVE_HANDOVER_ENABLED:'1'}:{})}}),request=(t,token=adminToken)=>t.world.fetch(new Request('https://city/api/civilization/native-handover',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${token}`},body:JSON.stringify({sourceId:loaded.runtime.sourceId,maxGameSeconds:1800})}));
+ const disabled=make(false);await disabled.world.ready;const disabledBefore=JSON.stringify(disabled.state);assert.equal((await request(disabled)).status,409);assert.equal(JSON.stringify(disabled.state),disabledBefore);assert.equal(disabled.ticks,0);
+ const t=make(true);await t.world.ready;const before=JSON.stringify(t.state),restores=t.restores;assert.equal((await request(t,'incorrect')).status,401);assert.equal(t.restores,restores);assert.equal(t.ticks,0);
+ t.failNext();const failed=await request(t);assert.equal(failed.status,422);assert.match((await failed.json()).error,/disk unavailable/);assert.equal(JSON.stringify(t.state),before);assert.equal(t.restores,restores);
+ const accepted=await request(t);assert.equal(accepted.status,200);assert.equal((await accepted.json()).status,'draining');assert.equal(t.state.libertyHandover.sourceId,loaded.runtime.sourceId);assert.equal(t.state.libertyGeography,undefined);assert.equal(t.state.simulationAgeSeconds,initial.simulationAgeSeconds);assert.ok(t.metadata.get('local-save:meta'));
+ await t.claim();const owned=JSON.stringify(t.world.localDocument);assert.equal((await request(t)).status,409);assert.equal(JSON.stringify(t.world.localDocument),owned);
+ const visitors=make(true);await visitors.world.ready;visitors.state.cityVisitors.visitors.push({...structuredClone(visitors.state.flies[0]),id:'TEMP-GUEST'});const withGuests=JSON.stringify(visitors.state),rejected=await request(visitors);assert.equal(rejected.status,422);assert.match((await rejected.json()).error,/visitor lifecycle/);assert.equal(JSON.stringify(visitors.state),withGuests);assert.equal(visitors.state.libertyHandover,undefined);
  Engine.setResidentGeography(null);Engine.setCityProfile('reference');
 });

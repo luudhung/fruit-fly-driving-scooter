@@ -1,6 +1,7 @@
 import {loadLibertyNativeRuntime,nativeManifestURL} from '../../worker/liberty-native-loader.mjs';
 import {validateLibertyNativeWorld} from '../../worker/liberty-native-lifecycle.mjs';
 import {validateLibertyHandoverCheckpoint,libertyHandoverLeaseClock} from '../../worker/liberty-handover-checkpoint.mjs';
+import {beginLibertyResidentHandover,validateLibertyResidentHandover} from '../../worker/liberty-resident-handover.mjs';
 import {libertyObserverSnapshot} from '../../worker/liberty-observer.mjs';
 import {nextFreeQuotaResetAt,isFreeDurationQuotaError} from './free-quota.mjs';
 import {validateCheckpointObserver,checkpointObserverForStream} from '../../worker/local-observer.mjs';
@@ -596,6 +597,31 @@ export class CivilizationWorld extends DurableObject {
       const storage=this.ctx.storage;let index=0;
       return new Response(new ReadableStream({async pull(controller){if(index===keys.length){controller.close();return;}const value=await storage.get(keys[index++]);controller.enqueue(new Uint8Array(value));}}),{headers:corsHeaders({'content-type':'application/gzip'})});
     }
+    if(request.method==='POST'&&url.pathname==='/api/civilization/native-handover')return this.withLock(async()=>{
+      await this.ready;
+      const token=String(this.env.CIV_ADMIN_TOKEN||'');
+      if(!token||request.headers.get('authorization')!==`Bearer ${token}`)return json({error:'unauthorized'},401);
+      if(this.env.CIV_NATIVE_HANDOVER_ENABLED!=='1')return json({error:'native_handover_not_enabled'},409);
+      if(this.localHost&&this.localHost.expiresAt>Date.now())return json({error:'local_host_active'},409);
+      const body=await request.json().catch(()=>null);
+      if(!/^[a-f0-9]{64}$/.test(body?.sourceId||'')||body.maxGameSeconds!==undefined&&(!Number.isFinite(body.maxGameSeconds)||body.maxGameSeconds<15||body.maxGameSeconds>86400))return json({error:'invalid_handover_request'},400);
+      await this.materializeLocalDocument();
+      const previous=getRawState();
+      if(nativeWorldData(previous))return json({error:'native_lifecycle_already_active'},409);
+      try{
+        const runtime=await this.ensureNativeRuntime({libertyHandover:{status:'draining',sourceId:body.sourceId}}),candidate=structuredClone(previous);
+        beginLibertyResidentHandover(candidate,runtime,{maxGameSeconds:body.maxGameSeconds});
+        validateLibertyResidentHandover(candidate,runtime);
+        // Publish the request before installing its adapter. Failed storage
+        // leaves the original engine and paid obligations untouched; a cold
+        // restart can resume the durable request after this commit boundary.
+        const document=this.journalDocument(projectLocalDocument(localHostSnapshot(candidate)));
+        const meta=await saveLocalHostBase(this.ctx.storage,document,null,{lastWallClockMs:this.lastWallClockMs,epoch:this.localEpoch,sequence:this.localJournalMeta?.sequence||0});
+        await this.restoreEngine(candidate);
+        this.localJournalMeta=meta;this.lastPersistMs=Date.now();
+        return json({ok:true,sourceId:runtime.sourceId,status:candidate.libertyHandover.status,waiting:candidate.libertyHandover.waiting.length,deadline:candidate.libertyHandover.deadline});
+      }catch(error){return json({error:String(error.message)},422);}
+    });
     if(request.method==='POST'&&url.pathname.startsWith('/api/civilization/local/'))return this.localSession(request,url);
     if(request.method==='GET'&&['/health','/api/civilization/state','/api/civilization/neural'].includes(url.pathname)){
       await this.ready;

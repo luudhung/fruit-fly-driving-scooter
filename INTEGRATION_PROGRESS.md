@@ -889,3 +889,10 @@ tested with overlapping cars, and shared-fleet tests cover parked/oncoming cars.
 34 traffic/road-life tests and the production build pass. No scenery/map assets or
 resident source lifecycle are switched by this patch. Source-native daily life
 remains staged on the integration branch.
+
+The staged authenticated handover request now exists, is disabled by default,
+refuses active browser owners and airport visitors, and commits its durable
+request before installing the source adapter. 64 focused session/handover/
+observer tests pass, including failed storage/retry. Public Vercel deployment
+of `da570ab` succeeded; served HTML/worker/map/build files matched its build.
+No production handover was requested.
