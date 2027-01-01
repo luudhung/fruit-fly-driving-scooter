@@ -57,8 +57,8 @@ Island correspondence described by [Grand Theft Wiki](https://www.grandtheftwiki
   `bxw_wardbrgroad8`, `bxw_wardbrgroad9` and `bxw_wrdbrgrod10` in both directions,
   approximately 172 m, 178 m and 106 m per ramp. Ordinary steering/throttle follow
   shared source-mesh portal midpoints; car pose is assigned only at departure.
-  All finish within the recorded one-world-metre end tolerance, have zero
-  free-fall speed and stay within 2.3 cm of the path's expected vertical grade.
+  All reach the tested end progress, have zero free-fall speed and never drop
+  more than 2.3 cm below the path's expected vertical grade.
   Original observer noclip remains enabled, as in the game. These runs do not
   certify every ramp entry merge, lateral lane width, NPC lane choice or body
   clearance. See `randalls-ramp-drives.json`.
