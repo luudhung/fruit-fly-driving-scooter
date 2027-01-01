@@ -1,0 +1,67 @@
+{
+  "status": "passed-staged-source-arrival-stay-return",
+  "privateWorldTouched": false,
+  "productionActivated": false,
+  "cycle": {
+    "guests": 4,
+    "steps": 8606,
+    "elapsedGameHours": 35.858333333333334,
+    "meals": 6,
+    "goods": 4,
+    "moneyError": 6.002665031701326e-11,
+    "exactColdRestoreOnArrivalWalk": true,
+    "entries": 4,
+    "departures": 4,
+    "faults": null
+  },
+  "sourceFilesMatchCycleProof": true,
+  "actualServer": "New manifest and paid guests accepted; invalid admission, duplicate identity, budget and policy mutations rejected; exact cold journal restored inbound foot progress",
+  "automaticArrivalPolicy": "Two real aircraft groups using both runways, target respected",
+  "webkit": {
+    "device": "Mac WebKit with tablet viewport/touch emulation; not physical iPad hardware",
+    "checkpoints": 6,
+    "errors": [],
+    "movement": {
+      "moved": 12,
+      "planesDrawn": 5,
+      "sameFlightReservations": true,
+      "drawn": [
+        {
+          "id": "SOURCE-FLIGHT-1",
+          "standId": "FRANCIS-0",
+          "runwayId": "NE-SW",
+          "phase": "parked"
+        },
+        {
+          "id": "SOURCE-FLIGHT-2",
+          "standId": "FRANCIS-13",
+          "runwayId": "NW-SE",
+          "phase": "parked"
+        }
+      ]
+    },
+    "original3D": {
+      "roadPreparationWorker": true,
+      "sourceTexturesLoaded": true,
+      "codeFacadeTriangles": 0,
+      "facadeRecipeRequests": 0,
+      "roadDownloads": 1
+    }
+  },
+  "checks": {
+    "nativeHostAndMapTests": 148,
+    "legacyBrowserHostRecoveryTests": 31,
+    "failed": 0,
+    "typecheck": "passed",
+    "build": "passed",
+    "cloudflareDryRun": "passed"
+  },
+  "remaining": [
+    "coordinated legacy paid-flight handover",
+    "bounded durable visitor archival",
+    "source car/curb/player taxi adapters",
+    "broader source surveys including road fixes",
+    "production lifecycle continuity and activation",
+    "physical iPad verification"
+  ]
+}

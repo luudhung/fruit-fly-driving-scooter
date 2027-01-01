@@ -951,3 +951,30 @@ Native inbound admission, coordinated legacy-flight handover, bounded visitor
 archival and source car/curb/player-taxi adapters remain incomplete. The live
 handover flag is still off and its visitor guard stays. The city-life goal is
 active; the independent public all-fleet pass-through deployment stays intact.
+
+
+## 1 Jan: actual source inbound admission and a complete natural guest stay (staged)
+
+New full-brain canonical visitors now arrive aboard booked source aircraft,
+alight onto the audited stand/apron/concourse route, enter the public terminal,
+check into their prepaid physical source hotel and choose real meals/shopping,
+then return on the same departure lifecycle. Admission is a detached finite
+booking with preserved existing identities/accounts and explicit outside inflow;
+failed preparation restores the factory's ID/RNG counters. The automated bounded
+policy admits real flights over both runways and respects guest/room capacity.
+
+The actual four-guest global cycle runs 8,606 steps (35.86 game hours): all four
+arrive/check in/eat/depart, six meals and four goods, exact inbound-walk cold
+restore, retained whole brains and cash error about 6e-11 H$. Real journal paths
+accept admission and inbound walks, fence older hosts and reject invented guests
+or changed booking/budget receipts. Full-game WebKit runs 1,050 residents plus
+12 new inbound guests, both booked aircraft and six real worker checkpoints
+with no JS errors; original 3D plus code roads remains. 148 focused integration
+checks and 31 legacy browser host recovery checks pass; build/typecheck/dry-run
+pass. Proof: `validation/liberty-integration/native-arrivals/README.md`.
+
+This is not public native-city activation. The separate public road repair is
+being deployed from the rollout worktree, and must be integrated here before
+source adoption. Coordinated legacy paid-flight handover, bounded durable guest
+archival, source car/curb/player-taxi adapters and broader address/path/iPad work
+remain. The goal stays active and no live saved world was used or reset.

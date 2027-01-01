@@ -1,4 +1,5 @@
 import{chargeHansdrexFare,hansdrexReturnFare,HANSDREX_AIRLINE}from'./hansdrex-airline.mjs';
+import{validateLibertyNativeArrivals,validateLibertyNativeArrivalTransition}from'./liberty-native-arrivals.mjs';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 /** Explicit source-airport adoption. Legacy paid flights must finish in their
  * own coordinate system before a host can hand over their passengers. */
@@ -17,7 +18,7 @@ export function validateLibertyNativeAirport(world,runtime){
  for(let i=0;i<state.flights.length;i++)for(let j=i+1;j<state.flights.length;j++){const a=state.flights[i],b=state.flights[j];if(a.inboundAt<b.exitAt&&b.inboundAt<a.exitAt&&(a.standId===b.standId||a.runwayId===b.runwayId))throw Error('Conflicting source aircraft reservation');}
  const guests=new Map(world.cityVisitors.visitors.map(v=>[v.id,v])),booked=new Set();for(const flight of state.flights)for(const id of flight.passengerIds){const v=guests.get(id),fare=flight.fares[id],receipt=v?.hansdrexAirlineReceipts?.outbound,validFare=!fare||Number.isFinite(fare.amount)&&fare.amount>0&&Number.isFinite(fare.at)&&(receipt?.carrierId===HANSDREX_AIRLINE.id&&same(fare,receipt)||fare.legacyTicket===true&&!receipt&&Number(v?.returnFarePaid)>0&&fare.amount===v.returnFarePaid&&fare.reference===flight.id);if(!v||v.kind!=='visitor'||booked.has(id)||!validFare)throw Error('Source flight lost its real passenger or fare');booked.add(id);}
  for(const[id,receipt]of Object.entries(state.departures)){const v=guests.get(id),flight=state.flights.find(f=>f.id===receipt.flightId);if(!v||!v.departed||v.alive||!flight?.passengerIds.includes(id)||!flight.fares[id]||receipt.at!==flight.exitAt||receipt.at>world.simulationAgeSeconds||!Number.isFinite(receipt.amount)||receipt.amount<0||receipt.brainId!==v.brain.id||v.money!==0||v.savings!==0||!same(v.nativeVisitorExit,receipt))throw Error('Invalid source visitor departure receipt');}
- return{flights:state.flights.length,departures:Object.keys(state.departures).length};
+ validateLibertyNativeArrivals(world,runtime);return{flights:state.flights.length,departures:Object.keys(state.departures).length};
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 /** A browser advances an issued flight and its real passengers. It cannot
@@ -26,6 +27,7 @@ export function validateLibertyNativeAirportTransition(previous,next,runtime){
  const a=previous.cityVisitors?.nativeAirport,b=next.cityVisitors?.nativeAirport;if(!a&&!b)return;
  if(!a||!b||['version','sourceId','signature','activatedAt'].some(k=>a[k]!==b[k])||previous.libertyLifecycle?.airportVersion!==next.libertyLifecycle?.airportVersion)throw Error('Source airport activation requires an explicit handover');
  validateLibertyNativeAirport(next,runtime);
+ validateLibertyNativeArrivalTransition(previous,next,runtime);
  if(b.nextFlightId<a.nextFlightId)throw Error('Source aircraft sequence moved backwards');
  const elapsed=next.simulationAgeSeconds-previous.simulationAgeSeconds,oldFlights=new Map(a.flights.map(f=>[f.id,f])),newFlights=new Map(b.flights.map(f=>[f.id,f])),oldGuests=new Map(previous.cityVisitors.visitors.map(v=>[v.id,v])),guests=new Map(next.cityVisitors.visitors.map(v=>[v.id,v]));
  if(!Number.isFinite(elapsed)||elapsed<0)throw Error('Source aircraft clock moved backwards');
@@ -60,6 +62,7 @@ export function tickLibertyNativeAirport(world,runtime,{remember=()=>{},emit=()=
  const airport=runtime.airport,now=world.simulationAgeSeconds,scale=runtime.timeScale;
  // Existing saved foot/air journeys advance before assigning another seat.
  for(const v of data.visitors){if(!v.alive||v.departed)continue;const g=v.nativeGeography;if(!g)throw Error('Source aircraft cannot adopt an unmigrated visitor');
+  if(g.airportJourney?.direction==='inbound'||g.airportArrivalFlight)continue;
   if(g.airportJourney){const flight=state.flights.find(f=>f.id===g.airportJourney.flightId);if(!flight)throw Error('Missing saved source flight');const at=Math.min(now,g.airportJourney.arrivesAt),p=airport.sample(g.airportJourney,at);pose(v,p,runtime);g.airportClock=at;
    if(p.arrived){const seat=flight.passengerIds.indexOf(v.id);if(seat<0||!chargeHansdrexFare(world,v,'outbound',{reference:flight.id}))throw Error('Booked source passenger cannot settle the reserved return fare');flight.fares[v.id]={...(v.hansdrexAirlineReceipts?.outbound||{amount:v.returnFarePaid,at:now,reference:flight.id,legacyTicket:true})};g.airportFlight={flightId:flight.id,seat,boardedAt:now};delete g.airportJourney;delete g.airportClock;Object.assign(v,{traveling:false,onPlane:true,indoors:true,visitorPhase:'return-flight',action:'aboard the booked Francis Airport departure',transitMode:'airplane'});pose(v,airport.flightPose(flight,now,seat),runtime);remember(v,'source_airport_boarding',{flightId:flight.id,standId:flight.standId,runwayId:flight.runwayId,seat});}
   }else if(g.airportFlight){const flight=state.flights.find(f=>f.id===g.airportFlight.flightId);if(!flight)throw Error('Missing saved aircraft passenger flight');if(now>=flight.exitAt){completeDeparture(world,v,flight,remember,emit);continue;}pose(v,airport.flightPose(flight,now,g.airportFlight.seat),runtime);}

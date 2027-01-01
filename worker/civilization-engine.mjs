@@ -3,6 +3,7 @@ import{beginLibertyResidentHandover,updateLibertyResidentHandover,deferLibertyRe
 import{activeLibertyVisitors,migrateLibertyNativeVisitors,LIBERTY_NATIVE_VISITOR_VERSION}from'./liberty-native-visitors.mjs';
 import{libertyVisitorRhythm}from'./liberty-visitor-rhythm.mjs';
 import{activateLibertyNativeAirport,tickLibertyNativeAirport}from'./liberty-native-airport.mjs';
+import{enableLibertyNativeArrivals,scheduleLibertyNativeArrival,tickLibertyNativeArrivals}from'./liberty-native-arrivals.mjs';
 import{libertySiteOpen}from'./liberty-site-hours.mjs';
 import {applyLibertyWellnessPulse} from './liberty-wellness.mjs';
 import {libertyPhysiologySteps,libertyElapsedProbability} from './liberty-clock.mjs';
@@ -16,6 +17,9 @@ let activeNativeResident=null;
 export function setResidentGeography(runtime){residentGeography=runtime;}
 export function migrateNativeVisitors(){if(!unifiedCity()||!residentGeography)throw Error('Source visitors require installed Liberty geography');return migrateLibertyNativeVisitors(state,residentGeography);}
 export function activateNativeAirport(){if(!unifiedCity()||!residentGeography)throw Error('Source airport requires installed Liberty geography');return activateLibertyNativeAirport(state,residentGeography);}
+const createSourceGuest=index=>createFly(index,null,{id:'VIS-'+String(index).padStart(6,'0'),name:'Visitor '+index,visitor:true});
+export function enableNativeArrivals(options){return enableLibertyNativeArrivals(state,residentGeography,options);}
+export function scheduleNativeArrival(options){return scheduleLibertyNativeArrival(state,residentGeography,options,createSourceGuest);}
 export function requestNativeResidentHandover(options){if(!unifiedCity())throw Error('Native handover requires Liberty mode');return beginLibertyResidentHandover(state,residentGeography,options);}
 function processNativeResidentHandover(){
  if(state?.libertyHandover?.status!=='draining')return;
@@ -3209,7 +3213,7 @@ function tickNativeVisitor(fly,clock){
   ensureCognitiveProfile(fly);fly.ageYears=ageOf(fly);
   if(fly.health<=0){fly.alive=false;fly.causeOfDeath||='fatal injuries or illness';return;}
   const before={happiness:fly.happiness,stress:fly.stress,hunger:fly.hunger,health:fly.health},now=state.simulationAgeSeconds;
-  if(fly.nativeGeography.airportJourney||fly.nativeGeography.airportFlight){needsAndActivities(fly,clock,activeGameStepSeconds);mentalHealthAndMortality(fly);if(fly.alive)regulateEmotions(fly,clock);brainLearnFromOutcome(fly,before);return;}
+  if(fly.nativeGeography.airportJourney||fly.nativeGeography.airportFlight||fly.nativeGeography.airportArrivalFlight){needsAndActivities(fly,clock,activeGameStepSeconds);mentalHealthAndMortality(fly);if(fly.alive)regulateEmotions(fly,clock);brainLearnFromOutcome(fly,before);return;}
   // Return tickets stay reserved. Airport boarding/flight handover is still
   // gated separately; reaching this source entry never removes the person.
   const returnDue=now>=fly.departAt||fly.money+fly.savings<Number(fly.returnFareReserve||0)+25;
@@ -5230,6 +5234,7 @@ async function tickNativeWorld(options={}){
    for(const f of [...state.flies])tickFly(f,clock);
    for(const visitor of activeLibertyVisitors(state))tickNativeVisitor(visitor,clock);
    tickLibertyNativeAirport(state,residentGeography,{remember:brainRemember,emit});
+   tickLibertyNativeArrivals(state,residentGeography,{createGuest:createSourceGuest,remember:brainRemember,emit});
    const population=nativeFacilityPopulation();residentGeography.sampleFacilities(population,seconds,state.simulationAgeSeconds);state.libertyFacilities=population.libertyFacilities;
    simulateEnterprises(clock);simulatePowerGrid(clock);updateMonetaryPolicy(clock);simulatePoliticalLife(clock);
    if(state.libertyLifecycle.lastHouseholdHour!==hourKey){maintainHouseholds();state.libertyLifecycle.lastHouseholdHour=hourKey;}

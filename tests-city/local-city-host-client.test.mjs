@@ -20,6 +20,7 @@ function fixture(options={}){
   if(path==='claim'){
    if(options.quotaClaim)return Response.json({error:'cloudflare_free_duration_exhausted',retryAt:options.quotaClaim},{status:503});
    assert.equal(JSON.parse(init.body).clientMapVersion,initial.mapVersion);
+   assert.equal(JSON.parse(init.body).nativeAirportVersion,2,'the current host advertises real inbound-airport support');
    const result=options.updateRequired?{granted:false,updateRequired:true,mapVersion:initial.mapVersion+1}:{granted:true,lease,deltaFeatures:options.deltaFeatures||[],state:structuredClone(initial)};
    if(!options.streamClaim)return Response.json(result);
    const bytes=new TextEncoder().encode(JSON.stringify(result));let offset=0,control,aborted=false;
@@ -58,7 +59,7 @@ function fixture(options={}){
   return Response.json({ok:true,sequence,commands:[]});
  };
  const self={};
- const deps={setCityProfile:()=>{},libertyObserverSnapshot,restoreState:s=>{state=structuredClone(s);state.restoredLocally=true;},getRawState:()=>state,
+ const deps={setCityProfile:()=>{},setResidentGeography:runtime=>assert.equal(runtime,null,'these legacy fixtures must clear the optional source adapter'),libertyObserverSnapshot,restoreState:s=>{state=structuredClone(s);state.restoredLocally=true;},getRawState:()=>state,
   getState:()=>({...options.observer,simulationAgeSeconds:state.simulationAgeSeconds,flies:structuredClone(state.flies)}),
   tick:async({gameSeconds})=>{ticks.push(gameSeconds);if(options.holdCatchup&&ticks.length===1)await deferredTick;state.simulationAgeSeconds+=gameSeconds;},setNeuralSyncEnabled:()=>{},countries:{requestConflict:()=>({accepted:true})},
   compactCheckpointObserver,encodeCheckpointObserver,LOCAL_HOST_TTL_MS,LOCAL_HOST_CHECKPOINT_MS,LOCAL_HOST_HEARTBEAT_MS,MAP_VERSION:initial.mapVersion,projectLocalDocument,diffLocalDocument,jsonValueStream,

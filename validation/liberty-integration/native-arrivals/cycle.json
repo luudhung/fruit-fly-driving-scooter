@@ -1,0 +1,240 @@
+{
+  "status": "passed-actual-source-arrival-stay-return",
+  "privateWorldTouched": false,
+  "scope": "Actual canonical global ticks; eight synthetic residents held at their fixture immigration day, four genuinely new prepaid visitors; no forced visits, purchases or needs",
+  "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+  "mapRelease": "2fa50faabf75a3d0",
+  "guests": 4,
+  "steps": 8606,
+  "elapsedGameHours": 35.858333333333334,
+  "meals": 6,
+  "goods": 4,
+  "moneyError": 6.002665031701326e-11,
+  "exactColdRestoreOnArrivalWalk": true,
+  "entries": 4,
+  "departures": 4,
+  "faults": null,
+  "people": [
+    {
+      "id": "VIS-000001",
+      "brainId": "BRAIN-001051",
+      "hotel": "LC:flash_bulbs_01_dc9.model.001:hotel",
+      "hotelPaid": 18,
+      "meals": 2,
+      "goods": 1,
+      "placesVisited": [
+        "LC:timewarnert_mh4.model.001:food",
+        "LC:hk_brncrntn2_mh3.model.001:leisure",
+        "LC:flash_bulbs_01_dc9.model.001:shopping",
+        "LC:hk_crntenbrn1_mh3.model.001:leisure",
+        "LC:em05_mh3.model.001:leisure",
+        "LC:og_bs3park_leaves.model.001:park",
+        "LC:bkn_bdsty_blokb7b.model.001:food",
+        "LC:ggbkn_bs8a.model.001:leisure"
+      ],
+      "inbound": {
+        "carrierId": "hansdrex-airline",
+        "amount": 200,
+        "at": 21600,
+        "reference": "SOURCE-FLIGHT-1"
+      },
+      "outbound": {
+        "carrierId": "hansdrex-airline",
+        "amount": 200,
+        "at": 122460,
+        "reference": "SOURCE-FLIGHT-2"
+      },
+      "entered": {
+        "flightId": "SOURCE-FLIGHT-1",
+        "at": 25184.941431310606,
+        "brainId": "BRAIN-001051"
+      },
+      "exited": {
+        "flightId": "SOURCE-FLIGHT-2",
+        "at": 132720,
+        "amount": 964.5,
+        "brainId": "BRAIN-001051"
+      },
+      "wholeBrainRetained": true,
+      "archivePending": true
+    },
+    {
+      "id": "VIS-000002",
+      "brainId": "BRAIN-001052",
+      "hotel": "LC:hotel2_block11_mh4.model.001:hotel",
+      "hotelPaid": 18,
+      "meals": 1,
+      "goods": 1,
+      "placesVisited": [
+        "LC:timewarnert_mh4.model.001:food",
+        "LC:hk_brncrntn2_mh3.model.001:leisure",
+        "LC:hk_crntenbrn1_mh3.model.001:leisure",
+        "LC:em05_mh3.model.001:shopping",
+        "LC:em05_mh3.model.001:leisure",
+        "LC:og_bs3park_leaves.model.001:park",
+        "LC:bs_hosp_gd_bkn.model.001:leisure"
+      ],
+      "inbound": {
+        "carrierId": "hansdrex-airline",
+        "amount": 200,
+        "at": 21600,
+        "reference": "SOURCE-FLIGHT-1"
+      },
+      "outbound": {
+        "carrierId": "hansdrex-airline",
+        "amount": 200,
+        "at": 122430,
+        "reference": "SOURCE-FLIGHT-2"
+      },
+      "entered": {
+        "flightId": "SOURCE-FLIGHT-1",
+        "at": 25214.941431310606,
+        "brainId": "BRAIN-001052"
+      },
+      "exited": {
+        "flightId": "SOURCE-FLIGHT-2",
+        "at": 132720,
+        "amount": 968,
+        "brainId": "BRAIN-001052"
+      },
+      "wholeBrainRetained": true,
+      "archivePending": true
+    },
+    {
+      "id": "VIS-000003",
+      "brainId": "BRAIN-001053",
+      "hotel": "LC:night1_16_mh8.model.001:hotel",
+      "hotelPaid": 18,
+      "meals": 1,
+      "goods": 1,
+      "placesVisited": [
+        "LC:dm_un_drip01_mh7.model.001:food",
+        "LC:nl_gsky_mh7.model.001:shopping",
+        "LC:blk09_d_mh10.model.001:leisure",
+        "LC:14e_mh1.model.001:leisure",
+        "LC:14d_mh1.model.001:leisure",
+        "LC:og_bs3park_leaves.model.001:park",
+        "LC:offid2_mh8.model.001:leisure"
+      ],
+      "inbound": {
+        "carrierId": "hansdrex-airline",
+        "amount": 200,
+        "at": 21600,
+        "reference": "SOURCE-FLIGHT-1"
+      },
+      "outbound": {
+        "carrierId": "hansdrex-airline",
+        "amount": 200,
+        "at": 140400,
+        "reference": "SOURCE-FLIGHT-4"
+      },
+      "entered": {
+        "flightId": "SOURCE-FLIGHT-1",
+        "at": 25244.941431310606,
+        "brainId": "BRAIN-001053"
+      },
+      "exited": {
+        "flightId": "SOURCE-FLIGHT-4",
+        "at": 150690,
+        "amount": 967.5,
+        "brainId": "BRAIN-001053"
+      },
+      "wholeBrainRetained": true,
+      "archivePending": true
+    },
+    {
+      "id": "VIS-000004",
+      "brainId": "BRAIN-001054",
+      "hotel": "LC:night1_16_mh8.model.001:hotel",
+      "hotelPaid": 18,
+      "meals": 2,
+      "goods": 1,
+      "placesVisited": [
+        "LC:bigld_14_mh8.model.001:food",
+        "LC:percyblk11a_mh8.model.001:shopping",
+        "LC:offid2_mh8.model.001:leisure",
+        "LC:hk_brncrntn2_mh3.model.001:leisure",
+        "LC:timewarnert_mh4.model.001:food",
+        "LC:hk_crntenbrn1_mh3.model.001:leisure",
+        "LC:og_bs3park_leaves.model.001:park"
+      ],
+      "inbound": {
+        "carrierId": "hansdrex-airline",
+        "amount": 200,
+        "at": 21600,
+        "reference": "SOURCE-FLIGHT-1"
+      },
+      "outbound": {
+        "carrierId": "hansdrex-airline",
+        "amount": 200,
+        "at": 129945,
+        "reference": "SOURCE-FLIGHT-3"
+      },
+      "entered": {
+        "flightId": "SOURCE-FLIGHT-1",
+        "at": 25274.941431310606,
+        "brainId": "BRAIN-001054"
+      },
+      "exited": {
+        "flightId": "SOURCE-FLIGHT-3",
+        "at": 137640,
+        "amount": 964.5,
+        "brainId": "BRAIN-001054"
+      },
+      "wholeBrainRetained": true,
+      "archivePending": true
+    }
+  ],
+  "flights": [
+    {
+      "id": "SOURCE-FLIGHT-1",
+      "standId": "FRANCIS-0",
+      "runwayId": "NE-SW",
+      "arrivals": [
+        "VIS-000001",
+        "VIS-000002",
+        "VIS-000003",
+        "VIS-000004"
+      ],
+      "departures": []
+    },
+    {
+      "id": "SOURCE-FLIGHT-2",
+      "standId": "FRANCIS-0",
+      "runwayId": "NE-SW",
+      "arrivals": [],
+      "departures": [
+        "VIS-000002",
+        "VIS-000001"
+      ]
+    },
+    {
+      "id": "SOURCE-FLIGHT-3",
+      "standId": "FRANCIS-13",
+      "runwayId": "NW-SE",
+      "arrivals": [],
+      "departures": [
+        "VIS-000004"
+      ]
+    },
+    {
+      "id": "SOURCE-FLIGHT-4",
+      "standId": "FRANCIS-0",
+      "runwayId": "NE-SW",
+      "arrivals": [],
+      "departures": [
+        "VIS-000003"
+      ]
+    }
+  ],
+  "sourceFiles": {
+    "worker/civilization-engine.mjs": "ec9110145a9fd2fdc11325a1715844a8751aa4a1d8d2ba51b262a824a7c46233",
+    "worker/liberty-native-arrivals.mjs": "9a33be994e0bffe19aca61387a5c0d05d9c5821109d2c4d63aef6c2b036e4f35",
+    "worker/liberty-native-airport.mjs": "7539ae5c2c9dcb99aa10f3a31e183e2398f1d4d8ef4fc06aeeac165c0ed51c10",
+    "worker/liberty-airport-passengers.mjs": "12b155b7ac7420acfb436de1aafe34f487ddbf5dcdbad143c10378733f5211b6",
+    "worker/liberty-native-visitors.mjs": "a1bb76b80eaa769bf09a54013268b6f0f5c9a79fa2a2d2eb4be97f156c5386d2",
+    "worker/liberty-resident-checkpoint.mjs": "8b56d14521faab6e35100730da83ad492f4f83e87049257bb75b09c4835bc4a8",
+    "worker/local-city-host.mjs": "b68df1f1781a833894e30f315be930242b6033d4ad574b92f3f3bab510d19811",
+    "cloudflare/src/index.mjs": "ab9a56775395f2a0b3c496060aedd35eda843005efda18cc0c085e320e9d78c7"
+  }
+}
