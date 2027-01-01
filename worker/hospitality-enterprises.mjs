@@ -111,7 +111,7 @@ export function diningVenues(state,actor){
 export function purchaseHospitalityMeal(state,actor,venueId){
  const b=hospitalityAccount(state,venueId);if(!b||!hospitalityReady(state,b)||actor.traveling||actor.currentLocationId!==venueId||now(state)-Number(actor.lastHospitalityMealAt??-3600)<1800||!(b.stock>0))return false;
  const staff=new Set([b.ownerId,...(b.employees||[])]);
- if(!state.flies.some(f=>alive(f)&&staff.has(f.id)&&!f.traveling&&!f.sleeping&&f.currentLocationId===venueId))return false;
+ if(!state.flies.some(f=>alive(f)&&staff.has(f.id)&&!f.traveling&&!f.sleeping&&f.currentLocationId===venueId&&(!actor.nativeGeography||f.nativeGeography?.currentId===actor.nativeGeography.currentId&&Math.hypot(f.x-actor.x,f.y-actor.y,f.z-actor.z)<=6)))return false;
  const price=mealQuote(state,b),cash=Math.max(0,Number(actor.money||0)),savings=Math.max(0,Number(actor.savings||0));
  if(cash+savings<price)return false;
  const paidCash=Math.min(cash,price);actor.money=cash-paidCash;actor.savings=savings-(price-paidCash);b.cash+=price;b.stock--;

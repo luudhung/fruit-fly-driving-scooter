@@ -1,3 +1,4 @@
+import{libertySourceUnitKey}from'./liberty-source-residency.mjs';
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const finite=p=>p&&[p.x,p.y,p.z].every(Number.isFinite);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
@@ -6,7 +7,7 @@ const onSegment=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,length=dx*dx+dy
 /** Read-only physical preflight before a decoded journal can be adopted.
  * This is not a global-engine/financial-schema capability. It never migrates,
  * replans, charges fares or freezes saved objects. Existing host guards remain. */
-export function createLibertyCheckpointValidator({revision,worldScale,groundOffset,timeScale,locations,navigation,metro,marker,resolve}){
+export function createLibertyCheckpointValidator({revision,worldScale,groundOffset,timeScale,locations,navigation,metro,marker,resolve,residencePurpose='housing'}){
  const scaled=p=>({x:p.x*worldScale,y:p.y*worldScale,z:p.z*worldScale});
  return function validateCheckpoint(world){
   const registry=world?.libertyGeography;
@@ -15,13 +16,13 @@ export function createLibertyCheckpointValidator({revision,worldScale,groundOffs
   const unitIds=new Set(),people=new Set(),brains=new Set(),occupancy=new Map(),report={residents:0,deferred:0,walks:0,metroItineraries:0,idle:0};
   for(const unit of Object.values(registry.units)){
    const site=locations.get(unit?.locationId);
-   if(!site||site.purpose!=='housing'||typeof unit.unitId!=='string'||!unit.unitId||unitIds.has(unit.unitId))throw Error('Invalid saved source residence');unitIds.add(unit.unitId);
+   if(!site||site.purpose!==residencePurpose||typeof unit.unitId!=='string'||!unit.unitId||unitIds.has(unit.unitId))throw Error('Invalid saved source residence');unitIds.add(unit.unitId);
   }
   for(const f of world.flies){
    if(typeof f?.id!=='string'||!f.id||people.has(f.id)||typeof f.brain?.id!=='string'||!f.brain.id||brains.has(f.brain.id))throw Error('Invalid saved resident identity');people.add(f.id);brains.add(f.brain.id);
    if(!f.nativeGeography){if(f.alive)report.deferred++;continue;}
-   const g=marker(f),unit=registry.units[f.householdId||'resident:'+f.id],home=locations.get(g.homeId),current=locations.get(g.currentId),target=locations.get(g.targetId),position={x:f.x,y:f.y-groundOffset,z:f.z};
-   if(!finite(f)||!Number.isFinite(g.heading)||!home||home.purpose!=='housing'||g.homeEntranceId!==home.entranceId||unit?.locationId!==home.id||unit.unitId!==g.homeUnitId||!current||g.currentEntranceId!==current.entranceId||!Number.isFinite(f.homeX)||!Number.isFinite(f.homeZ)||Math.hypot(f.homeX-home.x*worldScale,f.homeZ-home.z*worldScale)>.01)throw Error('Saved resident address mismatch');
+   const g=marker(f),unit=registry.units[libertySourceUnitKey(f,residencePurpose)],home=locations.get(g.homeId),current=locations.get(g.currentId),target=locations.get(g.targetId),position={x:f.x,y:f.y-groundOffset,z:f.z};
+   if(!finite(f)||!Number.isFinite(g.heading)||!home||home.purpose!==residencePurpose||residencePurpose==='hotel'&&f.kind!=='visitor'||g.homeEntranceId!==home.entranceId||unit?.locationId!==home.id||unit.unitId!==g.homeUnitId||!current||g.currentEntranceId!==current.entranceId||!Number.isFinite(f.homeX)||!Number.isFinite(f.homeZ)||Math.hypot(f.homeX-home.x*worldScale,f.homeZ-home.z*worldScale)>.01)throw Error('Saved resident address mismatch');
    if(!f.alive)continue;report.residents++;occupancy.set(home.id,(occupancy.get(home.id)||0)+1);
    if(g.workplaceId){const assignment=world.libertyFacilities?.employment?.[f.id],site=locations.get(g.workplaceId);if(!site||site.purpose==='housing'||assignment?.physicalId!==site.id||assignment.contractId!==g.workContractId||assignment.purpose!==site.purpose)throw Error('Saved source workplace mismatch');}
    if(f.onPlane||f.onPrivateHelicopter||f.heliPassenger||f.onFireEngine||f.onAmbulance||f.playerTaxi||f.taxiPassenger)throw Error('Saved source transport capability unavailable');

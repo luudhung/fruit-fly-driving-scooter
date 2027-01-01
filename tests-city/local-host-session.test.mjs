@@ -1,3 +1,4 @@
+import {validateLibertyNativeVisitorTransition}from'../worker/liberty-native-visitors.mjs';
 import {libertyObserverSnapshot}from '../worker/liberty-observer.mjs';
 import {validateLibertyHandoverCheckpoint,libertyHandoverLeaseClock}from'../worker/liberty-handover-checkpoint.mjs';
 import {beginLibertyResidentHandover,validateLibertyResidentHandover}from'../worker/liberty-resident-handover.mjs';
@@ -21,7 +22,7 @@ function fixture(options={}){
  source=source.replace(/^export \{FlyWire[^\n]*\n/m,'').replace(/^import[\s\S]*?from\s+["'][^"']+["'];\n/gm,'');
  source=source.slice(0,source.indexOf('\nexport default')).replace('export class CivilizationWorld','class CivilizationWorld');
  let savedBase=structuredClone(state),baseSavedAt=Date.now();
- const deps={...options.nativeDeps,setCityProfile:()=>{},libertyObserverSnapshot,beginLibertyResidentHandover,validateLibertyResidentHandover,validateLibertyHandoverCheckpoint,libertyHandoverLeaseClock,validateCheckpointObserver,checkpointObserverForStream,decodeCheckpointObserver,readJsonStream,jsonValueStream,...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:state.mapVersion,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
+ const deps={...options.nativeDeps,setCityProfile:()=>{},libertyObserverSnapshot,validateLibertyNativeVisitorTransition,beginLibertyResidentHandover,validateLibertyResidentHandover,validateLibertyHandoverCheckpoint,libertyHandoverLeaseClock,validateCheckpointObserver,checkpointObserverForStream,decodeCheckpointObserver,readJsonStream,jsonValueStream,...Delta,...Journal,loadLocalHostJournal:async(...args)=>{journalOptions.push(args[4]);return Journal.loadLocalHostJournal(...args);},MAP_VERSION:state.mapVersion,LOCAL_HOST_TTL_MS,localHostSnapshot,mergeLocalHostCheckpoint,localHostClaimStream,localHostCheckpointStream,readLocalHostCheckpoint,DurableObject:class{},
  loadSnapshotHeader:async()=>({state:structuredClone({...savedBase,flies:[]}),lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}}),
  loadSnapshot:async(_storage,{mapResident}={})=>{loads.push(mapResident);const snapshot=structuredClone(savedBase);if(mapResident)snapshot.flies=snapshot.flies.map(mapResident).filter(Boolean);return {state:snapshot,lastWallClockMs:Date.now(),savedAtMs:baseSavedAt,stats:{}};},
  saveSnapshot:async()=>{saves++;return{};},exportSnapshot:()=>Journal.localHostExportStream(savedBase,Delta.projectLocalDocument(savedBase),'WORLD-A'),
@@ -38,7 +39,7 @@ function fixture(options={}){
  const world=new Class(ctx,{NEURAL_ENABLED:'0',...options.env});
  const post=(path,body)=>world.fetch(new Request('https://city/api/civilization/local/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}));
  const claim=async()=>{
-  const response=await post('claim',{clientId:'test',clientProtocol:3,clientMapVersion:savedBase.mapVersion,...(options.nativeDeps?{nativeResidentVersion:1}:{})});
+  const response=await post('claim',{clientId:'test',clientProtocol:3,clientMapVersion:savedBase.mapVersion,...(options.nativeDeps?{nativeResidentVersion:1,nativeVisitorVersion:1}:{})});
   const data=response.headers.get('content-encoding')==='gzip'?await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json():await response.json();
   if(data.granted){assert.equal(response.headers.get('x-city-host-token'),data.lease.token);assert.equal(Number(response.headers.get('x-city-host-epoch')),data.lease.epoch);}
   return data;
@@ -650,5 +651,14 @@ test('the authenticated handover request is off by default, does not evict an ac
  const accepted=await request(t);assert.equal(accepted.status,200);assert.equal((await accepted.json()).status,'draining');assert.equal(t.state.libertyHandover.sourceId,loaded.runtime.sourceId);assert.equal(t.state.libertyGeography,undefined);assert.equal(t.state.simulationAgeSeconds,initial.simulationAgeSeconds);assert.ok(t.metadata.get('local-save:meta'));
  await t.claim();const owned=JSON.stringify(t.world.localDocument);assert.equal((await request(t)).status,409);assert.equal(JSON.stringify(t.world.localDocument),owned);
  const visitors=make(true);await visitors.world.ready;visitors.state.cityVisitors.visitors.push({...structuredClone(visitors.state.flies[0]),id:'TEMP-GUEST'});const withGuests=JSON.stringify(visitors.state),rejected=await request(visitors);assert.equal(rejected.status,422);assert.match((await rejected.json()).error,/visitor lifecycle/);assert.equal(JSON.stringify(visitors.state),withGuests);assert.equal(visitors.state.libertyHandover,undefined);
+ Engine.setResidentGeography(null);Engine.setCityProfile('reference');
+});
+test('source visitors require a capable host and their actual guest ticks journal without losing prepaid bookings, brains or positions',async()=>{
+ const Engine=await import('../worker/civilization-engine.mjs'),{loadLibertyNativeRuntime,nativeManifestURL}=await import('../worker/liberty-native-loader.mjs'),{validateLibertyNativeWorld}=await import('../worker/liberty-native-lifecycle.mjs'),{readFile}=await import('node:fs/promises');
+ const root=new URL('../public/',import.meta.url),loaded=await loadLibertyNativeRuntime('https://source.test/liberty-residents/manifest.json',{fetchAsset:async url=>new Response(await readFile(new URL('.'+new URL(url).pathname,root)))});Engine.setCityProfile('liberty');Engine.freshState();Engine.setResidentGeography(loaded.runtime);assert.ok(Engine.cityVisitors.spawnVisitor({budget:1400,staySeconds:4*86400}));Engine.migrateResidentGeography();Engine.migrateNativeVisitors();Engine.activateNativeLifecycle();
+ const initial=structuredClone(Engine.getRawState()),t=fixture({state:initial,restore:Engine.restoreState,nativeDeps:{setResidentGeography:Engine.setResidentGeography,nativeManifestURL,loadLibertyNativeRuntime:async()=>loaded,validateLibertyNativeWorld}});await t.world.ready;
+ const old=await t.post('claim',{clientProtocol:3,clientMapVersion:initial.mapVersion,nativeResidentVersion:1}),denied=await old.json();assert.equal(denied.updateRequired,true);assert.equal(denied.nativeVisitorVersion,1);
+ const first=await t.claim();assert.equal(first.lease.nativeVisitorVersion,1);Engine.restoreState(first.state);await Engine.tick({gameSeconds:15,syncBrain:false,serialized:true});const next=structuredClone(Engine.getRawState()),guest=next.cityVisitors.visitors[0];assert.equal(guest.traveling,true);assert.equal(guest.targetLocationId,guest.homeId);assert.equal((await t.save({...first.lease,sequence:1,state:next})).status,200);
+ const baseline=JSON.stringify(t.world.localDocument);for(const corrupt of[w=>w.cityVisitors.visitors=[],w=>w.cityVisitors.visitors[0].x+=400,w=>w.cityVisitors.visitors[0].brain.id=w.flies[0].brain.id,w=>w.cityVisitors.hotels[guest.hotelId].rooms[guest.id].paid++]){const bad=structuredClone(next);bad.simulationAgeSeconds+=15;corrupt(bad);assert.equal((await t.save({...first.lease,sequence:2,state:bad})).status,422);assert.equal(JSON.stringify(t.world.localDocument),baseline);assert.equal(t.world.localHost.sequence,1);}
  Engine.setResidentGeography(null);Engine.setCityProfile('reference');
 });

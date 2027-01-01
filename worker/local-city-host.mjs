@@ -161,7 +161,7 @@ async function start(resume=null){
  controlBusy=true;stopping=false;
  try{
   send('startup-progress',{stage:'connecting',bytes:0});
-  const result=await request('/api/civilization/local/claim',{clientId:crypto.randomUUID(),clientProtocol:3,nativeResidentVersion:1,clientMapVersion:MAP_VERSION,resume});
+  const result=await request('/api/civilization/local/claim',{clientId:crypto.randomUUID(),clientProtocol:3,nativeResidentVersion:1,nativeVisitorVersion:1,clientMapVersion:MAP_VERSION,resume});
   if(!result.granted){
    if(result.updateRequired){send('update-required',{mapVersion:result.mapVersion,clientMapVersion:MAP_VERSION,recovery});return;}
    send('observer');return;
@@ -171,9 +171,9 @@ async function start(resume=null){
   recovery=null;
   // Capture the agreed server base before restoration adds local runtime data.
   send('startup-progress',{stage:'restore'});
-  if(result.state.libertyGeography||result.state.libertyLifecycle||result.state.libertyHandover?.status==='draining'||result.state.flies?.some(f=>f.nativeGeography)){
+  if(result.state.libertyGeography||result.state.libertyLifecycle||result.state.cityVisitors?.nativeLifecycle||result.state.cityVisitors?.visitors?.some(f=>f.nativeGeography)||result.state.libertyHandover?.status==='draining'||result.state.flies?.some(f=>f.nativeGeography)){
    send('startup-progress',{stage:'resident-geography'});
-   const sourceId=result.state.libertyLifecycle?.sourceId||result.state.libertyHandover?.sourceId;
+   const sourceId=result.state.libertyLifecycle?.sourceId||result.state.cityVisitors?.nativeLifecycle?.sourceId||result.state.libertyHandover?.sourceId;
    if(!nativeSource||nativeSource.runtime.sourceId!==sourceId)nativeSource=await loadLibertyNativeRuntime(nativeManifestURL(new URL('/liberty-residents/',self.location.href),result.state),{expectedId:sourceId,onProgress:stage=>send('startup-progress',{stage:'resident-geography',detail:stage})});
    setResidentGeography(nativeSource.runtime);
   }else setResidentGeography(null);

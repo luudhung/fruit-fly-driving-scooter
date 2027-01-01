@@ -1,5 +1,7 @@
 import{LIBERTY_NATIVE_LIFECYCLE_VERSION,validateLibertyNativeWorld}from'./liberty-native-lifecycle.mjs';
 import{beginLibertyResidentHandover,updateLibertyResidentHandover,deferLibertyResidentHandover,libertyHandoverHolding,validateLibertyResidentHandover}from'./liberty-resident-handover.mjs';
+import{activeLibertyVisitors,migrateLibertyNativeVisitors,LIBERTY_NATIVE_VISITOR_VERSION}from'./liberty-native-visitors.mjs';
+import{libertyVisitorRhythm}from'./liberty-visitor-rhythm.mjs';
 import{libertySiteOpen}from'./liberty-site-hours.mjs';
 import {applyLibertyWellnessPulse} from './liberty-wellness.mjs';
 import {libertyPhysiologySteps,libertyElapsedProbability} from './liberty-clock.mjs';
@@ -11,6 +13,7 @@ export function setCityProfile(profile){setUnifiedCityMode(profile==='liberty');
 let residentGeography=null;
 let activeNativeResident=null;
 export function setResidentGeography(runtime){residentGeography=runtime;}
+export function migrateNativeVisitors(){if(!unifiedCity()||!residentGeography)throw Error('Source visitors require installed Liberty geography');return migrateLibertyNativeVisitors(state,residentGeography);}
 export function requestNativeResidentHandover(options){if(!unifiedCity())throw Error('Native handover requires Liberty mode');return beginLibertyResidentHandover(state,residentGeography,options);}
 function processNativeResidentHandover(){
  if(state?.libertyHandover?.status!=='draining')return;
@@ -36,7 +39,7 @@ export function migrateResidentGeography(){if(!residentGeography||!unifiedCity()
 export function activateNativeLifecycle(){
  if(!residentGeography||!unifiedCity())throw Error('Source-native lifecycle requires Liberty source geography');
  const proof=validateLibertyNativeWorld(state,residentGeography,{activation:true});
- state.libertyLifecycle||={version:LIBERTY_NATIVE_LIFECYCLE_VERSION,...(residentGeography.sourceId?{sourceId:residentGeography.sourceId}:{}),revision:residentGeography.revision,timeScale:residentGeography.timeScale,activatedAt:state.simulationAgeSeconds,lastHouseholdHour:null,lastEmploymentHour:null,steps:0};
+ state.libertyLifecycle||={version:LIBERTY_NATIVE_LIFECYCLE_VERSION,...(residentGeography.sourceId?{sourceId:residentGeography.sourceId}:{}),...(state.cityVisitors?.nativeLifecycle?{visitorVersion:LIBERTY_NATIVE_VISITOR_VERSION}:{}),revision:residentGeography.revision,timeScale:residentGeography.timeScale,activatedAt:state.simulationAgeSeconds,lastHouseholdHour:null,lastEmploymentHour:null,steps:0};
  validateLibertyNativeWorld(state,residentGeography);return proof;
 }
 function restoreNativeWorld(candidate){
@@ -56,8 +59,9 @@ export function refreshNativeWorkplaces(){
  if(!residentGeography||!state.libertyGeography)throw Error('Source facilities require native resident geography');
  return residentGeography.assignWorkplaces(state,collectNativeEmployment());
 }
-export function sampleNativeFacilities(seconds=activeGameStepSeconds){if(!residentGeography||!state.libertyGeography)throw Error('Source facilities require native resident geography');residentGeography.sampleFacilities(state,seconds,state.simulationAgeSeconds);return residentGeography.publicFacilities(state,gameClock());}
-function nativeGeographyFor(fly){if(!residentGeography||fly.nativeGeography.revision!==residentGeography.revision)throw Error('Source-native resident requires matching geography');return residentGeography;}
+function nativeFacilityPopulation(){const guests=activeLibertyVisitors(state);return guests.length?{...state,flies:[...state.flies,...guests]}:state;}
+export function sampleNativeFacilities(seconds=activeGameStepSeconds){if(!residentGeography||!state.libertyGeography)throw Error('Source facilities require native resident geography');const population=nativeFacilityPopulation();residentGeography.sampleFacilities(population,seconds,state.simulationAgeSeconds);state.libertyFacilities=population.libertyFacilities;return residentGeography.publicFacilities(state,gameClock());}
+function nativeGeographyFor(fly){const runtime=fly.kind==='visitor'?residentGeography?.visitors:residentGeography;if(!runtime||fly.nativeGeography.revision!==runtime.revision)throw Error('Source-native resident requires matching geography');return runtime;}
 import {urbanDayRhythm,urbanChoiceBias,taxiLeisureEligible} from './urban-day-rhythm.mjs';
 import {createWorldCup} from './world-cup.mjs';
 import {createPlayerTaxiService} from './player-taxi.mjs';
@@ -1314,7 +1318,7 @@ function updateWeather(clock) {
 
 
 function restoreState(persistedState) {
-  if(persistedState?.libertyGeography||Array.isArray(persistedState?.flies)&&persistedState.flies.some(f=>f.nativeGeography))return restoreNativeWorld(persistedState);
+  if(persistedState?.libertyGeography||persistedState?.libertyLifecycle||persistedState?.cityVisitors?.nativeLifecycle||persistedState?.cityVisitors?.visitors?.some(f=>f.nativeGeography)||Array.isArray(persistedState?.flies)&&persistedState.flies.some(f=>f.nativeGeography))return restoreNativeWorld(persistedState);
   if(persistedState?.libertyHandover?.status==='draining'){
    validateLibertyResidentHandover(persistedState,residentGeography);
    if(!unifiedCity()||!snapshotLooksUsable(persistedState)||persistedState.mapVersion!==MAP_VERSION||!Number.isFinite(persistedState.timeScale)||persistedState.timeScale<=0)throw Error('Incomplete legacy handover checkpoint');
@@ -3124,6 +3128,7 @@ function brainChooseAction(fly, clock) {
 }
 
 function nativeWorkStatus(fly,clock){
+ if(fly.kind==='visitor')return{id:null,site:null,job:null,onShift:false,soon:false,schedule:{start:0,hours:0},startsIn:86400,endIn:0};
  const business=state.enterprises?.[fly.businessId||fly.businessEmployeeOf],job=JOBS.find(j=>j.id===fly.jobId);
  const id=fly.facilityEmployment?.buildingId||fly.internationalWork?.locationId||business?.locationId||job?.locationId;
  const site=id?nativeGeographyFor(fly).locationFor(id,fly):null,schedule=residentWorkSchedule(fly,job),hour=clock.hour+clock.minute/60;
@@ -3151,19 +3156,20 @@ function nativeBrainChoice(fly,clock){
   const distancePenalty=Math.min(22,Math.hypot(site.x-fly.x,site.z-fly.z)/70),combined=applyFullConnectomeBias(fly,action,utility+urbanChoiceBias(fly,clock,id,action)+learned+novelty+noise-distancePenalty)+residentSelfModel.bias(fly,id,action);
   candidates.push({id,action,utility:combined,physicalLocationId:site.physicalId});
  };
- const night=hour>=22||hour<6,rhythm=urbanDayRhythm(fly,clock);
+ const night=hour>=22||hour<6,rhythm=urbanDayRhythm(fly,clock),visitorRhythm=libertyVisitorRhythm(fly,now);
  add(fly.homeId,'sleeping',(100-fly.energy)*.88+fly.sleepDebt*.72+(night?82:-12)-fly.caffeine*.42);
  add(fly.homeId,'resting at home',(100-fly.energy)*.42+fly.stress*.2+(night?20:0)+(rhythm.needsRest?35:0));
  if((work.onShift||work.soon)&&!rhythm.needsRest&&fly.hunger<78&&fly.thirst<82)add(work.id,work.onShift?`working as ${fly.jobTitle||work.job?.title||'employee'}`:'waiting for work shift',145+fly.traits.ambition*25-fly.stress*.16);
- for(const site of runtime.nearby('food',fly,clock))add(site.id,'getting a meal',fly.hunger*.95+18+(fly.hunger>72?90:0));
+ for(const site of runtime.nearby('food',fly,clock))add(site.id,'getting a meal',fly.hunger*.95+18+(fly.hunger>72?90:0)+(visitorRhythm.mealDue?120:0));
  add('cafe','drinking Hansdrex coffee',(100-fly.energy)*.58+fly.sleepDebt*.46+fly.thirst*.18+(fly.money>5?8:-30));
  add('cafe','socializing',fly.loneliness*.62+fly.traits.sociability*28+fly.excitement*.18+brain.plasticity.socialBias*12);
  add('tea-house','drinking tea',fly.thirst*.48+fly.stress*.28+fly.loneliness*.12);
  for(const id of['park','airport-park'])add(id,'taking a walk',fly.stress*.9+fly.traits.resilience*15+15+(fly.thirst>72?65:0));
  add('gym','exercising',fly.stress*.34+(100-fly.health)*.25+fly.traits.ambition*18);
  for(const site of runtime.nearby('health',fly,clock))add(site.id,'seeking care',(100-fly.health)*1.28+(fly.illness?100:0));
- for(const site of runtime.nearby('shopping',fly,clock))add(site.id,'shopping',fly.excitement*.28+Math.min(25,fly.money/30));
- if(fly.ageYears>=5&&(fly.ageYears<18||fly.lifeSkillsOnboarding&&!fly.lifeSkills?.graduatedAt)&&circularHourInWindow(hour,fly.chronotype==='early'?7:fly.chronotype==='late'?10:8,8))add(localSchool(fly),'studying practical skills',106+fly.learningRate*14+brain.dynamic.curiosity*12-fly.stress*.14-fly.sleepDebt*.12);
+ for(const site of runtime.nearby('shopping',fly,clock))add(site.id,'shopping',fly.excitement*.28+Math.min(25,fly.money/30)+(visitorRhythm.shoppingDue?100:0));
+ if(fly.kind!=='visitor'&&fly.ageYears>=5&&(fly.ageYears<18||fly.lifeSkillsOnboarding&&!fly.lifeSkills?.graduatedAt)&&circularHourInWindow(hour,fly.chronotype==='early'?7:fly.chronotype==='late'?10:8,8))add(localSchool(fly),'studying practical skills',106+fly.learningRate*14+brain.dynamic.curiosity*12-fly.stress*.14-fly.sleepDebt*.12);
+ if(fly.kind==='visitor')for(const purpose of['park','leisure'])for(const site of runtime.nearby(purpose,fly,clock))add(site.id,'visiting a city attraction',28+fly.brain.dynamic.curiosity*28+fly.excitement*.25+(!fly.placesVisited?.includes(site.id)?24:0));
  if(nightlifeOpen(clock)&&fly.ageYears>=18&&fly.money>8&&fly.energy>18)for(const id of['night-market','arcade','music-hall','nightclub','cinema'])add(id,'visiting the city at night',fly.stress*.35+fly.loneliness*.32+fly.excitement*.28+fly.traits.sociability*20+neuralDrive(fly,'socialDrive')*24-fly.sleepDebt*.3);
  candidates.sort((a,b)=>b.utility-a.utility);const chosen=candidates[0];if(!chosen)return null;
  fly.brainDecision=chosen.action;fly.brainConfidence=clamp((chosen.utility-(candidates[1]?.utility??0)+20)/60,0,1);brain.decisionCount++;brain.lastDecision=chosen.action;brain.lastConfidence=fly.brainConfidence;
@@ -3172,7 +3178,8 @@ function nativeBrainChoice(fly,clock){
 function chooseNativeDestination(fly,clock){
  if(!fly.alive||fly.traveling)return;const runtime=nativeGeographyFor(fly),work=nativeWorkStatus(fly,clock),now=state.simulationAgeSeconds;
  const workDue=(work.onShift||work.soon)&&(fly.currentLocationId!==work.id||work.onShift&&!String(fly.action).startsWith('working'));
- if(fly.actionUntil>now&&fly.hunger<78&&fly.thirst<82&&!(String(fly.action).startsWith('working')&&!work.onShift)&&!workDue)return;
+ const guestIntent=libertyVisitorRhythm(fly,now),guestDue=guestIntent.mealDue||guestIntent.shoppingDue;
+ if(fly.actionUntil>now&&fly.hunger<78&&fly.thirst<82&&!(String(fly.action).startsWith('working')&&!work.onShift)&&!workDue&&!guestDue)return;
  const chosen=nativeBrainChoice(fly,clock);if(!chosen){fly.action='waiting for an available city destination';fly.actionUntil=now+120;return;}
  if(chosen.physicalLocationId===fly.nativeGeography.currentId){
   fly.currentLocationId=chosen.id;fly.targetLocationId=chosen.id;fly.action=chosen.action;fly.pendingAction=null;fly.indoors=runtime.isIndoors(chosen.id,fly);fly.sleeping=chosen.id===fly.homeId&&chosen.action==='sleeping';fly.actionUntil=now+(chosen.action==='waiting for work shift'?Math.max(15,work.startsIn):chosen.action.startsWith('working')?Math.max(60,work.endIn):brainRange(fly,1200,4200));return;
@@ -3192,6 +3199,40 @@ function tickNativeResident(fly,clock){
   applyPowerEffects(fly,clock);const activitySeconds=fly.traveling?0:Math.max(0,activeGameStepSeconds-travelGames);if(activitySeconds>0)productionAndRetail(fly,clock,activitySeconds);payAndFinance(fly,clock);if(activitySeconds>0)professionalService(fly,activitySeconds);if(state.libertyLifecycle){socialLife(fly,clock);reproduction(fly);completePregnancy(fly);}updateSocialClass(fly);mentalHealthAndMortality(fly);if(fly.alive)regulateEmotions(fly,clock);brainLearnFromOutcome(fly,before);
   fly.movementTrace=[...(fly.movementTrace||[]),{x:fly.x,y:fly.y,z:fly.z,t:state.simulationAgeSeconds}].slice(-8);
  }finally{if(!fly.alive)settleResidentEstate(fly);activeNativeResident=previous;}
+}
+function tickNativeVisitor(fly,clock){
+ if(!fly.alive||fly.departed)return;
+ const runtime=nativeGeographyFor(fly),previous=activeNativeResident;activeNativeResident=fly;
+ try{
+  ensureCognitiveProfile(fly);fly.ageYears=ageOf(fly);
+  if(fly.health<=0){fly.alive=false;fly.causeOfDeath||='fatal injuries or illness';return;}
+  const before={happiness:fly.happiness,stress:fly.stress,hunger:fly.hunger,health:fly.health},now=state.simulationAgeSeconds;
+  // Return tickets stay reserved. Airport boarding/flight handover is still
+  // gated separately; reaching this source entry never removes the person.
+  const returnDue=now>=fly.departAt||fly.money+fly.savings<Number(fly.returnFareReserve||0)+25;
+  const bookedRoom=state.cityVisitors.hotels[fly.hotelId].rooms[fly.id];
+  if(!fly.traveling&&runtime.isAtLocation(fly.homeId,fly)&&!bookedRoom.checkedIn){bookedRoom.checkedIn=true;bookedRoom.checkedInAt=now;brainRemember(fly,'source_hotel_checkin',{hotelId:fly.hotelId,physicalLocationId:fly.nativeGeography.homeId,unitId:fly.nativeGeography.homeUnitId});}
+  if(returnDue&&!fly.traveling){
+   if(runtime.isAtLocation('airport',fly)){fly.action='waiting for a confirmed source airport departure';fly.visitorPhase='airport-wait';fly.indoors=false;fly.sleeping=false;fly.actionUntil=now+120;}
+   else startJourney(fly,{id:'airport',action:'returning to Francis Airport'});
+  }else if(!returnDue&&!bookedRoom.checkedIn){if(!fly.traveling)startJourney(fly,{id:fly.homeId,action:'checking into the prepaid hotel'});}
+  else if(!returnDue)chooseNativeDestination(fly,clock);
+  const wasTraveling=fly.traveling,movement=moveFly(fly),travelGames=wasTraveling?Math.min(activeGameStepSeconds,Number(movement?.movementSeconds||0)*GAME_SECONDS_PER_REAL_SECOND):0;
+  if(wasTraveling&&!fly.traveling){fly.traveling=true;try{if(travelGames>0)needsAndActivities(fly,clock,travelGames);}finally{fly.traveling=false;}if(activeGameStepSeconds>travelGames)needsAndActivities(fly,clock,activeGameStepSeconds-travelGames);}
+  else needsAndActivities(fly,clock,activeGameStepSeconds);
+  if(!fly.traveling&&runtime.isAtLocation(fly.currentLocationId,fly)){
+   if(fly.nativeGeography.currentId===fly.nativeGeography.homeId){
+    const room=state.cityVisitors.hotels[fly.hotelId].rooms[fly.id];if(!room.checkedIn){room.checkedIn=true;room.checkedInAt=now;brainRemember(fly,'source_hotel_checkin',{hotelId:fly.hotelId,physicalLocationId:fly.nativeGeography.homeId,unitId:fly.nativeGeography.homeUnitId});}if(!returnDue)fly.visitorPhase='staying';
+   }else if(fly.currentLocationId!=='airport'){
+    const id=fly.nativeGeography.currentId;fly.placesVisited||=[];if(!fly.placesVisited.includes(id)){fly.placesVisited.push(id);brainRemember(fly,'source_visitor_visit',{physicalLocationId:id,purpose:runtime.purposeFor(id)});}
+   }
+  }
+  applyPowerEffects(fly,clock);mentalHealthAndMortality(fly);if(fly.alive)regulateEmotions(fly,clock);brainLearnFromOutcome(fly,before);
+  fly.movementTrace=[...(fly.movementTrace||[]),{x:fly.x,y:fly.y,z:fly.z,t:now}].slice(-8);
+ }finally{
+  if(!fly.alive&&!fly.nativeVisitorEstate){const data=state.cityVisitors,estate=Math.max(0,fly.money)+Math.max(0,fly.savings);data.externalOutflow=Number(data.externalOutflow||0)+estate;data.visitorFatalities=Number(data.visitorFatalities||0)+1;fly.nativeVisitorEstate={at:state.simulationAgeSeconds,amount:estate,cause:fly.causeOfDeath};fly.money=fly.savings=0;fly.departed=true;fly.visitorPhase='fatality';fly.nativeVisitorArchivePending=true;delete data.hotels[fly.hotelId].rooms[fly.id];emit('visitor_fatality',`${fly.id} died during a visit; the prepaid room was released and their estate returned abroad.`,{visitorId:fly.id,cause:fly.causeOfDeath});}
+  activeNativeResident=previous;
+ }
 }
 
 function chooseDestination(fly, clock) {
@@ -4305,7 +4346,7 @@ function mentalHealthAndMortality(fly) {
   const oldStress = fly.stress;
   const support = (fly.partnerId ? 22 : 0) + Math.min(25, fly.friends.length * 4);
   const debtPressure = Math.min(25, fly.debt / 80);
-  const unemploymentPressure = !fly.jobId && fly.ageYears >= 18 && fly.ageYears <= 70 ? 5 : 0;
+  const unemploymentPressure = fly.kind!=='visitor' && !fly.jobId && fly.ageYears >= 18 && fly.ageYears <= 70 ? 5 : 0;
 
   fly.stress = clamp(
     fly.stress +
@@ -4330,7 +4371,7 @@ function mentalHealthAndMortality(fly) {
   if (fly.mentalHealthCrisis && rand() < chance(0.000006) && fly.traits.resilience < 0.55 && support < 18) {
     fly.alive = false;
     fly.causeOfDeath = "suicide";
-    state.deaths += 1;
+    if(fly.kind!=='visitor')state.deaths += 1;
     emit("death", `${fly.id} died after a severe mental-health crisis.`, { flyId: fly.id, cause: "suicide" });
     return;
   }
@@ -4341,7 +4382,7 @@ function mentalHealthAndMortality(fly) {
   if (riskAge >= 100 || rand() < chance(ageRisk + healthRisk)) {
     fly.alive = false;
     fly.causeOfDeath = riskAge >= 100 ? "old age" : "natural causes";
-    state.deaths += 1;
+    if(fly.kind!=='visitor')state.deaths += 1;
     emit("death", `${fly.id} died at age ${fly.ageYears.toFixed(1)}.`, { flyId: fly.id, cause: fly.causeOfDeath });
     return;
   }
@@ -4359,7 +4400,7 @@ function mentalHealthAndMortality(fly) {
         fly.causeOfDeath = state.weather?.condition === "thunderstorm"
           ? "storm accident"
           : "weather-related accident";
-        state.deaths += 1;
+        if(fly.kind!=='visitor')state.deaths += 1;
         emit("weather_death", `${fly.id} died in a ${weatherLabel()} travel accident.`, {
           flyId: fly.id,
           cause: fly.causeOfDeath,
@@ -4384,7 +4425,7 @@ function mentalHealthAndMortality(fly) {
       if (rand() < 0.18 + fly.traits.risk * 0.12) {
         fly.alive = false;
         fly.causeOfDeath = "traffic accident";
-        state.deaths += 1;
+        if(fly.kind!=='visitor')state.deaths += 1;
         emit("accident", `${fly.id} died in a traffic accident.`, { flyId: fly.id, cause: "traffic accident" });
         return;
       }
@@ -4530,35 +4571,41 @@ function needsAndActivities(fly, clock=gameClock(), gameSeconds=activeGameStepSe
     fly.thirst=clamp(fly.thirst-55);fly.stress=clamp(fly.stress-2);
     if(fly.currentLocationId==="tea-house")fly.action="drinking tea and water";
   }
-  if(!fly.traveling&&fly.hunger>40&&purchaseHospitalityMeal(state,fly,fly.currentLocationId)){
-    brainRemember(fly,'resident_restaurant_meal',{locationId:fly.currentLocationId});
-  }
   const foodPlaces=['market','grocery','bakery','restaurant','night-market','riverside-market','north-market','north-restaurant','island-market','island-restaurant'];
   const nativeSite=fly.nativeGeography?nativeGeographyFor(fly).resolve(fly.currentLocationId,fly):null,nativeOpen=nativeSite?libertySiteOpen(nativeSite,clock):false,nativeFood=Boolean(nativeOpen&&nativeSite?.purpose==='food');
+  if(!fly.traveling&&fly.hunger>40&&(!fly.nativeGeography||nativeFood)&&purchaseHospitalityMeal(state,fly,fly.currentLocationId)){
+    brainRemember(fly,'resident_restaurant_meal',{locationId:fly.currentLocationId});
+    if(fly.nativeGeography&&fly.kind==='visitor'){fly.nativeGeography.mealsConsumed=Number(fly.nativeGeography.mealsConsumed||0)+1;fly.nativeGeography.lastMealSiteId=nativeSite.id;fly.nativeGeography.lastMealAt=state.simulationAgeSeconds;}
+  }
   const workLocation=fly.internationalWork?.locationId||(fly.businessEmployeeOf?state.enterprises?.[fly.businessEmployeeOf]?.locationId:JOBS.find(j=>j.id===fly.jobId)?.locationId);
   const workplaceMeal=String(fly.action||'').startsWith('working')&&fly.currentLocationId===workLocation&&(fly.nativeGeography||!urbanWorld.isUnavailable(workLocation,fly))&&(fly.indoors||workLocation==='power');
+  const nativeGuest=Boolean(fly.nativeGeography&&fly.kind==='visitor'),guestReserve=nativeGuest?Math.max(0,Number(fly.returnFareReserve||0)):0;
   const physicallyAtFood=!fly.nativeGeography||nativeFood;
-  if(physicallyAtFood&&(nativeFood||foodPlaces.includes(fly.currentLocationId)||atHome||fly.action==='sheltering from bad weather'||fly.action==='temporary disaster shelter'||workplaceMeal)&&fly.hunger>45){
+  // A metro journey can outlast the lunch window. Honor its dining intention
+  // on physical arrival rather than requiring the window to remain open.
+  const scheduledGuestMeal=nativeGuest&&nativeFood&&fly.action==='getting a meal'&&fly.hunger>15&&(!Number.isFinite(fly.nativeGeography.lastMealAt)||state.simulationAgeSeconds-fly.nativeGeography.lastMealAt>=3*3600);
+  if(physicallyAtFood&&(nativeFood||foodPlaces.includes(fly.currentLocationId)||atHome||fly.action==='sheltering from bad weather'||fly.action==='temporary disaster shelter'||workplaceMeal)&&(fly.hunger>45||scheduledGuestMeal)){
     const countryId=financialLocationCountry(fly.currentLocationId,fly),vendorId=nativeFood?(state.businesses[fly.currentLocationId]&&foodPlaces.includes(fly.currentLocationId)?fly.currentLocationId:'market'):foodPlaces.includes(fly.currentLocationId)?fly.currentLocationId:countryId==='north-city'?'north-market':countryId==='hawaii'?'island-market':'market';
     const business=state.businesses[vendorId];
     if(countryId==='hansdrex'&&business&&Number(business.inventory||0)<1)restockEssentials();
     if(business&&Number(business.inventory||0)>=1){
       const price=!fly.nativeGeography&&districtAt(fly)==='west'?.065:.1;
-      let paid=Math.min(price,Math.max(0,fly.money)),subsidy=4-paid;
-      const funded=fundPublicPayment(subsidy,countryId);
-      if(!funded&&Number(fly.money||0)>=4){paid=4;subsidy=0;}
+      let paid=nativeGuest?(fly.money>=4+guestReserve?4:0):Math.min(price,Math.max(0,fly.money)),subsidy=nativeGuest?0:4-paid;
+      const funded=nativeGuest?false:fundPublicPayment(subsidy,countryId);
+      if(!nativeGuest&&!funded&&Number(fly.money||0)>=4){paid=4;subsidy=0;}
       if(funded||paid===4){
         if(paid>0)spend(fly,paid,business);
         business.cash=Number(business.cash||0)+subsidy;ensureWelfare().foodSubsidies+=subsidy;
         business.inventory-=1;
         if(nativeFood){const activity=state.libertyFacilities.activity[nativeSite.id]||={workSeconds:0,lastWorkAt:null};activity.mealsServed=Number(activity.mealsServed||0)+1;activity.customerPayments=Number(activity.customerPayments||0)+paid;activity.foodSubsidies=Number(activity.foodSubsidies||0)+subsidy;activity.foodFinanceContractId=vendorId;activity.lastMealAt=state.simulationAgeSeconds;}
+        if(nativeGuest){fly.nativeGeography.mealsConsumed=Number(fly.nativeGeography.mealsConsumed||0)+1;fly.nativeGeography.lastMealSiteId=nativeSite.id;fly.nativeGeography.lastMealAt=state.simulationAgeSeconds;brainRemember(fly,'source_visitor_meal',{physicalLocationId:nativeSite.id,price:paid});}
         fly.hunger=clamp(fly.hunger-60);fly.thirst=clamp(fly.thirst-30);fly.happiness=clamp(fly.happiness+2);
       }
     }
   }
   if(nativeOpen&&nativeSite.purpose==='shopping'&&fly.action==='shopping'&&(!Number.isFinite(fly.nativeGeography.lastShoppingAt)||state.simulationAgeSeconds-fly.nativeGeography.lastShoppingAt>=21600)){
     const merchant=state.businesses['corner-shop'],price=Number(merchant?.price);
-    if(merchant&&Number(merchant.inventory)>=1&&price>0&&Number.isFinite(price)&&fly.money>=price&&spend(fly,price,merchant)){
+    if(merchant&&Number(merchant.inventory)>=1&&price>0&&Number.isFinite(price)&&fly.money>=price+guestReserve&&spend(fly,price,merchant)){
       merchant.inventory--;fly.nativeGeography.lastShoppingAt=state.simulationAgeSeconds;fly.nativeGeography.lastShoppingSiteId=nativeSite.id;fly.possessions||={};fly.possessions.generalGoods=Number(fly.possessions.generalGoods||0)+1;fly.happiness=clamp(fly.happiness+3);fly.stress=clamp(fly.stress-1);
       const activity=state.libertyFacilities.activity[nativeSite.id]||={workSeconds:0,lastWorkAt:null};activity.goodsSold=Number(activity.goodsSold||0)+1;activity.customerPayments=Number(activity.customerPayments||0)+price;activity.retailFinanceContractId='corner-shop';activity.lastSaleAt=state.simulationAgeSeconds;
       brainRemember(fly,'source_shop_purchase',{physicalLocationId:nativeSite.id,financialContractId:'corner-shop',price});
@@ -4723,7 +4770,7 @@ function completeRiversideMove(f){
   return true;
 }
 function tickFly(fly, clock) {
-  if(fly.nativeGeography)return tickNativeResident(fly,clock);
+  if(fly.nativeGeography)return fly.kind==='visitor'?tickNativeVisitor(fly,clock):tickNativeResident(fly,clock);
   if (!fly.alive) return;
   if(fly.health<=0){fly.alive=false;fly.causeOfDeath="fatal injuries or illness";state.deaths++;emit("death",`${fly.id} died after health reached zero.`,{flyId:fly.id});return;}
   fly.ageYears = ageOf(fly);
@@ -5166,6 +5213,7 @@ function recordSimulationFault(source,error,flyId=null){
 async function tickNativeWorld(options={}){
  if(!residentGeography||!state.libertyLifecycle)throw Error('Source-native city lifecycle handover is not activated');
  if(state.libertyLifecycle.version!==LIBERTY_NATIVE_LIFECYCLE_VERSION||state.libertyLifecycle.revision!==residentGeography.revision)throw Error('Source-native lifecycle revision mismatch');
+ if(activeLibertyVisitors(state).length&&(!residentGeography.visitors||state.libertyLifecycle.visitorVersion!==LIBERTY_NATIVE_VISITOR_VERSION||state.cityVisitors.nativeLifecycle?.version!==LIBERTY_NATIVE_VISITOR_VERSION))throw Error('Source visitor lifecycle is not activated');
  if(tickBusy&&!options.serialized)return;
  const elapsed=Number(options.gameSeconds??GAME_SECONDS_PER_REAL_SECOND);if(!Number.isFinite(elapsed)||elapsed<=0||elapsed>86400)throw Error('Invalid source-city elapsed time');
  tickBusy=true;
@@ -5176,7 +5224,8 @@ async function tickNativeWorld(options={}){
    updateWeather(clock);
    if(state.libertyLifecycle.lastEmploymentHour!==hourKey){ensureAcademyTeacher();ensurePowerPlantStaff();refreshNativeWorkplaces();state.libertyLifecycle.lastEmploymentHour=hourKey;}
    for(const f of [...state.flies])tickFly(f,clock);
-   residentGeography.sampleFacilities(state,seconds,state.simulationAgeSeconds);
+   for(const visitor of activeLibertyVisitors(state))tickNativeVisitor(visitor,clock);
+   const population=nativeFacilityPopulation();residentGeography.sampleFacilities(population,seconds,state.simulationAgeSeconds);state.libertyFacilities=population.libertyFacilities;
    simulateEnterprises(clock);simulatePowerGrid(clock);updateMonetaryPolicy(clock);simulatePoliticalLife(clock);
    if(state.libertyLifecycle.lastHouseholdHour!==hourKey){maintainHouseholds();state.libertyLifecycle.lastHouseholdHour=hourKey;}
    if(state.foodReserve<2000)restockEssentials();
@@ -5187,7 +5236,7 @@ async function tickNativeWorld(options={}){
 }
 async function tick(options = {}) {
   if(!tickBusy||options.serialized)processNativeResidentHandover();
-  if(state?.libertyGeography||state?.flies.some(f=>f.nativeGeography))return tickNativeWorld(options);
+  if(state?.libertyGeography||state?.libertyLifecycle||state?.cityVisitors?.nativeLifecycle||state?.cityVisitors?.visitors?.some(f=>f.nativeGeography)||state?.flies.some(f=>f.nativeGeography))return tickNativeWorld(options);
   // Durable Object callers already serialize access through their object queue.
   if ((tickBusy && !options.serialized) || !state) return;
   tickBusy = true;

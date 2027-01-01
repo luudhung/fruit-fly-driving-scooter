@@ -8,9 +8,10 @@ const committed=f=>f.traveling||f.onTrain||f.onPlane||f.playerTaxi||f.taxiPassen
  * A shared company/facility has one stable physical branch; ordinary chain
  * employees may have different local branches. Source capacity is an estimated
  * simulation bound, not a claim about licensed occupancy or actual GTA usage. */
-export function createLibertyFacilityRegistry({revision,locations,homeFor,canReach,worldScale}){
+export function createLibertyFacilityRegistry({revision,locations,homeFor,canReach,worldScale,contractSites={}}){
  if(!revision||!(locations instanceof Map)||typeof homeFor!=='function'||typeof canReach!=='function'||!(worldScale>0))throw Error('Invalid source facility context');
  const publicSites=[...locations.values()].filter(p=>p.purpose!=='housing');
+ if(!object(contractSites)||Object.values(contractSites).some(id=>!locations.has(id)||locations.get(id).purpose==='housing'))throw Error('Invalid fixed source employer aliases');
  const unsafe=new Set(['__proto__','prototype','constructor']);
  const purposes=new Set(['food','shopping','work','leisure','industrial','hotel','service','health','government','transport','education','park','civic']);
  const physicallyAt=(f,p)=>[f.x,f.y,f.z].every(Number.isFinite)&&distance({x:f.x,y:f.y-Number(f.nativeGeography?.groundOffset||0),z:f.z},{x:p.x*worldScale,y:p.y*worldScale,z:p.z*worldScale})<=3;
@@ -37,7 +38,8 @@ export function createLibertyFacilityRegistry({revision,locations,homeFor,canRea
     if(old){employment[f.id]=old;if(old.physicalId)occupancy.set(old.physicalId,(occupancy.get(old.physicalId)||0)+1);}report.deferred.push(f.id);continue;
    }
    if(r.sharedKey&&groups[r.sharedKey]){site=locations.get(groups[r.sharedKey]);if(!compatible(site))reason='shared-site-is-not-reachable';else if((occupancy.get(site.id)||0)>=site.capacity)reason='source-workplace-is-full';if(reason)site=null;}
-   if(locations.has(r.contractId)){site=locations.get(r.contractId);if(!compatible(site))reason='fixed-source-site-is-not-reachable';else if((occupancy.get(site.id)||0)>=site.capacity)reason='source-workplace-is-full';else reason=null;if(reason)site=null;}
+   const fixedId=contractSites[r.contractId]||r.contractId;
+   if(locations.has(fixedId)){site=locations.get(fixedId);if(!compatible(site))reason='fixed-source-site-is-not-reachable';else if((occupancy.get(site.id)||0)>=site.capacity)reason='source-workplace-is-full';else reason=null;if(reason)site=null;}
    if(!site&&!reason){
     const candidates=publicSites.filter(p=>compatible(p)&&(occupancy.get(p.id)||0)<p.capacity);
     candidates.sort((a,b)=>distance(a,home)-distance(b,home)||(occupancy.get(a.id)||0)-(occupancy.get(b.id)||0)||a.id.localeCompare(b.id));site=candidates[0]||null;if(!site)reason='no-reachable-source-workplace';

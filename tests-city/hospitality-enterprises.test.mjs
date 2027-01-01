@@ -72,6 +72,12 @@ test('empty hotel supply and competing restaurants dampen autonomous startup dem
  const food=hospitalityDemand(s,'food');for(let i=0;i<30;i++)s.enterprises[`COMP-${i}`]={status:'operating',sector:'food',hospitality:true};
  assert.ok(hospitalityDemand(s,'food')<food/2);
 });
+test('the same legacy restaurant contract cannot serve a source customer from a different physical branch or position',()=>{
+ const s=freshState(),owner=founder(s,'food');attemptStartup(owner);const b=s.enterprises[owner.businessId];assert.ok(b?.hospitality);s.simulationAgeSeconds=b.openingAt;
+ const guest=cityVisitors.spawnVisitor({budget:2000});assert.ok(guest);Object.assign(guest,{currentLocationId:b.locationId,traveling:false,hunger:85,thirst:55,x:100,y:5,z:100,nativeGeography:{currentId:'SOURCE-A'}});Object.assign(owner,{currentLocationId:b.locationId,traveling:false,sleeping:false,x:100,y:5,z:100,nativeGeography:{currentId:'SOURCE-B'}});
+ const cash=guest.money,stock=b.stock;assert.equal(purchaseHospitalityMeal(s,guest,b.locationId),false);assert.equal(guest.money,cash);assert.equal(b.stock,stock);
+ owner.nativeGeography.currentId='SOURCE-A';owner.x=150;assert.equal(purchaseHospitalityMeal(s,guest,b.locationId),false);owner.x=100;const supply=liquidMoneySupply();assert.equal(purchaseHospitalityMeal(s,guest,b.locationId),true);assert.equal(b.stock,stock-1);assert.ok(guest.money<cash);assert.ok(Math.abs(liquidMoneySupply()-supply)<1e-6);
+});
 
 test('a hired restaurant employee receives real payroll only while physically working',()=>{
  const s=freshState(),owner=founder(s,'food');attemptStartup(owner);const b=s.enterprises[owner.businessId];s.simulationAgeSeconds=b.openingAt;

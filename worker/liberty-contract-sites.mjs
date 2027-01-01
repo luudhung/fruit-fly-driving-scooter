@@ -4,6 +4,8 @@
  * its verified access still decide whether an actual replacement is available.
  * Preserve old contract IDs so a map handover cannot erase wages or ownership. */
 export const LIBERTY_CONTRACT_SITE_PURPOSES=Object.freeze({
+ 'hotel':'hotel',
+ 'airport':'transport',
  'power':'industrial',
  'recycling':'industrial',
  'marina-bay':'hotel',
