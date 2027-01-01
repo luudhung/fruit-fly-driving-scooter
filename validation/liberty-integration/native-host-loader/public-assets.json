@@ -1,0 +1,61 @@
+{
+  "status": "passed-public-native-source-assets",
+  "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+  "release": "2fa50faabf75a3d0",
+  "additionalStoredBytes": 298756,
+  "registry": {
+    "eligible": 292,
+    "rejected": 510,
+    "viableHomes": 119,
+    "visionBuildingBounds": 1643,
+    "bedCapacity": 7191,
+    "cachedBranchChoices": 0,
+    "cachedCommuteEstimates": 0,
+    "namedSourceAddresses": 32,
+    "byPurpose": {
+      "housing": 130,
+      "food": 29,
+      "leisure": 21,
+      "shopping": 37,
+      "work": 32,
+      "education": 6,
+      "government": 7,
+      "hotel": 3,
+      "industrial": 2,
+      "transport": 22,
+      "park": 1,
+      "health": 2
+    }
+  },
+  "checks": [
+    {
+      "path": "/liberty-residents/manifest.json",
+      "http": 200
+    },
+    {
+      "path": "/liberty-residents/f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34/catalog.json.lcpc",
+      "http": 200
+    },
+    {
+      "path": "/liberty-residents/f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34/logicalPurposes.json.lcpc",
+      "http": 200
+    },
+    {
+      "path": "/liberty-residents/f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34/services.json.lcpc",
+      "http": 200
+    },
+    {
+      "path": "/liberty-residents/f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34/access.json.lcpc",
+      "http": 200
+    },
+    {
+      "path": "/liberty-residents/f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34/repairs.json.lcpc",
+      "http": 200
+    },
+    {
+      "path": "/maps/liberty-city/2fa50faabf75a3d0/navigation-street-certified.json.lcpc",
+      "http": 200
+    }
+  ],
+  "productionWorldTouched": false
+}

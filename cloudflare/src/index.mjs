@@ -186,10 +186,15 @@ export class CivilizationWorld extends DurableObject {
       const base=this.env.CIV_NATIVE_SOURCE_ROOT||'https://fruit-fly-driving-scooter.vercel.app/liberty-residents/';
       this.nativeSource=await loadLibertyNativeRuntime(nativeManifestURL(base,state),{expectedId:id});
     }
-    setResidentGeography(this.nativeSource.runtime);return this.nativeSource.runtime;
+    return this.nativeSource.runtime;
   }
 
-  async restoreEngine(state){if(nativeWorldData(state))await this.ensureNativeRuntime(state);restoreState(state);this.engineHydrated=true;}
+  async restoreEngine(state){
+    const previous=this.engineSourceRuntime||null,next=nativeWorldData(state)?await this.ensureNativeRuntime(state):null;
+    if(next||previous)setResidentGeography(next);
+    try{restoreState(state);this.engineSourceRuntime=next;this.engineHydrated=true;}
+    catch(error){if(next||previous)setResidentGeography(previous);throw error;}
+  }
 
   currentState(){return this.localDocument?localDocumentState(this.localDocument):getRawState();}
 

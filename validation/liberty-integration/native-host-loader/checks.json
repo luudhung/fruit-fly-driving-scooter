@@ -39,5 +39,17 @@
     "gzipKiB": 400.29
   },
   "additionalResidentAssetBytes": 298756,
-  "automaticWorldActivation": false
+  "automaticWorldActivation": false,
+  "atomicSourceRestore": {
+    "tests": 58,
+    "passed": 58,
+    "failedCandidateRetainsInstalledRuntime": true
+  },
+  "staticAssetsDeployed": {
+    "commit": "44d37a80025a6ccd8b8634e32fd0df11f77b591a",
+    "verifiedPublicSourceFiles": 7,
+    "sourceRegistryPlaces": 292,
+    "publicSceneFilesBytewiseMatched": 7,
+    "liveWorldActivated": false
+  }
 }

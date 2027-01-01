@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "commit": "44d37a8",
+  "results": [
+    {
+      "file": "fulllife.html",
+      "http": 200,
+      "match": true
+    },
+    {
+      "file": "liberty-build.json",
+      "http": 200,
+      "match": true
+    },
+    {
+      "file": "maps/liberty-city/manifest.json",
+      "http": 200,
+      "match": true
+    },
+    {
+      "file": "assets/fulllife-DkpgKkXY.js",
+      "http": 200,
+      "match": true
+    },
+    {
+      "file": "assets/city-map-DIrzbFbK.js",
+      "http": 200,
+      "match": true
+    },
+    {
+      "file": "assets/three.module-CaB-Kz6k.js",
+      "http": 200,
+      "match": true
+    },
+    {
+      "file": "assets/player-car-seats-Dsb9XQ--.js",
+      "http": 200,
+      "match": true
+    }
+  ]
+}
