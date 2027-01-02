@@ -1,0 +1,51 @@
+{
+  "status": "passed-real-paid-legacy-departures-and-retained-brains",
+  "privateWorldTouched": false,
+  "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+  "legacyFlight": "HCA-1",
+  "syntheticResidents": 8,
+  "wholeRetainedGuestBrains": 3,
+  "paidModernTicketUnchanged": true,
+  "legacySixtyDollarTicketHonored": true,
+  "newReturnCharges": 200,
+  "actualFlightObserved": true,
+  "legacySteps": 365,
+  "oldGameSeconds": 43800,
+  "sourceCheckpoint": {
+    "residents": 8,
+    "deferred": 0,
+    "walks": 0,
+    "metroItineraries": 0,
+    "idle": 8,
+    "visitors": 0
+  },
+  "exits": [
+    {
+      "version": 1,
+      "id": "VIS-000001",
+      "brainId": "BRAIN-001051",
+      "kind": "flight",
+      "at": 72600,
+      "flightId": "HCA-1",
+      "amount": 888
+    },
+    {
+      "version": 1,
+      "id": "VIS-000002",
+      "brainId": "BRAIN-001052",
+      "kind": "flight",
+      "at": 72600,
+      "flightId": "HCA-1",
+      "amount": 1028
+    },
+    {
+      "version": 1,
+      "id": "VIS-000003",
+      "brainId": "BRAIN-001053",
+      "kind": "flight",
+      "at": 72600,
+      "flightId": "HCA-1",
+      "amount": 888
+    }
+  ]
+}

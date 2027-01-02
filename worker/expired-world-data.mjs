@@ -66,7 +66,7 @@ export function cleanupPastWorld(state){
   if(f1.history?.length>8)f1.history=f1.history.slice(-8);
  }
  trimF1RouteCaches(state);pruneAirRecords(state,removedFlights,metrics);
- if(state.cityVisitors?.visitors)state.cityVisitors.visitors=state.cityVisitors.visitors.filter(f=>!f.departed||f.nativeVisitorArchivePending===true);
+ if(state.cityVisitors?.visitors)state.cityVisitors.visitors=state.cityVisitors.visitors.filter(f=>!f.departed||f.nativeVisitorArchivePending===true||f.handoverArchivePending===true);
  if(state.events?.length>100)state.events=state.events.slice(-100);
  if(state.flies)state.flies=state.flies.filter(f=>{if(f.alive||!f.estateSettled)return true;(state.ancestors||={})[f.id]={name:f.name||f.id,parents:f.parents||[]};return false;});
  if(Object.keys(metrics).length)state.cleanupMetrics=metrics;

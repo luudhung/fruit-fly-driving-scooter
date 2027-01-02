@@ -73,9 +73,9 @@ npm run check:cloudflare
 node tools/check-liberty-game-offline.mjs http://127.0.0.1:18787 work/inbound-webkit 20000 --native-arrivals --webkit --tablet --require-source-3d
 ```
 
-Still required before full city activation: coordinated legacy paid-flight
-handover, bounded durable guest archival, source car/curb/player-taxi adapters,
-remaining source address/path surveys, current public road-fix integration,
+Still required before full city activation: bounded durable guest archival,
+source car/curb/player-taxi adapters,
+remaining source address/path surveys,
 existing-world rollout/continuity and physical iPad verification. The live
 handover flag stays off; page visits never silently migrate the saved city.
 
@@ -113,3 +113,17 @@ access and complete finite-width paths; do not add unverified straight edges or
 change logical source pins merely to mask the mismatch. The current source
 native lifecycle remains staged and uses its separately tested walking/metro
 services.
+
+## Existing paid-visitor handover follow-up
+
+The explicit `includeVisitors: true` server request can now drain existing
+legacy flights and paid journeys, then atomically adopt the same complete
+people into source hotels and the confirmed source airport. Idle visitors have
+independent holds; deadline/failure releases them without deleting the people
+or their tickets. Old completed visitors retain full brains pending archival.
+The new host capability and actual server journal/cold restore are tested.
+See [the coordinated handover report](../visitor-handover-2027-01-02/README.md)
+for actual legacy inbound/outbound flights, a natural 24-hour source stay,
+144 focused tests plus a further server deadline case, and built WebKit results.
+This closes the coordinated legacy-flight adapter item; the complete native
+city rollout remains staged and the goal remains active.

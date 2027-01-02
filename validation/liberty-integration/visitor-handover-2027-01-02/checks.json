@@ -1,0 +1,66 @@
+{
+  "status": "passed-local-application-tests-and-built-webkit",
+  "privateWorldTouched": false,
+  "deliveryBaseCommit": "386781979a77113f8dd049f9fa730eb1ac9ef4b4",
+  "tests": {
+    "count": 145,
+    "passed": 145,
+    "failed": 0,
+    "sourceLog": "liberty-visitor-handover-validation.log",
+    "runs": [
+      {
+        "tests": 144,
+        "passed": 144,
+        "sourceLog": "liberty-visitor-handover-validation.log"
+      },
+      {
+        "tests": 1,
+        "passed": 1,
+        "sourceLog": "liberty-visitor-handover-deferral-server.log",
+        "case": "a coordinated deadline journals a real deferral without dropping paid guests or requiring native activation"
+      }
+    ]
+  },
+  "build": {
+    "typeScript": true,
+    "vite": true,
+    "cloudflareDryRun": true
+  },
+  "browser": {
+    "engine": "Mac WebKit tablet/touch viewport",
+    "physicalIPadPerformanceCertified": false,
+    "syntheticResidents": 1050,
+    "existingPaidGuests": 5,
+    "acknowledgedCheckpoints": 5,
+    "javaScriptErrors": 0,
+    "original3DTextures": true,
+    "codeFacadeTriangles": 0,
+    "roadDownloads": 1
+  },
+  "sourceFiles": {
+    "cloudflare/src/index.mjs": "e3bcc5261e5b34ba225e96d82b7ca894eab6efe76d7e8769dea31d378e53cdc0",
+    "worker/city-visitors.mjs": "a23ecf7e02f26cdecdc72ee3e6db77135b098407b5696e25ebdac98bf2afb2fa",
+    "worker/civilization-engine.mjs": "d54852e04ad8d05fa329ff61fa62732ff77888b4ae7ca417e34e7c30938ce631",
+    "worker/expired-world-data.mjs": "25c0ea297410bcd5ef6834aad0919103df939a25ccabeba5526e670bf5067b6a",
+    "worker/liberty-handover-checkpoint.mjs": "bda4a41ce3da667eb6f6b0ba00f20c41723bfad2ae848ed5b39194c5055b04df",
+    "worker/liberty-resident-handover.mjs": "ef56d168136469c61d4d7d96ea04a926957f5d8f1920578e535102763c93a9c9",
+    "worker/local-city-host.mjs": "284c8db840d26a9733560de4d2c92210ad4ecf6626a30832c850237b32db42bd",
+    "tests-city/expired-world-data.test.mjs": "c4c61ddb74b5371dd4addc0e303a70f55934fe684ca0edfd99325d8d88fbcee7",
+    "tests-city/liberty-visitor-handover.test.mjs": "f646021b3ded3518c72d0a2795bfbba433209c6ac134726a48c6a6d8b5307950",
+    "tests-city/local-host-session.test.mjs": "6cb85693b66c82138237974d9967a341dfb171397d12c2cd7ff9027c3bcc4883",
+    "tools/check-liberty-game-offline.mjs": "3ebb46af620e63ac7a40a0a77b073c73c5b4e50483fb0e10bf5b5478a2afcb9c"
+  },
+  "unchangedSourceManifests": [
+    {
+      "path": "public/maps/liberty-city/manifest.json",
+      "gitBlob": "2f1298ba0b8fccd36a41b31f14c86ad19612da6b",
+      "matchesDeliveryBase": true
+    },
+    {
+      "path": "public/liberty-residents/manifest.json",
+      "gitBlob": "fc0f91f667bf5a1ed1710b7ab13b652e36951080",
+      "matchesDeliveryBase": true
+    }
+  ],
+  "productionNativeActivation": false
+}

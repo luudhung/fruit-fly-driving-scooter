@@ -16,6 +16,7 @@ import {airportById} from './aviation.mjs';
 import {HANSDREX_AIRLINE,hansdrexAirlineAccount,hansdrexAirlineSummary,chargeHansdrexFare,hansdrexReturnFare} from './hansdrex-airline.mjs';
 import {syncHospitalityHotels,hospitalityAccount,recordHospitalitySale,diningVenues,purchaseHospitalityMeal} from './hospitality-enterprises.mjs';
 import {AIRPORT_SECTORS, INBOUND_SECONDS, OUTBOUND_SECONDS, VISITOR_TOUCHDOWN_SECONDS,resolveVisitorTaxiStand, MIN_VISITOR_PASSENGERS, visitorAircraftPose, visitorArrivalPath,visitorArrivalCompleteAt,visitorStairsClearAt, visitorArrivalPose, visitorArrivalMotion, visitorRunwayReservation,visitorRunwaySlot,visitorStandReservation,legacyVisitorStand} from './visitor-aviation.mjs';
+import{libertyHandoverHolding,libertyVisitorHandoverHolding,libertyVisitorHandoverRequested}from'./liberty-resident-handover.mjs';
 
 const MAX_VISITORS=80,MAX_TAXIS=24,HOUR=3600,DAY=86400;
 const TAXI_SHIFT='AIRPORT-TAXI-SHIFT';
@@ -149,6 +150,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   v.eventHotelId=null;
  }
  function spawnVisitor(options={}){
+  if(libertyVisitorHandoverRequested(raw()))return null;
   const s=data();if(!createVisitor||residents().length+s.visitors.filter(v=>v.alive&&!v.departed).length>=COMBINED_CAP||s.visitors.filter(occupiesVisitorSlot).length>=MAX_VISITORS)return null;
   const entry=airportById(options.airportId||'city');if(!entry)return null;
   // The ordinary holiday package stays in Hansdrex regardless of entry airport.
@@ -208,7 +210,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   f.travelStartedAt=now();f.travelLastDistance=dist(f,{x:f.targetX,z:f.targetZ});f.travelStuckTicks=0;f.actionUntil=0;
  }
  function taxiCandidates(){
-  return residents().filter(f=>!f.airportDepartureWalk&&(!f.airportTaxiDuty||f.airportTaxiDuty.phase==='ready')&&!busy(f.cityService===TAXI_SHIFT?{...f,cityService:null}:f,now())&&!isWorkCommitted(f)&&f.ageYears>=18&&f.ageYears<76&&String(f.vehicle||'').includes('car')&&f.energy>40&&f.hunger<80&&f.health>50&&!f.traveling&&!f.airTrip);
+  return residents().filter(f=>!libertyHandoverHolding(raw(),f)&&!f.airportDepartureWalk&&(!f.airportTaxiDuty||f.airportTaxiDuty.phase==='ready')&&!busy(f.cityService===TAXI_SHIFT?{...f,cityService:null}:f,now())&&!isWorkCommitted(f)&&f.ageYears>=18&&f.ageYears<76&&String(f.vehicle||'').includes('car')&&f.energy>40&&f.hunger<80&&f.health>50&&!f.traveling&&!f.airTrip);
  }
  function releaseTaxiShift(f){
   if(f.cityService===TAXI_SHIFT){f.cityService=null;if(['reporting','resting'].includes(f.airportTaxiDuty?.phase)){f.traveling=false;f.routeWaypoints=[];f.vx=f.vz=0;}f.actionUntil=0;}
@@ -220,7 +222,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   const people=new Map(residents().map(f=>[f.id,f]));
   s.airportTaxiRoster=roster.filter(member=>{const f=people.get(member.driverId);if(f?.alive&&f.ageYears<76&&String(f.vehicle||'').includes('car'))return true;if(f)releaseTaxiShift(f);return false;});
   const demand=s.airportTraffic?.flights?.length||s.visitors.some(v=>!v.departed)||raw().northF1?.event||raw().worldCup?.event;
-  if(demand&&s.airportTaxiRoster.length<24&&now()>=Number(s.nextTaxiRecruitAt||0)){
+  if(raw().libertyHandover?.status!=='draining'&&demand&&s.airportTaxiRoster.length<24&&now()>=Number(s.nextTaxiRecruitAt||0)){
    const enrolled=new Set(s.airportTaxiRoster.map(m=>m.driverId));
    const available=residents().filter(f=>!enrolled.has(f.id)&&f.ageYears>=21&&f.ageYears<70&&countryAt(f)===COUNTRY_IDS.hansdrex&&String(f.vehicle||'').includes('car')&&!busy(f,now())&&!isWorkCommitted(f)&&!f.traveling&&!f.publicServiceRole&&!f.nationalServiceRole&&!f.businessId&&!f.businessEmployeeOf&&!f.facilityEmployment&&f.health>50&&f.energy>25);
    available.sort((a,b)=>Number(Boolean(a.jobId))-Number(Boolean(b.jobId))||Number(b.traits?.ambition||0)-Number(a.traits?.ambition||0)||dist(a,garage)-dist(b,garage));
@@ -235,7 +237,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   }
   const index=createVehicleIndex(residents());
   for(const member of s.airportTaxiRoster){
-   const f=people.get(member.driverId);if(!f)continue;
+   const f=people.get(member.driverId);if(!f||libertyHandoverHolding(raw(),f))continue;
    if(f.cityService&&String(f.cityService).startsWith('TAXI-'))continue;
    if(busy(f.cityService===TAXI_SHIFT?{...f,cityService:null,...(f.airportTaxiDuty?.phase==='resting'?{sleeping:false}: {})}:f,now())||isWorkCommitted(f)||f.health<=50||f.energy<=10){releaseTaxiShift(f);continue;}
    if(member.readyAt!=null&&now()>=member.shiftUntil||member.readyAt==null&&now()>=Number(member.reportingUntil??member.joinedAt+12*HOUR)){releaseTaxiShift(f);member.restUntil=now()+8*HOUR;member.shiftUntil=member.restUntil+8*HOUR;member.readyAt=null;member.reportingUntil=member.restUntil+12*HOUR;continue;}
@@ -497,7 +499,8 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   if(international&&!v.visitorMedicalException&&!v.travelGoals?.every(id=>v.travelGoalsCompleted?.includes(id)))return false;
   const s=data(),h=s.hotels[v.hotelId];if(h)delete h.rooms[v.id];
   if(v.taxiJobId){const j=s.taxiJobs.find(j=>j.id===v.taxiJobId);if(j)finishTaxi(j,true,'visitor departure');}
-  s.externalOutflow+=money(v);s.totalDepartures++;
+  const estate=money(v);s.externalOutflow+=estate;s.totalDepartures++;
+  if(libertyVisitorHandoverRequested(raw()))v.handoverExit={version:1,id:v.id,brainId:v.brain.id,kind:'flight',at:now(),flightId:v.airportFlightId,amount:estate};
   const safety=v.health>75?1:-2,value=v.placesVisited.length>=2?2:0,review=cap(2.5+safety*.4+value*.35-v.stress*.012,1,5);
   s.reputation=cap(s.reputation*.96+review*20*.04,10,95);
   s.departures.push({id:v.id,name:v.name,brainId:v.brain.id,arrivedAt:v.visitorArrivedAt,departedAt:now(),review,spending:Math.max(0,Number(v.expensesLifetime||0))});s.departures=s.departures.slice(-64);
@@ -529,6 +532,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   remember(v,'transport_choice',v.lastTransportDecision);
  }
  function tickVisitor(v,clock,dt){
+  if(libertyVisitorHandoverHolding(raw(),v))return;
   if(v.departed||v.ambulanceDuty||v.onAmbulance)return;
   if(v.countryAirTrip||v.countryFlightPlan)return;
   if(v.health<=0)v.alive=false;
@@ -536,7 +540,8 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    const s=data(),h=s.hotels[v.hotelId];
    const job=s.taxiJobs.find(j=>j.id===v.taxiJobId);if(job)finishTaxi(job,true,'passenger suffered fatal injuries');
    if(h)delete h.rooms[v.id];
-   s.externalOutflow+=money(v);s.visitorFatalities=Number(s.visitorFatalities||0)+1;
+   const estate=money(v);s.externalOutflow+=estate;s.visitorFatalities=Number(s.visitorFatalities||0)+1;
+   if(libertyVisitorHandoverRequested(raw()))v.handoverExit={version:1,id:v.id,brainId:v.brain.id,kind:'death',at:now(),cause:v.causeOfDeath||'fatal injuries',amount:estate};
    s.departures.push({id:v.id,brainId:v.brain?.id,status:'died during visit',at:now(),cause:v.causeOfDeath||'fatal injuries'});s.departures=s.departures.slice(-64);
    v.money=v.savings=0;v.departed=true;v.visitorPhase='fatality';s.reputation=cap(s.reputation-8,10,95);
    emit('visitor_fatality',`${v.id} died during a visit; the room was released and the estate returned abroad.`,{visitorId:v.id,cause:v.causeOfDeath||'fatal injuries'});return;
@@ -747,6 +752,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   return true;
  }
  function queueAircraft(guests,airportId='city',departing=[]){
+  if(guests>0&&libertyVisitorHandoverRequested(raw()))return false;
   const traffic=data().airportTraffic;
   if(guests>0&&airportAdmissionCapacity()<MIN_VISITOR_PASSENGERS)return false;
   const sector=AIRPORT_SECTORS[Math.floor(rng()*AIRPORT_SECTORS.length)];
@@ -825,7 +831,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
    upgradeAirportArrivalExits(f,time,Number(f.arrivingGuests||0),Number(raw().timeScale||120));
    // Upgrade a scheduled legacy 1–3 guest service before it reaches the runway.
    // Existing people and completed arrivals are never regenerated.
-   if(!f.unloaded&&(f.arrivalPassengerIds?.length||0)<MIN_VISITOR_PASSENGERS&&f.arrivingGuests>0&&!reserveManifest(f)){
+   if(!libertyVisitorHandoverRequested(raw())&&!f.unloaded&&(f.arrivalPassengerIds?.length||0)<MIN_VISITOR_PASSENGERS&&f.arrivingGuests>0&&!reserveManifest(f)){
     rescheduleArrival(f,time+900);continue;
    }
    if(arrivalNeedsReclearance(f,time))holdAirportArrival(f,time,visitorAircraftPose(time,f));
@@ -911,7 +917,7 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   }
   traffic.flights=traffic.flights.filter(f=>f.exitAt==null||time<f.exitAt||(f.arrivalPassengerIds||[]).some(id=>s.visitors.some(v=>v.id===id&&v.alive&&!v.departed&&v.immigrationClearedAt==null)));
   if(closed)return;
-  const waiting=s.visitors.filter(v=>v.alive&&!v.departed&&v.visitorPhase==='airport-wait'&&!v.airportFlightId&&!v.ambulanceDuty&&!v.onAmbulance&&atAirport(v)&&(!international||v.visitorMedicalException||v.travelGoals?.every(id=>v.travelGoalsCompleted?.includes(id))))
+  const waiting=s.visitors.filter(v=>v.alive&&!v.departed&&!libertyVisitorHandoverHolding(raw(),v)&&v.visitorPhase==='airport-wait'&&!v.airportFlightId&&!v.ambulanceDuty&&!v.onAmbulance&&atAirport(v)&&(!international||v.visitorMedicalException||v.travelGoals?.every(id=>v.travelGoalsCompleted?.includes(id))))
    .sort((a,b)=>a.airportQueuedAt-b.airportQueuedAt);
   for(const f of traffic.flights){
    if(!f.unloaded||f.aircraftGone)continue;
@@ -939,8 +945,11 @@ export function createCityVisitors({world,random=()=>.5,brainRandom,emit=()=>{},
   tickAirportTaxiQueue(dt);
   for(const v of s.visitors)tickVisitor(v,clock,dt);
   updateAirport();
-  s.visitors=s.visitors.filter(v=>!v.departed);
-  if(now()>=s.nextArrivalAt){
+  // Retain whole people who leave while the requested handover is draining.
+  // A later deferral must not make the next legacy tick erase those brains.
+  if(libertyVisitorHandoverRequested(raw()))for(const v of s.visitors)if(v.departed)v.handoverArchivePending=true;
+  s.visitors=s.visitors.filter(v=>!v.departed||v.handoverArchivePending);
+  if(!libertyVisitorHandoverRequested(raw())&&now()>=s.nextArrivalAt){
    // Ordinary holidays enter Hansdrex. North's inbound foreign demand is the
    // separately booked, same-day Grand Prix cohort, about one quarter of charters.
    const airport='city',capacity=airportAdmissionCapacity(),pending=Number(s.pendingArrivalDemand||0)>=MIN_VISITOR_PASSENGERS;

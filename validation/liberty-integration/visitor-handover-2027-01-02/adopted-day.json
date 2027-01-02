@@ -1,0 +1,69 @@
+{
+  "status": "passed-natural-adopted-guest-day",
+  "privateWorldTouched": false,
+  "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+  "syntheticResidents": 8,
+  "existingPaidGuests": 2,
+  "steps": 5760,
+  "gameHours": 24,
+  "fullBrainsRetainSameIds": true,
+  "exactColdRestore": true,
+  "mealPurchases": 6,
+  "goodsPurchases": 2,
+  "finiteMoneyError": 2.660272002685815e-11,
+  "forcedDestinationsOrNeeds": false,
+  "sourceCheckpoint": {
+    "residents": 8,
+    "deferred": 0,
+    "walks": 0,
+    "metroItineraries": 2,
+    "idle": 6,
+    "visitors": 2
+  },
+  "guests": [
+    {
+      "id": "VIS-000001",
+      "brainId": "BRAIN-001051",
+      "hotel": "LC:flash_bulbs_01_dc9.model.001:hotel",
+      "unit": "LC:flash_bulbs_01_dc9.model.001:hotel/unit/visitor%3AVIS-000001",
+      "checkedIn": true,
+      "lastMealSite": "LC:timewarnert_mh4.model.001:food",
+      "lastShoppingSite": "LC:white_com_mh4-old.model.001:shopping",
+      "money": 1067,
+      "returnFareReserve": 200,
+      "visited": [
+        "LC:timewarnert_mh4.model.001:food",
+        "LC:white_com_mh4-old.model.001:shopping",
+        "LC:hk_crntenbrn1_mh3.model.001:leisure",
+        "LC:hk_brncrntn2_mh3.model.001:leisure",
+        "LC:em05_mh3.model.001:leisure",
+        "LC:og_bs3park_leaves.model.001:park",
+        "LC:ggbkn_bs8a.model.001:leisure",
+        "LC:bkn_bdsty_blokb7b.model.001:food",
+        "LC:bkn2_bs8_block2.model.001:leisure"
+      ]
+    },
+    {
+      "id": "VIS-000002",
+      "brainId": "BRAIN-001052",
+      "hotel": "LC:hotel2_block11_mh4.model.001:hotel",
+      "unit": "LC:hotel2_block11_mh4.model.001:hotel/unit/visitor%3AVIS-000002",
+      "checkedIn": true,
+      "lastMealSite": "LC:timewarnert_mh4.model.001:food",
+      "lastShoppingSite": "LC:white_com_mh4-old.model.001:shopping",
+      "money": 1067,
+      "returnFareReserve": 200,
+      "visited": [
+        "LC:timewarnert_mh4.model.001:food",
+        "LC:white_com_mh4-old.model.001:shopping",
+        "LC:em05_mh3.model.001:leisure",
+        "LC:hk_crntenbrn1_mh3.model.001:leisure",
+        "LC:hk_brncrntn2_mh3.model.001:leisure",
+        "LC:og_bs3park_leaves.model.001:park",
+        "LC:ci3a_ksun_01.model.001:food",
+        "LC:bkn2_bs8_block2.model.001:leisure"
+      ]
+    }
+  ],
+  "simulationFaults": null
+}

@@ -1,0 +1,36 @@
+{
+  "status": "passed-real-legacy-flight-to-source-hotel-handover",
+  "privateWorldTouched": false,
+  "sourceId": "f7555c3279a4f8b798189185b71f7aae93ed5fab76b3e92e225a65dd70b92b34",
+  "mapRevision": "2fa50faabf75a3d0",
+  "sourceFiles": {
+    "worker/liberty-resident-handover.mjs": "ef56d168136469c61d4d7d96ea04a926957f5d8f1920578e535102763c93a9c9",
+    "worker/liberty-handover-checkpoint.mjs": "bda4a41ce3da667eb6f6b0ba00f20c41723bfad2ae848ed5b39194c5055b04df",
+    "worker/city-visitors.mjs": "a23ecf7e02f26cdecdc72ee3e6db77135b098407b5696e25ebdac98bf2afb2fa",
+    "worker/civilization-engine.mjs": "d54852e04ad8d05fa329ff61fa62732ff77888b4ae7ca417e34e7c30938ce631",
+    "worker/local-city-host.mjs": "284c8db840d26a9733560de4d2c92210ad4ecf6626a30832c850237b32db42bd",
+    "cloudflare/src/index.mjs": "e3bcc5261e5b34ba225e96d82b7ca894eab6efe76d7e8769dea31d378e53cdc0"
+  },
+  "syntheticResidents": 8,
+  "paidGuests": 10,
+  "flightId": "HCA-1",
+  "oldFlightCompletedBeforeAdoption": true,
+  "noNewGuestIdsDuringDrain": true,
+  "oldCoordinateArrivalWalkObserved": true,
+  "exactColdDrainRestore": true,
+  "legacySteps": 245,
+  "oldGameSeconds": 29400,
+  "wholeBrainsPreservedAtAdoption": true,
+  "paidHotelBooksUnchanged": true,
+  "liquidMoneyUnchangedAtAdoption": true,
+  "sourceCheckpoint": {
+    "residents": 8,
+    "deferred": 0,
+    "walks": 0,
+    "metroItineraries": 0,
+    "idle": 8,
+    "visitors": 10
+  },
+  "arrivalPolicyTarget": 0,
+  "simulationFaults": null
+}

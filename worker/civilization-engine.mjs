@@ -24,7 +24,7 @@ export function requestNativeResidentHandover(options){if(!unifiedCity())throw E
 function processNativeResidentHandover(){
  if(state?.libertyHandover?.status!=='draining')return;
  validateLibertyResidentHandover(state,residentGeography);
- const h=updateLibertyResidentHandover(state);if(h.status!=='draining'||h.waiting.length)return;
+ const h=updateLibertyResidentHandover(state);if(h.status!=='draining'||h.waiting.length||h.waitingVisitors?.length||h.waitingAircraft?.length)return;
  // Preflight on a detached candidate. A missing address or employer cannot
  // leave the running world half migrated or reset a paid journey/brain.
  try{
@@ -34,6 +34,7 @@ function processNativeResidentHandover(){
   if(employment.unavailable.length||employment.deferred.length)throw Error('unmapped-resident-workplace');
   candidate.timeScale=residentGeography.timeScale;
   candidate.libertyLifecycle={version:LIBERTY_NATIVE_LIFECYCLE_VERSION,sourceId:residentGeography.sourceId,revision:residentGeography.revision,timeScale:residentGeography.timeScale,activatedAt:candidate.simulationAgeSeconds,lastHouseholdHour:null,lastEmploymentHour:null,steps:0};
+  if(h.visitorVersion===1){const guests=migrateLibertyNativeVisitors(candidate,residentGeography);activateLibertyNativeAirport(candidate,residentGeography);enableLibertyNativeArrivals(candidate,residentGeography,{targetVisitors:0});Object.assign(candidate.libertyHandover,{heldVisitors:{},waitingVisitors:[],waitingAircraft:[],migratedVisitors:guests.migrated.length});}
   Object.assign(candidate.libertyHandover,{status:'activated',finishedAt:candidate.simulationAgeSeconds,held:{},waiting:[],migrated:report.migrated.length,assignedWorkplaces:employment.assigned.length});
   validateLibertyNativeWorld(candidate,residentGeography);
   state=candidate;GAME_SECONDS_PER_REAL_SECOND=residentGeography.timeScale;activeGameStepSeconds=GAME_SECONDS_PER_REAL_SECOND;
